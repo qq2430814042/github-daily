@@ -1,0 +1,147 @@
+Valhalla Shimmer Verb - Pitch-Shifted Reverb Plugin for Windows 10/11
+
+Valhalla Shimmer Verb is a VST3/AAX reverb processor that layers pitch-shifted feedback taps over a modulated reverb core. This page documents installer layout, preset and config paths, engine modes, shortcut bindings, the helper CLI, and fixes for common Windows 10/11 host issues for producers, sound designers, and DAW power users.
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+Overview &nbsp;|&nbsp; Requirements &nbsp;|&nbsp; Key Features &nbsp;|&nbsp; Configuration &nbsp;|&nbsp; Engine Comparison &nbsp;|&nbsp; Keyboard Shortcuts &nbsp;|&nbsp; Command-Line Options &nbsp;|&nbsp; Troubleshooting &nbsp;|&nbsp; FAQ &nbsp;|&nbsp; Notes
+
+Overview
+
+Valhalla Shimmer Verb runs as a plugin inside a VST3 or AAX host on Windows 10/11 and generates reverb tails whose feedback path is transposed by an adjustable pitch interval. The sections below collect the operational facts an admin or power user needs to deploy, configure, and debug it.
+
+What It Does
+
+The plugin feeds a modulated diffuse reverb into a pitch-shifter inside its regeneration loop, so each successive tail repeats an octave (or fifth, or twelfth) above or below the previous one. Feedback depth, shimmer amount, and modulation rate are exposed as automatable parameters alongside standard decay, size, and mix controls.
+
+Who It Is For
+
+Ambient and soundtrack producers use it to build sustained pads from short synth stabs and guitar chords. Mix engineers apply it to vocals for wide stereo atmospheres, and sound designers use the feedback extremes for evolving tonal drones. Hosts include Ableton Live, Cubase, Reaper, Studio One, FL Studio, and Pro Tools.
+
+What Ships in the Build
+
+The installer places a VST3 bundle in the system VST3 folder, an AAX build in the Avid plugin path, standalone presets, and a small helper executable (shimmerctl.exe) used for preset management and diagnostics. A default factory bank is registered on first launch per user.
+
+Requirements
+
+| Spec | Minimum | Recommended |
+| --- | --- | --- |
+| OS | Windows 10 21H2 (64-bit) | Windows 11 23H2 (64-bit) |
+| CPU | Dual-core x64, SSE4.2 | Quad-core x64, AVX2 |
+| RAM | 4 GB | 8 GB or more |
+| Display | 1280x720, 100% scaling | 1920x1080, 125% scaling |
+| Storage | 120 MB free | 500 MB free (preset and IR cache) |
+| Host / plugin format | One VST3 host, 44.1 kHz | VST3 or AAX host, 48 to 96 kHz |
+
+Key Features
+
+* Pitch-Shifted Feedback , transposes the regeneration loop by up to two octaves up or down with independent shimmer and feedback amounts.
+* Modulated Reverb Core , applies adjustable LFO modulation to diffusion and delay lines to avoid metallic ringing.
+* Dual Engine Modes , switches between a low-latency engine and an oversampled high-fidelity engine at runtime.
+* Preset Browser , loads, tags, and saves .vpreset files from the plugin UI or the helper CLI.
+* Parameter Automation , exposes every control as a host-automatable parameter with MIDI learn assignments.
+* Stereo Width Control , sets decorrelation between left and right tails for wide ambient images.
+* Offline Render Safe , maintains deterministic state across bounced and frozen tracks in supported hosts.
+
+Configuration
+
+| Path | Purpose |
+| --- | --- |
+| %LOCALAPPDATA%\ValhallaShimmer\settings.json | Per-user plugin preferences, UI scale, and engine selection. |
+| %APPDATA%\ValhallaShimmer\Presets\ | User preset bank in .vpreset format. |
+| %PROGRAMDATA%\ValhallaShimmer\Factory\ | Read-only factory preset bank installed by the setup package. |
+| %LOCALAPPDATA%\ValhallaShimmer\Logs\ | Rotating diagnostic logs written by the plugin and helper CLI. |
+| %PROGRAMDATA%\ValhallaShimmer\license.dat | Machine-bound license record written during activation. |
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| Engine mode | Oversampled | Switch to Low Latency for tracking; takes effect on next load. |
+| UI scale | Auto | Follows Windows DPI; set 100 to 200% manually if text clips. |
+| Modulation rate | 0.35 Hz | LFO speed for reverb diffusion; 0.05 to 8 Hz range. |
+| Pitch interval | +12 semitones | Feedback transposition; accepts -24 to +24. |
+| MIDI learn | Disabled | Enable per parameter via right-click in the plugin UI. |
+| Log level | Warn | Set to Debug only while diagnosing host load failures. |
+| Update check | Enabled | Looks up the manifest on launch; disable for offline studios. |
+
+Engine Comparison
+
+| Engine | Latency (samples @ 48 kHz) | CPU (4-core, %) | Aliasing Suppression |
+| --- | --- | --- | --- |
+| Low Latency | 64 | 4 to 6 | Good, mild high-frequency fold |
+| Oversampled (default) | 256 | 9 to 14 | Strong, 4x oversampled shifter |
+| Extreme | 512 | 18 to 26 | Maximum, 8x oversampled shifter |
+
+Keyboard Shortcuts
+
+| Action | Shortcut |
+| --- | --- |
+| Bypass plugin | Ctrl+B |
+| Save preset | Ctrl+S |
+| Save preset as | Ctrl+Shift+S |
+| Open preset browser | Ctrl+P |
+| Step to next preset | Ctrl+Right |
+| Step to previous preset | Ctrl+Left |
+| Reset selected parameter | Alt+Click |
+| Fine adjust parameter | Shift+Drag |
+| MIDI learn selected parameter | Ctrl+M |
+| Open settings panel | Ctrl+, |
+
+Command-Line Options
+
+| Flag | Argument | Purpose |
+| --- | --- | --- |
+| --preset | ` | Load a specific .vpreset` file into the active instance. |
+| --engine | low\|over\|extreme | Override the engine mode for the current session. |
+| --list-presets | none | Print the factory and user preset banks to stdout. |
+| --scan-hosts | none | Enumerate registered VST3 and AAX hosts on the machine. |
+| --export-bank | `` | Write the current factory and user banks as JSON. |
+| --log-level | error\|warn\|info\|debug | Set the helper CLI log verbosity. |
+| --license-status | none | Report activation state and machine fingerprint. |
+
+shimmerctl.exe --engine over --preset "%APPDATA%\ValhallaShimmer\Presets\Cathedral.vpreset" --log-level info
+
+| Exit Code | Meaning |
+| --- | --- |
+| 0 | Success |
+| 1 | Invalid argument or unknown flag |
+| 2 | Preset file not found or unreadable |
+| 3 | License not active for this machine |
+| 4 | Host scan failed (no VST3 or AAX hosts found) |
+
+Troubleshooting
+
+Plugin Not Listed in Host
+
+The DAW does not show Valhalla Shimmer Verb after installation.
+1. Confirm the VST3 bundle exists at C:\Program Files\Common Files\VST3\ValhallaShimmer.vst3.
+2. Run the host's plugin rescan (Reaper: Options > Preferences > Plug-ins > Re-scan).
+3. Launch shimmerctl.exe --scan-hosts and verify the host is enumerated.
+4. Check the host is running 64-bit; the installer does not ship 32-bit builds.
+5. Restart the host after rescan and confirm the plugin appears in the vendor category.
+
+No Audio or Silent Tails
+
+Inserting the plugin produces no wet signal.
+1. Open the plugin and verify Mix is above 0%.
+2. Confirm the Feedback and Shimmer amounts are above zero; both zero disables tails.
+3. Set Engine to Oversampled and retest; the Low Latency engine reports silence on some hosts during the first block.
+4. Check the host's plugin latency compensation is enabled.
+5. Reopen the project after saving; if tails return, the host buffer was stalled on load.
+
+High CPU or Audio Dropouts
+
+The host reports overloads or audible clicks with shimmer enabled.
+1. Switch Engine to Low Latency and re-measure CPU in the host performance meter.
+2. Reduce Modulation rate below 1 Hz; high rates multiply diffusion cost.
+3. Disable MIDI learn on unused parameters to reduce per-block overhead.
+4. Raise the host audio buffer to 256 or 512 samples.
+5. Confirm Windows power plan is set to High Performance and no CPU throttling is active.
+
+Preset File Fails to Load
+
+Dragging a .vpreset into the plugin does nothing or shows an error.
+1. Verify the file extension is exactly .vpreset and the file is not zero bytes.
+2. Move the file under %APPDATA%\ValhallaShimmer\Presets\ and reload the plugin.
+3. Run shimmerctl.exe --list-presets and confirm the file appears in the user bank.
+
+…（内容已截断）

@@ -1,0 +1,151 @@
+Waves SSL E Channel - Console-Strip Mixing Plugin for Windows 10/11
+
+Waves SSL E Channel models the channel strip of the SSL 4000 E console, combining EQ, dynamics and filters in a single insert for tracking and mixing. This page documents requirements, paths, settings, shortcuts and CLI behavior for Windows 10/11 workstations. It is written for mix engineers, producers and studio admins who need reference detail rather than sales copy.
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+Overview &nbsp;|&nbsp; Requirements &nbsp;|&nbsp; Key Features &nbsp;|&nbsp; Configuration &nbsp;|&nbsp; Engine Comparison &nbsp;|&nbsp; Keyboard Shortcuts &nbsp;|&nbsp; Command-Line Options &nbsp;|&nbsp; Troubleshooting &nbsp;|&nbsp; FAQ &nbsp;|&nbsp; Notes
+
+Overview
+
+Waves SSL E Channel emulates the 4000 E series input strip: black-knob EQ with the signature 4-band layout, a dynamics section with compressor and gate/expander, plus high-pass and low-pass filters, all running as a VST3, VST2 or AAX plugin on Windows 10/11.
+
+What It Does
+
+Processes a single channel through a serial signal path: input trim, filters, dynamics, then EQ. The EQ provides shelf and bell bands with switchable frequency points, and the dynamics section offers soft-knee compression and a downward expander/gate modeled on the SSL 4000 E.
+
+Who It Is For
+
+Mixers cutting vocals, drums and DI instruments who need console-style color and punch inside their DAW. It suits engineers who already work with SSL-style gain staging and want a consistent strip across every track.
+
+What Ships in the Build
+
+A 64-bit VST3, VST2 and AAX plugin bundle, a standalone preset library, the Waves License Center integration hooks, and a helper executable (WavesSSLECli.exe) used for offline preset validation and license status queries.
+
+Requirements
+
+| Spec | Minimum | Recommended |
+|---|---|---|
+| OS | Windows 10 21H2 (64-bit) | Windows 11 23H2 (64-bit) |
+| CPU | 2-core x86-64, SSE4.2 | 6-core x86-64, AVX2 |
+| RAM | 4 GB | 16 GB |
+| Display | 1280x720, 100% scaling | 1920x1080, 125% scaling |
+| Storage | 500 MB free for plugin and presets | 2 GB free on an SSD |
+| Host | VST3, VST2 or AAX 64-bit capable DAW | DAW with sidechain and offline bounce |
+| Latency | 0 samples (native) | 0 samples, 64-sample buffer for tracking |
+
+Key Features
+
+* 4-Band SSL EQ , shapes low, low-mid, high-mid and high bands with the original 4000 E frequency selections and bell/shelf switching.
+* Dynamics Section , compresses with threshold, ratio, attack and release controls modeled on the console channel compressor.
+* Gate/Expander , attenuates bleed and room noise using range, threshold, hold and release settings.
+* Input and Output Trim , drives the strip into saturation territory or compensates level after processing.
+* High-Pass and Low-Pass Filters , removes rumble and fizz with continuously variable corner frequencies.
+* Sidechain Routing , keys the compressor from an external bus for ducking and de-essing.
+* Preset Browser , loads, saves and tags presets per band and per section from inside the plugin.
+* A/B and Undo , compares two full strip states and steps back through parameter changes.
+
+Configuration
+
+| Path | Purpose |
+|---|---|
+| %PROGRAMDATA%\Waves\SSL E Channel\ | Shared installation data, factory preset bank and plugin manifest |
+| %LOCALAPPDATA%\Waves\SSL E Channel\ | Per-user cache, UI layout state and recent preset history |
+| %APPDATA%\Waves\SSL E Channel\presets\ | User-created presets and imported third-party preset files |
+| %APPDATA%\Waves\LicenseCenter\ | License activation records consumed by the plugin on launch |
+| %LOCALAPPDATA%\Waves\Logs\sslechannel.log | Runtime log for host handshake, sidechain and license events |
+| %PROGRAMDATA%\Waves\Plugins\ | Shared VST3/VST2/AAX binaries and the CLI helper |
+
+| Setting | Default | Notes |
+|---|---|---|
+| Plugin format loaded | VST3 | Switch to VST2 or AAX from the DAW's plugin manager |
+| UI scaling mode | Follow host | Force 100%, 125% or 150% in the plugin's global options |
+| Undo history depth | 50 steps | Increase to 200 for long sessions, at a small RAM cost |
+| Sidechain source | Internal | Set to external bus per instance to key the compressor |
+| Preset autosave | On | Writes the current state to the per-user cache on close |
+| Log verbosity | Info | Raise to Debug only while diagnosing host or license issues |
+| Update channel | Stable | Switch to Beta to receive pre-release builds |
+
+Engine Comparison
+
+| Engine | Signal Path | Native Latency | CPU (per instance) | When to Pick |
+|---|---|---|---|---|
+| Compressor | Threshold, ratio, attack, release | 0 samples | 0.4 to 0.8% | Tight, controlled vocal and drum bus leveling |
+| Gate/Expander | Range, threshold, hold, release | 0 samples | 0.2 to 0.5% | Cleaning bleed between drum hits and room tone |
+| EQ | 4 bands plus filters | 0 samples | 0.3 to 0.6% | Tone shaping ahead of dynamics or across the mix |
+| Full Strip | Filters, dynamics, EQ in series | 0 samples | 1.0 to 1.8% | One-processor workflow on every channel |
+| Sidechain Comp | External key input | 0 samples | 0.5 to 0.9% | Ducking pads under vocals, de-essing |
+
+Keyboard Shortcuts
+
+| Action | Shortcut |
+|---|---|
+| Toggle A/B compare | Ctrl+Alt+A |
+| Undo last parameter change | Ctrl+Z |
+| Redo parameter change | Ctrl+Shift+Z |
+| Bypass entire plugin | Ctrl+B |
+| Open preset browser | Ctrl+P |
+| Save preset to user bank | Ctrl+Shift+S |
+| Reset focused control to default | Alt+Click |
+| Copy current section settings | Ctrl+C (with section focused) |
+| Paste section settings | Ctrl+V (with section focused) |
+| Open plugin settings | Ctrl+, |
+
+Command-Line Options
+
+| Flag | Argument | Purpose |
+|---|---|---|
+| --validate | `` | Parses a preset file and reports malformed parameters |
+| --export-preset |   | Converts a legacy VST2 preset to the current format |
+| --license-status | none | Prints local activation state and expiry for the bundle |
+| --scan-plugins | `` | Registers plugin binaries in a DAW scan folder |
+| --log-level | info debug trace | Sets verbosity for the helper's own output |
+| --dump-settings | none | Writes the effective configuration to stdout |
+| --reset-ui | none | Clears per-user UI layout and scaling cache |
+| --quiet | none | Suppresses stdout unless an error occurs |
+
+WavesSSLECli.exe --validate "%APPDATA%\Waves\SSL E Channel\presets\vocal-air.xps" --log-level debug
+
+| Exit Code | Meaning |
+|---|---|
+| 0 | Success |
+| 2 | Preset parse error |
+| 3 | License not active |
+| 4 | Host or plugin path not found |
+| 5 | Invalid argument |
+
+Troubleshooting
+
+Plugin Not Listed in DAW
+
+The plugin does not appear in the DAW's insert menu after installation.
+
+1. Confirm the VST3 file exists under %PROGRAMDATA%\Waves\Plugins\.
+2. Run WavesSSLECli.exe --scan-plugins "" to refresh registration.
+3. In the DAW, rescan plugins with the VST3 folder set to %PROGRAMDATA%\Waves\Plugins\.
+4. Restart the DAW and check the plugin manager for an error entry.
+5. If the DAW is 32-bit, install the 64-bit capable host; 32-bit hosts are unsupported.
+
+License Not Recognized
+
+The strip opens in demo mode or refuses to load after activation.
+
+1. Open Waves License Center and confirm the license is assigned to this machine.
+2. Check %APPDATA%\Waves\LicenseCenter\ for a recent activation record.
+3. Run WavesSSLECli.exe --license-status and read the reported state.
+4. Deactivate and reactivate the license for the current machine ID.
+5. Restart the DAW so the plugin reloads the activation record.
+
+Sidechain Bus Missing
+
+The compressor's external key dropdown shows no buses.
+
+1. In the DAW, ensure at least one auxiliary or group bus exists.
+2. Enable sidechain support for the track hosting the plugin.
+3. Reopen the plugin window so it re-enumerates available buses.
+4. Confirm the bus format matches the instance (mono vs stereo).
+5. Restart the DAW if the bus list is still empty.
+
+UI Scaling Blurry at High DPI
+
+…（内容已截断）

@@ -1,0 +1,153 @@
+Lacerte Tax 2026 - Professional Tax Preparation Suite for Windows 10/11
+
+Lacerte Tax 2026 is a desktop tax preparation environment for individual, partnership, corporate, and estate returns on Windows 10/11. This page documents requirements, configuration paths, keyboard workflows, CLI parameters, and known fixes for administrators and preparers running the 2026 release.
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+Table of Contents
+
+Overview &nbsp;|&nbsp; Requirements &nbsp;|&nbsp; Key Features &nbsp;|&nbsp; Configuration &nbsp;|&nbsp; Return Type Comparison &nbsp;|&nbsp; Keyboard Shortcuts &nbsp;|&nbsp; Command-Line Options &nbsp;|&nbsp; Troubleshooting &nbsp;|&nbsp; FAQ &nbsp;|&nbsp; Notes
+
+Overview
+
+Lacerte Tax 2026 packages return preparation, diagnostics review, prior-year import, and federal and state e-filing into a single Windows desktop workflow. The sections below cover operational details rather than sales material.
+
+What It Does
+
+The application ingests prior-year client data, builds 1040, 1065, 1120, 1120S, and 1041 returns, runs a diagnostics pass against federal and state rules, and submits returns through the e-file pipeline. Return data lives in the local Lacerte database under the program data path.
+
+Who It Is For
+
+Tax preparers, firm administrators, and IT staff who deploy Lacerte Tax 2026 across Windows 10/11 workstations. The CLI and configuration tables target sysadmins handling multi-seat rollouts and diagnostic log collection.
+
+What Ships in the Build
+
+The installer delivers the main Lacerte executable, the diagnostic engine, the e-file transport component, the prior-year import utility, and a helper CLI binary used for scripted updates and log extraction. Form sets for 2026 federal and all supported states are staged on first launch.
+
+Requirements
+
+| Spec | Minimum | Recommended |
+|------|---------|-------------|
+| OS | Windows 10 64-bit (21H2) | Windows 11 64-bit (23H2 or later) |
+| CPU | 4-core x64, 2.0 GHz | 8-core x64, 3.0 GHz or faster |
+| RAM | 8 GB | 16 GB or more |
+| Display | 1366x768, 100% scaling | 1920x1080, 125% scaling |
+| Storage | 20 GB free on system volume | 60 GB free SSD, separate data volume |
+| Network | 10 Mbps for e-file submission | Wired 100 Mbps, stable DNS to e-file endpoints |
+
+Key Features
+
+* Prior-Year Import , pulls client data from 2025 Lacerte databases and maps carryforward fields into 2026 returns.
+* Diagnostics Engine , flags federal and state errors, warnings, and overrides before e-file submission.
+* Multi-Entity Preparation , handles 1040, 1065, 1120, 1120S, and 1041 return types in one client tree.
+* E-File Transport , submits federal and state returns with per-form acknowledgement tracking.
+* Batch Print and PDF , exports completed returns to PDF with firm letterhead templates.
+* Client Data Backup , snapshots the return database to a configurable archive path on schedule.
+* Role-Based Access , restricts preparer, reviewer, and admin functions within a shared firm database.
+* Helper CLI , exposes update, backup, and log-extraction commands for scripted deployment.
+
+Configuration
+
+| Path | Purpose |
+|------|---------|
+| %PROGRAMDATA%\Lacerte\2026\ | Shared firm database, form sets, and e-file queue |
+| %LOCALAPPDATA%\Lacerte\2026\Cache\ | Per-user return cache and thumbnail data |
+| %APPDATA%\Lacerte\2026\Config\ | User preferences, window layout, and toolbar state |
+| %PROGRAMDATA%\Lacerte\2026\Logs\ | Diagnostic, update, and e-file transport logs |
+| %LOCALAPPDATA%\Lacerte\2026\Backup\ | Default local return backup target |
+| %PROGRAMDATA%\Lacerte\2026\Updates\ | Staged update packages awaiting apply |
+
+| Setting | Default | Notes |
+|---------|---------|-------|
+| Update channel | Current | Switch to Prior for one-cycle lag; set in Preferences > Updates |
+| Auto-backup interval | 60 min | Adjustable 15 to 240 min; backups land in the Backup path |
+| Log level | Info | Set to Debug for e-file transport troubleshooting; logs grow fast |
+| Telemetry | On | Disables diagnostic usage reporting when off; restart required |
+| Default return type | 1040 | Change per client or firm-wide in Firm Settings |
+| E-file auto-submit | Off | Enable only after diagnostics review is signed off |
+| Cache retention | 30 days | Older cached returns purged on startup |
+
+Return Type Comparison
+
+| Return Type | Forms Supported | Typical Prep Time | Diagnostics Depth | Best For |
+|-------------|-----------------|-------------------|-------------------|----------|
+| 1040 Individual | ~180 federal, all states | 45-90 min | Full federal + state | Individual clients with schedules |
+| 1065 Partnership | ~60 federal, multi-state | 90-150 min | Full with K-1 cross-check | Partnership and LLC filings |
+| 1120 Corporate | ~55 federal, multi-state | 90-180 min | Full with M-1/M-2 review | C-corporation returns |
+| 1120S S-Corp | ~50 federal, multi-state | 75-150 min | Full with shareholder allocation | S-corporation returns |
+| 1041 Estate/Trust | ~40 federal, multi-state | 60-120 min | Full with beneficiary allocation | Estate and trust filings |
+
+Keyboard Shortcuts
+
+| Action | Shortcut |
+|--------|----------|
+| Open client return | Ctrl+O |
+| Save current return | Ctrl+S |
+| Run diagnostics | F9 |
+| Submit e-file | F10 |
+| Toggle form list pane | Ctrl+L |
+| Next form tab | Ctrl+Tab |
+| Previous form tab | Ctrl+Shift+Tab |
+| Open client search | Ctrl+F |
+| Print current form | Ctrl+P |
+| Export to PDF | Ctrl+Shift+P |
+
+Command-Line Options
+
+| Flag | Argument | Purpose |
+|------|----------|---------|
+| --update | check or apply | Checks for or applies the staged 2026 update package |
+| --backup | `` | Runs an immediate database backup to the target path |
+| --export-logs | `` | Writes diagnostic and e-file logs to a zip at the target |
+| --import | `` | Imports a prior-year Lacerte database into 2026 |
+| --diag | `` | Runs diagnostics headless for a specific client |
+| --efile-status | `` | Queries acknowledgement status for a submitted return |
+| --version | none | Prints the installed build and form-set version |
+| --silent | none | Suppresses UI prompts during scripted runs |
+
+Lacerte2026.exe --update apply --export-logs "D:\Support\logs.zip" --silent
+
+| Exit Code | Meaning |
+|-----------|---------|
+| 0 | Success |
+| 2 | Invalid argument or missing path |
+| 4 | Update package not staged |
+| 8 | Backup or log export failed due to permissions |
+| 16 | E-file status query returned no matching acknowledgement |
+
+Troubleshooting
+
+Prior-year import stalls at 80 percent
+
+The import utility hangs when the source database is on a network share with SMB signing delays.
+
+1. Copy the 2025 database to a local SSD path under %LOCALAPPDATA%.
+2. Retry --import against the local copy.
+3. If it still stalls, set Log level to Debug and check %PROGRAMDATA%\Lacerte\2026\Logs\import.log.
+4. Confirm the source database was not opened by another workstation during the copy.
+
+E-file submission returns a transport error
+
+Submissions fail when the workstation cannot resolve the e-file endpoints or the proxy config is stale.
+
+1. Confirm DNS resolution for the e-file host from the affected workstation.
+2. Open Preferences > E-File and re-enter the proxy settings, then restart Lacerte.
+3. Run --export-logs and inspect the transport log for the HTTP status code.
+4. Verify the system clock is within 5 minutes of the network time source.
+
+Diagnostics list forms as incomplete that were already filled
+
+Stale per-user cache causes the diagnostics pass to read outdated form state.
+
+1. Close Lacerte completely, including the tray icon.
+2. Clear the contents of %LOCALAPPDATA%\Lacerte\2026\Cache\.
+3. Relaunch and reopen the client return.
+4. Re-run diagnostics with F9 and confirm the missing-field list clears.
+
+Update apply fails with permission error
+
+The updater cannot write to the program data path when the workstation user lacks local admin rights.
+
+1. Run the helper CLI from an elevated command prompt.
+
+…（内容已截断）

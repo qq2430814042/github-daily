@@ -13,6 +13,8 @@ The open-source OpusClip alternative — local-first AI clipping for podcasts, i
 
   Website
   &nbsp;&middot;&nbsp;
+  Template Gallery (34)
+  &nbsp;&middot;&nbsp;
   Download
   &nbsp;&middot;&nbsp;
   Live Replays (v1.6)
@@ -25,7 +27,7 @@ The open-source OpusClip alternative — local-first AI clipping for podcasts, i
   &nbsp;&middot;&nbsp;
   Issues
 
-  English · 简体中文 · 繁體中文 · 日本語 · 한국어 · Español · Português · Русский · Français · Bahasa Indonesia · Türkçe · Tiếng Việt · Deutsch
+  English · 简体中文 · 繁體中文 · 日本語 · 한국어 · Español · Português · Русский · Français · Bahasa Indonesia · Türkçe · Tiếng Việt · Deutsch · Italiano · Polski · ไทย · Nederlands · Українська · हिन्दी · العربية
 
   ⭐ Free, MIT-licensed, zero subscriptions — everything cuts and renders on your machine. Star the repo if you find it useful!
 
@@ -53,7 +55,8 @@ What's New in v1.6
 | OBS Auto-Capture | Connect OBS WebSocket (4455), trim losslessly (-c copy), and auto-queue clips right after you end stream. |
 | Game Highlights | Generalized highlight detection supporting 8s+ standalone plays with tighter vision/OCR budgets. |
 | One-Click Repurpose | Unified playable clip cards — switch target platforms in one click without losing previous exports. |
-| 13 Languages | Full desktop UI, tray menus, and docs in 13 languages (+ zh-TW, de, id, tr, vi) plus Arabic RTL captions. |
+| 34-Template Studio & 3D Depth | 5 built-in + 29 hot-updatable viral templates (editorial serif, cinema letterbox, magenta beat cut, red list hook, KPI stats, karaoke pill, and 5 local ONNX 3-layer 3D depth templates where giant typography passes cleanly behind the speaker at 119 FPS on CPU). Browse the live Template Gallery or clone any reference video via skills/template-cloner. |
+| 20 Languages | Full desktop UI, tray menus, and docs in 20 languages (+ it, pl, th, nl, uk, hi, ar) with Arabic RTL support. |
 
 📸 Inside the App (5 screenshots)
 
@@ -185,6 +188,8 @@ Quick Start
 2. Open Settings, pick a cloud provider (or start Ollama / LM Studio), test the connection, and save — or click Try the built-in example with no API key.
 3. Paste a video link, drop a file, or switch to Live Replay to connect OBS or import a stream recording. Pick your platforms and click Generate.
 
+New to AutoClip? Follow the 2-Minute Desktop Quickstart (with UI GIFs) → — step-by-step setup with zero paid configuration needed.
+
 Installers are built publicly on GitHub Actions (Desktop Build) with build-provenance.json SHA-256 verification. First launch on an unsigned build: on macOS run xattr -dr com.apple.quarantine "/Applications/AutoClip Desktop.app" (or System Settings → Privacy &amp; Security → Open Anyway); on Windows click More info → Run anyway on SmartScreen. See Code Signing &amp; Verification Policy (notarization tracked in #119).
 
 2. CLI &amp; MCP (Claude Code, Cursor, Codex, OpenCode &amp; scripts)
@@ -232,17 +237,5 @@ Measured on an Apple Silicon Mac (LLM cost estimated with qwen-plus; excludes cl
 Sponsor ❤️
 
       APIMart
-
-      Thanks to APIMart for sponsoring AutoClip! APIMart is a low-cost API platform for AI image &amp; video generation — GPT-Image-2 from $0.006/image (160+ images per dollar). One async API covers both image and video: submit a task, get an ID, fetch results via polling or callback. Batch tens of thousands of images without timeouts and switch models without changing code. Pay-as-you-go with no monthly fee — sign up here.
-Cloud Transcription (Alibaba Cloud)
-
-Affiliate link (separate from the sponsor above): sign up on Alibaba Cloud, create an API key in the Bailian console, and enable Bailian cloud ASR under Settings → Default models → Speech to subtitles.
-
-1. Alibaba Cloud signup (affiliate link)
-2. Bailian console — create your API key
-
-FAQ
-
-Is AutoClip free? Do I need an API key?
 
 …（内容已截断）

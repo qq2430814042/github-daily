@@ -1,0 +1,108 @@
+24/7 AI Orchestrator
+
+An AI coding assistant that waits for you to type is idle most of the day, and one that checks its own work lets its own mistakes through. This repo is a blueprint for the alternative: a hybrid AI lab where one Claude Code session runs around the clock as the lead engineer and keeps a team of always-on local machines busy alongside frontier coding AIs. Every job is a slot that a cloud AI or a model on your own hardware can fill: building, a first review, a second review from a different AI family, designs. Your own machines also run every full test suite, with unlimited tokens, so every full test run, and any slot you move local, stays on your own machines. Nothing merges until both reviews and the full local test runs pass, and the lead engineer reports to you in plain words. You steer it from your phone and approve anything that matters. It covers the setup, the specs and the strategy, written so you can start from zero with one Mac and grow from there.
+
+Four DGX Sparks (left) and two Mac Studios (right): local machines doing real building, reviewing and testing beside the cloud models.
+
+The pattern works with whatever local hardware you have: one Mac, a gaming PC with an NVIDIA card, a rack of GPU servers, or a mix. Nothing here depends on a particular brand or model; the orchestrator only needs to reach each machine over ssh or an OpenAI-compatible API. To keep it concrete, every guide uses the owner's own lab as the worked example (two Mac Studios, four DGX Sparks, a Linux box and an always-on Mac), with notes on what to change for a smaller or different setup.
+
+Guides
+
+Two PDF guides sit beside the docs:
+
+- simple-guide.pdf: the 7-page overview, for anyone.
+- advanced-guide.pdf: the whole blueprint in one document, for the person setting it up.
+
+Why hybrid
+
+Going fully local today means giving up the strongest models. Going fully cloud means renting all of your intelligence, sending all of your code out, and stopping when a quota runs out. A hybrid lab sits in between and moves toward local over time.
+
+| Reason | What it means in practice |
+|---|---|
+| Intelligence ownership | Models running on your own machines are yours. They do not change, disappear or get rate-limited without your say. Every job you move local is a job nobody can take away |
+| IP protection | Local work never leaves your network. Cloud AIs see only what a job needs, and briefs are checked for private data before they go out |
+| Privacy | Customer data, keys and internal paths stay local. The rules in docs/06-safety.md make that a habit, not a hope |
+| Cost | Local models and your own machines have no per-token bill, so they can run all night. Frontier subscriptions are paced so they last the whole week |
+| Quality | Code built by one AI family is reviewed by two others. Different families miss different things |
+
+Every slot except the orchestrator can run locally: building, both reviews and designs can each go to a local model such as DeepSeek on the Sparks or GLM on the Mac Studios, and every full test-suite run already happens on your own machines (Mac Studios and the Linux box). Which slots you fill locally depends on your hardware, your quotas and how each local model measures up on known bugs. Moving more work local is the direction; it is not a measured share.
+
+Your choice: how much to run locally. A good first move is one slot, such as a reviewer, a builder for small slices, or test runs. Check the local model against a frontier reviewer on changes with known bugs, and move more only when it holds up.
+
+How it fits together
+
+A lab that only acts when you message it is not running 24/7, so everything is built around waking the orchestrator the moment something happens. Here is the lab as its owner sees it, live: every worker and machine with its current state.
+
+The Virtual Office: the whole lab at a glance, from a phone or a laptop. See docs/15 to build your own.
+
+And the same lab as an architecture, showing who wakes whom:
+
+flowchart TB
+    you"You
+Claude app on your phone
+goals, decisions, approvals"]
+    orch["Orchestrator: Claude Code, Opus 5.5, high effort
+always-on Mac
+plans, assigns, checks, merges, reports"]
+    alerts[("Alert log
+one 'ended:' line per job")]
+    subgraph slots["Slots: each filled by a cloud AI or a local model"]
+        builders["Builder
+cloud: Grok via Cursor agent CLI, Codex CLI
+local: DeepSeek on the Sparks, GLM on the Mac Studios
+own git worktree, commit locally, never push"]
+        rev1["Reviewer 1
+cloud: Gemini via Antigravity CLI
+local: GLM on the Mac Studios"]
+        rev2["Reviewer 2 and designs
+cloud: Codex or Gemini
+local: DeepSeek on the Sparks"]
+    end
+    subgraph machines["Your machines (no per-token bill)"]
+        sparks["4 x DGX Spark
+DeepSeek V4 Flash on TensorFold
+building or reviewing, plus designs"]
+        studios["2 x Mac Studio
+GLM-5.3-Flash on TensorFold,
+builds and full test-suite receipts"]
+        linux["x86 Linux box
+Linux test receipts"]
+    end
+    gh["GitHub
+pull requests, CI, merge queue"]
+
+    you  |Remote Control| orch
+    orch --> |spec| builders
+    orch --> |brief| rev1
+    orch --> |brief| rev2
+    orch --> |exact commit| studios
+    orch --> |exact commit| linux
+    builders -.-> |local option| sparks
+    builders -.-> |local option| studios
+    rev2 -.-> |local option| sparks
+    rev1 -.-> |local option| studios
+    builders --> alerts
+    rev1 --> alerts
+    rev2 --> alerts
+    studios --> alerts
+    linux --> alerts
+    alerts --> |wakes| orch
+    orch --> |PR and merge under rules| gh
+
+Two things wake the orchestrator: a heartbeat every 15 minutes, and the alert log, which gets one line the moment any job ends. Each time it wakes it reads what happened, starts the next job, restarts anything that is down and tells you where things stand.
+
+Who does what
+
+Every role in the lab is a slot, not a fixed product: each one can be filled by a cloud AI or by a model on your own hardware, and you can move a slot between them whenever your hardware, quotas or results change. The only fixed rules are that every worker has one clear job and none approves its own work, so a reviewer always comes from a different AI family than the builder. The options this lab uses for each slot:
+
+| Role | Cloud option (model, setting) | Local option (model, engine) | What the role does |
+|---|---|---|---|
+| Orchestrator | [Claude Code: Claude Opus 5.5, high effort | | Plans, writes specs, assigns jobs, checks results, merges under written rules, reports in plain words |
+| Main builder | Grok 4.7 via Cursor's agent CLI: model grok-4.7-xhigh (extra-high reasoning) | DeepSeek V4 Flash on DGX Sparks, served by TensorFold | Writes the code, one spec at a time, in its own git worktree, and never pushes |
+| Builder | OpenAI Codex CLI: model gpt-6-astra, reasoning xhigh, workspace-write sandbox | GLM-5.3-Flash (4-bit, MTP drafting) on Mac Studios, served by TensorFold | Test fixes, smaller slices, designs |
+| First reviewer | Gemini 4 via Google's Antigravity CLI (agy): gemini-4-neon-high by default, gemini-4-carbon-high for the hardest reviews, read-only plan mode, paced to about 14% of the weekly quota a day | GLM-5.3-Flash on Mac Studios, with the strict review prompt | Reviews every change; also audits the whole program |
+| Second reviewer | Codex CLI (read-only sandbox) or Gemini, whichever is not the builder's family | DeepSeek V4 Flash on DGX Sparks | A second, independent review of every change, plus designs |
+| Build and test machines | GitHub CI runners | Mac Studios (also serving local models and builds) and an x86 Linux box | Every full test-suite run at the exact commit, plus builds |
+| Owner | You, on your phone | | Goals, decisions, logins, approvals |
+
+…（内容已截断）

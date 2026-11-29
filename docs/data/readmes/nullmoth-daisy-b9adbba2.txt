@@ -1,0 +1,51 @@
+DAISY
+
+Download: DAISY.zip from the latest release. Unzip it and move DAISY to Applications.
+
+DAISY rewrites Windows programs and old 32-bit Mac apps into native 64-bit Mac apps. Drop a game folder, a zip, an
+installer or a disk image on the window. The result installs in Applications with its own icon, and its files go to
+~/Library/Application Support/DAISY.
+
+What it converts
+
+- 64-bit Windows games and programs (Direct3D 9, 11 and 12, DirectSound, XAudio2, Win32 windows and controls)
+- 32-bit Windows games and programs, including ones with full Windows menus, dialogs and toolbars
+- 32-bit Mac apps that macOS no longer opens: SDL games, Cocoa apps and Carbon apps
+- Audio plug-ins: Windows VST 2 plug-ins (32-bit and 64-bit .dll, or their installer) and 32-bit Mac VST 2 plug-ins install as 64-bit VST 2 and
+  Audio Unit plug-ins (~/Library/Audio/Plug-Ins), with their own editor windows, in Logic and any other host. Drop a
+  plug-in, a folder of them, a zip or a disk image on the window.
+
+Converted apps run on Intel Macs and, through Rosetta, on Apple silicon. macOS 13 or later.
+
+First launch
+
+DAISY is not signed with an Apple Developer ID, so macOS blocks it the first time. Open System Settings, go to
+Privacy & Security, scroll to the message about DAISY and click Open Anyway. Apps DAISY converts on your Mac open
+normally.
+
+Good to know
+
+- A game's shaders are recorded while it runs. Converting it again after playing builds them ahead of time, which
+  removes first-use pauses and fills in effects such as water in some Direct3D 11 games.
+- A converted plug-in's messages go to ~/Library/Logs/DAISY/.log.
+- A game takes the mouse while it is the active app. Switch away with Command-Tab, or hold Command, to get the
+  pointer back; click in the game to return.
+
+Known issues
+
+- Games protected by kernel anti-cheat do not run.
+
+Source
+
+This repository holds DAISY's full source:
+
+- pe2mac/ reads Windows (PE) and 32-bit Mac (Mach-O) programs and rewrites their code ahead of time
+- runtime/ and w64/ are DAISY's own Mac implementations of the Windows functions 32-bit and 64-bit programs use (windows, GDI, Direct3D, audio, files, threads)
+- m32/ is the runtime for 32-bit Mac apps (SDL, Cocoa, Carbon) and the plug-in shims for Audio Units and VST 2
+- app/ is the DAISY app and its converter; tools/ and tests/ hold the build tools and test programs
+
+Building the app needs a bundled Python, shader tools and system files that are not in this repository; app/build_app.sh reads their locations from DAISY_BUNDLE, DAISY_SC and DAISY_SYS.
+
+License
+
+PolyForm Noncommercial 1.0.0. See LICENSE.

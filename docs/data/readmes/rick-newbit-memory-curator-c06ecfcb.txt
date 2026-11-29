@@ -1,0 +1,38 @@
+memory-curator · 记忆整理 skill
+
+给 AI 助手用的长期记忆整理规矩：把杂乱的记忆统一成「时间戳 + 一句话事实」，按「下次在什么场景下会用到」分类存放，过时的打标留痕，删除必须经主人确认。
+
+A skill that teaches an AI assistant to organize its long-term memory: one timestamped fact per entry, filed by future use, stale entries marked (never silently dropped), and deletions always confirmed by the owner first.
+
+它解决什么
+
+AI 助手的记忆只进不出，用久了必然出问题：旧说法当现行、问过的事重复问、办完的事还当待办。这个 skill 给它立一套整理规矩，让记忆越用越清楚，而不是越攒越乱。
+
+五条核心规矩
+
+1. 一条记忆，只准一个格式：时间 + 一句话事实。没有时间就分不清新旧，一句装两件事必然漏一半。
+2. 先记流水账，定期再归类：新记忆先随手记下，不当场分类；攒一批再集中整理。
+3. 分类只看一个标准：下次在什么场景下会用到它。默认七大类（用户 / 规矩 / 方法 / 信息 / 事项 / 决策 / 收藏）+ 可自定义的领域类。
+4. 旧记忆不许无声消失：被新事实推翻的打「已过时」标记，注明现行说法，原样留着。
+5. 删除，必须主人点头：AI 只能列待删清单并说明理由，主人确认后才能删。
+
+文件结构
+
+memory-curator/
+├── SKILL.md                  # 正文：架构、格式、判断机制、整理流程
+└── references/
+    └── 失效判断逻辑.md        # 附件：一条记忆何时算失效、怎么处置
+
+⚠️ 两个文件是一套，references/失效判断逻辑.md 不要漏，它要放在 SKILL.md 同目录的 references/ 文件夹里。
+
+怎么用
+
+方法一（支持 skill 的环境）：把整个 memory-curator 文件夹放进你的 AI 的 skills 目录（如 ~/.claude/skills/ 或你的 Agent 的技能目录），然后对它说「整理记忆」即可触发。
+
+方法二（任意 AI）：把 SKILL.md 和 references/失效判断逻辑.md 一起发给你的 AI，并对它说：
+
+请阅读这个 memory-curator skill，按它的步骤，先判断我现在的记忆是什么状态，然后帮我把记忆整理成它规定的结构。删除任何记忆之前，先列清单等我确认。
+
+License
+
+MIT

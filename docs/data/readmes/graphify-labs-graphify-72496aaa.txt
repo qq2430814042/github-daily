@@ -1,3 +1,5 @@
+Website: graphify.com &nbsp;&middot;&nbsp; Docs: docs.graphify.com
+
 Read this in other languages
 
 English | 简体中文 | 日本語 | 한국어 | Deutsch | Français | Español | हिन्दी | Português | Русский | العربية | فارسی | Italiano | Polski | Nederlands | Türkçe | Українська | Tiếng Việt | Bahasa Indonesia | Svenska | Ελληνικά | Română | Čeština | Suomi | Dansk | Norsk | Magyar | ภาษาไทย | Oʻzbekcha | 繁體中文 | Filipino | עברית
@@ -6,7 +8,7 @@ English | 简体中文 | 日本語 | 한국어 | Deutsch | Français | Español 
 
   Turn your codebase into a queryable knowledge graph. Trace dependencies, understand how components connect, and give your coding agent reusable context across sessions.
 
-  Start free, no card required &rarr; &nbsp;&middot;&nbsp; Graphify Cloud keeps that graph always-on across your whole SDLC.
+  Start free, no card required &rarr; &nbsp;&middot;&nbsp; Graphify keeps that graph always-on across your whole SDLC.
 
 Type /graphify in your AI coding assistant and it maps your entire project (code, docs, PDFs, images, videos) into a knowledge graph you can query instead of grepping through files.
 
@@ -14,7 +16,7 @@ Type /graphify in your AI coding assistant and it maps your entire project (code
 - Every edge is explained. Each connection is tagged EXTRACTED (explicit in the source) or INFERRED (resolved by graphify), so you can tell what was read directly from what was inferred.
 - Not a vector index. No embeddings, no vector store: a real graph you traverse. Ask a question, trace the path between two things, or explain one concept.
 
-Want this always-on? Graphify Cloud keeps the graph live across your entire SDLC: monorepo and cross-repo support, formal verification, and code review with a bird's-eye view of your SDLC, plus connectors for Sentry, Jira, and more so incidents and tickets sit in the same graph as your code. Start free, no card required.
+Want this always-on? Graphify keeps the graph live across your entire SDLC: monorepo and cross-repo support, formal verification, and code review with a bird's-eye view of your SDLC, plus connectors for Sentry, Jira, and more so incidents and tickets sit in the same graph as your code. Start free, no card required.
 
   The FastAPI codebase mapped by graphify. Every node is a concept, colors are detected subsystems, and the whole thing is clickable in graph.html.
 
@@ -79,7 +81,7 @@ What you get out of the box:
 | Beyond code | Docs, PDFs, images, and video/audio all map into the same graph |
 | Local-first | Code is parsed locally with tree-sitter (no LLM, nothing leaves your machine); only the semantic pass over docs/media calls a backend, and only if you configure one |
 
-Running this across many repos or a monorepo? Graphify Cloud does it continuously, with cross-repo links, SDLC-wide code review, formal verification, and Sentry/Jira connectors. Start free, no card required &rarr;
+Running this across many repos or a monorepo? Graphify does it continuously, with cross-repo links, SDLC-wide code review, formal verification, and Sentry/Jira connectors. Start free, no card required &rarr;
 
 When to reach for Graphify
 
@@ -151,7 +153,5 @@ pipx install graphifyy      # alternative
 pip install graphifyy       # may need PATH setup, see Troubleshooting below
 
 Then run graphify install once. It detects which assistant you run and registers the skill, so there is no per-assistant setup. Open your AI assistant and type /graphify .
-
-To install the assistant skill into the current repository instead of your user
 
 …（内容已截断）

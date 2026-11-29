@@ -1,0 +1,78 @@
+VIctory Launcher
+
+A window to download, build, prepare and start VIctory and its forks on Windows, and to see what each of them really runs at on your PC.
+
+Deutsch: README.de.md
+
+It needs nothing installed to run: it is a script for the Windows PowerShell that every Windows has, with a small program around it. No game files are included or downloaded. You need your own copy of the game.
+
+What it does
+
+First steps: a page that leads you from an empty launcher to the running game: choose the game, install the tools to build with, choose a fork, check the PC, prepare, start. Each step shows whether it is done and has a button to where it is done. The launcher opens on it as long as the game or a fork is missing.
+
+Play: pick your copy's executable and a fork, choose profile, picture, light and save, and start. The line that will be run is shown at the bottom, so nothing happens behind your back.
+
+- Only switches the chosen fork really has are offered. The launcher looks them up in the fork's program and start script: DLSS and frame generation appear with a fork that has them, the picture sizes only with one that takes them.
+- Prepare everything translates the shaders and warms up the pipelines with the fork's own commands, with a progress bar.
+- Under Preparation only what still has to be done or looked at is shown, or one line that everything is ready; Details shows every line (what is translated and warmed up, the driver cache's size, how the fork is started, the last check of the game's files).
+- Load: how much of the computer preparing and building may take. Full uses every processor core; Gentle half of them at a lower priority; In the background a quarter at the lowest. It takes longer accordingly, and the computer stays usable meanwhile. The graphics card cannot be throttled from outside, but the warm-up is mostly its driver working on the processor.
+- Verify game files reads every file of your copy and compares its SHA-256 checksum with a list that comes with the launcher. It never writes into the game's folder and repairs nothing.
+- A runtime that is still running keeps the start button locked (closing the game's window does not always end its program). The launcher says so under the button, and end it there ends the program after a question.
+- Save: use the fork's own save, or one the launcher keeps, which every fork you start can then share (chosen here, managed on the Saves tab).
+- German and English, switchable at the top right.
+
+Forks: several forks side by side.
+
+- The public list of projects from PortWatch, with what is said of each (frame rate, graphics cards it was made for, how far it gets). Projects without a public repository are left out.
+- Projects that have DLSS or frame generation are marked, separately for NVIDIA (DLSS, DLSS frame generation) and for AMD's FSR 3 frame generation, which runs on any card. Before a project is built the marks come from what PortWatch says of it; once it is built, from its program.
+- A project chosen is shown in three parts: Overview (how far PortWatch says it is: the steps it has reached, its marks for story, picture, stability and frame rate as bars, what works and what does not yet), General (what can be done with it here, its state, the room it takes, what it ran at on your PC) and Settings (its own).
+- Add any fork by its Git link (https://… or owner/name), or a folder of your own.
+- Download and build clones a project into the install folder you choose and builds it. Git, Rust and the C++ build tools are looked for; what is missing is installed with winget when you ask.
+- Get the ready-made version: where a project publishes its program ready-built (a release on GitHub with an .exe or a .zip), the launcher offers to fetch that instead. No tools to build with are needed then. The file is checked against the checksum GitHub names for it, and the launcher asks first: such a program is the project's own build, not one made on your PC from the source you can read.
+- Download only fetches a project's source without building it, to look at it before any of its code runs.
+- Scripts a fork brings to make ready what is not in its source (a file it supplies apart, a card maker's DLSS files) are offered with it and run in a window of their own.
+- A project whose source takes in a file that is not in its repository is recognised after the download: it is not built (the build could only fail), the launcher says which file is missing and which of the fork's scripts provides it, and offers the build once the file is there.
+- Use makes a fork the one the Play tab prepares and starts. Check for updates asks the repositories for newer versions.
+- Measured on your PC: while the game runs, the launcher reads the frame rates the runtime reports. For every fork it keeps the average, the time played, and the same again for each set of settings you played with. So you can tell which fork with which settings is fastest for you.
+
+Saves: the fork's own save and those the launcher keeps, side by side.
+
+- Make a new one (the game begins anew), copy, rename or delete one, and choose which the next start uses.
+- Take over a save a runtime on your PC already has, as a copy; the original stays as it is.
+- A deleted save is moved to a folder beside the others, not destroyed.
+
+PC check: what your computer has and what it is likely to manage.
+
+- Reads Windows, processor, memory, graphics card and its memory, and free disk space, and measures one processor core for about a second. It runs when you press Check the PC, in the background with a bar that says how far it is; what it found is kept and shown again next time.
+- Card for the runtime: on a computer with more than one graphics card, which of them the runtime uses, for a fork whose program has a switch for it. For one that has none, a button opens Windows' own setting for it.
+- Says what can add frames in between from outside the runtime, with any fork: the driver's own for your card (NVIDIA Smooth Motion, AMD Fluid Motion Frames) and where to turn it on, and Lossless Scaling, which the launcher can open together with the game if it is installed.
+- Recommends a profile, says roughly what frame rates to expect, and sets it with one click. The estimate is derived from one set of measurements (named in the window) and says so. Once you have played, your own readings are shown in its place.
+
+History: what you did with the launcher, newest first: every session with its fork, time, average frame rate and settings, downloads and builds, checks of the game's files, changes of fork and save.
+
+Questions the launcher asks (before a download, before deleting) come in its own look, not in a box of Windows'.
+
+Requirements
+
+- Windows 10 or 11, 64-bit. (Windows PowerShell 5.1 and the .NET Framework 4.x come with it.)
+- Your own copy of the game.
+- To build a fork from source: Git, Rust and the Visual Studio C++ build tools. The Forks tab installs what is missing on request. A build takes a few minutes and several GB of disk space.
+
+Get it and start it
+
+1. Download this repository (green Code button, Download ZIP) and unpack it anywhere, or git clone it.
+2. Double-click launcher.cmd. That is all that is needed.
+
+To have it as a program of its own (one process, its own symbol in the taskbar, no console window), build VIctory-Launcher.exe once, see below. launcher.cmd starts the program if it is there.
+
+Build the program
+
+powershell -ExecutionPolicy Bypass -File build.ps1
+
+This needs nothing but Windows: it uses the C# compiler of the .NET Framework that is already there. It writes VIctory-Launcher.exe (about 20 KB) and launcher.ico beside the scripts. The program only runs launcher.ps1; keep the other files beside it (the other launcher-*.ps1 and checksums).
+
+The program is not signed, so Windows SmartScreen may ask the first time ("More info", "Run anyway"). If you would rather not, use launcher.cmd without building.
+
+Virus scanners and the program
+
+…（内容已截断）

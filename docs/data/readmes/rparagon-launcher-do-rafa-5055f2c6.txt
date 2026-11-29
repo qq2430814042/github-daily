@@ -1,0 +1,60 @@
+Launcher do Rafa · NVIDIA e AMD
+
+Launcher open-source que deixa a sua versão do port sempre atualizada, para placa NVIDIA ou AMD:
+
+| Placa | Port | De onde vem |
+|---|---|---|
+| NVIDIA | Victory NVIDIA | releases do repositório oficial |
+| AMD | RAZDA4A XEN | branch main do repositório oficial (o XEN não tem releases) |
+| NVIDIA | sixmoon | releases do repositório oficial |
+| NVIDIA e AMD | cool_fox | releases do repositório oficial |
+
+Você abre, ele confere o GitHub, baixa a versão nova se tiver e é só clicar em JOGAR.
+
+  Windows 10/11 · baixa sempre a versão mais nova · todas as versões
+
+As opções do F1, antes de abrir o jogo
+
+NVIDIA, AMD ou sixmoon: um clique troca o port
+
+Quanto cada port ocupa, com limpar o cache
+
+O presente pelo launcher ou pelo seu uTorrent
+
+Este repositório não tem nenhum arquivo do jogo. Os ports rodam o seu próprio dump do build de Xbox Series (v1.0.2.1).
+O game_scarlett_master.exe e o resto da pasta do jogo são seus, e o launcher não baixa nem distribui esses arquivos.
+
+Como usar
+
+1. Clique em Baixar lá em cima (ou pegue o LauncherDoRafa.exe na última release).
+2. Abra. O Windows pode avisar que o editor é desconhecido: clique em "Mais informações" e depois em "Executar assim mesmo".
+3. Escolha NVIDIA ou AMD na tela principal (ou SIXMOON, outro port para placas NVIDIA RTX). O launcher já sugere pela placa do seu PC e avisa se a escolha não bater com ela.
+4. Em PASTA DO JOGO, escolha a pasta do seu build, a que tem o game_scarlett_master.exe.
+   Se você escolher a pasta de cima (ex.: F:\), o launcher procura o build até dois níveis abaixo.
+5. Ele instala o port nessa pasta e é só clicar em JOGAR:
+   - NVIDIA: o victory.exe fica ao lado do game_scarlett_master.exe (a versão anterior fica como victory.exe.bak).
+   - AMD: o XEN fica em \RAZDA4A-XEN, sem mexer no cache, nas escolhas e na configuração dele.
+   - COOL FOX: fica em \cool_fox (o victory.exe dele não encosta no do Victory NVIDIA). O launcher abre o script do perfil da sua placa (Play-VIctory*.cmd) e guarda saves e cache em %LOCALAPPDATA%\cool_fox, separados do Victory NVIDIA. Na ⚙: perfil, limite de FPS, resolução e escala.
+   - SIXMOON: o sixmoon.exe fica em \sixmoon. As principais opções do F1 dele dão para mudar no ⚙ do launcher (gravadas no mesmo sixmoon-settings.txt) e a linha SHADERS pré-traduz os shaders como o F1 faz; as teclas mudam no F1, em CONTROLES. Saves, logs e cache ficam em %LOCALAPPDATA%\sixmoon.
+
+Se a pasta não tiver o game_scarlett_master.exe, o launcher instala o port mesmo assim, mas avisa e não deixa jogar até você apontar a pasta certa.
+
+O que ele faz
+
+| | |
+|---|---|
+| Port sempre atualizado | A cada abertura confere a versão mais nova (NVIDIA: release do Victory; AMD: commit do main do XEN) e instala. |
+| Confere o download | NVIDIA: tamanho e SHA-256, quando o GitHub informa. AMD: pelo SHA256SUMS.txt do XEN. |
+| Backup | GitHub Actions guardam aqui uma cópia de cada versão (victory- e xen-). Se o GitHub oficial falhar, o launcher baixa desse backup. |
+| Atualiza a si mesmo | Quando sai uma release launcher-vX.Y.Z aqui, o launcher se troca sozinho na próxima abertura. |
+| Aviso de versão nova | Com o launcher aberto, ele confere de novo a cada 15 minutos (e quando a janela volta ao foco) e mostra um aviso no alto quando sai launcher ou port novo, com ATUALIZAR e × (depois). Não fecha nem troca nada sozinho no meio do uso. |
+| Segundo plano | Fechar o launcher no meio do download do port ou da pré-compilação não para nada: ele fica perto do relógio do Windows (ícone LR) terminando, e sai sozinho quando acaba. Abrir o launcher de novo (ou clicar no ícone) traz a mesma janela de volta, no mesmo ponto. Um download do port parado no meio continua de onde parou na próxima vez. |
+| Atalhos | Na primeira abertura pergunta se quer atalho na área de trabalho e no Menu Iniciar (só do seu usuário, sem administrador). Dá para mudar depois no botão ↗ lá em cima. Se você mudar o .exe de pasta, os atalhos são corrigidos na próxima abertura. |
+| Configurações (⚙ ou CONFIGURAR) | NVIDIA: as principais opções do menu F1 do Victory (DLSS, geração de quadros, limite de FPS, perfil Series X/S, resolução, tamanho da janela, tela cheia...), gravadas no mesmo victory-settings.txt que o F1 usa, em %LOCALAPPDATA%\victory (ou %VICTORY_HOME%); grava só o que você mudou, então as opções avançadas do F1 são mantidas. sixmoon: as principais opções do F1 dele (DLSS e modelo, geração de quadros, limite de FPS, Series X/S, economizar memória, mouse na câmera, tela cheia...), no mesmo sixmoon-settings.txt que o F1 usa, em %LOCALAPPDATA%\sixmoon. AMD: perfil, geração de quadros, pular a abertura e as opções do Customizer do XEN, no mesmo formato do launcher_prefs.bat dele. Nos dois, cada mudança já fica salva e vale ao clicar em JOGAR. |
+| Teclas e mouse | NVIDIA: em ⚙ → TECLAS E MOUSE, clique numa tecla e aperte a nova (ou clique com o mouse), adicione mais de uma por botão e ajuste a sensibilidade. Grava o bindings.ini do Victory só com teclas que ele aceita, porque uma linha inválida desliga o mouse e teclado inteiro. AMD: o XEN tem teclas fixas (sem arquivo de teclas); a tela mostra quais são, e a sensibilidade do mouse e o eixo Y ficam no CONFIGURAR. O controle funciona junto com o teclado. |
+| Pré-compilar shaders | Na linha SHADERS: a mesma pré-compilação do port (NVIDIA: o "PRELOAD SHADERS" do F1; sixmoon: o "PRÉ-TRADUZIR" do F1 dele; AMD: o warm_shaders.bat do XEN), mostrando cada etapa com contagem, barra e tempo. Dá para esconder ou parar (o que foi feito fica guardado). Quando o port, a placa ou o driver de vídeo mudam, avisa para refazer, e o refazer só faz o que mudou. |
+| Controle | Mostra o controle conectado e avisa quando é um que o port não lê, com a dica do Steam Input/DS4Windows. NVIDIA: lê Xbox (XInput), DualShock 4 e DualSense; com o Mouse e teclado ligado o Victory ignora o controle de Xbox, então ao clicar em JOGAR com um conectado o launcher desliga o mouse e teclado e liga de novo quando o controle não estiver. AMD: lê Xbox direto; PlayStation pelo Steam Input/DS4Windows. |
+| Backup dos saves | Botão 💾 lá em cima: faz backup do seu progresso em zip (o launcher acha a pasta dos saves sozinho, NVIDIA ou AMD, e dá para escolher outra), escolhe onde guardar, faz backup automático ao clicar em JOGAR (guarda os 10 últimos) e restaura com o jogo fechado, guardando antes o save atual. O zip do NVIDIA tem o mesmo formato do EXPORT SAVE do F1. Em SAVES PRONTOS tem um save com 70% da história para quem quer testar sem jogar desde o começo: USAR ESTE SAVE guarda o seu antes (aparece em BACKUPS) e troca só os saves, sem mexer nas configurações do jogo. |
+| Instalar onde quiser | Na primeira abertura, uma tela mostra os discos do PC com o espaço livre de cada um: clique no disco (ou em OUTRA PASTA) e em INSTALAR AQUI. Tudo fica junto em \Launcher do Rafa: o próprio launcher (os atalhos passam a abrir de lá e o .exe baixado é apagado), os dados do Victory e do sixmoon (saves, configurações e o cache de shaders) e os backups dos saves. O XEN continua na pasta do jogo. Dá para mudar depois em PASTAS. |
+
+…（内容已截断）

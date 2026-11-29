@@ -1,0 +1,148 @@
+Enbseries Latest - Post-Processing Shader Injector on Windows 10/11
+
+Enbseries Latest is a DirectX post-processing wrapper that injects shader-based lighting, shadows and reflections into supported game engines on Windows 10/11. This page documents its requirements, configuration files, preset settings, keyboard shortcuts and CLI flags for users tuning visuals in Skyrim, GTA V and other supported titles.
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+Table of Contents
+
+Overview &nbsp;|&nbsp; Requirements &nbsp;|&nbsp; Key Features &nbsp;|&nbsp; Configuration &nbsp;|&nbsp; Engine Comparison &nbsp;|&nbsp; Keyboard Shortcuts &nbsp;|&nbsp; Command-Line Options &nbsp;|&nbsp; Troubleshooting &nbsp;|&nbsp; FAQ &nbsp;|&nbsp; Notes
+
+Overview
+
+Enbseries Latest loads a platform-specific d3d9.dll, d3d11.dll or dxgi.dll proxy into a game process and runs post-process shaders over the rendered frame. Configuration is driven by INI files that ship in the game root alongside the wrapper binaries.
+
+What It Does
+
+The wrapper chains effect shaders (SSAO, bloom, subsurface scattering, volumetric fog, screen-space reflections, SMAA and temporal AA) after the game's native render pass. Presets such as enbseries.ini and effect files under enbseries/ define which shaders run and in what order.
+
+Who It Is For
+
+Modders and power users who want to override a game's stock lighting pipeline without editing engine assets. Typical use is Skyrim Special Edition and GTA V, where ENB presets are distributed by author communities.
+
+What Ships in the Build
+
+The download includes the correct wrapper DLL for each supported API, the default enbseries.ini, the enbseries/ shader folder, enbhost.exe (the shader compiler host), and enblocal.ini for memory and injection tuning.
+
+Requirements
+
+| Spec | Minimum | Recommended |
+|---|---|---|
+| OS | Windows 10 64-bit (1809) | Windows 11 22H2 or newer |
+| CPU | Dual-core x86-64, SSE2 | Quad-core 3.0 GHz or faster |
+| RAM | 8 GB | 16 GB |
+| GPU or display | DirectX 11 GPU, 2 GB VRAM | DirectX 11/12 GPU, 8 GB VRAM or more |
+| Storage | 200 MB for wrapper and shaders | 2 GB with preset shader packs and caches |
+| Game | 64-bit DirectX 9/11 title with a supported wrapper slot | Skyrim SE/AE or GTA V on DX11 |
+
+Key Features
+
+* Shader injection wrapper , hooks DirectX 9, 11 or 12 present calls and chains effect shaders after the game frame.
+* Screen-space global illumination , adds SSAO, indirect lighting and skylight bounce into the composited image.
+* Volumetric fog and god rays , computes per-pixel sun shafts and atmospheric scattering from depth buffers.
+* Subsurface scattering , approximates skin and foliage translucency without replacing game textures.
+* Temporal and spatial anti-aliasing , runs SMAA or TAA passes instead of the game's native MSAA.
+* Hot-reload tuning , reloads enbseries.ini and shader files from the in-game editor panel without restarting.
+* Per-effect toggles , disables individual shaders, rain or interior variations from the settings GUI.
+* Shader compiler host , offloads HLSL compilation to enbhost.exe so shader changes do not block the render thread.
+
+Configuration
+
+Configuration files and folders
+
+| Path | Purpose |
+|---|---|
+| %PROGRAMDATA%\ENBSeries\enbseries.ini | Fallback global config when the game root copy is absent |
+| %LOCALAPPDATA%\ENBSeries\cache\ | Compiled shader blob cache keyed by driver and shader hash |
+| %APPDATA%\ENBSeries\presets\ | User-saved preset snapshots exported from the in-game editor |
+| %LOCALAPPDATA%\ENBSeries\enblocal.ini | Per-user memory, injection and proxy overrides |
+| %PROGRAMDATA%\ENBSeries\logs\enbseries.log | Runtime log for shader compile and hook failures |
+| \enbseries\ | Installed effect shader files (.fx and .fxh) loaded at launch |
+
+Key settings
+
+| Setting | Default | Notes |
+|---|---|---|
+| UseEffect | true | Master switch for post-processing; disable to A/B compare against vanilla |
+| ProxyLibrary | d3d11.dll | Selects the wrapper DLL name; must match game's render API |
+| VideoMemorySizeMb | 0 (auto) | Set explicit VRAM in MB when auto-detection underreports on Optimus or hybrid GPUs |
+| EnableProxyLibrary | false | Enables a secondary proxy chain when another injector already occupies the slot |
+| ToggleKey | VK_END | Hotkey that toggles effects on/off during play |
+| EditorKey | VK_MULTIPLY | Opens the in-game shader editor overlay |
+| LogLevel | 1 (errors) | Raise to 3 for verbose shader compile traces when diagnosing crashes |
+
+Engine Comparison
+
+| Wrapper slot | Target API | Typical VRAM cost (1080p) | Frametime delta | Best for |
+|---|---|---|---|---|
+| d3d9.dll | DirectX 9 | 400-900 MB | +2 to 4 ms | Skyrim LE, older DX9 titles |
+| d3d11.dll | DirectX 11 | 1.2-3.5 GB | +4 to 9 ms | Skyrim SE/AE, GTA V, Fallout 4 |
+| dxgi.dll | DirectX 11/12 | 1.5-4 GB | +5 to 12 ms | DX12 titles and hybrid DX11/12 gameplay |
+| d3dcompiler_46e.dll | Shader compiler shim | 0 MB | 0 ms | Forcing specific compiler version when DX11 path fails |
+
+Keyboard Shortcuts
+
+| Action | Shortcut |
+|---|---|
+| Toggle all effects on or off | End |
+| Open in-game shader editor | Numpad * |
+| Reload enbseries.ini and shaders | Shift + Enter (in editor) |
+| Save current shader parameters | Ctrl + S (in editor) |
+| Reset effect to default values | Ctrl + R (in editor) |
+| Capture screenshot with effects applied | Print Screen |
+| Cycle to next preset file | Numpad + |
+| Toggle SSAO overlay for debugging | Ctrl + Numpad 1 |
+| Toggle depth buffer view | Ctrl + Numpad 7 |
+| Quit the wrapper's UI | Esc |
+
+Command-Line Options
+
+| Flag | Argument | Purpose |
+|---|---|---|
+| --game | `` | Launches the specified executable with the wrapper pre-injected |
+| --config | ` | Loads an alternate enbseries.ini` instead of the game root copy |
+| --proxy | d3d9\|d3d11\|dxgi | Forces the wrapper DLL to use the named proxy slot |
+| --no-cache | none | Skips the compiled shader cache and recompiles all effects on start |
+| --log | error\|warn\|info\|debug | Sets log verbosity for the current session |
+| --safe-mode | none | Loads the wrapper with all effects disabled, useful for isolating crashes |
+| --recompile | `` | Rebuilds all shader blobs in the given effect directory |
+| --export-preset | `` | Exports current in-editor parameters to a named preset file |
+
+enbhost.exe --game "C:\Games\SkyrimSE\SkyrimSE.exe" --proxy d3d11 --log info
+
+| Exit Code | Meaning |
+|---|---|
+| 0 | Wrapper initialized and game launched successfully |
+| 1 | Wrapper DLL failed to load or proxy slot already occupied |
+| 2 | Invalid or unreadable enbseries.ini |
+| 3 | Shader compile error in enbseries/ folder |
+| 4 | Game executable not found at the given path |
+
+Troubleshooting
+
+Game crashes on launch with wrapper installed
+
+Wrapper DLL loads but the game terminates before the main menu, often with a silent exit or a "0xc0000005" access violation.
+
+1. Rename the wrapper to --safe-mode equivalent by setting UseEffect=false in enbseries.ini.
+2. Check %PROGRAMDATA%\ENBSeries\logs\enbseries.log for the first failed shader compile line.
+3. Confirm the proxy DLL name matches the game's render API (d3d11.dll for DX11, d3d9.dll for DX9).
+4. Add the game folder and enbhost.exe to Windows Defender exclusions, then retest.
+
+Effects not applying in-game
+
+Wrapper loads without crashing but the scene looks identical to vanilla.
+
+1. Press End to confirm effects are not simply toggled off.
+2. Verify UseEffect=true in the active enbseries.ini file (game root takes precedence over %PROGRAMDATA%).
+3. Open the shader editor with Numpad * and check that individual effects report as compiled.
+4. Delete %LOCALAPPDATA%\ENBSeries\cache\ and relaunch with --no-cache.
+
+Severe framerate drop after enabling volumetric effects
+
+Frame rate drops by more than 40 percent with fog and god rays enabled.
+
+1. Set the volumetric fog quality tier down one step in the in-game editor.
+2. Reduce SSAO sample count or disable indirect lighting.
+
+…（内容已截断）

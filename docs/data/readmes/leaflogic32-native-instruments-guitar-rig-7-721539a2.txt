@@ -1,0 +1,145 @@
+Native Instruments Guitar Rig 7 - Modular Amp and Effects Rack on Windows 10/11
+
+Guitar Rig 7 is a modular guitar and bass tone platform for Windows 10/11 that chains virtual amplifiers, cabinets, and stompboxes inside a low-latency host. This page documents the runtime requirements, configuration paths, shortcuts, and CLI behavior that administrators and power users need to deploy and troubleshoot it.
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+Table of Contents
+
+Overview &nbsp;|&nbsp; Requirements &nbsp;|&nbsp; Key Features &nbsp;|&nbsp; Configuration &nbsp;|&nbsp; Engine Comparison &nbsp;|&nbsp; Keyboard Shortcuts &nbsp;|&nbsp; Command-Line Options &nbsp;|&nbsp; Troubleshooting &nbsp;|&nbsp; FAQ &nbsp;|&nbsp; Notes
+
+Overview
+
+What It Does
+
+Guitar Rig 7 runs as a standalone application or as a VST3/AAX plug-in, hosting a signal chain of amplifier heads, cabinets, and effect modules. Audio is processed in real time through a configurable driver, and the processed output can be routed to an audio interface, a DAW track, or a headphone monitor path.
+
+Who It Is For
+
+Studio engineers building reusable plug-in chains, guitarists practicing through low-latency headphone monitoring, and IT administrators packaging a shared install for a multi-user workstation. The component browser and Rig Librarian make saved chains portable between sessions.
+
+What Ships in the Build
+
+The installer bundles the standalone application, the VST3 and AAX plug-in variants, the Rig Librarian preset manager, the Native Access authorization helper, and the factory component library. Loop Machine Pro and the Control Room routing module are included in the default feature set.
+
+Requirements
+
+| Spec | Minimum | Recommended |
+|------|---------|-------------|
+| OS | Windows 10 (64-bit, 21H2) | Windows 11 (64-bit, 23H2 or later) |
+| CPU | Intel Core i5 or AMD Ryzen 5 | Intel Core i7 or AMD Ryzen 7, 8 cores |
+| RAM | 8 GB | 16 GB or more |
+| GPU or display | 1280x800, integrated graphics | 1920x1080, dedicated GPU for GUI rendering |
+| Storage | 2 GB free on the system drive | 10 GB free SSD, separate drive for sample content |
+| Audio interface | Any WDM or ASIO device | Class-compliant ASIO interface, 128-sample buffer at 44.1 kHz |
+
+Key Features
+
+* Component Browser , searches and filters the amp, cabinet, and pedal library by type, character, and collection.
+* Drag-and-drop Signal Chain , reorders modules anywhere in the rack without rebuilding the routing.
+* Rig Librarian , saves, tags, and restores complete rack configurations as portable presets.
+* Loop Machine Pro , records and overdubs loop layers directly against the incoming guitar signal.
+* Control Room Module , manages monitor and re-amp routing independently of the main output path.
+* VST3 and AAX Hosting , loads third-party plug-ins alongside internal components in the same chain.
+* Low-latency ASIO Engine , processes at buffer sizes down to 64 samples on compliant interfaces.
+* MIDI and Foot Controller Mapping , assigns hardware switches and expression pedals to any rack parameter.
+
+Configuration
+
+| Path | Purpose |
+|------|---------|
+| %PROGRAMFILES%\Native Instruments\Guitar Rig 7 | Application binaries and plug-in bundle. |
+| %PROGRAMDATA%\Native Instruments\Guitar Rig 7 | Shared factory content and component manifests. |
+| %LOCALAPPDATA%\Native Instruments\Guitar Rig 7 | Per-user cache, recent rigs, and audio driver selections. |
+| %APPDATA%\Native Instruments\Guitar Rig 7 | User presets, controller maps, and preferences database. |
+| %PROGRAMDATA%\Native Instruments\Native Access | Authorization state and license metadata shared across users. |
+| %USERPROFILE%\Documents\Native Instruments\Guitar Rig 7 | Exported rigs, recorded loops, and rendered audio. |
+
+| Setting | Default | Notes |
+|---------|---------|-------|
+| Audio device type | ASIO (if present) | Falls back to WASAPI shared mode when no ASIO driver is installed. |
+| Buffer size | 256 samples | Lower to 64 or 128 for recording; raise to 512 for mixing. |
+| Sample rate | 44100 Hz | Set to match the project rate to avoid driver restarts. |
+| Floating window always on top | Disabled | Toggle for practice use while a DAW holds focus. |
+| MIDI input device | None | Select a controller port to enable footswitch mapping. |
+| Preset auto-recall | Last used | Controls which rig loads on launch. |
+| Update check | Enabled | Set to manual to suppress background version queries. |
+
+Engine Comparison
+
+| Engine Mode | Latency at 128 samples | CPU Load (idle rack) | Host Integration | When to Pick |
+|-------------|------------------------|----------------------|------------------|--------------|
+| Standalone ASIO | ~3 ms | 4 to 6 percent | None | Practice and headphone monitoring without a DAW. |
+| Standalone WASAPI | ~12 ms | 5 to 8 percent | None | Machines without an ASIO driver. |
+| VST3 in DAW | Host-dependent | 3 to 5 percent | Full host routing | Recording into a project with automation. |
+| AAX in Pro Tools | Host-dependent | 4 to 7 percent | Native Pro Tools track | Post and tracking sessions inside Pro Tools. |
+| Re-amp via Control Room | ~3 ms | 6 to 9 percent | Requires audio interface loop | Feeding a dry signal to an external amp. |
+
+Keyboard Shortcuts
+
+| Action | Shortcut |
+|--------|----------|
+| Open Component Browser | Ctrl + B |
+| Save current rig | Ctrl + S |
+| Save rig as new preset | Ctrl + Shift + S |
+| Undo last rack change | Ctrl + Z |
+| Redo last rack change | Ctrl + Y |
+| Toggle Loop Machine record | Ctrl + R |
+| Open Audio Settings | Ctrl + , |
+| Toggle global bypass | Ctrl + Shift + B |
+| Delete selected module | Delete |
+| Duplicate selected module | Ctrl + D |
+| Snap window to toggle always on top | Ctrl + T |
+
+Command-Line Options
+
+| Flag | Argument | Purpose |
+|------|----------|---------|
+| --load-rig | file path | Opens the standalone app with the specified rig loaded. |
+| --audio-device | device name | Selects the audio interface by driver name at launch. |
+| --buffer | integer | Sets the ASIO buffer size in samples for the session. |
+| --samplerate | integer | Sets the device sample rate for the session. |
+| --headless-import | rig list file | Imports multiple rigs without opening the GUI. |
+| --no-splash | none | Suppresses the startup splash screen. |
+| --log-level | info, warn, debug | Sets the verbosity of the session log. |
+| --safe-mode | none | Starts with third-party plug-in scanning disabled. |
+
+"C:\Program Files\Native Instruments\Guitar Rig 7\Guitar Rig 7.exe" --load-rig "D:\rigs\studio-lead.nigr" --buffer 128 --log-level debug
+
+| Exit Code | Meaning |
+|-----------|---------|
+| 0 | Session closed normally. |
+| 1 | Generic startup failure, see log. |
+| 2 | Audio device could not be opened. |
+| 3 | Rig file invalid or unreadable. |
+| 4 | Authorization check failed. |
+
+Troubleshooting
+
+No Audio Output on Launch
+
+The interface appears connected but the rack produces silence.
+
+1. Open Ctrl + , and confirm the ASIO driver name matches the physical device.
+2. Verify the buffer size is supported by the driver; drop to 256 if 64 fails.
+3. Confirm the correct input and output channels are enabled in the interface control panel.
+4. Check Ctrl + Shift + B to ensure global bypass is not engaged.
+
+Crackling or Dropouts Under Load
+
+Audio stutters during playback or while the component browser is open.
+
+1. Raise the ASIO buffer to 256 or 512 samples.
+2. Close other applications holding an exclusive audio session, including browsers.
+3. Disable Windows audio enhancements for the interface in Sound Control Panel.
+4. Set the Windows power plan to High Performance to stop CPU throttling.
+
+Plug-in Fails to Appear in DAW
+
+The VST3 does not show in the host plug-in list.
+
+1. Confirm the VST3 bundle is registered under %PROGRAMFILES%\Common Files\VST3.
+2. Rescan the plug-in folder in the DAW and restart the host.
+3. Check that the DAW architecture matches the 64-bit plug-in build.
+
+…（内容已截断）

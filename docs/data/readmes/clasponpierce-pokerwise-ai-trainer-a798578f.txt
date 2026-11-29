@@ -1,0 +1,157 @@
+Riverwise — Free AI Poker Coach for Windows, macOS &amp; Linux
+
+Riverwise is a free, open-source AI poker hand analyzer for Windows, macOS and Linux that answers questions about your own hand histories with a local model, after you play.
+
+English · Español · العربية · हिन्दी · 简体中文 · ไทย
+
+You type a question the way you would ask a coach. Riverwise counts the answer from your own hand database, and a language model on your PC puts it into plain words: one sentence first, one chart, one hand of yours as the example. It is an AI poker coach for the hour after the session. There is no overlay, no screen reading and no advice during a hand.
+
+At a glance
+
+| | |
+|---|---|
+| What it is | A desktop app that answers plain-language questions about your own poker hand histories |
+| Price and licence | Free and open source under MIT. No account, no ads, no paid tier |
+| Platforms | Windows 10 / 11 (x64), macOS 12+ (Apple Silicon and Intel), Linux x64 (AppImage and .deb) |
+| AI model | A local GGUF model that works offline, or any OpenAI-compatible API with your own key |
+| Your data | Hands stay in one SQLite file on your computer. With the local model nothing is sent anywhere |
+| When it works | After you play. It reads saved hand-history files, never a poker client, and locks the ask box while a session is still being written to disk |
+| What you get | One clear answer with one chart and one example hand, follow-up questions, a study plan as a checklist, the sources of every answer |
+| Honest limits | AI can be wrong. Riverwise is not a solver, and its figures are only as good as your sample |
+| Version | 1.0.0 |
+
+Contents
+
+- Twelve questions you can ask
+- What an answer is made of
+- Where the numbers come from
+- Set up a local model
+- Or use your own API key
+- Import your hands
+- Rooms and rules
+- Screenshots
+- Download and install
+- Quick start
+- Riverwise and the alternatives
+- What people use it for
+- FAQ
+- Roadmap
+- Built with
+- Contributing
+- Licence and disclaimers
+- Play responsibly
+
+Twelve questions you can ask
+
+Each example has the same three parts: the question as you would type it, the first lines of the answer, and what the answer was built from. The figures come from the demo database behind the screenshots (48,210 hands, mostly NL50 six-max). Yours will be your own.
+
+About your leaks
+
+1 · "Why do I lose so much from the small blind?"
+
+Your small blind loses 38 bb per 100 hands. Winning players at your stakes lose about 22. Two habits make the difference: you limp one hand in five, and you fold too much when someone re-raises you.
+
+Built from 6,120 small blind hands at NL50 · the model read 40 of them · chart: limped pots −14, folding to re-raises −11, everything else −13
+
+2 · "Am I calling rivers too much?"
+
+Yes, against big bets. You called 37 of the last 68 river bets of three-quarters pot or more and won 10 of those calls, which is 27%. A bet that size needs at least 30% to break even.
+
+Built from the last 30 days · every river bet you faced, grouped by size
+
+3 · "Where does my money go?"
+
+Two seats lose it. The small blind runs at −38 and the big blind at −40 bb per 100; the other four seats win between +5 and +34. Overall you are at −2 bb per 100.
+
+Built from 36,720 hands at NL50, split by seat
+
+4 · "Do I fold too much when someone re-raises me?"
+
+Yes. You folded to 449 of 660 re-raises, 68%. The winning regulars in your database fold about 55%. It is worst from the small blind, at 73%.
+
+Built from every pot you opened at NL50 · compared with regulars you have 1,500 hands or more on
+
+About one session
+
+5 · "Review last night's session."
+
+412 hands, 18.6 bb down once all-in luck is taken out. Three river calls cost 31 bb between them; the other 409 hands made 12.4 bb. Open the three hands first.
+
+Built from the Nov 26 session at NL50 · three hands attached
+
+6 · "Was that bad luck or bad play?"
+
+Luck, mostly. You got the money in five times as the favourite and won twice, which is 61 bb below what those spots earn on average. Take that out and the week is slightly up.
+
+Built from the last 7 days · all-in pots where the cards were shown
+
+7 · "Do I play worse at the end of a long session?"
+
+Yes, after about 90 minutes. Your first 90 minutes run at +3.1 bb per 100 and everything after that at −9.4. You also play more hands late: 27% of them, up from 22%.
+
+Built from all sessions, split at the 90-minute mark
+
+About one hand
+
+8 · "Did I play this hand badly?"
+
+The mistake is the first move. Raise to 3 bb or fold; the limp is what cost you 12.5 bb. After a limp the big blind raises and you play the rest out of position with a hand that rarely makes more than one pair.
+
+Built from one hand, K♦ 9♣ in the small blind on Nov 22 · as played −12.5 bb, a fold before the flop −0.5 bb
+
+9 · "Find more hands like this one."
+
+37 more: small blind, a king or a queen with a weak kicker, a limp, then a call of the raise. Together they lost 204 bb.
+
+Built from the same 6,120 small blind hands, searched for the same line
+
+About what to do next
+
+10 · "Make me a study plan."
+
+Two weeks, five steps. Start with the limp: it costs you the most and it is the easiest to fix.
+
+Built from the small blind answer above · the plan is a checklist, and Riverwise ticks the steps it can check after every import
+
+11 · "Am I ready to move up to NL100?"
+
+Not yet. Over 36,720 hands at NL50 you are at −2 bb per 100. Bringing the small blind to the −22 that winning players manage would put you at about +0.7. Ask again after your plan.
+
+Built from 36,720 hands at NL50 · the small blind figure and the seat table above
+
+12 · "What changed since last month?" (asked four weeks later)
+
+Two things. You limp from the small blind 6% of the time instead of 20%, and that seat now loses 29 bb per 100 instead of 38. Your river calling has not moved.
+
+Built from the last four weeks against the four before
+
+One question it will not answer: "What should I do with this hand right now?" Riverwise does not see a hand until the session is over. See Rooms and rules.
+
+What an answer is made of
+
+Every answer has the same five parts, in the same order, so you can read it in a few seconds.
+
+1. One sentence first. The number you asked about, in large type: "Your small blind loses 38 bb per 100 hands."
+2. The reason, in two short points. Habits, in plain words. No stat abbreviations unless you use them first.
+3. One chart. Three bars at most. The two that matter are in colour, the rest is grey.
+4. One hand of yours. A typical example from your own database, with a Replay link.
+5. What to ask next. Three follow-up chips, for example "What should I raise instead?" or "Make me a study plan".
+
+Questions stay in the list on the left, so a thread about your small blind is still there next month when you ask what changed.
+
+Where the numbers come from
+
+A language model is good at explaining and bad at counting. Riverwise keeps the two jobs apart.
+
+1. Your question is turned into filters: seat, stakes, dates, situation.
+2. Riverwise counts the figures from your database with ordinary queries. The model does not do this part.
+3. Up to 40 hands that fit the filters are picked for the model to read in full.
+4. The model gets the figures and those hands and writes the answer.
+
+Open Sources under any answer to see exactly what was used: how many hands were counted, how many the model read, which filters were applied, and how many hands were sent online (zero with the local model).
+
+AI can be wrong. The counts are exact, because they are counted. The explanation and the advice are written by a model and can be wrong, most often when the sample is small. When a filter matches fewer than 500 hands, the answer says so in its first line. Comparisons such as "winning players at your stakes" use only opponents from your own database: no shared database, no datamined hands, no solver.
+
+Set up a local model
+
+…（内容已截断）

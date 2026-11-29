@@ -1,0 +1,157 @@
+Clickup Desktop Business - Team Workspace & Project Hub on Windows 10/11
+
+Clickup Desktop Business is the Windows desktop client for the ClickUp workspace platform, bundling tasks, docs, goals, and chat into a single application. This page documents setup, configuration paths, keyboard shortcuts, CLI flags, and troubleshooting for admins and power users running it on managed Windows 10/11 machines.
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+Overview &nbsp;|&nbsp; Requirements &nbsp;|&nbsp; Key Features &nbsp;|&nbsp; Configuration &nbsp;|&nbsp; View Comparison &nbsp;|&nbsp; Keyboard Shortcuts &nbsp;|&nbsp; Command-Line Options &nbsp;|&nbsp; Troubleshooting &nbsp;|&nbsp; FAQ &nbsp;|&nbsp; Notes
+
+Overview
+
+ClickUp Desktop Business is a packaged Electron client that wraps the ClickUp web workspace and adds native integrations for notifications, offline caching, and OS-level shortcuts. It is aimed at teams that centralize sprint planning, task assignment, and progress reporting in ClickUp and want a persistent desktop surface rather than a browser tab.
+
+What It Does
+
+It renders the full ClickUp workspace (Tasks, Docs, Goals, Chat, Dashboards) in a single window, layers on Windows toast notifications, and keeps a local cache so lists and docs open faster after the first sync. Multiple workspaces can be signed in and switched without leaving the client.
+
+Who It Is For
+
+Operations admins, project managers, and engineering leads on Windows 10/11 who manage ClickUp Business plans and need consistent client configuration across a fleet. It is also used by individual power users who prefer a dedicated app over the browser for notification and shortcut handling.
+
+What Ships in the Build
+
+The installer delivers the desktop shell, the auto-updater stub, a protocol handler (clickup://), and a helper binary for scripted launches. No separate runtime is required because the Electron runtime is bundled inside the application directory.
+
+Requirements
+
+| Spec | Minimum | Recommended |
+|------|---------|-------------|
+| OS | Windows 10 version 1809 (x64) | Windows 11 22H2 or later |
+| CPU | Dual-core 1.6 GHz | Quad-core 2.4 GHz or better |
+| RAM | 4 GB | 8 GB or more |
+| Display | 1280x720, 100% scaling | 1920x1080, hardware acceleration enabled |
+| Storage | 500 MB free | 2 GB free (cache and offline docs) |
+| Network | 5 Mbps sustained | 25 Mbps sustained, wired or stable Wi-Fi |
+
+Key Features
+
+* Unified Workspace Shell , hosts Tasks, Docs, Goals, and Chat in one window with per-workspace tabs.
+* Native Toast Notifications , routes task mentions and reminders through the Windows Action Center.
+* Offline List Cache , retains recently viewed lists and docs for read access when the network drops.
+* Multi-Workspace Switching , signs into several Workspaces and toggles them from the sidebar.
+* Protocol Handler , opens clickup:// deep links from email and chat into the correct task or doc.
+* Sprint and Board Views , renders List, Board, Calendar, and Gantt views without leaving the client.
+* Auto-Update Channel , checks a stable or beta channel and stages updates on next restart.
+* Tray Quick Actions , exposes create-task and open-inbox commands from the system tray menu.
+
+Configuration
+
+Configuration files and folders
+
+| Path | Purpose |
+|------|---------|
+| %APPDATA%\ClickUp\ | Per-user settings, workspace tokens, and window state |
+| %APPDATA%\ClickUp\Local Storage\ | Cached list, doc, and chat payloads (IndexedDB) |
+| %LOCALAPPDATA%\clickup-updater\ | Staged update packages and rollback snapshots |
+| %LOCALAPPDATA%\ClickUp\logs\ | Rotating client logs (main, renderer, updater) |
+| %PROGRAMDATA%\ClickUp\ | Machine-wide policy and managed configuration overrides |
+| %PROGRAMDATA%\ClickUp\policies.json | Admin-enforced settings for update channel and telemetry |
+
+Key settings
+
+| Setting | Default | Notes |
+|---------|---------|-------|
+| Launch at login | Off | Toggle in Settings > General; writes a Run key under HKCU |
+| Update channel | Stable | Switch to Beta under Settings > About; staged on restart |
+| Hardware acceleration | On | Disable on GPU driver crashes under Settings > Advanced |
+| Log level | Info | Set to Debug via --log-level for support captures |
+| Telemetry | On | Controlled by policies.json when managed by IT |
+| Minimize to tray | On | Close button hides to tray instead of exiting |
+| Notification sound | On | Per-workspace override available in workspace settings |
+
+View Comparison
+
+| View | Best for | Sync latency | Offline support | Memory footprint |
+|------|----------|--------------|-----------------|------------------|
+| List | Bulk task edits and status sweeps | Under 1 s | Cached reads | Low (~80 MB) |
+| Board | Sprint grooming and drag-and-drop status changes | 1 to 2 s | Cached reads | Medium (~120 MB) |
+| Calendar | Deadline and milestone planning | 1 to 2 s | Read-only cache | Medium (~110 MB) |
+| Gantt | Dependency and timeline review | 2 to 3 s | Not cached | High (~200 MB) |
+| Docs | Specs, wikis, and meeting notes | Under 1 s | Recent pages cached | Low (~90 MB) |
+
+Keyboard Shortcuts
+
+| Action | Shortcut |
+|--------|----------|
+| Open global search | Ctrl+K |
+| Create new task | Ctrl+N |
+| Toggle sidebar | Ctrl+\ |
+| Switch workspace | Ctrl+Shift+W |
+| Open inbox | Ctrl+Shift+I |
+| Mark notification read | Ctrl+Shift+R |
+| Reload client | Ctrl+R |
+| Open developer tools | Ctrl+Shift+F12 |
+| Zoom in / out | Ctrl+= / Ctrl+- |
+| Reset zoom | Ctrl+0 |
+
+Command-Line Options
+
+| Flag | Argument | Purpose |
+|------|----------|---------|
+| --workspace | `` | Launch directly into the given workspace |
+| --deep-link | ` | Open a clickup://` URL on startup |
+| --profile | `` | Use an isolated profile directory |
+| --log-level | error\|warn\|info\|debug | Override the log verbosity |
+| --no-sandbox | none | Disable the Chromium sandbox (diagnostics only) |
+| --disable-gpu | none | Force software rendering |
+| --reset-cache | none | Clear local cache and exit |
+
+clickup.exe --workspace 901234567 --deep-link "clickup://t/abc123" --log-level debug
+
+| Exit Code | Meaning |
+|-----------|---------|
+| 0 | Clean exit |
+| 1 | Generic startup failure |
+| 2 | Invalid or missing argument |
+| 3 | Workspace authentication failed |
+| 4 | Another instance already running |
+
+Troubleshooting
+
+Window opens blank after sign-in
+
+The renderer loads but never paints because the cached session token is stale.
+1. Exit the client fully from the tray menu.
+2. Launch with clickup.exe --reset-cache.
+3. Sign in again and confirm the workspace list populates.
+4. If it persists, clear %APPDATA%\ClickUp\Local Storage\ and relaunch.
+
+Toast notifications never appear
+
+Windows Focus Assist or a missing notification permission suppresses toasts.
+1. Open Settings > System > Notifications and confirm ClickUp is enabled.
+2. Check Focus Assist is not set to Alarms only.
+3. In the client, open Settings > Notifications and re-enable per-workspace alerts.
+4. Restart the client so it re-registers its toast channel.
+
+Client crashes on launch with GPU driver fault
+
+Hardware acceleration conflicts with some older Intel and AMD drivers.
+1. Launch with clickup.exe --disable-gpu to confirm the cause.
+2. Update the display driver to the vendor's current release.
+3. If the crash stops with software rendering, disable hardware acceleration in Settings > Advanced.
+4. Re-test after a driver update before leaving it off permanently.
+
+Update fails and the app reverts to an old build
+
+The updater cannot write to the staged package directory, often due to permissions.
+1. Close all ClickUp processes from Task Manager.
+2. Grant your account full control on %LOCALAPPDATA%\clickup-updater\.
+3. Run the client and trigger Check for Updates under Settings > About.
+4. If it still fails, delete the staged files and let the next check re-download.
+
+FAQ
+
+Can I run ClickUp Desktop Business alongside the browser version on the same machine?
+
+…（内容已截断）

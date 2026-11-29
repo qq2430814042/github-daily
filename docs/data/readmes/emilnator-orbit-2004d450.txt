@@ -1,0 +1,147 @@
+Orbit Browser
+
+A macOS browser, free to download, with a Rust + gpui
+shell over Chromium, embedded through CEF 158. Each page is Chromium's own native
+view inside a gpui window, so scrolling, resizing, input and rendering are
+Chromium's, and the sidebar and everything around the page are gpui's.
+
+Started from bokuweb/gpui-cef (MIT OR Apache-2.0).
+Icons are Tabler Icons v3.49.0 (MIT, see app/assets/icons/LICENSE).
+
+- docs/release.md: release builds, signing, notarizing, the
+  Keychain switch, updates, bumping CEF, passkeys.
+- docs/codecs.md: building CEF with H.264, AAC and HEVC.
+
+Run it
+
+brew install cmake ninja just
+just doctor       # checks the prerequisites
+just run          # builds, assembles target/bundle/orbit-browser.app, opens it
+
+| | Why | How |
+|---|---|---|
+| cmake, ninja | building libcef_dll_wrapper | brew install cmake ninja |
+| gpui | a patched copy of Zed in vendor/, not in git | scripts/vendor-gpui.sh |
+| CEF binaries (~500MB) | downloaded into $CEF_PATH by cef-dll-sys on the first build | automatic |
+
+Xcode.app is not required to build. gpui's runtime_shaders feature hands
+shader source to Metal at runtime, so xcrun metal is not needed. Signing is
+another matter, see docs/release.md.
+
+On macOS you must go through the bundle. CEF locates
+Contents/Frameworks/Chromium Embedded Framework.framework and
+Contents/Frameworks/ Helper.app through the bundle layout, so a bare
+executable from cargo run cannot start.
+
+If building libcef_dll_wrapper fails with fatal error: 'atomic' file not found,
+a stale libc++ in /Library/Developer/CommandLineTools/usr/include/c++/v1 is
+shadowing the complete one in the SDK. The justfile works around it through
+CXXFLAGS, but the real fix is reinstalling the Command Line Tools.
+
+What it does
+
+A sidebar with Spaces, pinned and open tabs that can be renamed, a command bar,
+Chrome extensions (Manifest V3), calls that pop out of the page, and videos
+that float when their tab is left, on sites where the Picture in Picture
+command has floated one before. Links from other apps can be sent to a space
+by site, in Settings. A shift-clicked link opens in a little window over the
+page, as Arc's Peek. Pinned tabs show the unread count a web app puts in its
+title, the command bar answers sums, and copied links leave their tracking
+parameters behind. Other work is landing quickly,
+so git log and the checks in scripts/smoke_test.py are the current record.
+
+How the page fits in
+
+crates/gpui-cef is the engine layer. Webview is a gpui entity, so it goes in a
+layout like anything else, while CEF keeps a native NSView on the laid-out rect
+and platform/cef/native.rs rounds its corners.
+
+The cost of a native view is that gpui cannot draw over the page. Anything
+shown above it has to be a strip that pushes the page down, a panel window like
+the command bar's, or the sidebar.
+
+ORBIT_OSR=1 still renders off-screen and draws the page as a gpui element, through
+shared IOSurfaces with ORBIT_CPU_FRAMES=1 as the slower fallback. It is the old
+default, kept as an option, and platform/cef/ime.rs and copy.rs serve only it.
+
+Settings for development
+
+| Variable | Effect |
+|---|---|
+| ORBIT_DEBUG_PORT=9229 | Opens Chrome DevTools on that port. Off by default, as any local process could then drive the browser. |
+| ORBIT_DEV_BACKGROUND=1 | Opens the window behind whatever is in front. |
+| ORBIT_DOWNLOAD_DIR | Where downloads go, instead of ~/Downloads. |
+| GPUI_CEF_LOG | A file for CEF's log. Chromium's CHECK failures land here. |
+| HOME | Pointing it at a scratch folder gives a throwaway profile. |
+| RUST_LOG | The app's own logging, on stderr. |
+
+These, ORBIT_DEV_, ORBIT_OSR, ORBIT_CPU_FRAMES and the GPUI_CEF_
+switches (GPUI_CEF_NO_SANDBOX, GPUI_CEF_FAKE_MEDIA, GPUI_CEF_INPUT_TRACE)
+work in dev and ad-hoc builds only. A signed release (xtask release --signed)
+ignores all of them except RUST_LOG and HOME, GPUI_CEF_LOG included (it
+would let whoever launches the app choose where CEF writes), and ignores
+Chromium switches on its own command line too, such as --remote-debugging-port
+or --load-extension: anyone able to start the app could otherwise read every
+session in the profile. app/src/dev.rs decides.
+
+The profile lives in ~/Library/Application Support/Orbit Browser/.
+The browser was called Bark Browser before. The first launch under the new
+name moves Bark Browser there, and ~/Library/Logs/Bark Browser to
+Orbit Browser, as long as nothing has the new name yet (app/src/brand.rs).
+One thing is lost in the move: an extension added from a folder whose manifest
+has no key gets its id from the path it is loaded from, so it comes up under
+a new id with empty storage (chrome.storage, IndexedDB), and has to be set
+up again. Extensions from the Chrome Web Store and ones with a key keep
+theirs.
+
+Extensions
+
+Chrome extensions (Manifest V3) run in Orbit's ordinary tabs. CEF's docs suggest
+this cannot work: windowed pages on macOS are forced to Alloy style, and the old
+CEF extension API is gone. But CEF always boots Chrome's layer now, so
+Chromium's extension system is there, and most of its APIs work on Alloy pages.
+What it cannot do is anything that goes through a tab strip or toolbar, which
+Alloy pages have none of: chrome.tabs.query returns nothing, there is no
+current window, and action.onClicked never fires.
+
+- app/src/extensions.rs installs. Chromium loads extensions only from folders
+  and forgets them at exit, so each lives in Extensions/ in the profile,
+  and all are passed as --load-extension at launch. The folder is a copy of
+  the original with the bridge added.
+- app/src/extensions/shim.js is the bridge: it runs first in the extension's
+  pages and service worker and fills in tabs, windows, action and so on
+  from the browser's state. host.js is a hidden page per extension, the
+  browser's way in. Events travel as runtime messages because those wake a
+  sleeping worker.
+- app/src/browser/extensions.rs is the running side: the puzzle button and its
+  list, popups, install prompts, and tab events (found by comparing tabs after
+  each change).
+- app/src/extensions/manage.* is the Manage Extensions page. chrome://extensions
+  is blocked in Alloy, so this is a page of Orbit's own orbit-core extension in
+  an ordinary tab, shown as orbit://extensions. It talks to the hub through
+  core.js.
+- Each space on a profile of its own has its own extensions, with their own
+  data, as in Arc. Extensions/spaces.json says which profiles have
+  which extension and whether it is on in each. Chromium loads every
+  extension into every profile, so there is a hub per profile, with Orbit's
+  own extension's page in that profile turning off what it does not have,
+  and the bridge, popups and tab ids in that profile too.
+- Turning an extension off goes through chrome.management.setEnabled, which
+  keeps its data. Chromium forgets that at exit, so one off everywhere is left
+  out of --load-extension, and loaded over the pipe if turned back on.
+- The pipe only reaches the main profile. An extension added to a space on
+  another profile starts there with the next launch, and Orbit offers to
+  restart. The Web Store's own install button is greyed out in every profile
+  (page_scripts/web_store.js), so installs come through Orbit: the same
+  script puts a button of Orbit's over it, in the colors of the tab's space,
+  which fetches the extension the page's address names and asks, as Chrome
+  does, in a prompt of Orbit's over the page that the page cannot reach
+  (browser/extensions/store_page.rs, install_prompt.rs). It is
+  the only way in from the store: if the store's markup changes so the button
+  cannot be found, the store's own stays greyed until the script is fixed.
+- Chromium tells an extension loaded at launch that it was just installed, every
+  launch. The shim keeps the version it last saw in the extension's cache
+  storage and passes that on as an update, or not at all.
+- platform/cef/devtools_pipe.rs installs and removes without a relaunch, over
+
+…（内容已截断）

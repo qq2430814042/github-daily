@@ -1,0 +1,64 @@
+Ref-to-PPTX
+
+给 Codex 等智能体使用的演示文稿 Skill。根据你上传的视觉参考和内容材料设计页面，先做 HTML 预览，再导出并核对可编辑的 PPTX。
+
+安装
+
+1. 下载 ZIP，解压后将目录命名为 ref-to-pptx。保留 SKILL.md 和同目录下的其他文件。
+2. 在 Codex 中，将整个目录放到用户级 ~/.agents/skills/，或当前项目的 .agents/skills/。其他支持 Agent Skills 的客户端可按各自的方式导入整个目录。 Codex Skill 安装说明
+
+第一次使用
+
+开始前请先上传参考稿。 在对话中上传一份希望参考的 PDF、PPTX 或截图，并附上本次要讲的内容，例如大纲、论文或讲稿。还没提供参考稿时，请先上传后再开始排版。旧版示例中的 reference.pdf 是你自备参考稿的示例文件名。
+
+用 $ref-to-pptx 把我上传的大纲做成 6 页汇报。版式和字级参考我上传的参考稿，每页按实际内容调整。先给我 HTML 预览，核对后交付可编辑的 PPTX。
+
+命令行流程
+
+在 Skill 目录下运行以下命令。需要 Python 3.12+、Node.js 20+ 和 Playwright。按本机环境将 python 换成 py -3 或 python3，并安装项目选定的字体。 中文运行指南
+
+1. 生成并检查 HTML 预览
+
+先装好 Playwright 和 Chromium。
+
+npm install --no-save --package-lock=false playwright@1.62.1
+npx playwright install chromium
+
+让 Skill 保存视觉规范、逐页大纲和 SVG 源文件。假设制作配置已保存为 work/authoring/deck.json，执行以下命令。
+
+python scripts/build_html.py --spec work/authoring/deck.json --out work/my-deck
+node scripts/render_check.cjs --out work/my-deck --channel chromium
+
+用浏览器打开 work/my-deck/preview.html。检查脚本会在 work/my-deck/screenshots/ 下保存逐页截图。也可以用本机浏览器，将参数换成 --channel chrome 或 --channel msedge。 Linux 浏览器依赖
+
+2. 导出可编辑 PPTX
+
+在当前 Python 环境安装导出依赖，也可以使用虚拟环境。Pillow 用于图片检查。需要检查 PDF 内容时，可另外安装 PyMuPDF。
+
+python -m pip install "python-pptx>=0.6.21" "XlsxWriter>=3.0.0" "skia-pathops>=0.9.2" "uharfbuzz>=0.50.0" Pillow
+python scripts/fetch_ppt_master.py --dest vendor/ppt-master
+
+下载脚本会解包指定版本的 PPT Master 并校验署名。如果 Python 无法连接 GitHub，可在浏览器下载指定版本的 ZIP，保存为 vendor/ppt-master-b243a950e9f85998705551fb1b77c6459573ff39.zip，再运行下载脚本。
+
+查看每一页的 HTML 截图，把本页的具体观察记在 work/html-observations.json 中。文件用 UTF-8 编码，键为页码，例如 {"1":"封面标题与正文左边缘对齐，副标题完整可读。"}。Skill 也可以根据实际截图完成这一步。
+
+python scripts/review_gate.py record --out work/my-deck --stage html --file work/html-observations.json
+python scripts/export_pptx.py --out work/my-deck --ppt-master vendor/ppt-master --pptx work/my-deck/slides.pptx
+
+3. 核对导出的文件
+
+打开 work/my-deck/slides.pptx，与 HTML 预览对照，检查字体、换行、图像裁切和位置。要保存完整的复核记录，将实际 PPTX 的各页导出为 01.png、02.png 等编号截图，再按验证流程登记。部分智能体环境也提供可用的 PPTX 渲染器。 PPTX 验证流程
+
+模板与资料
+
+- 模板目录目前只有目录占位文件。以后发布的 PPT 模板会放在这里。可按用途下载，查看随附许可，再作为视觉参考交给 Skill。
+- 页面布局指南是给 Skill 和读者看的文字排版参考，说明一页图文怎么摆、什么时候用、怎么检查。例如科研结果可以用并列图方便比较，文旅封面可以用一张主景承接标题。
+- 科研模板引用与鸣谢记录所选论文的作者、DOI 和许可。
+
+许可证与鸣谢
+
+Skill 的脚本和文档采用 MIT 许可。另行发布的模板可附各自的许可说明。
+
+感谢 Hugo He 开发的 PPT Master。Skill 使用它导出可编辑的 PowerPoint，按依赖锁文件下载指定版本，并保留上游许可、署名和相关校验。 PPT Master · 依赖锁文件
+
+社区友链 LINUX DO

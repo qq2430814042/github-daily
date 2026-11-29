@@ -1,0 +1,158 @@
+Play Ht Pro 2026 - Text to Speech and Voice Synthesis Studio for Windows 10/11
+
+Play Ht Pro 2026 is a desktop text to speech workspace for narrators, podcasters, and video producers who need scripted voice generation with pitch and emotion control. This page documents requirements, configuration paths, engine modes, shortcuts, CLI flags, and known Windows fixes.
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+Overview &nbsp;|&nbsp; Requirements &nbsp;|&nbsp; Key Features &nbsp;|&nbsp; Configuration &nbsp;|&nbsp; Engine Comparison &nbsp;|&nbsp; Keyboard Shortcuts &nbsp;|&nbsp; Command-Line Options &nbsp;|&nbsp; Troubleshooting &nbsp;|&nbsp; FAQ &nbsp;|&nbsp; Notes
+
+Overview
+
+Play Ht Pro 2026 turns pasted or imported scripts into rendered speech, then lets you shape pitch, pace, and emotion per line before exporting WAV, MP3, or FLAC.
+
+What It Does
+
+The editor accepts plain text, SRT, and Markdown scripts, splits them into speakable segments, and maps voice presets plus emotion tags onto each segment. A batch queue renders segments to disk with configurable sample rate and loudness targets so files drop straight into an NLE or DAW.
+
+Who It Is For
+
+Narrators and podcast editors batch-produce long-form reads, video producers generate scratch VO before recording, and localization teams render the same script across multiple voice presets. No prior audio engineering background is assumed.
+
+What Ships in the Build
+
+The installer bundles the editor, the phtpro-cli helper binary, a preset library, and a voice cache manager. Project files (.phtproj) are self-contained except for cached voice data, which lives under %LOCALAPPDATA% and can be pruned from the app.
+
+Requirements
+
+| Spec | Minimum | Recommended |
+| --- | --- | --- |
+| OS | Windows 10 21H2 (x64) | Windows 11 23H2 (x64) |
+| CPU | 4 cores, SSE4.2 | 8 cores, AVX2 |
+| RAM | 8 GB | 16 GB |
+| GPU or display | 1280x720, DX11 integrated | 1920x1080, 4 GB discrete for live preview |
+| Storage | 3 GB app + 1 GB voice cache | SSD with 20 GB free for batch exports |
+| Audio device | Any WASAPI output | WASAPI exclusive, 48 kHz capable interface |
+
+Key Features
+
+* Segment Editor , splits long scripts into per-line blocks you can re-voice without re-rendering the whole project.
+* Emotion Tagging , applies inline tags such as [calm] or [urgent] that map to measurable prosody shifts.
+* Pitch and Pace Envelope , draws breakpoint curves over a segment to adjust fundamental frequency and word rate.
+* Batch Render Queue , queues hundreds of segments and writes files with consistent loudness normalization.
+* Voice Preset Library , stores named voice configurations you can swap across projects from a single dropdown.
+* SRT and Markdown Import , pulls timing cues and headings directly into segment metadata.
+* Multi-Format Export , writes WAV, MP3, FLAC, and OGG with selectable bit depth and sample rate.
+* Headless CLI Rendering , reproduces any editor render from a saved project through phtpro-cli.
+
+Configuration
+
+| Path | Purpose |
+| --- | --- |
+| %APPDATA%\PlayHtPro2026\settings.json | Main application preferences and last-opened project |
+| %LOCALAPPDATA%\PlayHtPro2026\VoiceCache\ | Rendered voice model cache, safe to delete and rebuild |
+| %LOCALAPPDATA%\PlayHtPro2026\Logs\ | Rolling application logs, 7 files by default |
+| %APPDATA%\PlayHtPro2026\Presets\ | User voice presets exported as .phtpreset files |
+| %PROGRAMDATA%\PlayHtPro2026\licenses\ | Machine-wide activation records |
+| %LOCALAPPDATA%\PlayHtPro2026\CrashDumps\ | Crash minidumps written on unhandled exceptions |
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| render.threads | 0 (auto) | Pins CPU worker count; set to core count minus one for background use |
+| render.sampleRate | 48000 | Accepts 22050, 44100, 48000, 96000 |
+| export.format | wav | Default container for batch renders |
+| export.normalize | true | Targets -16 LUFS integrated |
+| update.channel | stable | Switch to beta for pre-release builds |
+| logging.level | info | Set to debug when filing a support report |
+| telemetry.enabled | false | Opt-in usage counters; no script text is ever sent |
+
+Engine Comparison
+
+| Engine Mode | Latency (per 100 words) | Peak RAM | Quality Tier | When to Pick |
+| --- | --- | --- | --- | --- |
+| Fast Draft | 1.8 s | 480 MB | Draft | Rough timing passes and scratch VO |
+| Balanced | 4.2 s | 1.1 GB | Production | Default for podcast and narration |
+| High Fidelity | 11.5 s | 2.4 GB | Mastering | Final exports with full emotion range |
+| Emotion Plus | 9.0 s | 1.9 GB | Production+ | Scripts that lean on inline emotion tags |
+| Cached Replay | 0.4 s | 320 MB | Cached | Re-exporting unchanged segments |
+
+Keyboard Shortcuts
+
+| Action | Shortcut |
+| --- | --- |
+| New project | Ctrl+N |
+| Open project | Ctrl+O |
+| Save project | Ctrl+S |
+| Import script | Ctrl+I |
+| Split segment at caret | Ctrl+Enter |
+| Merge selected segments | Ctrl+Shift+M |
+| Render current segment | F5 |
+| Render full queue | F6 |
+| Stop render | Shift+F6 |
+| Export selection to file | Ctrl+E |
+
+Command-Line Options
+
+| Flag | Argument | Purpose |
+| --- | --- | --- |
+| --project | path | Loads a .phtproj file for headless rendering |
+| --script | path | Renders a raw text or SRT file without a project |
+| --preset | name | Selects a saved voice preset by name |
+| --engine | draft / balanced / hifi / emotion | Overrides the engine mode for this run |
+| --format | wav / mp3 / flac / ogg | Output container for rendered files |
+| --out | directory | Destination folder for rendered output |
+| --threads | integer | Worker thread count, overrides render.threads |
+| --no-normalize | none | Disables loudness normalization for this run |
+
+phtpro-cli --script "C:\Scripts\episode12.md" --preset "Narrator Warm" --engine hifi --format wav --out "D:\Renders\ep12"
+
+| Exit Code | Meaning |
+| --- | --- |
+| 0 | Render completed and all files written |
+| 1 | Invalid arguments or unreadable input |
+| 2 | Voice preset or license not found |
+| 3 | Render aborted by user |
+| 4 | Disk write failure or insufficient space |
+
+Troubleshooting
+
+Render stalls at 0 percent on first voice
+
+The first render after install builds the voice cache and can appear frozen for several minutes on slower disks.
+
+1. Open %LOCALAPPDATA%\PlayHtPro2026\Logs\ and confirm the log shows a voicecache build line.
+2. Leave the render running for at least five minutes before aborting.
+3. Exclude the VoiceCache folder from real-time antivirus scanning.
+4. If no log line appears, run phtpro-cli --script test.txt --engine draft to isolate the GUI.
+
+Exported audio clips or has gaps between segments
+
+Concatenated renders can lose a few milliseconds at segment boundaries when the sample rate differs from the export setting.
+
+1. Set render.sampleRate and the export sample rate to the same value.
+2. Re-render the affected segments rather than exporting the cached versions.
+3. Disable crossfade trimming in the export dialog if it was enabled.
+4. Verify the resulting file in a waveform editor at sample level.
+
+WASAPI exclusive mode fails on a shared interface
+
+Selecting exclusive output while another app holds the device returns a device-busy error.
+
+1. Close DAWs, browsers, and conferencing apps that hold the output device.
+2. Switch Play Ht Pro 2026 to shared mode in audio settings.
+3. If exclusive mode is required, set the device as the default output first.
+4. Restart the app so the device handle is reacquired.
+
+Batch queue reports exit code 4 mid-export
+
+The queue ran out of disk space or hit a permissions wall on the target folder.
+
+1. Check free space on the --out target; each minute of WAV at 48 kHz needs roughly 11 MB.
+2. Confirm the target folder is writable by your account and not a read-only network share.
+3. Move the output folder to a local SSD and rerun.
+4. Re-queue only the unreported files from the log to avoid duplicate renders.
+
+FAQ
+
+Can I re-render one segment without touching the rest of the project?
+
+…（内容已截断）

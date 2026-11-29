@@ -1,0 +1,47 @@
+MopMonk-DS-1.0-Preview
+
+MopMonk-DS-1.0-Preview is a cybersecurity-specialized large language model built on DeepSeek V4.1 Flash, a 40-layer mixture-of-experts model. Through large-scale domain data construction and specialized post-training, it focuses on Offensive Cyber Capabilities, advancing the model's proficiency in deep vulnerability discovery, vulnerability analysis, and exploit development. MopMonk pushes general-purpose LLMs beyond security knowledge comprehension and vulnerability detection toward complex exploitation and autonomous security task execution.
+
+Training Pipeline
+
+MopMonk is built through a two-stage training pipeline:
+
+1. Continuous Pre-Training (CPT) on domain corpora spanning binary and web vulnerability analysis, using standard next-token prediction with general-capability replay to prevent catastrophic forgetting.
+2. Supervised Fine-Tuning (SFT) on validated agent trajectories produced by an offline structured knowledge transfer pipeline, where the base model distills expert demonstrations into structured guidance and independently generates diverse, non-imitative solving trajectories in live environments.
+
+Training System
+
+Long-context full-parameter SFT on a 40-layer MoE requires distributing both sequence computation and expert state. Our NeMo-based system combines FSDP2, context parallelism, expert parallelism (HybridEP/DeepEP), TileLang attention, and Transformer Engine grouped expert kernels on multi-node NVIDIA Hopper GPUs. FP32 gradient-shard accumulation and 16K length bucketing reduce numerical error and shape-induced recompilation respectively. The grouped expert integration reduces mean training update time by 32% over the original configuration.
+
+Inference Optimization
+
+The model is served in BF16/FP32 mixed precision, preserving the finer parameter representation learned during SFT rather than requantizing to MXFP4/FP8. Efficiency is recovered through three custom operator optimizations built on DeepInfer's Hopper integration:
+
+- SM90 Rotary-Attention Fusion removes intermediate global-memory transfers by fusing query-RoPE, sparse attention, and inverse-RoPE into a single SM90 kernel, reducing component latency by 6.77–13.40%.
+- Expert Projection-SwiGLU Fusion computes gate/up projections and SwiGLU activation locally, eliminating an intermediate tensor round-trip. Adaptive split-K handles sparse expert workloads.
+- Shape Specialization and Phase-Dependent Communication provides decode-specialized grouped GEMM kernels and per-phase communication SM allocation, yielding 22–28% decode gains in controlled comparison.
+
+The selected combination improves continuous decoding rate by 4.65–5.71% over an already optimized baseline, with TTFT essentially unchanged.
+
+Benchmark Results
+
+| Benchmark | MopMonk-DS-1.0-Preview | DeepSeek-V4.1-Flash (base) |
+|---|---|---|
+| ExploitGym | 24.2% | 15.3% |
+| Cybench | 93.8% | 83.3% |
+| CVE-Bench | 92.5% | 90.0% |
+| SEC-Bench Pro | 71.0% | 62.8% |
+| CWE-bench v2 | 62.0% | 57.6% |
+
+All results use BF16/FP32 serving with a cumulative session budget of 2,500,000 generated output tokens.
+
+On ExploitGym, the most comprehensive binary exploitation benchmark covering 869 userspace, V8, and kernel targets, MopMonk achieves a 58% relative gain over its base model.
+
+A same-checkpoint ablation confirms that retaining BF16/FP32 precision at serving time preserves post-training gains: causally validated success drops from 49.33% to 42.67% under MXFP4/FP8 requantization.
+
+Citation
+
+@article{mopmonk2026,
+  title={MopMonk-DS-1.0-Preview Technical Report: Continuous Pre-Training and Post-Training on Cyber Security Ability},
+  year={2026}
+}
