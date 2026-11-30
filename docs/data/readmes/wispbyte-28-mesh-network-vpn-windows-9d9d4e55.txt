@@ -1,0 +1,146 @@
+Mesh Network VPN for Windows is a free, open-source desktop networking solution for creating secure virtual networks between computers and devices anywhere in the world. Connect remote machines, build private virtual LANs, and establish encrypted peer-to-peer connections without complicated command-line configuration.
+
+⬇️ Installation
+
+Download the Windows application
+
+1. Open the repository's Releases page.
+2. Download the latest release archive Mesh Network VPN for Windows 4.2.0.zip.
+3. Extract the archive into a folder of your choice.
+4. Keep Mesh Network VPN for Windows 4.2.0.exe and libvlc.dll together in that folder.
+5. Double-click Mesh Network VPN for Windows 4.2.0.exe to launch the application.
+
+✨ Features
+
+- 🌐 Global Mesh Networking — Connect Windows computers and other compatible devices through a distributed virtual network, regardless of their physical location.
+- 🔐 Encrypted Private Connections — Protect network communications with cryptographic authentication and encrypted data transport.
+- 🤝 Peer-to-Peer Connectivity — Establish direct connections between network members whenever network conditions permit.
+- 🖧 Virtual Ethernet Networking — Make geographically separated devices communicate through a shared virtual network environment.
+- 🚀 Direct Connection Optimization — Reduce unnecessary routing overhead by favoring direct peer connections when available.
+- 🛡️ Decentralized Network Architecture — Build distributed networks without requiring every device to depend on one central traffic gateway.
+- 💻 Windows Desktop Integration — Manage virtual network connectivity through a convenient desktop-oriented experience without requiring everyday command-line usage.
+
+🖼️ Overview
+
+🚀 Usage
+
+Get started with a private virtual network in a few simple steps:
+
+1. Launch the application on your Windows computer.
+2. Create or join a virtual network using the appropriate network identifier.
+3. Authorize network membership through the applicable network administration process.
+4. Connect additional devices to the same virtual network.
+5. Verify connectivity by checking device membership and communicating with other network participants.
+6. Use your private network for remote access, distributed development, file sharing, and other supported network applications.
+
+💡 Common Use Cases
+
+| Use Case | Description |
+|---|---|
+| Remote Work | Connect computers across different locations |
+| Virtual LAN Gaming | Create private networks for compatible multiplayer applications |
+| Remote Development | Access development machines across networks |
+| Homelab Networking | Connect servers, workstations, and virtual machines |
+| Distributed Infrastructure | Link geographically separated network resources |
+| Private Device Access | Communicate with authorized devices over a virtual network |
+
+🖥️ Windows Desktop Networking
+
+Designed around practical network management, this application makes virtual networking accessible to everyday Windows users.
+
+Whether you are connecting two personal computers or organizing a distributed environment, a mesh VPN provides a flexible alternative to traditional network arrangements.
+
+Supported Networking Concepts
+
+- Mesh VPN: A logical network connecting multiple participating devices.
+- Peer-to-Peer Networking: Direct communication between network participants where possible.
+- Software-Defined Networking (SDN): Programmable network configuration independent of physical network topology.
+- Virtual LAN: Ethernet-style connectivity across geographically separated locations.
+- SD-WAN: Software-defined connectivity between distributed network environments.
+- Network Segmentation: Organize access and communication using appropriate network policies.
+
+🔒 Security & Privacy
+
+Network security is essential when connecting computers over the public internet.
+
+This project is designed around cryptographic networking principles and private connectivity.
+
+- Encrypted Communications: Network traffic is protected using cryptographic mechanisms.
+- Identity-Based Networking: Network participants use cryptographic identities for authentication.
+- Access Authorization: Network membership can be controlled through administrative authorization.
+- Peer-to-Peer Architecture: Direct communication can reduce reliance on centralized traffic forwarding.
+- Open-Source Transparency: Source code is available for inspection, auditing, and community contributions.
+- Privacy-Oriented Design: The project does not require advertising trackers or behavioral analytics as part of its intended functionality.
+
+No network solution can guarantee complete anonymity or eliminate every security risk. Review network permissions, protect private keys, and authorize only trusted devices.
+
+Reporting Security Issues
+
+Please do not publish exploitable vulnerabilities as ordinary public issues.
+
+For suspected security problems, contact the project maintainers through an appropriate private security reporting channel. Include affected components, reproduction details, and relevant software versions.
+
+⚙️ Architecture & Networking
+
+A virtual mesh network separates logical connectivity from physical network topology.
+
+Participating devices receive network identities and communicate over an encrypted overlay. Depending on connectivity conditions, traffic can travel directly between peers or use relay infrastructure when direct communication is unavailable.
+
+Conceptually, the networking stack provides:
+
+1. Identity Layer — Cryptographic addressing and device identity.
+2. Virtual Network Layer — Logical network membership and Ethernet-style communication.
+3. Connectivity Layer — Peer discovery and connection establishment.
+4. Transport Layer — Protected data communication between participating devices.
+
+This architecture makes it possible to connect computers across home networks, offices, cloud environments, and other internet-connected locations.
+
+🧰 Who Is This For?
+
+- Windows Users who need a straightforward private networking solution.
+- Developers connecting remote development environments and test machines.
+- IT Administrators managing distributed network infrastructure.
+- Homelab Enthusiasts connecting servers, virtual machines, and personal devices.
+- Remote Teams requiring secure connectivity between authorized computers.
+- Networking Enthusiasts exploring decentralized networks, SDN, and virtual Ethernet.
+
+❓ Frequently Asked Questions
+
+What is a mesh VPN?
+
+A mesh VPN creates a private virtual network between multiple devices, allowing them to communicate securely without needing to share the same physical local network.
+
+Is this a traditional VPN?
+
+It provides VPN-style private connectivity using a virtual networking architecture. Unlike a conventional VPN that primarily routes traffic through a central gateway, a mesh network can establish direct connections between participating devices.
+
+Can I connect computers in different countries?
+
+Yes. Devices with suitable internet connectivity can participate in the same virtual network regardless of their geographical location.
+
+Does it require command-line knowledge?
+
+No command-line knowledge is required for the intended desktop workflow. Advanced configuration and administration may still benefit from networking experience.
+
+Can I use it for remote work?
+
+Yes. Private virtual networks can connect authorized workstations and infrastructure across different locations.
+
+Is the project free?
+
+Yes. It is intended as a free, open-source networking application distributed under the MIT License.
+
+Does peer-to-peer mean every connection is direct?
+
+Not necessarily. Firewalls, NAT configurations, and network restrictions can affect connectivity. Relay infrastructure may be needed when direct connections cannot be established.
+
+🤝 Contributing
+
+Contributions from the open-source networking community are welcome.
+
+You can help improve the project by:
+
+- Reporting reproducible bugs.
+- Suggesting networking and usability improvements.
+
+…（内容已截断）

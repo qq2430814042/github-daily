@@ -13,7 +13,11 @@ The open-source OpusClip alternative — local-first AI clipping for podcasts, i
 
   Website
   &nbsp;&middot;&nbsp;
-  Template Gallery (34)
+  Docs
+  &nbsp;&middot;&nbsp;
+  AI Style Cloner (New)
+  &nbsp;&middot;&nbsp;
+  Template Gallery (36)
   &nbsp;&middot;&nbsp;
   Download
   &nbsp;&middot;&nbsp;
@@ -51,12 +55,21 @@ What's New in v1.6
 
 | Feature | Details |
 | :--- | :--- |
+| ✦ AI Style Cloner (v1.6) | Clone once, Clip forever — drop any viral Short/Reel reference clip into the app to extract its typography, palette, motion, and 3D depth into a reusable .zip template pack in ~60s. Preview on your own footage, tweak brand colors/scale live, save your Brand Kit, and share .zip packs in one click. Explore AI Style Cloner → |
+| 36-Template Studio & GSAP Motion | 5 built-in + 31 hot-updatable viral templates (including 14 Brand-Variable flagships, 5 local ONNX 3-layer 3D depth templates where giant typography passes behind the speaker at 119 FPS on CPU, and 2 GSAP motion flagships kinetic_slam_pro & cinema_card_motion). Browse the live Template Gallery. |
 | 6 Live Replay Sources | Dedicated Live Replay tab supporting OBS Studio, Twitch, YouTube, Kick, Discord, and local recordings. |
 | OBS Auto-Capture | Connect OBS WebSocket (4455), trim losslessly (-c copy), and auto-queue clips right after you end stream. |
 | Game Highlights | Generalized highlight detection supporting 8s+ standalone plays with tighter vision/OCR budgets. |
 | One-Click Repurpose | Unified playable clip cards — switch target platforms in one click without losing previous exports. |
-| 34-Template Studio & 3D Depth | 5 built-in + 29 hot-updatable viral templates (editorial serif, cinema letterbox, magenta beat cut, red list hook, KPI stats, karaoke pill, and 5 local ONNX 3-layer 3D depth templates where giant typography passes cleanly behind the speaker at 119 FPS on CPU). Browse the live Template Gallery or clone any reference video via skills/template-cloner. |
 | 20 Languages | Full desktop UI, tray menus, and docs in 20 languages (+ it, pl, th, nl, uk, hi, ar) with Arabic RTL support. |
+
+✦ AI Style Cloner & Brand-Variable Studio
+
+Clone once, Clip forever. Turn any viral Short or Reel you love into your own reusable local template — then apply your brand color and typography across every future clip automatically. See live showcase & Golden Cases →
+
+36 Templates · Live Brand Color / Scale / 3D Depth · One-click ✦ Clone Style &amp; .zip Import
+
+Drop any reference clip → Preview on your own footage → Save &amp; share as .zip
 
 📸 Inside the App (5 screenshots)
 
@@ -197,45 +210,13 @@ Installers are built publicly on GitHub Actions (Desktop Build) with build-prove
 Let AI coding agents clip videos directly from your terminal (claude mcp add autoclip -- uvx autoclip-mcp). Full MCP setup guides: English · 简体中文 · 日本語 · 한국어 · Español · Deutsch.
 
 uvx autoclip-mcp
+pip install autoclip-mcp
 npx skills add zhouxiaoka/autoclip
 
 autoclip --version
 autoclip produce talk.mp4 --srt talk.srt --platform tiktok --portrait-style podcast --json
 autoclip outputs PROJECT_ID --export-kits
 
-Offline wheel, source install &amp; MCPB packaging
-
-Install from a downloaded CLI/MCP release ZIP wheel
-python3 -m venv .venv && source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m pip install --force-reinstall --no-deps autoclip_mcp-*-py3-none-any.whl
-
-Or install from source
-python -m pip install --no-deps .
-
-To build a local MCPB bundle without publishing, run python scripts/pack_mcpb.py (never run smithery mcp publish automatically).
-
-3. Docker / Web
-
-git clone https://github.com/zhouxiaoka/autoclip.git
-cd autoclip
-cp env.example .env
-mkdir -p data logs uploads
-docker compose up -d --build
-
-Open the web UI at http://localhost:3000 (API docs at http://localhost:8000/docs). See Docker Guide for bind-mount permissions and custom origins.
-
-Benchmarks
-
-Measured on an Apple Silicon Mac (LLM cost estimated with qwen-plus; excludes cloud ASR and AI image generation; check your provider bill for exact usage):
-
-| Input | Source | Time &amp; Output | Est. LLM Cost |
-| :--- | :--- | ---: | ---: |
-| With existing subtitles | Jensen Huang · 1h 43m (EN → Xiaohongshu) | 7.5 min / 10 clips | ¥0.09 |
-| No subtitles (local Whisper) | TIM × Luo Yonghao · 2h 52m (ZH → Douyin) | 29.5 min / 10 clips | ¥0.20 |
-
-Sponsor ❤️
-
-      APIMart
+An agent-agnostic plugin marketplace registers the autoclip and template-cloner skills plus an .mcp.json that starts uvx autoclip-mcp and forwards AUTOCLIP_API_KEY from the environment (leave it unset if the desktop app already has a model key or when using the zero-key split workflow). Codex and Claude Code manifests live at the repository root. Codex: codex plugin marketplace add zhouxiaoka/autoclip, then codex plugin add autoclip@autoclip (first uvx startup can exceed the default 10s timeout; the bundled config sets startup_timeout_sec to 120). Claude Code: /plugin marketplace add zhouxiaoka/autoclip, then install the autoclip plugin.
 
 …（内容已截断）

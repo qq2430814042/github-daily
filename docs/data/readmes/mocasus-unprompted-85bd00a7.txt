@@ -1,0 +1,126 @@
+Art-Directed Web Design & Anti-Slop Suite for AI Agents
+
+npx github:mocasus/unprompted
+
+What is /unprompted? · Before & After · X-Ray Anatomy · 6 Archetypes · CLI & MCP Gates · Install · Guide · Bahasa Indonesia
+
+What is /unprompted?
+
+Left unguided, almost every AI coding agent converges on the same statistical average: indigo-to-pink neon gradients, glowing blur orbs, four-point sparkle badges, three identical rounded-2xl shadow cards, low-contrast grey forms, clipped mobile tables, and comments that narrate every line of code.
+
+/unprompted is both a ruthless anti-slop filter and an active art-directed web design engine for AI coding agents. It unites three layers that keep AI output unmistakably human-directed:
+
+1. 40 Anti-Slop Craft Rules (7 Progressive Skills) — Strips out first-generation neon SaaS templates and second-generation LLM clichés across UI, copywriting, accessibility, mobile reflow, SVGs/charts, and source code, closing substantive turns with a mandatory UNPROMPTED DELIVERY GATE.
+2. Flexible Visual Direction (DESIGN.md + 6 Built-In Industry Archetypes) — Bring your own project DESIGN.md, extract one from an existing webpage, or pick one of six WCAG-verified industry archetypes (atelier, ledger, press, instrument, nordic, brutalist) so greenfield builds have real art direction out of the box without manual token setup.
+3. Deterministic Verification Gates — Zero-dependency Node.js tools (slop-audit 22-rule scanner, hue-preserving WCAG 2.2 contrast-check solver, Git pre-commit hook, composite GitHub Action, and a 4-tool Stdio MCP server).
+
+Before and after
+
+Every pair below runs the exact same brief twice so the difference is visible side by side. Click any image to inspect full resolution.
+
+UI
+
+With unprompted-ui + unprompted-direction. Clearing slop removes the visual noise; DESIGN.md (or a chosen archetype) supplies art direction, typography, and surface hierarchy.
+
+| Before: without unprompted | After: unprompted + DESIGN.md |
+|:--|:--|
+|  |  |
+| Unguided LLM output: neon purple gradients, glow blobs, fake terminal claims, and three identical stat boxes. | Slop cleared by unprompted.; twilight artwork, geometric display type, and calm focal hierarchy supplied by DESIGN.md. |
+
+The two intermediate states show why filtering and visual direction each need the other:
+
+| Partial: filter alone (no DESIGN.md or archetype) | Partial: DESIGN.md alone (no filter) |
+|:--|:--|
+|  |  |
+| Every cliché and fake number is gone, leaving an honest neutral baseline (DRAFT · NO DESIGN.MD). | The artwork and font are present, yet without the filter the agent still pastes 10,000% ROI stat boxes and hype slogans over it. |
+
+Copywriting
+
+With unprompted-copywriting. One release announcement, run twice.
+
+Accessibility
+
+With unprompted-a11y. One workspace sign-in form, run twice.
+
+Mobile layout & data-viz restraint
+
+With unprompted-mobile + U-38. One billing view on a phone viewport, run twice.
+
+Source code
+
+With unprompted-code. One TypeScript retry helper, run twice.
+
+X-Ray Anatomy
+
+Pin-by-pin breakdown of how slop-audit scores a raw LLM SaaS screen (14/100 · FAIL) versus an art-directed ledger screen (100/100 · PASS):
+
+Six Built-In Design Archetypes
+
+Don't have a custom DESIGN.md yet? Pick any of the six WCAG-verified archetypes in your prompt or scaffold its DESIGN.md + tokens.css in one command:
+
+npx github:mocasus/unprompted init-design --archetype atelier --with-tokens
+
+| Archetype | Palette & Polarity | Typography & Structural Motif | Built For |
+| :--- | :--- | :--- | :--- |
+| atelier | Warm Alabaster #F6F3EC · Espresso #1C1917 · Terracotta #A83E1F | Editorial Serif + Humanist Sans · Tactile photography & provenance rows | E-commerce, D2C storefronts, studios, hospitality |
+| ledger | Mineral Paper #F5F7F6 · Pine Ink #0F1915 · Forest #14533D | Tight Grotesque + Tabular Mono · KPI headers & hairlined settlement tables | Fintech, B2B SaaS, billing, operational analytics |
+| press | Newsprint Cream #FAF7F2 · Charcoal #161615 · Crimson #9F1239 | High-contrast Display Serif + 62ch Prose · Masthead rules & citation rails | Technical blogs, AI/research labs, documentation, media |
+| instrument | Matte Carbon #101012 · Titanium #F4F4F5 · Amber #F59E0B | Geometric Sans + Monospace · Split panes & monochrome telemetry bars | DevTools, CLIs, observability, creative hardware UIs |
+| nordic | Limestone #F4F5F7 · Slate #11141A · Cobalt #1D4ED8 | Clean Sans + Generous Negative Space · Single focal workspace canvas | Productivity apps, scheduling, health, team tools |
+| brutalist | Stark Chalk #F2F2EF · Pure Ink #111111 · Orange #C2410C | Heavy Grotesque + Exposed 1px Grid · 0px sharp corners, zero shadows | Design engineering studios, architecture, launches |
+
+Install
+
+unprompted. ships across standard skill directories, native agent plugin marketplaces, GitHub Actions, and MCP registries. Full update and removal instructions live in GUIDE.md.
+
+Interactive installer or skills.sh (recommended)
+
+Auto-detects installed agents across 19 environments, asks whether to install per-project or globally, lets you pick all seven skills or a subset, and saves your session mode:
+
+npx github:mocasus/unprompted
+
+Or via the open skills.sh directory:
+npx skills add mocasus/unprompted
+
+Native plugin & extension doors
+
+| Agent / Platform | Native Install Command |
+| :--- | :--- |
+| Google Antigravity | agy plugin install https://github.com/mocasus/unprompted |
+| Gemini CLI | gemini extensions install https://github.com/mocasus/unprompted |
+| Claude Code | /plugin marketplace add https://github.com/mocasus/unprompted then /plugin install unprompted@unprompted |
+| OpenAI Codex | codex plugin marketplace add mocasus/unprompted && codex plugin add unprompted@unprompted |
+| Cursor | agent plugin marketplace add https://github.com/mocasus/unprompted |
+| Hermes Agent | npx github:mocasus/unprompted --global --agents hermes |
+| OpenClaw | npx github:mocasus/unprompted --global --agents openclaw |
+| Cline CLI | cline plugin install https://github.com/mocasus/unprompted.git |
+| Kimi / Oh My Pi | /plugins install https://github.com/mocasus/unprompted · omp plugin marketplace add mocasus/unprompted |
+| Qoder / Qwen / Copilot / Windsurf / Kiro / Trae | npx github:mocasus/unprompted --target . --agents qoder,qwen,copilot,windsurf,kiro,trae |
+| Single Web-Chat File | curl -fsSL -o unprompted.md https://raw.githubusercontent.com/mocasus/unprompted/main/unprompted.md |
+
+Skills & Usage Modes
+
+| Skill | Responsibility |
+| :--- | :--- |
+| unprompted | Core 40 rules (U-01–U-40), 3 severity tiers, during/after modes, and the Delivery Gate |
+| unprompted-direction | Six built-in industry archetypes, DESIGN.md validation, and reference token extraction |
+| unprompted-ui | Spatial composition, surface contrast, typography scale, SVG/chart restraint, Core Web Vitals |
+| unprompted-copywriting | Mechanism-first headlines, specific CTAs, honest metrics, anti-LLM sentence rhythm |
+| unprompted-a11y | WCAG 2.2 contrast solver, :focus-visible rings, keyboard order, explicit form labels & errors |
+| unprompted-mobile | 320px+ fluid reflow, 44px touch targets, table-to-ledger adaptation, zero horizontal clip |
+| unprompted-code | Removes ASCII banner comments, line-by-line narration, emoji console logs, and dead wrappers |
+
+- during mode: Guides work while it is built and closes substantive responses with the UNPROMPTED DELIVERY GATE.
+- after mode: Audits existing code first (U-xx] file:line), waits for your approval, then applies fixes. Save your default with npx github:mocasus/unprompted --mode during.
+
+Automated CLI, CI & MCP Gates
+
+Every verifier runs offline on stock Node.js >= 20 with zero npm dependencies:
+
+1. 22-rule multi-domain Slop Linter (UI, SVGs, copy, a11y, mobile & code):
+npx github:mocasus/unprompted audit ./src --strict
+npx github:mocasus/unprompted audit ./src --gate
+
+2. Archetype Scaffolder, DESIGN.md Validator & Reference Extractor:
+
+…（内容已截断）

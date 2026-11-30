@@ -1,0 +1,79 @@
+Fisch (v1.7.4)
+
+Fisch — Luau Script Hub, Auto-Farm & Visual Overlay Suite for Windows 10/11
+
+Open Fisch Setup & Download Portal (v1.7.4 Windows x64)
+
+About Fisch
+
+Fisch is a modular Luau automation hub and visual helper built for current 64-bit Windows Roblox clients (Byfron / Hyperion x64). It provides low-latency auto-farm loops, quest & boss routing, customizable ESP visuals, teleport waypoints, and persistent per-place JSON configuration profiles.
+
+Key Capabilities & Modules
+
+- Automated Farm & Quest Routing: Configurable state machine for Fisch farming, boss grinding, and auto-collect loops.
+- Visual ESP & Entity Radar: Distance-scaled bounding boxes, item/chest/fruit trackers, and player distance indicators.
+- Instant Teleport & Waypoints: Safe CFrame interpolation and customizable map waypoint presets.
+- Webhook & Session Telemetry: Optional Discord webhook notifications for rare drops and completion stats.
+- Hyperion x64 Compatible: Compatible with Solara, Wave, Synapse Z, Swift, and Xeno on Windows 10/11.
+
+Interface & In-Game Preview
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Fisch |
+| Release Version | v1.7.4 (Stable x64 Build 13f4c397) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open Fisch Release Page (v1.7.4) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open Fisch Setup & Download Portal (v1.7.4) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "hub": "Fisch",
+  "version": "v1.7.4",
+  "buildId": "13f4c397",
+  "runtime": "Luau-x64",
+  "modules": {
+    "autoFarm": {
+      "enabled": true,
+      "tickIntervalMs": 120,
+      "safeZoneCheck": true
+    },
+    "esp": {
+      "players": true,
+      "items": true,
+      "bosses": true,
+      "maxDistance": 2500
+    },
+    "teleport": {
+      "tweenSpeed": 185,
+      "bypassAntiTp": true
+    }
+  }
+}
+
+Repository Structure
+
+fisch-roblox-script/
+├── README.md
+├── LICENSE
+├── resources/window.svg
+├── guides/install.md
+├── config/settings.json
+└── src/loader.lua
+
+Search Tags & Related Queries
+
+Fisch · fisch roblox script · fisch windows 11 · fisch x64 · fisch 2026 · fisch script · fisch autofarm · fisch script pastebin · fisch · fisch roblox · roblox script · roblox scripts · fisch scripthub · fischrobloxscript setup · fischrobloxscript · fisch auto farm · fisch script roblox sin key · descargar fisch executor pc 2026 · fisch script roblox sem key · baixar fisch atualizado 2026 pc · fisch roblox script ohne key · fisch herunterladen pc

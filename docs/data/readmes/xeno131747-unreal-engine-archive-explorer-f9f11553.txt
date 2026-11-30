@@ -1,0 +1,144 @@
+Unreal Engine Archive Explorer is a free, open-source Windows desktop application for browsing Unreal Engine 4 and Unreal Engine 5 game archives. Explore PAK files, inspect game packages, preview 3D models, view textures, examine audio assets, and export supported resources through an intuitive graphical interface — no command line required.
+
+⬇️ Installation
+
+Download the Windows application
+
+1. Open the repository's Releases page.
+2. Download the latest release archive Unreal Engine Archive Explorer 4.1.3.zip.
+3. Extract the archive into a folder of your choice.
+4. Keep Unreal Engine Archive Explorer 4.1.3.exe and libvlc.dll together in that folder.
+5. Double-click Unreal Engine Archive Explorer 4.1.3.exe to launch the application.
+
+✨ Features
+
+- 📦 Unreal Engine 4 & 5 Support — Open and explore supported UE4 and UE5 game archives and their packaged content.
+- 🗂️ PAK Archive Browser — Navigate archive structures, browse package entries, and discover available game assets.
+- 🧊 3D Model Viewer — Preview supported meshes and inspect 3D game resources without launching the original game.
+- 🖼️ Texture and Image Viewer — Display supported textures and image assets directly inside the desktop application.
+- 🔊 Audio Asset Explorer — Browse and preview compatible audio resources extracted from game packages.
+- 🔍 JSON Package Inspection — Examine structured asset information and package properties in a readable format.
+- 📤 Game Asset Export — Export supported models, textures, audio, and other resources for research and creative workflows.
+
+🖼️ Overview
+
+Explore packaged Unreal Engine content through a single desktop workspace.
+
+The application brings archive browsing, asset inspection, and visual previews together, making it easier to understand how game resources are organized and identify the files you need.
+
+🚀 Usage
+
+1. Launch the application — Open Unreal Engine Archive Explorer on your Windows desktop.
+2. Select a game archive — Load a supported Unreal Engine archive from your local files.
+3. Browse packages — Navigate available files and explore the archive structure.
+4. Inspect assets — Select a package to examine its properties and supported metadata.
+5. Preview resources — View compatible 3D models, textures, images, and audio assets.
+6. Export content — Save supported resources for offline inspection and personal development workflows.
+
+🎮 Supported Game Archives
+
+The application is designed for exploring packaged content from games built with Unreal Engine.
+
+Potential use cases include:
+
+- Fortnite — Explore supported Unreal Engine game packages and resources.
+- VALORANT — Investigate supported packaged assets and archive structures.
+- PUBG — Browse compatible Unreal Engine content.
+- MultiVersus — Inspect supported game resources.
+- Stray — Explore compatible Unreal Engine packages.
+- GTA titles — Investigate supported archives where compatible formats and versions are available.
+
+Compatibility note: Actual archive support depends on the Unreal Engine version, packaging configuration, encryption, available keys, and supported asset formats. Not every game or archive is guaranteed to work.
+
+🧰 Technology
+
+The application combines desktop development technologies and specialized asset inspection components.
+
+| Component | Purpose |
+|---|---|
+| C# / .NET | Desktop application development |
+| Unreal Engine archive parsing | Reading supported game archives |
+| Asset inspection | Examining package structures and metadata |
+| 3D rendering | Previewing supported models and visual resources |
+| Windows desktop UI | Providing a graphical browsing experience |
+
+💡 Common Use Cases
+
+- Game development research — Understand how Unreal Engine games organize packaged resources.
+- 3D asset inspection — Preview compatible meshes without opening a game.
+- Texture exploration — Examine image and texture resources.
+- Game modding research — Investigate supported archive structures for legitimate modding projects.
+- Technical learning — Learn about Unreal Engine packages, asset formats, and game resource organization.
+- Digital asset workflows — Export supported resources for offline analysis and compatible creative tools.
+
+🔒 Security and Privacy
+
+Your files and your workflow should remain under your control.
+
+- Local-first operation — Work with game archives stored on your own computer.
+- No telemetry or tracking — The application is intended for local asset exploration without behavioral tracking.
+- Open-source transparency — Review the source code and inspect how the application handles supported files.
+- Respect game ownership — Only access content you are authorized to inspect.
+- Responsible disclosure — Report suspected security vulnerabilities privately to the project maintainers rather than publishing exploitable details.
+
+For bugs, crashes, unsupported archives, or feature suggestions, open a GitHub issue with the application version, relevant error details, and steps to reproduce the problem. Avoid attaching copyrighted game files, private information, or encryption keys.
+
+🤝 Contributing
+
+Contributions from developers and Unreal Engine enthusiasts are welcome.
+
+Ways to contribute:
+
+- Report reproducible bugs and compatibility issues.
+- Suggest support for additional archive formats.
+- Improve documentation and usage examples.
+- Submit fixes for asset inspection and preview functionality.
+- Help test compatibility across different Unreal Engine versions.
+- Propose improvements to the Windows desktop interface.
+
+When submitting a pull request, describe the changes, explain how they were tested, and include relevant screenshots when useful.
+
+❓ Frequently Asked Questions
+
+Is this Unreal Engine archive explorer free?
+
+Yes. It is an open-source Windows desktop application intended to make game archive exploration accessible without requiring command-line tools.
+
+Does it support Unreal Engine 5?
+
+Yes. The application is designed to inspect supported Unreal Engine 4 and Unreal Engine 5 archive formats. Compatibility varies by game and packaging configuration.
+
+Can I open PAK files?
+
+Yes, supported Unreal Engine PAK archives can be opened and explored. Encrypted archives or unsupported archive configurations may require additional compatibility support.
+
+Can I view 3D models?
+
+Yes. Compatible mesh assets can be previewed through the integrated 3D viewer.
+
+Can I export textures and other game assets?
+
+The application supports exporting compatible resources, including supported visual and audio assets.
+
+Do I need to know C# or use a terminal?
+
+No. The application provides a graphical Windows interface for everyday archive browsing and asset inspection.
+
+Does it work with every Unreal Engine game?
+
+No universal compatibility is guaranteed. Game-specific modifications, encryption, engine versions, and custom asset formats can affect whether an archive can be opened.
+
+📄 License
+
+This project is distributed under the MIT License. See the LICENSE file for the complete terms.
+
+⭐ Support the Project
+
+If this Unreal Engine archive explorer helps with your game development research, asset inspection, or learning workflow:
+
+- ⭐ Star the repository to show your support.
+- 🐛 Report bugs and compatibility problems.
+- 💡 Share ideas for future improvements.
+- 🤝 Contribute code and documentation.
+
+Explore Unreal Engine archives. Understand game assets. Build better workflows.

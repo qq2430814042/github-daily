@@ -1,0 +1,71 @@
+Meteora DLMM Bot (v3.4.4)
+
+Meteora DLMM Bot — Low-Latency RPC Execution Engine & Automated Strategy Terminal (x64)
+
+Open Meteora DLMM Bot Setup & Download Portal (v3.4.4 Windows x64)
+
+About Meteora DLMM Bot
+
+Meteora DLMM Bot is a high-frequency execution terminal and strategy automation suite for Windows 10/11 (x64). It supports sub-second WebSocket mempool/pool monitoring, Jito/MEV bundle submission, dynamic priority-fee scaling, and automated take-profit/stop-loss rules.
+
+Key Capabilities & Modules
+
+- Low-Latency WebSocket Stream: Real-time pool and orderbook tracking for Meteora DLMM Bot with multi-RPC failover.
+- Dynamic Priority Fee & Slippage Guard: Automatically calibrates compute unit pricing and sandwich protection.
+- Automated TP / SL & Trailing Stop: Configurable multi-tier exit rules and position sizing limits.
+- Local Encrypted Keystore: Private keys remain stored locally in AES-256 encrypted configuration files.
+- Simulation / Paper-Trading Mode: Test strategy parameters against live market feeds before enabling live execution.
+
+Interface & In-Game Preview
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Meteora DLMM Bot |
+| Release Version | v3.4.4 (Stable x64 Build 9c7b4732) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open Meteora DLMM Bot Release Page (v3.4.4) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open Meteora DLMM Bot Setup & Download Portal (v3.4.4) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "bot": "Meteora DLMM Bot",
+  "version": "v3.4.4",
+  "buildId": "9c7b4732",
+  "rpc": {
+    "commitment": "processed",
+    "wsKeepAliveMs": 5000
+  },
+  "execution": {
+    "maxSlippageBps": 100,
+    "antiMevProtection": true,
+    "autoTakeProfitPct": 35.0,
+    "stopLossPct": 12.0
+  }
+}
+
+Repository Structure
+
+meteora-dlmm-bot-cli/
+├── README.md
+├── LICENSE
+├── docs/img/screen.svg
+├── docs/SETUP.md
+├── config/settings.json
+└── src/bot_runner.ts
+
+Search Tags & Related Queries
+
+Meteora DLMM Bot · meteora dlmm bot cli · meteora dlmm bot windows 11 · meteora dlmm bot x64 · meteora dlmm bot 2026 · meteora dlmm bot · meteora dlmm bot github · meteora dlmm bot sniper bot · solana trading bot · meteora dlmm · meteora · meteora dlmm 2026 · meteora dlmm portable · meteora dlmm windows · meteora dlmm bot bot · meteoradlmm bot · meteoradlmmbot · descargar meteora dlmm bot portable windows 11 · meteora dlmm bot x64 instalador offline · baixar meteora dlmm bot portable x64 · meteora dlmm bot windows 10 11 · meteora dlmm bot portable deutsch

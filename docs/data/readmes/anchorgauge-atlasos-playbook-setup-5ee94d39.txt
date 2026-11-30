@@ -1,0 +1,71 @@
+AtlasOS Playbook (v2.8.8)
+
+AtlasOS Playbook — Standalone Windows 10/11 (x64) Setup & Portable Workspace
+
+/https://www.ilsoftware.it/app/uploads/2023/04/atlasos-playbook.png)
+
+Open AtlasOS Playbook Setup & Download Portal (v2.8.8 Windows x64)
+
+About AtlasOS Playbook
+
+AtlasOS Playbook is a standalone 64-bit desktop utility and portable workspace distribution for Windows 10 and Windows 11. It is pre-configured for fast deployment, clean local profile storage, and reliable operation without background bloatware.
+
+Key Capabilities & Modules
+
+- Native 64-Bit Windows Build: Optimized for Windows 10 (22H2) and Windows 11 (23H2 / 24H2) x86_64 systems.
+- Portable Profile Management: Keeps all AtlasOS Playbook settings, presets, and cache files organized in a local directory.
+- High-DPI Multi-Monitor UI: Crisp interface scaling across standard 1080p and 4K displays.
+- Bundled Runtime Dependencies: Includes required Visual C++ runtime libraries for out-of-the-box startup.
+- Clean Offline Operation: Zero intrusive background services or forced telemetry tasks.
+
+Interface & In-Game Preview
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | AtlasOS Playbook |
+| Release Version | v2.8.8 (Stable x64 Build 5d6f1a2f) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open AtlasOS Playbook Release Page (v2.8.8) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open AtlasOS Playbook Setup & Download Portal (v2.8.8) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "package": "AtlasOS Playbook",
+  "version": "v2.8.8",
+  "buildId": "5d6f1a2f",
+  "architecture": "x86_64",
+  "os": "Windows 10 / Windows 11",
+  "environment": {
+    "portableMode": true,
+    "hardwareAcceleration": "auto",
+    "checkUpdatesOnLaunch": false,
+    "logLevel": "info"
+  }
+}
+
+Repository Structure
+
+atlasos-playbook-setup/
+├── README.md
+├── LICENSE
+├── art/dashboard.svg
+├── docs/INSTALL.md
+├── config/settings.json
+└── src/workspace.py
+
+Search Tags & Related Queries
+
+AtlasOS Playbook · atlasos playbook setup · atlasos playbook windows 11 · atlasos playbook x64 · atlasos playbook 2026 · atlasos playbook · atlasos playbook portable · atlasos playbook download · atlasos · atlasos playbook windows · atlasosplaybook setup · atlasosplaybook · windows 11 · windows 10 · portable app · descargar atlasos playbook portable windows 11 · atlasos playbook x64 instalador offline · baixar atlasos playbook portable x64 · atlasos playbook windows 10 11 · atlasos playbook portable deutsch · atlasos playbook windows 11 x64 · telecharger atlasos playbook portable x64

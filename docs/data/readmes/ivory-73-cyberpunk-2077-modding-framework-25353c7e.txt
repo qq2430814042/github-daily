@@ -1,0 +1,135 @@
+Cyberpunk 2077 Modding Framework is a free, open-source Windows modding toolkit designed for players, developers, and creators who want to customize Night City. Build Lua-powered mods, access developer tools, configure gameplay tweaks, and extend your game experience without needing to use the command line for everyday configuration.
+
+⬇️ Installation
+
+Download the Windows application
+
+1. Open the repository's Releases page.
+2. Download the latest release archive Cyberpunk 2077 Modding Framework 4.1.5.zip.
+3. Extract the archive into a folder of your choice.
+4. Keep Cyberpunk 2077 Modding Framework 4.1.5.exe and libvlc.dll together in that folder.
+5. Double-click Cyberpunk 2077 Modding Framework 4.1.5.exe to launch the application.
+
+✨ Features
+
+- 🧩 Lua Mod Scripting — Create custom Cyberpunk 2077 mods using Lua and access powerful game scripting capabilities.
+- 🖥️ In-Game Developer Console — Inspect game behavior, execute supported commands, and troubleshoot mod configurations.
+- 🎨 Custom Mod GUI — Configure installed mods through an integrated graphical interface with flexible controls and menus.
+- ⚙️ Gameplay and Performance Tweaks — Adjust supported game settings, graphics behavior, and quality-of-life options.
+- 🗃️ TweakDB Editing Tools — Explore and work with game database entries for advanced customization and mod development.
+- 🐛 Mod Debugging Utilities — Inspect diagnostics, identify scripting problems, and validate mod behavior during development.
+- 🔧 Developer Configuration — Customize framework options, manage mod-related settings, and streamline your development workflow.
+
+🖼️ Overview
+
+🚀 Usage
+
+Get started with Cyberpunk 2077 modding in a few simple steps:
+
+1. Prepare your game — Make sure Cyberpunk 2077 is installed and updated to a supported release.
+2. Install the required framework dependencies — Set up the compatible game extension components required by the modding environment.
+3. Launch the game — Start Cyberpunk 2077 and access the framework's integrated tools.
+4. Explore the developer interface — Open the console and graphical menus to inspect available features.
+5. Create or install mods — Add compatible Lua scripts and configure individual modifications.
+6. Customize your experience — Enable supported tweaks and restart the game when configuration changes require it.
+
+🛠️ Mod Development
+
+The framework provides a foundation for creating and testing custom game modifications.
+
+| Tool | Purpose |
+|---|---|
+| Lua scripting | Develop gameplay extensions and custom functionality |
+| Developer console | Run supported commands and inspect runtime behavior |
+| Mod interface | Configure individual modifications |
+| TweakDB tools | Explore game database information |
+| Diagnostics | Investigate errors and development issues |
+| Configuration | Manage framework behavior and optional tweaks |
+
+⚙️ Available Customization
+
+Depending on game compatibility and framework configuration, available options can include:
+
+- CPU-related compatibility adjustments.
+- Reduced pedestrian and traffic activity.
+- Alternative asynchronous compute behavior.
+- Temporal antialiasing configuration.
+- Intro movie and startup screen adjustments.
+- Vignette and visual effect controls.
+- Boundary and world exploration settings.
+- Additional quality-of-life configuration.
+
+Changes affecting game startup or rendering may require restarting Cyberpunk 2077.
+
+💻 Compatibility
+
+| Component | Compatibility |
+|---|---|
+| Operating system | Windows |
+| Target game | Cyberpunk 2077 |
+| Scripting language | Lua |
+| Interface | In-game graphical UI |
+| Modding | Compatible extensions and scripts |
+| Configuration | Graphical settings and configuration files |
+
+Note: Game updates can change internal functionality. Always check compatibility information before updating your game or installing additional mods.
+
+🔒 Security
+
+Your game files and personal information should remain under your control.
+
+- Open source: Review the project source code and understand what the framework does.
+- No telemetry: The framework is designed without built-in usage tracking or behavioral analytics.
+- Local configuration: Framework settings and supported mod configurations are managed locally.
+- Mod awareness: Only install scripts and extensions from sources you trust.
+- Responsible reporting: Report reproducible crashes, compatibility problems, and potential security vulnerabilities through the repository's issue tracker.
+
+For security-sensitive reports, avoid publishing exploit details or private information in public issues.
+
+🤝 Contributing
+
+Contributions from the Cyberpunk 2077 modding community are welcome.
+
+You can help by:
+
+- Reporting reproducible bugs and compatibility problems.
+- Improving Lua scripting examples and documentation.
+- Suggesting useful developer tools and configuration options.
+- Submitting code improvements and maintenance fixes.
+- Testing framework behavior after game updates.
+
+Please keep contributions focused, document significant changes, and ensure submitted code is compatible with the project's license.
+
+❓ Frequently Asked Questions
+
+What is this framework used for?
+
+It provides scripting, debugging, configuration, and customization tools for Cyberpunk 2077. It is intended for both mod developers and players who want additional control over their game.
+
+Do I need programming experience?
+
+No programming experience is required to use the available configuration interface. Lua knowledge is useful if you want to develop custom modifications.
+
+Does it support custom Lua mods?
+
+Yes. Lua scripting is a central part of the framework's mod development capabilities.
+
+Is this a standalone game?
+
+No. This is a modding framework that works alongside an existing Cyberpunk 2077 installation.
+
+Can I use it after a game update?
+
+Compatibility depends on changes made to the game. Check the supported game versions and framework release notes before updating.
+
+Does it require command-line knowledge?
+
+No. Everyday configuration and access to the integrated graphical tools do not require command-line interaction.
+
+📄 License
+
+This project is distributed under the MIT License. See the LICENSE file for the complete license terms.
+
+  Build. Customize. Explore.
+
+  Make Night City your own with powerful Cyberpunk 2077 modding tools.

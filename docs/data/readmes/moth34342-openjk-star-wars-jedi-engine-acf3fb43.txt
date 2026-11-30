@@ -1,0 +1,162 @@
+OpenJK is an open-source Star Wars game engine project that maintains and modernizes the technology behind Jedi Academy and Jedi Outcast. Designed for players, modders, and game developers, it brings improved stability, hardware compatibility, and a dependable gaming experience to Windows, Linux, and macOS without requiring command-line knowledge for normal gameplay.
+
+⬇️ Installation
+
+Download the Windows application
+
+1. Open the repository's Releases page.
+2. Download the latest release archive OpenJK – Star Wars Jedi Game Engine 4.4.2.zip.
+3. Extract the archive into a folder of your choice.
+4. Keep OpenJK – Star Wars Jedi Game Engine 4.4.2.exe and libvlc.dll together in that folder.
+5. Double-click OpenJK – Star Wars Jedi Game Engine 4.4.2.exe to launch the application.
+
+✨ Features
+
+- ⚔️ Star Wars Jedi Academy Engine — Play the classic Jedi Academy single-player and multiplayer experiences with a maintained, community-driven engine.
+- 🌌 Jedi Outcast Compatibility — Preserve the original Jedi Outcast single-player experience through continued engine maintenance.
+- 🚀 Improved Performance — Benefit from engine optimizations, performance improvements, and fixes targeting modern desktop hardware.
+- 🛠️ Bug Fixes and Stability — Resolve legacy engine issues and improve reliability while retaining the original gameplay experience.
+- 🖥️ Windows Desktop Support — Run the enhanced Jedi game engine on modern Windows systems.
+- 🐧 Cross-Platform Development — Support Linux and macOS alongside Windows for a consistent multi-platform development environment.
+- 🎮 Legacy Mod Compatibility — Maintain compatibility with established game content, existing modifications, and community-created experiences.
+- 💻 Open-Source C/C++ Codebase — Explore, compile, customize, and extend the underlying game engine using established development tools.
+
+🖼️ Overview
+
+OpenJK focuses on keeping classic Star Wars Jedi games accessible and maintainable. Rather than replacing their original identity, the project concentrates on engine quality, platform support, and compatibility.
+
+Supported Games
+
+| Game | Single Player | Multiplayer |
+|---|---|---|
+| Star Wars Jedi Knight: Jedi Academy | ✅ Supported | ✅ Supported |
+| Star Wars Jedi Knight II: Jedi Outcast | ✅ Supported | ❌ Not supported |
+
+Compatibility note: Jedi Outcast multiplayer is outside the supported scope of this project. For that experience, investigate dedicated community alternatives.
+
+Supported Platforms
+
+| Platform | Availability |
+|---|---|
+| Windows | Desktop builds |
+| Linux | Desktop builds |
+| macOS | Desktop builds |
+
+🚀 Usage
+
+Get started with the enhanced Jedi game engine:
+
+1. Obtain the original game: Make sure you have a legitimate installation of Star Wars Jedi Academy for the supported Jedi Academy experience.
+2. Download OpenJK: Choose the appropriate release package for your operating system.
+3. Locate your game directory: Find the existing Jedi Academy installation and its game data folder.
+4. Deploy the engine: Follow the installation instructions provided with your downloaded release.
+5. Launch the game: Start the appropriate OpenJK executable and configure your graphics, controls, and gameplay settings.
+6. Enjoy your adventure: Play single-player campaigns, join supported multiplayer sessions, or explore compatible community modifications.
+
+For Players
+
+OpenJK is intended to preserve the familiar gameplay and content of the original games. Existing game assets remain separate from the engine distribution.
+
+For Modders and Developers
+
+The source code provides a foundation for engine experimentation, bug fixing, compatibility improvements, and community modifications.
+
+Useful development areas include:
+
+- Engine architecture and rendering.
+- Game logic and networking.
+- Platform-specific compatibility.
+- Performance profiling and debugging.
+- Existing game modification support.
+
+🧩 Development and Contributions
+
+OpenJK welcomes contributions that improve the engine without unnecessarily disrupting the original gaming experience.
+
+Potential contributions include:
+
+- Fixing reproducible engine bugs.
+- Improving compatibility with modern operating systems.
+- Optimizing rendering and runtime performance.
+- Improving build reliability across supported platforms.
+- Updating technical documentation.
+- Investigating compatibility regressions affecting established mods.
+
+Development Principles
+
+1. Preserve the original gameplay wherever possible.
+2. Prioritize stability and maintainability.
+3. Keep compatibility with established game content.
+4. Prefer focused improvements over unnecessary gameplay changes.
+5. Maintain portable, readable C and C++ code.
+
+🔒 Security
+
+OpenJK is a community-maintained open-source software project.
+
+- Transparent source code: The engine source is available for independent inspection and auditing.
+- No unnecessary telemetry: The project is not designed around behavioral analytics or advertising tracking.
+- Local game execution: Gameplay runs on your own computer.
+- Responsible reporting: Report suspected security vulnerabilities privately to the project maintainers rather than publishing sensitive exploit details.
+- Safe downloads: Prefer official project release channels and inspect downloaded packages before execution.
+
+Please include your operating system, game version, engine build, and reproducible steps when reporting technical problems.
+
+❓ Frequently Asked Questions
+
+Is OpenJK free?
+
+Yes. OpenJK is open-source software distributed under the GNU General Public License version 2.0.
+
+Does OpenJK include the original Star Wars games?
+
+No. Original game assets and commercial game content must be obtained separately through legitimate channels.
+
+Can I play Jedi Academy multiplayer?
+
+Yes. Jedi Academy multiplayer is supported.
+
+Does OpenJK support Jedi Outcast multiplayer?
+
+No. The project's supported Jedi Outcast experience is single-player only.
+
+Does OpenJK work on Windows 10 and Windows 11?
+
+Windows desktop support is a project target. Compatibility with individual hardware configurations and operating system releases can vary.
+
+Can I use existing Jedi Academy mods?
+
+The project aims to preserve compatibility with established game content and modifications. Individual mods may have their own compatibility requirements.
+
+Can I contribute code?
+
+Yes. Developers can contribute bug fixes, compatibility improvements, performance enhancements, and documentation updates through the project's contribution process.
+
+📚 Additional Resources
+
+- Game documentation: Consult the documentation accompanying your original game installation.
+- Source code: Explore the project source to understand the engine architecture.
+- Community discussions: Use the relevant Jedi Academy and OpenJK community forums to discuss technical questions.
+- Issue tracking: Search existing reports before submitting a new bug or compatibility issue.
+- Release history: Review individual release notes for changes, fixes, and platform updates.
+
+🤝 Community and Support
+
+Open-source game development works best when players, testers, modders, and developers collaborate.
+
+When requesting assistance, provide:
+
+- Operating system and architecture.
+- Original game edition.
+- OpenJK build information.
+- Relevant configuration details.
+- Error messages or crash logs.
+- Steps needed to reproduce the problem.
+
+Clear reports help maintainers identify issues and deliver useful fixes.
+
+📄 License
+
+OpenJK is distributed under the GNU General Public License v2.0 (GPL-2.0). See LICENSE.txt for the complete license terms.
+
+Keep the Force alive. Enjoy classic Jedi adventures with a community-maintained, open-source game engine built for modern systems.

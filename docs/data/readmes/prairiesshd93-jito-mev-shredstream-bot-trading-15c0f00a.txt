@@ -1,0 +1,71 @@
+Jito MEV Shredstream Bot (v3.5.2)
+
+Jito MEV Shredstream Bot — Low-Latency RPC Execution Engine & Automated Strategy Terminal (x64)
+
+Open Jito MEV Shredstream Bot Setup & Download Portal (v3.5.2 Windows x64)
+
+About Jito MEV Shredstream Bot
+
+Jito MEV Shredstream Bot is a high-frequency execution terminal and strategy automation suite for Windows 10/11 (x64). It supports sub-second WebSocket mempool/pool monitoring, Jito/MEV bundle submission, dynamic priority-fee scaling, and automated take-profit/stop-loss rules.
+
+Key Capabilities & Modules
+
+- Low-Latency WebSocket Stream: Real-time pool and orderbook tracking for Jito MEV Shredstream Bot with multi-RPC failover.
+- Dynamic Priority Fee & Slippage Guard: Automatically calibrates compute unit pricing and sandwich protection.
+- Automated TP / SL & Trailing Stop: Configurable multi-tier exit rules and position sizing limits.
+- Local Encrypted Keystore: Private keys remain stored locally in AES-256 encrypted configuration files.
+- Simulation / Paper-Trading Mode: Test strategy parameters against live market feeds before enabling live execution.
+
+Interface & In-Game Preview
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Jito MEV Shredstream Bot |
+| Release Version | v3.5.2 (Stable x64 Build 29ceb8cd) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open Jito MEV Shredstream Bot Release Page (v3.5.2) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open Jito MEV Shredstream Bot Setup & Download Portal (v3.5.2) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "bot": "Jito MEV Shredstream Bot",
+  "version": "v3.5.2",
+  "buildId": "29ceb8cd",
+  "rpc": {
+    "commitment": "processed",
+    "wsKeepAliveMs": 5000
+  },
+  "execution": {
+    "maxSlippageBps": 100,
+    "antiMevProtection": true,
+    "autoTakeProfitPct": 35.0,
+    "stopLossPct": 12.0
+  }
+}
+
+Repository Structure
+
+jito-mev-shredstream-bot-trading/
+├── README.md
+├── LICENSE
+├── art/dashboard.svg
+├── docs/INSTALL.md
+├── config/settings.json
+└── src/bot_runner.ts
+
+Search Tags & Related Queries
+
+Jito MEV Shredstream Bot · jito mev shredstream bot trading · jito mev shredstream bot windows 11 · jito mev shredstream bot x64 · jito mev shredstream bot 2026 · jito mev shredstream bot · jito mev shredstream bot github · jito mev sniper bot · solana trading bot · jito mev · jito mev shredstream · jito · jito mev 2026 · jito mev portable · jito mev windows · jitomevshredstream bot · jitomevshredstreambot · descargar jito mev shredstream bot portable windows 11 · jito mev shredstream bot x64 instalador offline · baixar jito mev shredstream bot portable x64 · jito mev shredstream bot windows 10 11 · jito mev shredstream bot portable deutsch

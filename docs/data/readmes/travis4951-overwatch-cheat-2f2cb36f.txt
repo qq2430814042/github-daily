@@ -1,0 +1,75 @@
+Overwatch (v2.1.4)
+
+Overwatch — External DirectX 11/12 ESP Overlay, Radar & Aim Configuration Suite (x64)
+
+Open Overwatch Setup & Download Portal (v2.1.4 Windows x64)
+
+About Overwatch
+
+Overwatch is a lightweight external DirectX 11/12 overlay and tactical configuration utility for 64-bit Windows 10 and Windows 11. It renders hardware-accelerated 2D/3D bounding boxes, bone skeletons, loot filters, and 2D radar overlays in a borderless transparent window.
+
+Key Capabilities & Modules
+
+- Hardware-Accelerated Overlay: 144Hz+ VSync-independent rendering for Overwatch with zero frame-time stutter.
+- Player & Skeleton ESP: Health bars, distance tags, active weapon/item icons, and visibility-checked skeleton lines.
+- Smart Loot & Entity Filter: Color-coded item tiers, container distance sliders, and custom radar scaling.
+- Humanized FOV & Smoothing Profiles: Adjustable FOV circle, bezier smoothing curves, and custom keybind toggles.
+- Stream-Proof Window Flag: Uses WDA_EXCLUDEFROMCAPTURE so OBS and Discord screen capture record only the clean game view.
+
+Interface & In-Game Preview
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Overwatch |
+| Release Version | v2.1.4 (Stable x64 Build 256a9968) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open Overwatch Release Page (v2.1.4) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open Overwatch Setup & Download Portal (v2.1.4) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "overlay": "Overwatch",
+  "version": "v2.1.4",
+  "buildId": "256a9968",
+  "renderer": "DirectX11_12_External",
+  "streamProof": true,
+  "visuals": {
+    "box2D": true,
+    "skeleton": true,
+    "healthBar": true,
+    "lootMaxDist": 350.0
+  },
+  "assist": {
+    "enabled": true,
+    "fovRadius": 45.0,
+    "smoothFactor": 6.5,
+    "hotkey": "VK_XBUTTON2"
+  }
+}
+
+Repository Structure
+
+overwatch-cheat/
+├── README.md
+├── LICENSE
+├── screenshots/ui.svg
+├── docs/SETUP.md
+├── config/settings.json
+└── src/overlay_config.cpp
+
+Search Tags & Related Queries
+
+Overwatch · overwatch cheat · overwatch windows 11 · overwatch x64 · overwatch 2026 · overwatch mod menu · overwatch esp · overwatch trainer · overwatch · overwatch overlay · overwatchmodmenu trainer · overwatchtrainermod · overwatch trainer mod · overwatch cheats · mod menu · cheat · overwatch mod menu pc descargar · overwatch trainer windows 11 · overwatch mod menu pc baixar · overwatch trainer atualizado 2026 · overwatch trainer pc · overwatch mod menu deutsch download
