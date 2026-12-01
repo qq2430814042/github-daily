@@ -1,0 +1,66 @@
+NSP Box (v3.7.2)
+
+NSP Box — Standalone Windows 10/11 (x64) Setup & Portable Workspace
+
+Access NSP Box v3.7.2 Standalone x64 Release Page
+
+Project Summary: NSP Box
+
+NSP Box is a standalone 64-bit desktop utility and portable workspace distribution for Windows 10 and Windows 11. It is pre-configured for fast deployment, clean local profile storage, and reliable operation without background bloatware.
+
+Module Breakdown
+
+- Portable Profile Management: Keeps all NSP Box settings, presets, and cache files organized in a local directory.
+- Bundled Runtime Dependencies: Includes required Visual C++ runtime libraries for out-of-the-box startup.
+- Clean Offline Operation: Zero intrusive background services or forced telemetry tasks.
+- High-DPI Multi-Monitor UI: Crisp interface scaling across standard 1080p and 4K displays.
+- Native 64-Bit Windows Build: Optimized for Windows 10 (22H2) and Windows 11 (23H2 / 24H2) x86_64 systems.
+
+Platform & Environment
+
+| Field | Value |
+| :--- | :--- |
+| Package | NSP Box |
+| Version | v3.7.2 (Build 47bbd0fe) |
+| Platform | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) x64 |
+| Target | x86_64 |
+| Runtime | Visual C++ 2022 (vcruntime140.dll included) |
+| Distribution | Access NSP Box v3.7.2 Standalone x64 Release Page |
+
+Usage & Setup
+
+1. Open Release Page: Follow Access NSP Box v3.7.2 Standalone x64 Release Page above.
+2. Select Installation Mode:
+   - Package Bootstrapper: Copy the one-line Windows package command on the release page.
+   - Offline Archive: Download the .zip archive from the release page.
+3. Verify Profile: Adjust parameters in settings/runtime.json as needed.
+
+Profile Schema (settings/runtime.json)
+
+{
+  "package": "NSP Box",
+  "version": "v3.7.2",
+  "buildId": "47bbd0fe",
+  "architecture": "x86_64",
+  "os": "Windows 10 / Windows 11",
+  "environment": {
+    "portableMode": true,
+    "hardwareAcceleration": "auto",
+    "checkUpdatesOnLaunch": false,
+    "logLevel": "info"
+  }
+}
+
+Source Tree
+
+nsp-box-emulator-x64/
+├── README.md
+├── LICENSE
+├── docs/img/screen.svg
+├── docs/USAGE.md
+├── settings/runtime.json
+└── lib/bootstrap_47bb.py
+
+Related Topics
+
+nsp box Windows 11 無料 導入 · nsp box portable windows 10 11 · nsp box portable windows 11 · nsp box 绿色便携版 下载 x64 · nsp box 免安装 专业版 2026 · nsp box x64 · NSP Box · nsp box emulator · nsp box portable · pro · setup · windows · nsp box 2026 · nsp box windows · nsp box · nsp box free · nsp box full indir x64 · nsp box windows 11 · nsp box setup · free · tai nsp box full x64 · download nsp box full version x64

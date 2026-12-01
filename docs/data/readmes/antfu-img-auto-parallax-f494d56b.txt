@@ -1,0 +1,30 @@
+img-auto-parallax
+
+An `` drop-in WebComponent that brings any photo to life with depth and parallax effects, right on the device.
+
+Documentation & playground → · Watch the intro video ▶
+
+pnpm add img-auto-parallax
+
+import 'img-auto-parallax/define'
+
+Powered by vgpu by Vercel.
+
+Requirements
+
+- HTTPS: WebGPU (and motion events) only exist in secure contexts. Serve over https://, or localhost in development; otherwise images stay plain.
+- Gyro permission: iOS Safari asks before sharing device motion, and only from a user gesture. A tap on an image asks automatically; to ask yourself, use getGyroPermission() and requestGyroPermission() from a click handler.
+
+Development
+
+pnpm install
+pnpm dev        # docs + playground, using the library source
+pnpm run ci     # lint, typecheck, knip, build, test
+
+Sponsors
+
+License
+
+MIT.
+
+The bundled model is Apache-2.0, see models/NOTICE.md.

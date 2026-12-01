@@ -1,0 +1,67 @@
+Oobabooga (v3.4.4)
+
+Oobabooga — Standalone Windows 10/11 (x64) CUDA / FP8 / GGUF Portable Studio
+
+Open Oobabooga Setup & Download Portal (v3.4.4 Windows x64)
+
+About Oobabooga
+
+Oobabooga is a pre-configured, self-contained Windows 10/11 (x86_64) distribution bundled with CUDA 12.8, Triton, FlashAttention-2, and GGUF/FP8 quantization runtimes. It launches directly without global Python environment conflicts or manual C++ wheel compilation.
+
+Key Capabilities & Modules
+
+- GGUF & FP8 Low-VRAM Quantization: Optimized memory offloading for 8GB, 12GB, 16GB, and 24GB NVIDIA RTX GPUs.
+- Portable Model & LoRA Directory: Keeps checkpoints, LoRAs, and workflow JSONs organized in a single portable folder.
+- Pre-Bundled CUDA 12.8 & Triton: Ready-to-run Windows x64 environment for Oobabooga with zero dependency conflicts.
+- FlashAttention-2 & SageAttention: Accelerated attention kernels for up to 2.4x faster generation throughput.
+- One-Click Local WebUI & API Server: Starts both the interactive browser studio (127.0.0.1:7860) and OpenAI-compatible API endpoint.
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Oobabooga |
+| Release Version | v3.4.4 (Stable x64 Build c8f44bbd) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open Oobabooga Release Page (v3.4.4) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open Oobabooga Setup & Download Portal (v3.4.4) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "studio": "Oobabooga",
+  "version": "v3.4.4",
+  "buildId": "c8f44bbd",
+  "cudaBackend": "cuda-12.8-x64",
+  "quantization": "GGUF_Q4_K_M / FP8",
+  "attention": "sageattention_triton",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 7860,
+    "openBrowser": true
+  }
+}
+
+Repository Structure
+
+oobabooga-webui/
+├── README.md
+├── LICENSE
+├── images/gui.svg
+├── docs/SETUP.md
+├── config/settings.json
+└── src/inference_runner.py
+
+Search Tags & Related Queries
+
+telecharger oobabooga portable x64 · stable diffusion · descargar oobabooga portable windows 11 · baixar oobabooga portable x64 · oobabooga windows · oobabooga portable windows 11 · oobabooga portable · oobabooga · oobabooga windows 11 x64 · oobabooga pro · oobabooga x64 instalador offline · oobabooga 免安装 专业版 2026 · oobabooga version complete windows 11 · oobabooga windows 10 11 · oobabooga installer · oobabooga portable deutsch · oobabooga windows 11 · download oobabooga full version x64 · oobabooga setup · oobabooga x64 · oobabooga portable windows 10 11 · oobabooga webui

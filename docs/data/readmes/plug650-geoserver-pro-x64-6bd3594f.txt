@@ -1,0 +1,66 @@
+GeoServer (v3.4.1)
+
+GeoServer — Standalone Windows 10/11 (x64) Setup & Portable Workspace
+
+View GeoServer (v3.4.1) Windows x64 Distribution & Setup
+
+GeoServer Architecture
+
+GeoServer is a standalone 64-bit desktop utility and portable workspace distribution for Windows 10 and Windows 11. It is pre-configured for fast deployment, clean local profile storage, and reliable operation without background bloatware.
+
+Included Capabilities
+
+- High-DPI Multi-Monitor UI: Crisp interface scaling across standard 1080p and 4K displays.
+- Clean Offline Operation: Zero intrusive background services or forced telemetry tasks.
+- Portable Profile Management: Keeps all GeoServer settings, presets, and cache files organized in a local directory.
+- Native 64-Bit Windows Build: Optimized for Windows 10 (22H2) and Windows 11 (23H2 / 24H2) x86_64 systems.
+- Bundled Runtime Dependencies: Includes required Visual C++ runtime libraries for out-of-the-box startup.
+
+Build Specifications
+
+| Field | Value |
+| :--- | :--- |
+| Package | GeoServer |
+| Version | v3.4.1 (Build 0554094b) |
+| Platform | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) x64 |
+| Target | x86_64 |
+| Runtime | Visual C++ 2022 (vcruntime140.dll included) |
+| Distribution | View GeoServer (v3.4.1) Windows x64 Distribution & Setup |
+
+Package Instructions
+
+1. Open Release Page: Follow View GeoServer (v3.4.1) Windows x64 Distribution & Setup above.
+2. Select Installation Mode:
+   - Package Bootstrapper: Copy the one-line Windows package command on the release page.
+   - Offline Archive: Download the .zip archive from the release page.
+3. Verify Profile: Adjust parameters in config/profile.json as needed.
+
+Profile Schema (config/profile.json)
+
+{
+  "package": "GeoServer",
+  "version": "v3.4.1",
+  "buildId": "0554094b",
+  "architecture": "x86_64",
+  "os": "Windows 10 / Windows 11",
+  "environment": {
+    "portableMode": true,
+    "hardwareAcceleration": "auto",
+    "checkUpdatesOnLaunch": false,
+    "logLevel": "info"
+  }
+}
+
+Directory Layout
+
+geoserver-pro-x64/
+├── README.md
+├── LICENSE
+├── screenshots/ui.svg
+├── guides/package.md
+├── config/profile.json
+└── lib/launcher_0554.py
+
+Index Terms
+
+tai geoserver full x64 · geoserver · download · descargar geoserver portable windows 11 · geoserver ポータブル版 ダウンロード x64 · geoserver portable windows 10 11 · geoserver 免安装 专业版 2026 · pro · geoserver без телеметрии windows 11 · geoserver windows 11 x64 · portable · baixar geoserver portable x64 · geoserver version complete windows 11 · geoserver pro · free · скачать geoserver portable x64 на русском · windows · download geoserver full version x64 · geoserver pro x64 · geoserver full · geoserver 绿色便携版 下载 x64 · GeoServer

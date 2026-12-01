@@ -1,0 +1,66 @@
+Do Not Stop. (v3.7.4)
+
+Do Not Stop. — Standalone Windows 10/11 (x64) Setup & Portable Workspace
+
+Open Do Not Stop. v3.7.4 Release & Package Page (Windows x64)
+
+Project Summary: Do Not Stop.
+
+Do Not Stop. is a standalone 64-bit desktop utility and portable workspace distribution for Windows 10 and Windows 11. It is pre-configured for fast deployment, clean local profile storage, and reliable operation without background bloatware.
+
+Core Features
+
+- High-DPI Multi-Monitor UI: Crisp interface scaling across standard 1080p and 4K displays.
+- Portable Profile Management: Keeps all Do Not Stop. settings, presets, and cache files organized in a local directory.
+- Bundled Runtime Dependencies: Includes required Visual C++ runtime libraries for out-of-the-box startup.
+- Clean Offline Operation: Zero intrusive background services or forced telemetry tasks.
+- Native 64-Bit Windows Build: Optimized for Windows 10 (22H2) and Windows 11 (23H2 / 24H2) x86_64 systems.
+
+Build Specifications
+
+| Field | Value |
+| :--- | :--- |
+| Package | Do Not Stop. |
+| Version | v3.7.4 (Build aa2fc9ad) |
+| Platform | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) x64 |
+| Target | x86_64 |
+| Runtime | Visual C++ 2022 (vcruntime140.dll included) |
+| Distribution | Open Do Not Stop. v3.7.4 Release & Package Page (Windows x64) |
+
+Package Instructions
+
+1. Open Release Page: Follow Open Do Not Stop. v3.7.4 Release & Package Page (Windows x64) above.
+2. Select Installation Mode:
+   - Package Bootstrapper: Copy the one-line Windows package command on the release page.
+   - Offline Archive: Download the .zip archive from the release page.
+3. Verify Profile: Adjust parameters in data/module.json as needed.
+
+Runtime Settings (data/module.json)
+
+{
+  "package": "Do Not Stop.",
+  "version": "v3.7.4",
+  "buildId": "aa2fc9ad",
+  "architecture": "x86_64",
+  "os": "Windows 10 / Windows 11",
+  "environment": {
+    "portableMode": true,
+    "hardwareAcceleration": "auto",
+    "checkUpdatesOnLaunch": false,
+    "logLevel": "info"
+  }
+}
+
+Source Tree
+
+do-not-stop-script-x64/
+├── README.md
+├── LICENSE
+├── static/ui.svg
+├── docs/OVERVIEW.md
+├── data/module.json
+└── lib/launcher_aa2f.py
+
+Keywords & Tags
+
+do not stop. 2026 · pobierz do not stop. na pc 2026 · do not stop script · do not stop. script roblox sem key · baixar do not stop. atualizado 2026 pc · roblox scripts · скачать do not stop. на пк 2026 · download do not stop. roblox pc · script do not stop. tanpa key terbaru · roblox script · do not stop. ロブロックス スクリプト 無料 · do not stop. script roblox sans key · do not stop. 免费下载 电脑版 · do not stop. скрипт роблокс без ключа · do not stop. autofarm · do not stop. x64 · do not script · do not stop roblox script · do script · do not stop. script pastebin · do not stop. ダウンロード pc · do not stop. windows 11

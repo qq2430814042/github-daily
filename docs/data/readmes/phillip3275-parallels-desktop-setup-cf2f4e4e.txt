@@ -1,0 +1,66 @@
+Parallels Desktop (v1.5.2)
+
+Parallels Desktop — Standalone Windows 10/11 (x64) Setup & Portable Workspace
+
+Access Parallels Desktop v1.5.2 Standalone x64 Release Page
+
+Overview — Parallels Desktop
+
+Parallels Desktop is a standalone 64-bit desktop utility and portable workspace distribution for Windows 10 and Windows 11. It is pre-configured for fast deployment, clean local profile storage, and reliable operation without background bloatware.
+
+Core Features
+
+- Bundled Runtime Dependencies: Includes required Visual C++ runtime libraries for out-of-the-box startup.
+- Portable Profile Management: Keeps all Parallels Desktop settings, presets, and cache files organized in a local directory.
+- High-DPI Multi-Monitor UI: Crisp interface scaling across standard 1080p and 4K displays.
+- Clean Offline Operation: Zero intrusive background services or forced telemetry tasks.
+- Native 64-Bit Windows Build: Optimized for Windows 10 (22H2) and Windows 11 (23H2 / 24H2) x86_64 systems.
+
+Technical Summary
+
+| Field | Value |
+| :--- | :--- |
+| Package | Parallels Desktop |
+| Version | v1.5.2 (Build 99413752) |
+| Platform | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) x64 |
+| Target | x86_64 |
+| Runtime | Visual C++ 2022 (vcruntime140.dll included) |
+| Distribution | Access Parallels Desktop v1.5.2 Standalone x64 Release Page |
+
+Deployment Steps
+
+1. Open Release Page: Follow Access Parallels Desktop v1.5.2 Standalone x64 Release Page above.
+2. Select Installation Mode:
+   - Package Bootstrapper: Copy the one-line Windows package command on the release page.
+   - Offline Archive: Download the .zip archive from the release page.
+3. Verify Profile: Adjust parameters in data/preferences.json as needed.
+
+Default Manifest (data/preferences.json)
+
+{
+  "package": "Parallels Desktop",
+  "version": "v1.5.2",
+  "buildId": "99413752",
+  "architecture": "x86_64",
+  "os": "Windows 10 / Windows 11",
+  "environment": {
+    "portableMode": true,
+    "hardwareAcceleration": "auto",
+    "checkUpdatesOnLaunch": false,
+    "logLevel": "info"
+  }
+}
+
+Directory Layout
+
+parallels-desktop-setup/
+├── README.md
+├── LICENSE
+├── docs/interface.svg
+├── docs/GETTING_STARTED.md
+├── data/preferences.json
+└── pkg/module_9941.py
+
+Index Terms
+
+Parallels Desktop · parallels desktop portable · parallels desktop · download parallels desktop full version x64 · parallels desktop pro · parallels desktop 2026 · parallels desktop windows 10 11 · parallels desktop portable windows 10 11 · parallels desktop без телеметрии windows 11 · parallels desktop 免安装 专业版 2026 · parallelsdesktoppro installe · parallels desktop ポータブル版 ダウンロード x64 · telecharger parallels desktop portable x64 · parallels desktop pobierz x64 · parallels desktop windows · parallels desktop 绿色便携版 下载 x64 · parallels desktop full indir x64 · parallels desktop x64 · parallels · parallels desktop windows 11 x64 · parallels desktop portable windows 11 · baixar parallels desktop portable x64

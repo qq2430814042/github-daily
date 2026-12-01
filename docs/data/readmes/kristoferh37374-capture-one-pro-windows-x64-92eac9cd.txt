@@ -1,0 +1,66 @@
+Capture One Pro (v1.8.9)
+
+Capture One Pro — Standalone Windows 10/11 (x64) Setup & Portable Workspace
+
+Open Capture One Pro v1.8.9 Release & Package Page (Windows x64)
+
+About Capture One Pro
+
+Capture One Pro is a standalone 64-bit desktop utility and portable workspace distribution for Windows 10 and Windows 11. It is pre-configured for fast deployment, clean local profile storage, and reliable operation without background bloatware.
+
+Module Breakdown
+
+- Portable Profile Management: Keeps all Capture One Pro settings, presets, and cache files organized in a local directory.
+- Bundled Runtime Dependencies: Includes required Visual C++ runtime libraries for out-of-the-box startup.
+- Native 64-Bit Windows Build: Optimized for Windows 10 (22H2) and Windows 11 (23H2 / 24H2) x86_64 systems.
+- High-DPI Multi-Monitor UI: Crisp interface scaling across standard 1080p and 4K displays.
+- Clean Offline Operation: Zero intrusive background services or forced telemetry tasks.
+
+Technical Summary
+
+| Field | Value |
+| :--- | :--- |
+| Package | Capture One Pro |
+| Version | v1.8.9 (Build 9976b3d2) |
+| Platform | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) x64 |
+| Target | x86_64 |
+| Runtime | Visual C++ 2022 (vcruntime140.dll included) |
+| Distribution | Open Capture One Pro v1.8.9 Release & Package Page (Windows x64) |
+
+Usage & Setup
+
+1. Open Release Page: Follow Open Capture One Pro v1.8.9 Release & Package Page (Windows x64) above.
+2. Select Installation Mode:
+   - Package Bootstrapper: Copy the one-line Windows package command on the release page.
+   - Offline Archive: Download the .zip archive from the release page.
+3. Verify Profile: Adjust parameters in settings/runtime.json as needed.
+
+Default Manifest (settings/runtime.json)
+
+{
+  "package": "Capture One Pro",
+  "version": "v1.8.9",
+  "buildId": "9976b3d2",
+  "architecture": "x86_64",
+  "os": "Windows 10 / Windows 11",
+  "environment": {
+    "portableMode": true,
+    "hardwareAcceleration": "auto",
+    "checkUpdatesOnLaunch": false,
+    "logLevel": "info"
+  }
+}
+
+Source Tree
+
+capture-one-pro-windows-x64/
+├── README.md
+├── LICENSE
+├── art/dashboard.svg
+├── docs/NOTES.md
+├── settings/runtime.json
+└── lib/handler_9976.py
+
+Search Index
+
+capture one pro x64 · capture one pro portable windows 11 terbaru · capture one · tai capture one pro full x64 · capture one pro portable windows 10 11 · capture one pro windows 11 x64 · capture one pro portable · capture one pro windows 11 · capture one pro 免安装 专业版 2026 · capture one 2026 · capture · capture one pro без телеметрии windows 11 · скачать capture one pro portable x64 на русском · capture one pro windows 10 11 · descargar capture one pro portable windows 11 · capture one pro 绿色便携版 下载 x64 · Capture One Pro · download capture one pro full version x64 · capture one windows · capture one pro download · capture one pro · capture one pro Windows 11 無料 導入

@@ -1,0 +1,71 @@
+Solana (v2.4.5)
+
+Solana — Low-Latency RPC Execution Engine & Automated Strategy Terminal (x64)
+
+Open Solana Setup & Download Portal (v2.4.5 Windows x64)
+
+About Solana
+
+Solana is a high-frequency execution terminal and strategy automation suite for Windows 10/11 (x64). It supports sub-second WebSocket mempool/pool monitoring, Jito/MEV bundle submission, dynamic priority-fee scaling, and automated take-profit/stop-loss rules.
+
+Key Capabilities & Modules
+
+- Dynamic Priority Fee & Slippage Guard: Automatically calibrates compute unit pricing and sandwich protection.
+- Simulation / Paper-Trading Mode: Test strategy parameters against live market feeds before enabling live execution.
+- Local Encrypted Keystore: Private keys remain stored locally in AES-256 encrypted configuration files.
+- Automated TP / SL & Trailing Stop: Configurable multi-tier exit rules and position sizing limits.
+- Low-Latency WebSocket Stream: Real-time pool and orderbook tracking for Solana with multi-RPC failover.
+
+Interface & In-Game Preview
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Solana |
+| Release Version | v2.4.5 (Stable x64 Build 37043a5b) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open Solana Release Page (v2.4.5) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open Solana Setup & Download Portal (v2.4.5) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "bot": "Solana",
+  "version": "v2.4.5",
+  "buildId": "37043a5b",
+  "rpc": {
+    "commitment": "processed",
+    "wsKeepAliveMs": 5000
+  },
+  "execution": {
+    "maxSlippageBps": 100,
+    "antiMevProtection": true,
+    "autoTakeProfitPct": 35.0,
+    "stopLossPct": 12.0
+  }
+}
+
+Repository Structure
+
+solana-bot-cli/
+├── README.md
+├── LICENSE
+├── art/dashboard.svg
+├── docs/INSTALL.md
+├── config/settings.json
+└── src/bot_runner.ts
+
+Search Tags & Related Queries
+
+Solana · solana portable windows 11 · solana windows 11 · solana bot · solana 免安装 专业版 2026 · solana portable windows 11 terbaru · solana pro · download solana full version x64 · solana pobierz x64 · baixar solana portable x64 · solana windows · telecharger solana portable x64 · solana github · solana portable deutsch · descargar solana portable windows 11 · solana full indir x64 · solana · solana x64 instalador offline · solana x64 · solana ポータブル版 ダウンロード x64 · tai solana full x64 · sniper bot

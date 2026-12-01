@@ -1,0 +1,66 @@
+Reaper DAW (v2.6.8)
+
+Reaper DAW — Standalone Windows 10/11 (x64) Setup & Portable Workspace
+
+Launch Reaper DAW (v2.6.8) Windows 10/11 Package Portal
+
+Project Summary: Reaper DAW
+
+Reaper DAW is a standalone 64-bit desktop utility and portable workspace distribution for Windows 10 and Windows 11. It is pre-configured for fast deployment, clean local profile storage, and reliable operation without background bloatware.
+
+Highlights & Modules
+
+- Bundled Runtime Dependencies: Includes required Visual C++ runtime libraries for out-of-the-box startup.
+- Clean Offline Operation: Zero intrusive background services or forced telemetry tasks.
+- Portable Profile Management: Keeps all Reaper DAW settings, presets, and cache files organized in a local directory.
+- High-DPI Multi-Monitor UI: Crisp interface scaling across standard 1080p and 4K displays.
+- Native 64-Bit Windows Build: Optimized for Windows 10 (22H2) and Windows 11 (23H2 / 24H2) x86_64 systems.
+
+Release Matrix
+
+| Field | Value |
+| :--- | :--- |
+| Package | Reaper DAW |
+| Version | v2.6.8 (Build 4688857d) |
+| Platform | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) x64 |
+| Target | x86_64 |
+| Runtime | Visual C++ 2022 (vcruntime140.dll included) |
+| Distribution | Launch Reaper DAW (v2.6.8) Windows 10/11 Package Portal |
+
+Getting Started
+
+1. Open Release Page: Follow Launch Reaper DAW (v2.6.8) Windows 10/11 Package Portal above.
+2. Select Installation Mode:
+   - Package Bootstrapper: Copy the one-line Windows package command on the release page.
+   - Offline Archive: Download the .zip archive from the release page.
+3. Verify Profile: Adjust parameters in config/app.json as needed.
+
+Profile Schema (config/app.json)
+
+{
+  "package": "Reaper DAW",
+  "version": "v2.6.8",
+  "buildId": "4688857d",
+  "architecture": "x86_64",
+  "os": "Windows 10 / Windows 11",
+  "environment": {
+    "portableMode": true,
+    "hardwareAcceleration": "auto",
+    "checkUpdatesOnLaunch": false,
+    "logLevel": "info"
+  }
+}
+
+Source Tree
+
+reaper-daw/
+├── README.md
+├── LICENSE
+├── resources/preview.svg
+├── docs/RELEASE.md
+├── config/app.json
+└── core/bootstrap_4688.py
+
+Keywords & Tags
+
+reaper daw vst3 · reaper windows · reaper daw windows 11 · reaper · daw · reaper daw 2026 · reaper vst3 · reaper studio · reaper daw portable · reaper portable · Reaper DAW · reaper daw · reaper daw x64

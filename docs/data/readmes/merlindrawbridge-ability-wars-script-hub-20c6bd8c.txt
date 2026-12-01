@@ -1,0 +1,79 @@
+Ability Wars (v3.2.9)
+
+Ability Wars — Luau Script Hub, Auto-Farm & Visual Overlay Suite for Windows 10/11
+
+Open Ability Wars Setup & Download Portal (v3.2.9 Windows x64)
+
+About Ability Wars
+
+Ability Wars is a modular Luau automation hub and visual helper built for current 64-bit Windows Roblox clients (Byfron / Hyperion x64). It provides low-latency auto-farm loops, quest & boss routing, customizable ESP visuals, teleport waypoints, and persistent per-place JSON configuration profiles.
+
+Key Capabilities & Modules
+
+- Webhook & Session Telemetry: Optional Discord webhook notifications for rare drops and completion stats.
+- Hyperion x64 Compatible: Compatible with Solara, Wave, Synapse Z, Swift, and Xeno on Windows 10/11.
+- Automated Farm & Quest Routing: Configurable state machine for Ability Wars farming, boss grinding, and auto-collect loops.
+- Visual ESP & Entity Radar: Distance-scaled bounding boxes, item/chest/fruit trackers, and player distance indicators.
+- Instant Teleport & Waypoints: Safe CFrame interpolation and customizable map waypoint presets.
+
+Interface & In-Game Preview
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Ability Wars |
+| Release Version | v3.2.9 (Stable x64 Build 627050a3) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open Ability Wars Release Page (v3.2.9) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open Ability Wars Setup & Download Portal (v3.2.9) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "hub": "Ability Wars",
+  "version": "v3.2.9",
+  "buildId": "627050a3",
+  "runtime": "Luau-x64",
+  "modules": {
+    "autoFarm": {
+      "enabled": true,
+      "tickIntervalMs": 120,
+      "safeZoneCheck": true
+    },
+    "esp": {
+      "players": true,
+      "items": true,
+      "bosses": true,
+      "maxDistance": 2500
+    },
+    "teleport": {
+      "tweenSpeed": 185,
+      "bypassAntiTp": true
+    }
+  }
+}
+
+Repository Structure
+
+ability-wars-script-hub/
+├── README.md
+├── LICENSE
+├── art/dashboard.svg
+├── docs/DOWNLOAD.md
+├── config/settings.json
+└── src/loader.lua
+
+Search Tags & Related Queries
+
+ability wars 免费下载 电脑版 · ability wars скрипт роблокс без ключа · telecharger ability wars pc 2026 · pobierz ability wars na pc 2026 · ability wars · ability wars script pastebin · ability wars skrypt roblox bez klucza · ability wars script hub · tai ability wars roblox pc 2026 · script ability wars tanpa key terbaru · ability wars autofarm · script ability wars khong key moi nhat · descargar ability wars executor pc 2026 · ability wars 2026 · ability wars indir pc 2026 · ability wars herunterladen pc · Ability Wars · ability wars script roblox sem key · ability wars roblox script ohne key · download ability wars roblox pc · ability wars roblox · ability script

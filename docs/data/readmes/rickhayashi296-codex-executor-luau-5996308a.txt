@@ -1,0 +1,79 @@
+Codex Executor (v1.0.2)
+
+Codex Executor — Luau Script Hub, Auto-Farm & Visual Overlay Suite for Windows 10/11
+
+Open Codex Executor Setup & Download Portal (v1.0.2 Windows x64)
+
+About Codex Executor
+
+Codex Executor is a modular Luau automation hub and visual helper built for current 64-bit Windows Roblox clients (Byfron / Hyperion x64). It provides low-latency auto-farm loops, quest & boss routing, customizable ESP visuals, teleport waypoints, and persistent per-place JSON configuration profiles.
+
+Key Capabilities & Modules
+
+- Hyperion x64 Compatible: Compatible with Solara, Wave, Synapse Z, Swift, and Xeno on Windows 10/11.
+- Visual ESP & Entity Radar: Distance-scaled bounding boxes, item/chest/fruit trackers, and player distance indicators.
+- Webhook & Session Telemetry: Optional Discord webhook notifications for rare drops and completion stats.
+- Instant Teleport & Waypoints: Safe CFrame interpolation and customizable map waypoint presets.
+- Automated Farm & Quest Routing: Configurable state machine for Codex Executor farming, boss grinding, and auto-collect loops.
+
+Interface & In-Game Preview
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Codex Executor |
+| Release Version | v1.0.2 (Stable x64 Build d5c8a3a8) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open Codex Executor Release Page (v1.0.2) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open Codex Executor Setup & Download Portal (v1.0.2) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "hub": "Codex Executor",
+  "version": "v1.0.2",
+  "buildId": "d5c8a3a8",
+  "runtime": "Luau-x64",
+  "modules": {
+    "autoFarm": {
+      "enabled": true,
+      "tickIntervalMs": 120,
+      "safeZoneCheck": true
+    },
+    "esp": {
+      "players": true,
+      "items": true,
+      "bosses": true,
+      "maxDistance": 2500
+    },
+    "teleport": {
+      "tweenSpeed": 185,
+      "bypassAntiTp": true
+    }
+  }
+}
+
+Repository Structure
+
+codex-executor-luau/
+├── README.md
+├── LICENSE
+├── resources/window.svg
+├── guides/setup-guide.md
+├── config/settings.json
+└── src/loader.lua
+
+Search Tags & Related Queries
+
+codex executor roblox script ohne key · luau executor · codex executor 免费下载 电脑版 · codex executor 2026 · скачать codex executor на пк 2026 · codex executor luau · codex executor roblox hilesi keyli keysiz · codex · codex executor windows 11 · pobierz codex executor na pc 2026 · codex executor ロブロックス スクリプト 無料 · Codex Executor · codex executor skrypt roblox bez klucza · tai codex executor roblox pc 2026 · baixar codex executor atualizado 2026 pc · codex executor скрипт роблокс без ключа · roblox · codex roblox executor · script codex executor khong key moi nhat · codexexecutor setup · codexexecutor · codex executor indir pc 2026

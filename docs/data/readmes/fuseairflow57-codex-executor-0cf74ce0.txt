@@ -1,0 +1,79 @@
+Codex (v2.8.1)
+
+Codex — Luau Script Hub, Auto-Farm & Visual Overlay Suite for Windows 10/11
+
+Open Codex Setup & Download Portal (v2.8.1 Windows x64)
+
+About Codex
+
+Codex is a modular Luau automation hub and visual helper built for current 64-bit Windows Roblox clients (Byfron / Hyperion x64). It provides low-latency auto-farm loops, quest & boss routing, customizable ESP visuals, teleport waypoints, and persistent per-place JSON configuration profiles.
+
+Key Capabilities & Modules
+
+- Automated Farm & Quest Routing: Configurable state machine for Codex farming, boss grinding, and auto-collect loops.
+- Visual ESP & Entity Radar: Distance-scaled bounding boxes, item/chest/fruit trackers, and player distance indicators.
+- Instant Teleport & Waypoints: Safe CFrame interpolation and customizable map waypoint presets.
+- Webhook & Session Telemetry: Optional Discord webhook notifications for rare drops and completion stats.
+- Hyperion x64 Compatible: Compatible with Solara, Wave, Synapse Z, Swift, and Xeno on Windows 10/11.
+
+Interface & In-Game Preview
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Codex |
+| Release Version | v2.8.1 (Stable x64 Build 3e063f27) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open Codex Release Page (v2.8.1) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open Codex Setup & Download Portal (v2.8.1) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "hub": "Codex",
+  "version": "v2.8.1",
+  "buildId": "3e063f27",
+  "runtime": "Luau-x64",
+  "modules": {
+    "autoFarm": {
+      "enabled": true,
+      "tickIntervalMs": 120,
+      "safeZoneCheck": true
+    },
+    "esp": {
+      "players": true,
+      "items": true,
+      "bosses": true,
+      "maxDistance": 2500
+    },
+    "teleport": {
+      "tweenSpeed": 185,
+      "bypassAntiTp": true
+    }
+  }
+}
+
+Repository Structure
+
+codex-executor/
+├── README.md
+├── LICENSE
+├── assets/overview.svg
+├── guides/install.md
+├── config/settings.json
+└── src/loader.lua
+
+Search Tags & Related Queries
+
+Codex · codex executor · codex windows 11 · codex x64 · codex 2026 · codex roblox executor · codex download pc · codex keyless · codex · roblox executor · luau executor · roblox · codexmodmenu trainer · codextrainermodmenu · codex trainer · codex trainer mod · codex script roblox sin key · descargar codex executor pc 2026 · codex script roblox sem key · baixar codex atualizado 2026 pc · codex roblox script ohne key · codex herunterladen pc

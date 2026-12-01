@@ -1,0 +1,79 @@
+DONT SPLASH (v3.3.4)
+
+DONT SPLASH — Luau Script Hub, Auto-Farm & Visual Overlay Suite for Windows 10/11
+
+Open DONT SPLASH Setup & Download Portal (v3.3.4 Windows x64)
+
+About DONT SPLASH
+
+DONT SPLASH is a modular Luau automation hub and visual helper built for current 64-bit Windows Roblox clients (Byfron / Hyperion x64). It provides low-latency auto-farm loops, quest & boss routing, customizable ESP visuals, teleport waypoints, and persistent per-place JSON configuration profiles.
+
+Key Capabilities & Modules
+
+- Automated Farm & Quest Routing: Configurable state machine for DONT SPLASH farming, boss grinding, and auto-collect loops.
+- Visual ESP & Entity Radar: Distance-scaled bounding boxes, item/chest/fruit trackers, and player distance indicators.
+- Instant Teleport & Waypoints: Safe CFrame interpolation and customizable map waypoint presets.
+- Webhook & Session Telemetry: Optional Discord webhook notifications for rare drops and completion stats.
+- Hyperion x64 Compatible: Compatible with Solara, Wave, Synapse Z, Swift, and Xeno on Windows 10/11.
+
+Interface & In-Game Preview
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | DONT SPLASH |
+| Release Version | v3.3.4 (Stable x64 Build 11744109) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open DONT SPLASH Release Page (v3.3.4) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open DONT SPLASH Setup & Download Portal (v3.3.4) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "hub": "DONT SPLASH",
+  "version": "v3.3.4",
+  "buildId": "11744109",
+  "runtime": "Luau-x64",
+  "modules": {
+    "autoFarm": {
+      "enabled": true,
+      "tickIntervalMs": 120,
+      "safeZoneCheck": true
+    },
+    "esp": {
+      "players": true,
+      "items": true,
+      "bosses": true,
+      "maxDistance": 2500
+    },
+    "teleport": {
+      "tweenSpeed": 185,
+      "bypassAntiTp": true
+    }
+  }
+}
+
+Repository Structure
+
+dont-splash-script-hub/
+├── README.md
+├── LICENSE
+├── assets/ui-banner.svg
+├── docs/DOWNLOAD.md
+├── config/settings.json
+└── src/loader.lua
+
+Search Tags & Related Queries
+
+DONT SPLASH · dont splash script hub · dont splash windows 11 · dont splash x64 · dont splash 2026 · dont splash script · dont splash roblox script · dont splash autofarm · dont splash script pastebin · dont splash · dont · dont splash roblox · dont script · roblox script · roblox scripts · dont splash scripthub · dontsplashroblox setup · dont splash script roblox sin key · descargar dont splash executor pc 2026 · dont splash script roblox sem key · baixar dont splash atualizado 2026 pc · dont splash roblox script ohne key

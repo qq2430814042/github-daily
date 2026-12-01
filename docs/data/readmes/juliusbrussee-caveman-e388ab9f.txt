@@ -1,18 +1,15 @@
 New: Caveman Code. Free.
 
-The most efficient coding agent. Same model, same work, smaller bill.
+21% less than Codex per solved task on Terminal-Bench 4. Same model on both sides.
 
 21% cheaper
 than Codex
-Terminal-Bench 4, per solved task
-14% cheaper
-than Claude Code
-Terminal-Bench 4, 97 vs 83 solved
-76% cheaper
-than Claude Code
-full workday, 4 connected apps
+Terminal-Bench 4, per solved task, GPT-6.1 Sol: $1.21 vs $1.52, 90 of 192 runs solved both
+Level
+with Claude Code within noise
+Terminal-Bench 4, Opus 5.5: 97 of 180 runs solved vs 83 of 177; $5.19 vs $6.04 per solved task, 95% interval 0.70x to 1.02x
 
-Same model on both sides: GPT-6.1 Sol against Codex, Opus 5.5 against Claude Code. Our own runs, November 2026, at list prices. How we measured
+Measured build, benchmark settings on, not the shipped app: the app ships the same harness with three benchmark-only settings turned off. Same model on both sides: GPT-6.1 Sol against Codex, Opus 5.5 against Claude Code. Our own runs, November 2026, at list prices. How we measured
 
 Every coding agent in one window. Free on the subscriptions and keys you already have.
 
@@ -22,12 +19,12 @@ why many token when few do trick
 
 Caveman make your AI agent say less and read less. Code stay exact. Brain still big.
 
-33.2% fewer
-input tokens, whole sessions
-54 Claude Code runs, 18 of 18 answers right
-54% cheaper
-with Auto, same score
-85 coding tasks vs Opus 5.5 at xhigh, interim
+42.9% cheaper
+whole Claude Code sessions
+32 coding &amp; ops tasks, Sonnet 5.5, 32 of 32 passed, 0 cache busts
+0.46×
+the cost of Opus at xhigh, with Auto
+85 coding tasks, interim, score gap ±7 points, unresolved
 397 → 76
 tokens for one test run
 Blocks vs | tail -20
@@ -39,7 +36,7 @@ Cited by Adobe Research · A/B tested by JetBrains · Remade for Elasticsearch o
 
 #1 on Hacker News · #1 on GitHub Trending · "No way this actually works." ThePrimeagen
 
-Install · Six rocks · Proof · Say less · Read less · Auto · Blocks · Commands · Caveman Cloud
+Install · New in 5.0 · Six rocks · Proof · Say less · Read less · Auto · Blocks · Commands · Caveman Cloud
 
 Normal agent · 63 tokens
  Caveman agent · 20 tokens
@@ -72,18 +69,18 @@ Had caveman before 4.0? Say @latest, or the old copy on your machine wins. Alrea
 
 Six rocks, one install
 
-New in 4.0: caveman is six parts. All on after install. Each has its own switch.
+Caveman is six parts. All on after install. Each has its own switch. New in 5.0: Read less reads your question, and runs every cache-safe saving by default.
 
 | Rock | What it does | Measured |
 |---|---|---|
-| Say less | Agent answers short. Code stays exact | 63 → 20 tokens, same fix |
-| Read less | Logs, JSON, CSV, test output shrink before the model reads them | 33.2% fewer input tokens per session |
-| Auto · new | Picks the model and the effort for each ask | 54% cheaper than Opus at xhigh, same score |
+| Say less | Agent answers short. Code stays exact | 3% shorter than "Answer concisely." (ultracave 35%), n=10 |
+| Read less | Logs, code, diffs, JSON, CSV, docs, and test output shrink before the model reads them. trim-2 keeps only the lines your ask needs, annotates what was folded, and folds old tool output when cache math pays | 42.9% cheaper sessions, 16.3% fewer input tokens, 57.2% fewer cache writes (32 tasks, Sonnet 5.5, 32 of 32 passed) |
+| Auto · new | Picks the model and the effort for each ask | 0.46× the cost of Opus at xhigh in an interim run (85 tasks); quality gap unresolved |
 | Blocks · new | Code mode: agent keeps the scripts it writes and runs them again | 397 → 76 tokens for one test run |
 | Waste fixes | Finds where your tokens go and fixes it. New: keeps the prompt cache warm while you pause | Not measured yet |
-| Browse | Web pages come back compressed | 129.8× smaller page |
+| Browse | Web pages come back compressed | 14.9% smaller full page than Playwright; 121 vs 15,704 tokens with a query, on one 200-row table |
 
-caveman status shows what is on. caveman off browse turns one off. Only Auto needs an account, and it is free. 4.0.0 release notes
+caveman status shows what is on. caveman off browse turns one off. Only Auto needs an account, and it is free. 5.1.0 release notes · What's new in 5.0
 
 Proof
 
@@ -111,7 +108,7 @@ A voice, not broken grammar. Every reply follows the same structure.
 | Knows when to stop | Security warnings, irreversible actions, and confused users get full sentences. Then grunt resumes |
 | Your prompts stay yours | Never rewritten. Research say that backfire |
 
-Ten dev questions on claude-opus-5-5:
+Example run, n=10, not a claim. Ten dev questions on claude-opus-5-5:
 
 | Instruction | Output tokens |
 |---|---:|
@@ -138,8 +135,8 @@ claude plugin marketplace add JuliusBrussee/caveman && claude plugin install cav
 Gemini CLI
 gemini extensions install https://github.com/JuliusBrussee/caveman
 
-Every agent on your machine at once, plus the Claude Code statusline badge (Node.js 22.13+)
-curl -fsSL https://raw.githubusercontent.com/JuliusBrussee/caveman/v4.1.0/install.sh | bash
+Every agent on your machine at once, plus the Claude Code statusline badge (skills need Node.js 18+, the runtime 22.13+)
+curl -fsSL https://raw.githubusercontent.com/JuliusBrussee/caveman/v5.1.0/install.sh | bash
 
 Already inside Claude Code? Same rock, slash form. Type these where you talk to Claude:
 
@@ -148,26 +145,9 @@ Already inside Claude Code? Same rock, slash form. Type these where you talk to 
 
 Windows, PowerShell 5.1+:
 
-irm https://raw.githubusercontent.com/JuliusBrussee/caveman/v4.1.0/install.ps1 | iex
+irm https://raw.githubusercontent.com/JuliusBrussee/caveman/v5.1.0/install.ps1 | iex
 
 On npm 12 or newer, new npm block git install. One-liners above handle it themselves from v3.2.0 on. Old one-liner pinned to v3.1.0 or older still fail there: use one above, or this:
-npx --allow-git=root -y github:JuliusBrussee/caveman#v4.1.0
-
-Changed your mind: npx -y github:JuliusBrussee/caveman -- --uninstall (on npm 12+, add --allow-git=root too)
-
-Only grabbed the skill? npx skills remove JuliusBrussee/caveman -g take it back out.
-
-Install broke? Open your agent in this repo and say "Read CLAUDE.md and INSTALL.md, install caveman for me." Agent fix own brain.
-
-Read less: 33.2% fewer input tokens
-
-The voice shrinks what the agent says. This shrinks what it reads. Same answers: 18 of 18 right.
-
-| File type | The file, through caveman | File saved | Whole Claude Code session, 3 runs | Session saved |
-|---|---:|---:|---:|---:|
-| CSV | 28,041 → 314 | 98.9% | 165,823 → 74,484 | 55.1% |
-| Logs | 22,810 → 348 | 98.5% | 148,807 → 74,068 | 50.2% |
-| YAML | 20,447 → 178 | 99.1% | 132,124 → 71,027 | 46.2% |
-| Test output | 18,806 → 203 | 98.9% | 150,377 → 108,514 | 27.8% |
+npx --allow-git=root -y github:JuliusBrussee/caveman#v5.1.0
 
 …（内容已截断）
