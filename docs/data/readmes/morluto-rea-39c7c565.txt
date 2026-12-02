@@ -1,5 +1,5 @@
 English · 简体中文 · 繁體中文 · 日本語 · 한국어 · Türkçe · Русский · Tiếng Việt · ไทย · Deutsch · Español · Français · Українська · Polski · Português (Brasil) · العربية · فارسی · Bahasa Indonesia · Italiano
-· Ελληνικά · മലയാളം · Roman Urdu · Română
+· Ελληνικά · മലയാളം · Roman Urdu · Română · Български
 
 REA: Reverse Engineer Anything
 
@@ -9,7 +9,7 @@ See a feature you like. Understand how it works, down to the binary level.
 
 Website · Guides · Showcases
 
-Quick start · How REA works · What you can analyze · Showcases · Build RL environments · FAQ · Documentation
+Quick start · Showcases · How REA works · What you can analyze · Build RL environments · FAQ · Documentation
 
 npx rea-agents setup
 
@@ -22,59 +22,42 @@ repository name or copied README does not establish that a download is official.
 
   Discord · Q&amp;A · Show and Tell
 
+    Follow REA on X
+
+  @reatools · Releases · Showcases
+
 See a feature in an app that you want in your own product? Ask your agent to investigate it with REA. It can inspect the app without its source code, explain how the feature works, show the evidence, and build a version for your project.
 
 REA connects your agent to tools for inspecting native binaries, JavaScript and Electron apps, .NET assemblies, and websites. You can also use the same tools from your terminal. Analysis runs locally, and results include the evidence and limitations behind each conclusion.
 
 Setup registers REA with your agent and installs matching workflow instructions. Native analysis can use an existing Hopper, Ghidra, IDA or Kuna installation; setup can optionally install Hopper with approval. Static JavaScript analysis needs no native analysis engine.
 
-Visit the REA website for setup instructions, illustrated guides, and real case studies.
-
 Quick start
 
-On Linux, Ghidra, JADX, firmware tool launches and static JavaScript/Electron
-analysis require a procps-compatible ps on REA's PATH for process ownership
-checks. Recovery steps are in docs/installation.md under
-"Linux owned-process prerequisite".
+Get started at rea.tools for step-by-step
+instructions by operating system, agent, and analysis provider.
 
-Set up your agent
+Connect your agent (MCP)
 
-With Node.js and npm installed, run:
+With Node.js and npm installed, run this from a trusted
+directory outside the project you plan to analyze.
 
 npx rea-agents setup
 
-Choose your agents, review the proposed changes, and approve them. Setup adds
-REA's MCP server and matching workflow instructions, with backups of existing
-configuration. Restart your agent afterward. Setup records the selected runtime and REA
-entry script directly. If acquired through a package runner, keep its cache entry
-available. Run package acquisition from a trusted directory outside the target
-project. Installation and recovery details are in the setup guide below.
+Choose your agent, review and approve the setup plan, then restart your agent.
+Setup backs up existing configuration and adds REA's MCP connection and
+investigation skill. See the
+installation guide for supported clients,
+plugins, manual registration, and troubleshooting.
 
-Setup supports Claude Code, Codex, Cursor, Gemini CLI, Grok Build and
-other agents. See
-installation and setup for provider configuration and
-manual MCP registration and Claude Code/Codex plugin installation.
-
-MCP uses compact input schemas by default to reduce context overhead. Set
-REA_MCP_INPUT_SCHEMA_PROFILE=full in your MCP registration when you need the
-complete advertised field guidance and nested validation details. Both profiles
-keep the full tool set and canonical server validation. See
-"Compact input schema profile" in the MCP contracts guide.
-
-Complete output schemas are advertised by default. If your client caps the
-complete tools/list frame, set REA_MCP_OUTPUT_SCHEMA_PROFILE=compact to
-bound each advertised output schema, or off to omit output schemas entirely.
-Both settings keep canonical server-side validation and complete structured
-results. See "Output schemas" in the MCP contracts guide.
-
-Ask your agent
+Try asking your agent:
 
 Understand how search works in the Notes app, show me the evidence, and build a
 similar feature for my project.
 
 Replace Notes with your target app and the feature you want to understand.
 
-Use the terminal
+Use REA from the terminal (CLI)
 
 Inspect an extracted JavaScript/Electron app directory or ASAR:
 
@@ -88,62 +71,151 @@ To install the rea command for regular use:
 npm install --global rea-agents
 rea --help
 
-For native analysis, configure a provider first. See the
-CLI and Evidence guide for native commands, provider selection,
-snapshots and scripting.
+For native analysis, configure a provider first. The
+CLI and Evidence guide covers provider selection,
+native commands, snapshots, and scripting. For Linux prerequisites, see the
+installation guide.
 
 Update REA
 
-REA changes quickly, and new releases include frequent bug fixes. Keep your
-installation up to date.
-
-For a CLI installed with npm install --global or bun add --global:
+For a global npm or Bun installation, run the updater and follow its setup
+instructions.
 
 rea update
 
-rea --update is an alias for this verified workflow and accepts the same global
-output flags. Use rea update when combining it with other command controls.
-
-Updater commands retain at most 4 MiB of stdout and stderr combined. Oversized
-metadata replies are rejected after the command exits; verbose installs continue
-with bounded diagnostics. Human progress output respects terminal backpressure
-and waits for submitted writes to finish.
-
-Bun global updates require Bun 1.2.17 or later. With an older Bun release,
-upgrade Bun manually before running rea update.
-
-To refresh your agent registrations and skill, run the setup command printed
-by the update.
-
-If you use npx, update your agent setup with:
+If you use npx, refresh your agent setup with:
 
 npx rea-agents@latest setup
 
-Review the setup changes and restart your agent. For one-off CLI commands,
-use npx rea-agents@latest followed by the command. With Bun, use
-bunx rea-agents@latest in place of npx rea-agents@latest.
+Review the setup changes and restart your agent. You can also ask your agent
+to update REA for you. See
+update and uninstall instructions
+for package runner options and troubleshooting.
+
+Showcases
+
+DX-Ball: reconstruct a sound-pan calculation
+
+Recover a position-to-pan helper from x86 instructions and verify the C reconstruction against 3,205 original-x86 cases and all 63 compiled function bytes.
+
+Read the case study ·
+Reconstruction repository
+
+Notion: trace the Electron clipboard bridge
+
+Follow the renderer’s clipboard API through preload and IPC into the main process to see how Notion handles rich clipboard data.
+
+Read the case study
+
+TH04: recover a DOS bullet-ring calculation
+
+Recover fixed and aimed angle calculations from the PC-98 game’s 16-bit instructions and compare the reconstructed C++ with historical compiler output.
+
+Read the case study ·
+Reconstruction repository
+
+If you've used REA on something interesting, we'd love to see it. Share your
+case in an issue or a
+pull request, including the target,
+your question, how REA helped, and what you found.
 
 How REA works
 
-Your agent calls REA through MCP to inspect the target and trace relevant code.
-REA returns findings with their evidence. The agent uses them to ask follow-up
-questions, explain the behavior, or write and test an implementation.
-CLI commands use the same workflows.
+Your agent uses REA through MCP to inspect a target and trace the relevant code.
+It can use the evidence REA returns to ask follow-up questions, explain behavior,
+or build and test an implementation. The CLI uses the same workflows.
 
 Open the full-size figure.
 
 What you can analyze
 
-REA requires Node.js 22.x (>=22.23.4), 24.x (>=24.22.1), or 26.12.1+, plus npm.
-Additional tools and host support depend on the target:
+REA covers native binaries, JavaScript and Electron apps, websites, .NET
+assemblies, Android apps, firmware, and recorded runtime and network activity.
 
-| Target                  | What REA returns                                                                                  | Requirements and guide                                                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Desktop installations   | Runtime candidates, supporting files, component markers and next probes                           | Built-in bounded directory/header inspection; desktop applications                                    |
-| Native binaries         | Pseudocode, assembly, strings, symbols, calls and references                                      | Hopper, Ghidra, IDA or Kuna; native analysis                                                          |
-| Offline ELF layout      | Sections, segments, original symbols/relocations and static mitigation candidates                 | Caller-supplied pwntools on Linux x64; binary diagnostics                                               |
-| Go binaries             | Embedded compiler version, modules, replacements and build settings                               | Built-in static ELF/PE/thin Mach-O inspection; no Go installation required                                                            |
-| GPU code objects        | CUDA/HIP targets, selected kernel parameters and resources, retained PTX text                     | Built-in static ELF/PE/fatbin/CUBIN/PTX inspection; GPU code objects                                      |
-| Model artifacts         | GGUF / safetensors metadata, tensor declarations and derived totals                               | Built-in header inspection; optional full-file hash; model files                                           |
+Supported targets and requirements
+
+For native decompilation, choose a provider that supports your target format
+and host OS. See choosing a deep analysis provider.
+
+Build RL environments
+
+Build a local environment from a recorded web session or a Linux desktop app
+so an agent can practice a task and check its result.
+Build an RL environment with REA.
+
+FAQ
+
+Which agents can use REA?
+
+Any agent that supports local MCP servers. Setup configures the
+supported agents; other clients can use
+manual MCP registration.
+
+Do I need a native analysis engine?
+
+Deep native analysis uses Hopper, Ghidra, IDA or Kuna, depending on the target
+and operation. Static JavaScript and .NET inspection work without a native
+analysis engine. Setup can install Hopper after approval; Ghidra, IDA and Kuna
+use your existing installations. See provider setup
+for the options and their supported targets.
+
+Do I need to start Hopper first?
+
+REA starts Hopper when an operation needs it. On macOS, a first-run dialog may
+ask you to choose demo mode or activate your license. Complete that prompt in the
+same user session before your first CLI/MCP operation or unattended job. Open
+Hopper manually if needed. See
+Hopper startup and troubleshooting.
+
+What does installing the skill from skills.sh do?
+
+The skill supplies investigation instructions for your agent. Use npx rea-agents setup
+to register REA's MCP server and install the matching instructions, then restart
+your agent. See skill-only installation.
+
+What code does REA return?
+
+Native analysis returns pseudocode and assembly. JavaScript/Electron analysis
+recovers modules and their relationships. Your agent uses these findings to
+write and test an implementation; the showcases give worked examples.
+
+Does REA upload my app?
+
+REA analyzes targets locally. Your agent receives the tool results, and its
+model provider has its own data policy.
+
+What should I do if I hit a bug?
+
+Update first; a recent release may already fix it.
+
+For a CLI installed with npm install --global or bun add --global:
+
+rea update
+
+For agent setup through npx:
+
+npx rea-agents@latest setup
+
+If you're using an agent, complete the setup refresh and restart
+it. Retry the same task. If the problem persists, open an issue
+with your REA version, target type, steps to reproduce and error output.
+
+Documentation
+
+Start with the website's worked guides.
+For exact options, prerequisites and result contracts:
+
+- Installation and setup: agent registration, provider configuration, updates and uninstall.
+- Readiness and troubleshooting: diagnose one agent or analysis engine.
+- CLI and Evidence: commands, provider selection, snapshots, import/export and exit statuses.
+- MCP contracts and agent prompts: tool results, sessions and guided investigations.
+- Tool catalog: generated inventory of tools, providers and CLI commands.
+
+Report vulnerabilities through SECURITY.md.
+
+Community & Support
+
+- Discord — Ask questions and share what you’re investigating with our passionate community of over 50,000 reverse engineers and builders!
+- Twitter / X — Follow @reatools for updates and announcements.
 
 …（内容已截断）

@@ -1,0 +1,75 @@
+Valorant (v1.3.3)
+
+Valorant — External DirectX 11/12 ESP Overlay, Radar & Aim Configuration Suite (x64)
+
+Launch Valorant (v1.3.3) Windows 10/11 Package Portal
+
+About Valorant
+
+Valorant is a lightweight external DirectX 11/12 overlay and tactical configuration utility for 64-bit Windows 10 and Windows 11. It renders hardware-accelerated 2D/3D bounding boxes, bone skeletons, loot filters, and 2D radar overlays in a borderless transparent window.
+
+Key Capabilities & Modules
+
+- Hardware-Accelerated Overlay: 144Hz+ VSync-independent rendering for Valorant with zero frame-time stutter.
+- Player & Skeleton ESP: Health bars, distance tags, active weapon/item icons, and visibility-checked skeleton lines.
+- Smart Loot & Entity Filter: Color-coded item tiers, container distance sliders, and custom radar scaling.
+- Humanized FOV & Smoothing Profiles: Adjustable FOV circle, bezier smoothing curves, and custom keybind toggles.
+- Stream-Proof Window Flag: Uses WDA_EXCLUDEFROMCAPTURE so OBS and Discord screen capture record only the clean game view.
+
+Interface & In-Game Preview
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Valorant |
+| Release Version | v1.3.3 (Stable x64 Build a5cbd167) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Launch Valorant (v1.3.3) Windows 10/11 Package Portal |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Launch Valorant (v1.3.3) Windows 10/11 Package Portal at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/app.json and run the application.
+
+Default Configuration Profile (config/app.json)
+
+{
+  "overlay": "Valorant",
+  "version": "v1.3.3",
+  "buildId": "a5cbd167",
+  "renderer": "DirectX11_12_External",
+  "streamProof": true,
+  "visuals": {
+    "box2D": true,
+    "skeleton": true,
+    "healthBar": true,
+    "lootMaxDist": 350.0
+  },
+  "assist": {
+    "enabled": true,
+    "fovRadius": 45.0,
+    "smoothFactor": 6.5,
+    "hotkey": "VK_XBUTTON2"
+  }
+}
+
+Repository Structure
+
+valorant-external-cheat-x64/
+├── README.md
+├── LICENSE
+├── assets/screenshot.svg
+├── docs/RELEASE.md
+├── config/app.json
+└── pkg/handler_a5cb.cpp
+
+Search Tags & Related Queries
+
+Valorant · valorant windows 11 · valorant x64 · valorant 2026 · valorant mod menu · valorant trainer · valorant esp · valorant overlay · valorant trainer windows 11 · valorant mod menu pc · valorant mod menu windows 11 · valorant trainer 2026 · valorant trainer pc · valorant setup x64 · valorant portable x64 · valorant configuration profile · valorant steam x64 · valorant mod menu pc descargar · valorant mod menu pc baixar · valorant trainer atualizado 2026 · valorant mod menu deutsch download · valorant trainer pc telecharger

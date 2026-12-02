@@ -1,0 +1,79 @@
+Fisch Roblox Auto Catch Script (v1.8.9)
+
+Fisch Roblox Auto Catch Script — Luau Script Hub, Auto-Farm & Visual Overlay Suite for Windows 10/11
+
+Access Fisch Roblox Auto Catch Script v1.8.9 Standalone x64 Release Page
+
+About Fisch Roblox Auto Catch Script
+
+Fisch Roblox Auto Catch Script is a modular Luau automation hub and visual helper built for current 64-bit Windows Roblox clients (Byfron / Hyperion x64). It provides low-latency auto-farm loops, quest & boss routing, customizable ESP visuals, teleport waypoints, and persistent per-place JSON configuration profiles.
+
+Key Capabilities & Modules
+
+- Automated Farm & Quest Routing: Configurable state machine for Fisch Roblox Auto Catch Script farming, boss grinding, and auto-collect loops.
+- Visual ESP & Entity Radar: Distance-scaled bounding boxes, item/chest/fruit trackers, and player distance indicators.
+- Instant Teleport & Waypoints: Safe CFrame interpolation and customizable map waypoint presets.
+- Webhook & Session Telemetry: Optional Discord webhook notifications for rare drops and completion stats.
+- Hyperion x64 Compatible: Compatible with Solara, Wave, Synapse Z, Swift, and Xeno on Windows 10/11.
+
+Interface & In-Game Preview
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Fisch Roblox Auto Catch Script |
+| Release Version | v1.8.9 (Stable x64 Build 4ba8bcdd) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Access Fisch Roblox Auto Catch Script v1.8.9 Standalone x64 Release Page |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Access Fisch Roblox Auto Catch Script v1.8.9 Standalone x64 Release Page at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/defaults.json and run the application.
+
+Default Configuration Profile (config/defaults.json)
+
+{
+  "hub": "Fisch Roblox Auto Catch Script",
+  "version": "v1.8.9",
+  "buildId": "4ba8bcdd",
+  "runtime": "Luau-x64",
+  "modules": {
+    "autoFarm": {
+      "enabled": true,
+      "tickIntervalMs": 120,
+      "safeZoneCheck": true
+    },
+    "esp": {
+      "players": true,
+      "items": true,
+      "bosses": true,
+      "maxDistance": 2500
+    },
+    "teleport": {
+      "tweenSpeed": 185,
+      "bypassAntiTp": true
+    }
+  }
+}
+
+Repository Structure
+
+fisch-roblox-auto-catch-x64/
+├── README.md
+├── LICENSE
+├── media/capture.svg
+├── docs/PACKAGE.md
+├── config/defaults.json
+└── pkg/session_4ba8.lua
+
+Search Tags & Related Queries
+
+Fisch Roblox Auto Catch Script · fisch roblox auto catch script windows 11 · fisch roblox auto catch script x64 · fisch roblox auto catch script 2026 · fisch roblox auto catch script mod menu · fisch roblox auto catch script trainer · fisch roblox auto catch script esp · fisch roblox auto catch script overlay · fisch roblox auto catch script trainer windows 11 · fisch roblox auto catch script mod menu pc · fisch roblox auto catch script mod menu windows 11 · fisch roblox auto catch script trainer 2026 · fisch roblox auto catch script trainer pc · fisch roblox auto catch script setup x64 · fisch roblox auto catch script portable x64 · fisch roblox auto catch script configuration profile · fisch roblox auto catch script steam x64 · fisch roblox auto catch script mod menu pc descargar · fisch roblox auto catch script mod menu pc baixar · fisch roblox auto catch script trainer atualizado 2026 · fisch roblox auto catch script mod menu deutsch download · fisch roblox auto catch script trainer pc telecharger

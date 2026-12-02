@@ -1,0 +1,126 @@
+WSM
+
+Windows Subsystem for macOS
+Like WSL — but for macOS apps.
+
+WSM brings macOS applications to your Windows desktop. Inspired by the convenience of WSL, it manages a virtualized macOS runtime in the background and presents supported apps in their own windows alongside your Windows applications.
+
+After setup, add an app through the WSM library or open a supported Mac installer from File Explorer. WSM integrates app windows with the Windows taskbar, offers Start menu and desktop shortcuts, and provides shared clipboard and Windows drive access. The runtime can pause when idle and resume when needed.
+
+Compatibility: Application support and functionality vary; some integrations are still being improved.
+
+Download · Getting started · Features · Screenshots · Performance · How it works · FAQ
+
+See it running
+
+Safari on Windows
+
+https://github.com/user-attachments/assets/e5e10dcc-f928-4ec8-910c-68377bc18349
+
+Watch the full Safari video
+
+WSM App Library
+
+https://github.com/user-attachments/assets/dc418428-faef-4d71-acfd-998a7267f0c0
+
+Watch the full library video
+
+Features
+
+- Individual app windows — macOS applications appear alongside Windows applications, with their own taskbar icons.
+- App library and installation — manage apps from WSM or open supported .dmg, .pkg, and .app files.
+- GPU acceleration — a virtual GPU exposes Metal support to the macOS runtime.
+- Desktop integration — shortcuts, keyboard mapping, clipboard sharing, and access to Windows drives.
+- Background runtime — WSM manages the runtime and can pause it when inactive.
+
+Getting started
+
+Requirements
+
+- Windows 10 (21H2 or newer) or Windows 11 on x64.
+- Hardware virtualization enabled and Windows Hypervisor Platform available.
+- 6 GB RAM minimum; more memory is recommended for multitasking.
+- A Vulkan-capable GPU; an SSD and sufficient free disk space for macOS are recommended.
+- An internet connection for initial setup.
+
+Installation
+
+1. Download WSM-Setup-0.2.1.exe.
+2. Run the installer and choose where to install WSM.
+3. Open WSM and follow the setup wizard to prepare the macOS runtime.
+4. Add a supported app or choose a built-in app from the library, then launch it from WSM or its shortcut.
+
+The WSM package does not include a macOS disk image; setup downloads macOS from Apple. The first launch after a full shutdown takes longer than launching an app when the runtime is already running.
+
+Screenshots
+
+Mac App Store on the Windows desktop
+
+Safari on the Windows desktop
+
+Performance
+
+Example measurements from a Windows 11 system with the WSM runtime on an SSD:
+
+| Measurement | Result |
+| --- | --- |
+| Cold boot to ready | 47–49 seconds |
+| Resume from idle and open an app | Around 2.5 seconds |
+| Warm app launch to first paint | Around 1.4–2.4 seconds |
+| Compacted runtime disk | 18.7 GB |
+
+Results depend on hardware, storage, app, and configuration. See performance notes for more context.
+
+How it works
+
+WSM uses a virtualized macOS environment with hardware acceleration. Its host service manages the runtime, tracks macOS windows and forwards their contents and input to individual Windows windows. The manager provides setup and the app library; guest-side services handle application integration and shared resources.
+
+Windows desktop & WSM Manager
+        ↓
+Host service & window compositor
+        ↓
+Virtualized macOS runtime & guest services
+        ↓
+macOS applications
+
+Project structure
+
+- src/wsm-core — host checks and runtime management.
+- src/wsm-runtime — background service, app management, setup and streaming.
+- src/wsm-compositor — Windows window composition.
+- src/wsm-manager — setup wizard and app library interface.
+- src/wsm-guest and src/wsm-guest-agent — guest-side scripts and integration.
+- src/wsm-services and src/wsm-proto — services and shared protocol definitions.
+- tests — core tests; packaging — release packaging.
+
+FAQ
+
+Is WSM a virtual machine?
+
+WSM uses a virtualized macOS runtime behind the scenes. Its goal is to integrate individual applications into your Windows workflow, rather than require you to work inside a separate desktop.
+
+Will every Mac app work?
+
+Compatibility varies with the app, its architecture, and its requirements. Some applications or integrations may not work yet.
+
+Can I access Windows files?
+
+WSM exposes Windows drives inside macOS through ~/Windows. An application may ask for permission to access a shared volume.
+
+Why is the first launch slower?
+
+The macOS runtime needs to start after a full shutdown. Opening an app while it is already running or resuming from idle is generally faster. An SSD is recommended.
+
+Roadmap
+
+- Mirror the macOS menu bar into app windows.
+- Improve application compatibility and desktop integration.
+- Explore a lighter runtime mode.
+
+Building from source
+
+The native components use C++20, CMake, MSVC and WebView2. The current build configuration also references development-machine paths and separately acquired dependencies; it needs adjustment before it is portable. The release packaging script expects a prepared runtime and build outputs.
+
+Acknowledgments
+
+WSM builds on work from QEMU, reims-vgpu, OpenCore, EDK2 and other upstream projects. macOS and related marks belong to Apple Inc.; Windows belongs to Microsoft Corporation. WSM is an independent project and is not affiliated with either company.

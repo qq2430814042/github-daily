@@ -1,0 +1,70 @@
+Explainer: 3Blue1Brown-style videos for anything you want to learn
+
+A small, local pipeline for generating 3Blue1Brown-style animated explainer videos from technical papers and concepts — built on Manim CE, an automatic layout auditor, and local Kokoro-82M voiceover.
+
+Videos included:
+- Muon (videos/muon/) — Trust the direction, not the loudness (~5 min)
+- Shampoo (videos/shampoo/) — Reshape the space, using rows and columns (~6 min)
+- LoRA (videos/lora/) — Freeze what it knows, only learn the tiny nudge (~7 min, arXiv:2106.09685)
+
+Layout
+docs/
+  teaching_principles.md   ← the "taste": how 3b1b teaches. Every script is checked against it.
+  prior_work.md            ← who else has tried this, failure modes, where the opportunity is
+explainer/                 ← reusable engine (shared by every video)
+  style.py                 ← palette, fonts, pacing constants
+  components.py            ← building blocks + ExplainerScene (automatic layout audit)
+  narration.py             ← NarratedScene.narrate(text): silent or Kokoro TTS, cached, + subtitles
+  build.py                 ← render all scenes + pad/stitch audio + merge subtitles
+voiceover/                 ← voiceover guide, voice samples, smoke test (models/ & cache/ gitignored)
+videos/
+  muon/                    ← script.md, narration.py, scenes.py
+  shampoo/                 ← script.md, narration.py, scenes.py
+  lora/                    ← script.md, narration.py, scenes.py
+
+Setup
+
+Prerequisites: Python 3.12+, ffmpeg, and a LaTeX installation (e.g. MacTeX / BasicTeX + dvisvgm for Manim's MathTex).
+
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+To enable local Kokoro-82M voiceover (optional — --tts silent works without it), download kokoro-v1.0.onnx and voices-v1.0.bin from the kokoro-onnx model-files-v1.0 release into voiceover/models/:
+
+mkdir -p voiceover/models
+curl -L -o voiceover/models/kokoro-v1.0.onnx \
+  https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+curl -L -o voiceover/models/voices-v1.0.bin \
+  https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+
+Build
+.venv/bin/python -m explainer.build lora                  # 720p30 with Kokoro voice
+.venv/bin/python -m explainer.build lora -q h             # 1080p60 with Kokoro voice
+.venv/bin/python -m explainer.build lora -q l --tts silent # fast 480p visual + layout check
+.venv/bin/python -m explainer.build lora --only S4_Bottleneck # iterate on one scene
+Swap lora for muon or shampoo. Final outputs go to videos//output/_.mp4 and .srt.
+
+Voice selection: EXPLAINER_VOICE=bm_george (default am_michael; samples in voiceover/samples/).
+
+How a video gets made (the pipeline)
+1. Research. Read the primary sources and record exact facts, with links, in script.md.
+2. Arc. Lay out the beats (hook → naive → problem → insight → mechanics → payoff), following docs/teaching_principles.md §9.
+3. Narration. One spoken chunk per beat, kept in narration.py.
+4. Visual plan and colour ledger, in script.md.
+5. Scenes. Manim code using explainer/ components. Each beat is one with self.narrate(...) block.
+6. Check. Render at low quality, then:
+   - the layout audit (geometry: text/objects off-frame or overlapping);
+   - contact sheets of frames, reviewed by eye or by a vision model.
+7. Build. Kokoro narration, silence-padded audio concat (preventing A/V drift), and merged .srt subtitles.
+
+Cost
+Free, as built today:
+- Manim, LaTeX, and ffmpeg are free and run locally.
+- Kokoro-82M TTS is free and runs locally. Synthesis is about 2× real time on CPU, and audio is cached by content hash.
+- An AI coding agent under your existing subscription acts as the planner/coder — no separate API key needed.
+
+Next steps
+- Turn the pipeline above into a reusable skill or prompt pack so any new topic gets the same treatment.
+- Add a "pedagogy critic" pass on the script before any code is written.
+- Automate vision-model review of contact sheets inside the repair loop.
+- Add a quiz-style evaluation: does a viewer actually learn from the video?

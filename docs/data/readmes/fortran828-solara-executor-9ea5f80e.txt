@@ -1,0 +1,69 @@
+Solara (v3.6.1)
+
+Solara — Standalone Windows 10/11 (x64) Setup & Portable Workspace
+
+Open Solara v3.6.1 Release & Package Page (Windows x64)
+
+About Solara
+
+Solara is a standalone 64-bit desktop utility and portable workspace distribution for Windows 10 and Windows 11. It is pre-configured for fast deployment, clean local profile storage, and reliable operation without background bloatware.
+
+Key Capabilities & Modules
+
+- Native 64-Bit Windows Build: Optimized for Windows 10 (22H2) and Windows 11 (23H2 / 24H2) x86_64 systems.
+- Portable Profile Management: Keeps all Solara settings, presets, and cache files organized in a local directory.
+- High-DPI Multi-Monitor UI: Crisp interface scaling across standard 1080p and 4K displays.
+- Bundled Runtime Dependencies: Includes required Visual C++ runtime libraries for out-of-the-box startup.
+- Clean Offline Operation: Zero intrusive background services or forced telemetry tasks.
+
+Interface & In-Game Preview
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Solara |
+| Release Version | v3.6.1 (Stable x64 Build 9b7e3f78) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open Solara v3.6.1 Release & Package Page (Windows x64) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open Solara v3.6.1 Release & Package Page (Windows x64) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in settings/runtime.json and run the application.
+
+Default Configuration Profile (settings/runtime.json)
+
+{
+  "package": "Solara",
+  "version": "v3.6.1",
+  "buildId": "9b7e3f78",
+  "architecture": "x86_64",
+  "os": "Windows 10 / Windows 11",
+  "environment": {
+    "portableMode": true,
+    "hardwareAcceleration": "auto",
+    "checkUpdatesOnLaunch": false,
+    "logLevel": "info"
+  }
+}
+
+Repository Structure
+
+solara-executor-x64/
+├── README.md
+├── LICENSE
+├── static/ui.svg
+├── docs/NOTES.md
+├── settings/runtime.json
+└── core/client_9b7e.py
+
+Search Tags & Related Queries
+
+Solara · solara windows 11 · solara x64 · solara 2026 · solara mod menu · solara trainer · solara esp · solara overlay · solara trainer windows 11 · solara mod menu pc · solara mod menu windows 11 · solara trainer 2026 · solara trainer pc · solara setup x64 · solara portable x64 · solara configuration profile · solara steam x64 · solara mod menu pc descargar · solara mod menu pc baixar · solara trainer atualizado 2026 · solara mod menu deutsch download · solara trainer pc telecharger

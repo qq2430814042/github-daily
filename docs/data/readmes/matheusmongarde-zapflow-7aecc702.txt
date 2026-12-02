@@ -1,0 +1,103 @@
+ZapFlow OS
+
+Seu WhatsApp virou CRM. Grátis, aberto e rodando no seu PC ou VPS.
+
+Atendimento, funil, Pix, agenda e agentes de IA no mesmo lugar, sem mensalidade.
+
+&nbsp;
+
+🚧 Pedágio
+
+O ZapFlow é grátis. O pedágio não custa nada, só faz isso aqui antes de instalar:
+
+-  (https://chat.whatsapp.com/Ls9XNiIPoM0LmLYgsHRfPV)
+-  (https://x.com/achillessjunior)
+-  (https://x.com/mongarde_)
+-  (https://x.com/joaoedicao)
+-  (https://mamaevireidev.com.br)
+-  (https://github.com/cesaroeduardo/clara-finance)
+-  (https://deidegraca.com.br)
+-  ] ⭐ Dar uma estrela aqui no ZapFlow
+
+Instalação rápida
+
+Mac ou Linux:
+
+git clone https://github.com/matheusmongarde/zapflow.git
+cd zapflow
+./instalar.sh
+npm start
+
+Windows (PowerShell):
+
+git clone https://github.com/matheusmongarde/zapflow.git
+cd zapflow
+powershell -ExecutionPolicy Bypass -File instalar.ps1
+npm start
+
+Abra  e siga o onboarding.
+
+O instalador confere o Node.js antes de tudo: se não tiver, instala; se for antigo, atualiza. Se algo der errado, ele diz o que foi e como resolver. Prefere Docker? Veja [Docker e Dokploy.
+
+Atualizações
+
+- 02/12/2026 · Atendimento mais humano. A IA espera o cliente terminar de mandar mensagens seguidas e responde a sequência inteira de uma vez. Quando você responde (pelo ZapFlow, com Pix ou direto do celular), a IA pausa naquele contato; o botão Pausar IA / Devolver para IA fica no topo da conversa. Respostas automáticas saem com "digitando..." e uma de cada vez por contato. Áudio (com transcrição, se configurada em Conexões → Transcrição), foto e documento recebidos entram na conversa. Conversas usáveis no celular, telas carregadas sob demanda e fontes servidas pelo próprio ZapFlow. Ideias do @WalissonVinicius.
+- 02/12/2026 · Auditoria de bugs e segurança. Webhook do WhatsApp com token (⚠️ quem usa gateway precisa trocar a URL, veja WhatsApp), token de integração que só vale na /api/v1, CORS só da própria origem, XSS na Consulta, Pix com txid único e chave normalizada, pagamento acima do saldo bloqueado, estoque certo ao mudar quantidade ou reabrir pedido, "hoje" e agenda no fuso configurado, mensagem repetida ignorada, QR que reconecta sozinho ao reiniciar, WAHA recebendo mensagens, resposta que não saiu marcada como "não enviada" e npm test rodando no GitHub. Os achados vieram da auditoria do @WalissonVinicius (PRs #2 a #41). Valeu, Walisson!
+- 02/12/2026 · Rodando no servidor. Botões de copiar (Pix, links, redirect do Google) agora funcionam mesmo abrindo por http://IP:4180, o microfone explica quando falta HTTPS, o limite de login não é mais driblado com cabeçalho falso e a imagem Docker importa relatório em PDF. Veja Num servidor (VPS), use um domínio com HTTPS.
+- 02/12/2026 · Docker e Dokploy. O ZapFlow agora sobe com um comando no Docker, ou direto do GitHub no Dokploy, com os dados num volume. A ideia e a primeira versão vieram do @Isaaccelso no PR #1. Valeu, Isaac!
+- 02/12/2026 · Instalador. instalar.sh (Mac/Linux) e instalar.ps1 (Windows) instalam ou atualizam o Node.js sozinhos. E o npm install agora avisa com clareza quando o Node é antigo demais.
+
+Sobre
+
+CRM universal para WhatsApp e operação comercial. Reúne atendimento, vendas, catálogo, financeiro, agenda, rastreamento e inteligência operacional em uma aplicação local, extensível por APIs, provedores de IA e ferramentas MCP.
+
+O ZapFlow foi pensado para negócios de diferentes segmentos. Produtos, serviços, categorias, etapas e fluxos podem ser ajustados à operação de cada empresa.
+
+O que o sistema reúne
+
+- CRM e atendimento: contatos, conversas, ficha 360°, agentes, propostas, documentos e fluxos visuais.
+- Consulta: interface conversacional conectada ao CRM, à memória de conhecimento, ao mapa de relações e ao catálogo de APIs públicas. A resposta deve se apoiar nos dados encontrados; quando não há evidência, a Consulta informa isso em vez de inventar.
+- Funil e pedidos: quadros Kanban configuráveis, movimentação transacional, histórico e sincronização com pedidos, estoque e financeiro.
+- Catálogo universal: produtos físicos, serviços, itens digitais, insumos, produtos compostos e kits; categorias livres, variações, fornecedores, composição, estoque, compras e reposição.
+- Financeiro: contas, categorias, centros de custo, contas a pagar e receber, pagamentos, contratos, projetos, conciliação e consumo de IA. Indicadores distinguem caixa recebido, faturamento e resultado gerencial.
+- Agenda: compromissos locais e integração OAuth com Google Calendar e Google Meet, incluindo disponibilidade, conflitos, sincronização e reagendamento.
+- Rastreamento e atribuição: links e eventos com origem, UTM e identificadores de anúncios, touchpoints de contatos, importação de relatórios e reconciliação de conversões.
+- Indicadores unificados: dashboard e contadores dos módulos calculados a partir das mesmas fontes do backend, com atualização entre módulos sem recarregar a página.
+- Respostas automáticas: boas-vindas, fora do horário, palavras-chave e IA como reserva.
+- Conexões e extensibilidade: WhatsApp via Baileys (QR) ou API oficial da Meta, provedores de IA com chave própria (BYOK), APIs públicas, voz, MCP e integrações configuradas no sistema.
+
+WhatsApp
+
+Duas formas de conectar, em Configurações → Conexões:
+
+| Modo | Como funciona | Quando usar |
+| --- | --- | --- |
+| QR Code (Baileys) — não oficial | Pareia um número comum lendo o QR, igual ao WhatsApp Web. A sessão fica em data/baileys-auth/. Reconecta sozinho se a conexão cair (inclusive o reinício que o WhatsApp pede logo depois da leitura do QR). | Começar rápido, sem conta Meta. |
+| API oficial (Meta Cloud API) | Envio via graph.facebook.com/v21.0/{phone-number-id}/messages. Webhook em /api/whatsapp/webhook (verificação hub.verify_token + assinatura X-Hub-Signature-256 conferida sobre o corpo cru). | Operação com número verificado. |
+
+⚠️ Baileys não é oficial. Ele imita o WhatsApp Web e não tem aval da Meta: disparo em massa ou automação agressiva pode bloquear o número. Para CRM em produção use a API oficial; o QR serve para testar ou para volume baixo num número secundário.
+
+O mesmo webhook aceita payloads de Evolution, Z-API, UAZAPI e WAHA.
+
+🔐 O webhook tem token. Sem a assinatura da Meta, a mensagem só entra se vier com o token secreto (?token=zwh_... na URL ou no header X-ZapFlow-Token). Copie a URL completa em Conexões → WhatsApp e cadastre no seu gateway. Se você já usava Evolution, Z-API, UAZAPI ou WAHA, troque a URL cadastrada pela nova, senão as mensagens param de chegar.
+
+Respostas automáticas
+
+No Inbox, o botão do robô 🤖 abre o painel de respostas automáticas. Toda mensagem que chega passa por esta ordem:
+
+1. Palavra-chave — se o texto tiver uma das palavras da regra (sem diferenciar acento ou maiúscula), responde o texto da regra.
+2. Fora do horário — avisa quando chega fora do expediente configurado (horário de Brasília), no máximo uma vez a cada N minutos por contato.
+3. Boas-vindas — primeira mensagem de um contato novo.
+4. IA — se nenhuma regra bloqueou, o agente de IA responde (precisa da chave BYOK).
+
+A IA espera o cliente ficar alguns segundos sem mandar nada (padrão: 8) e responde tudo de uma vez. Quando um atendente responde, regras e IA pausam naquele contato (padrão: 12 horas). As duas coisas se ajustam no mesmo painel. Mensagens que você manda pelo celular entram na conversa só para quem já é contato do CRM: conversa pessoal não vira lead.
+
+Use {nome} no texto para o primeiro nome do cliente. As respostas aparecem na conversa com a etiqueta Resposta automática; as da IA, com a etiqueta IA. API: GET/POST /api/settings/auto-reply e POST /api/settings/auto-reply/test.
+
+A conversa segue o visual do WhatsApp: balões verde/branco, separador de dia, negrito, itálico, riscado e links clicáveis, em tema claro e escuro.
+
+Destaques de operação
+
+Consulta e inteligência
+
+…（内容已截断）
