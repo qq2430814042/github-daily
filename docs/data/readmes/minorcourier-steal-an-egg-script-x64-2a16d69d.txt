@@ -1,0 +1,68 @@
+Steal An Egg Script (v1.3.5)
+
+Steal An Egg Script — Standalone 64-Bit Windows Package
+
+Open Steal An Egg Script v1.3.5 Release & Package Page (Windows x64)
+
+About Steal An Egg Script
+
+Steal An Egg Script delivers a self-contained 64-bit Windows package with dynamic module loading and a lightweight configuration layer. Built for everyday use on modern Windows systems.
+
+Key Capabilities & Modules
+
+Portable x64 Package: Self-contained archive with everything needed for Windows 10 / 11 64-bit.
+Hotkey & Overlay Support: Optional on-screen panel and remappable keys for quick access during use.
+Profile & Config Manager: Stores local settings and optional backup of user data before applying changes.
+Dynamic Module Loader: Resolves required components at startup and keeps the session stable across minor updates.
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Steal An Egg Script |
+| Release Version | v1.3.5 (Stable x64 Build 43d0f17f) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open Steal An Egg Script v1.3.5 Release & Package Page (Windows x64) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open Steal An Egg Script v1.3.5 Release & Package Page (Windows x64) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "application": "Steal An Egg Script",
+  "version": "v1.3.5",
+  "buildId": "43d0f17f",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Repository Structure
+
+steal-an-egg-script-x64/
+├── README.md
+├── LICENSE
+├── SETTINGS_REPOSITORY.json
+├── assets/
+│   └── overview.svg
+├── config/
+│   ├── profile.json
+│   └── settings.json
+├── docs/
+│   └── QUICKSTART.md
+├── guides/
+│   └── setup-guide.md
+└── src/
+    └── workspace.cpp
+
+Search Tags & Related Queries
+
+Steal An Egg Script · steal an egg script x64 · Steal An Egg Script Windows · Steal An Egg Script x64 · Steal An Egg Script 2026 · Steal An Egg Script Portable · Roblox Executor · Keyless Executor · Script Hub · Luau Runtime · Windows x64

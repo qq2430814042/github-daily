@@ -1,0 +1,68 @@
+Fortnite External Menu (v1.5.9)
+
+Fortnite External Menu — Standalone 64-Bit Windows Package
+
+Open Fortnite External Menu v1.5.9 Release & Package Page (Windows x64)
+
+About Fortnite External Menu
+
+Fortnite External Menu delivers a self-contained 64-bit Windows package with dynamic module loading and a lightweight configuration layer. Built for everyday use on modern Windows systems.
+
+Key Capabilities & Modules
+
+Profile & Config Manager: Stores local settings and optional backup of user data before applying changes.
+Zero Installation Footprint: Runs from a local folder without writing to protected system locations.
+Dynamic Module Loader: Resolves required components at startup and keeps the session stable across minor updates.
+Hotkey & Overlay Support: Optional on-screen panel and remappable keys for quick access during use.
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Fortnite External Menu |
+| Release Version | v1.5.9 (Stable x64 Build 8e68a479) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open Fortnite External Menu v1.5.9 Release & Package Page (Windows x64) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open Fortnite External Menu v1.5.9 Release & Package Page (Windows x64) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "application": "Fortnite External Menu",
+  "version": "v1.5.9",
+  "buildId": "8e68a479",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Repository Structure
+
+fortnite-menu-x64-external/
+├── README.md
+├── LICENSE
+├── SETTINGS_REPOSITORY.json
+├── assets/
+│   └── overview.svg
+├── config/
+│   ├── profile.json
+│   └── settings.json
+├── docs/
+│   └── QUICKSTART.md
+├── guides/
+│   └── setup-guide.md
+└── src/
+    └── workspace.cpp
+
+Search Tags & Related Queries
+
+Fortnite External Menu · fortnite menu x64 external · Fortnite External Menu Windows · Fortnite External Menu x64 · Fortnite External Menu 2026 · Fortnite External Menu Portable · External Menu · Overlay · External Overlay · x64 Menu · Fortnite External · Fortnite Menu

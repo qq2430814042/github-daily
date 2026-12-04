@@ -1,0 +1,29 @@
+MiniMax-M4
+
+Release Status
+
+We will release the weights soon.
+
+Introducing MiniMax M4.
+
+MiniMax-M4 Technical Report (PDF)
+
+We present MiniMax-M4, an open-weight, natively multimodal Mixture-of-Experts (MoE) model with
+2.74T total parameters, 66B active parameters per token, and a 1M-token context window. To con-
+tinue scaling model intelligence, we maximize compute efficiency through deep model–system co-
+design while expanding our usable compute capacity across a broader range of accelerators. Through
+hardware-aware model design, we push training and inference workloads to the hardware power wall,
+achieving high compute utilization. To mitigate HBM capacity constraints across diverse hardware, we
+introduce MiniMax Sparse Attention 2 (MSA2) alongside MFlashKV, enabling runtime KV caches to be
+offloaded directly to SSDs without compromising latency. Building on these foundations, we adopt a
+scale-out-then-scale-in strategy to scale the compute devoted to reinforcement learning (RL): we scale
+out across multiple clusters, collaborating with domain experts to train specialized models in paral-
+lel, and then scale in by consolidating their capabilities into a single unified model via multi-teacher
+on-policy distillation (MOPD). Evaluations show that M4 advances the intelligence frontier of open-
+weight models, demonstrating competitive performance on long-horizon coding and agentic tasks. At
+the same time, it delivers high inference efficiency—on the Ascend 950DT accelerator, M4 achieves
+higher throughput and lower latency than many smaller open-weight models running on GB300.
+
+Contact Us
+
+For model inquiries, email model@minimax.io.

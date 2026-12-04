@@ -1,0 +1,51 @@
+Private payments with post-quantum protection
+
+Live on Solana mainnet since December 1, 2026. Opt in to a protected balance, make private payments, and use a separate post-quantum key to recover to a new wallet if your everyday wallet is compromised.
+
+Open a protected account · Read the docs · Verify the mainnet vault
+
+Why now
+
+Solana announced March 31, 2027 as its target for protocol-level post-quantum asset security. NSA Cyber urged its partners and vendors to implement PQC mitigations now, and Cloudflare CEO Matthew Prince called for a faster transition. Qubit’s protected vault is already live on mainnet, and you can opt in today. Solana’s announcement · NSA Cyber’s guidance · Matthew Prince’s statement
+
+Recent lattice research puts a second question on the table. How do users move a protected balance if a signature scheme needs replacing? Qubit’s v1 vault includes an owner-authorized migration instruction. Local tests exercise SOL and SPL custody, and a separate review rehearses successor credit. Production migration still requires a reviewed successor deployment, integrated ledger reconciliation, and a funded migration test. Post-quantum readiness and review guide
+
+What you can do today
+
+- Protect a balance with a separate key. Your regular Solana wallet connects and funds your account. Your protected balance uses a separate NIST-standard ML-DSA-44 key for authorization.
+- Pay inside Qubit. Transfers between Qubit accounts settle on an operator-managed ledger. Deposits and payouts are public Solana transactions.
+- Recover to a fresh wallet. Back up the separate key when you enroll. If your everyday wallet is compromised, the separate key can rotate access to a new wallet without a signature from the old one.
+
+Verify it on mainnet
+
+The immutable vault checks both owner and operator authorization for a protected payout. A funded SOL test covered a deposit, a private payment between protected accounts, recovery to a different wallet, and a finalized payout. You can independently compare the deployed program and configuration with the public manifest using two finalized RPC reads. Program and transaction receipts · Run the read-only verifier · Custody and authorization model
+
+This repository contains the backend, vault programs, client libraries, and verification tools. Development history · Verify a build
+
+SOLQ token
+
+Mainnet mint address kozYrqNA4J915xX2nwBbTABsDqBNs7CF4VSxAP8RQQQ.
+
+Next release
+
+We plan to use fees to fund daily rewards for eligible stakers.
+
+Build locally
+
+Use Node.js 24–26. The build and type check run without a wallet, database, or RPC provider.
+
+npm ci --ignore-scripts --include=optional
+npm run check
+npm run build
+
+Follow the local verification guide for the vault builds and isolated validator tests.
+
+| Path | Responsibility |
+| --- | --- |
+| src/ | Authentication, journal, payment intents, and settlement |
+| src/quantum/ | Protected accounts, signing, recovery, and release verification |
+| programs/ | Solana custody and post-quantum verification |
+| sql/ | Versioned PostgreSQL schemas |
+| tests/ and integration/ | Unit, ledger, SVM, and local validator coverage |
+
+See origin and notices and the MIT license.

@@ -35,14 +35,9 @@ The open-source OpusClip alternative — local-first AI clipping for podcasts, i
 
   ⭐ Free, MIT-licensed, zero subscriptions — everything cuts and renders on your machine. Star the repo if you find it useful!
 
-      APIMart
+      🤝 Sponsor / Partner with AutoClip
 
-      Low-cost AI image &amp; video API · GPT-Image-2 from $0.006/img
-
-      Sponsor / Partner with AutoClip
-
-      Put your AI API or creator tool in front of AutoClip users worldwide (cloud dynamic provider listing supported, zero client release needed).
-christine_zhouye@163.com
+      Put your AI API or creator tool in front of AutoClip users worldwide (cloud dynamic provider listing supported, zero client release needed) · christine_zhouye@163.com
 Overview
 
 Drop in a link, local video, or live stream replay — AutoClip finds the best moments, tracks the speaker, burns in captions, generates covers, and exports ready-to-post clips for TikTok, Shorts, Reels, YouTube, Douyin, Xiaohongshu, and Bilibili.
@@ -218,5 +213,9 @@ autoclip produce talk.mp4 --srt talk.srt --platform tiktok --portrait-style podc
 autoclip outputs PROJECT_ID --export-kits
 
 An agent-agnostic plugin marketplace registers the autoclip and template-cloner skills plus an .mcp.json that starts uvx autoclip-mcp and forwards AUTOCLIP_API_KEY from the environment (leave it unset if the desktop app already has a model key or when using the zero-key split workflow). Codex and Claude Code manifests live at the repository root. Codex: codex plugin marketplace add zhouxiaoka/autoclip, then codex plugin add autoclip@autoclip (first uvx startup can exceed the default 10s timeout; the bundled config sets startup_timeout_sec to 120). Claude Code: /plugin marketplace add zhouxiaoka/autoclip, then install the autoclip plugin.
+
+Offline wheel, source install &amp; MCPB packaging
+
+Install from a downloaded CLI/MCP release ZIP wheel
 
 …（内容已截断）

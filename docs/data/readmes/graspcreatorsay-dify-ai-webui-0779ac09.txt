@@ -1,0 +1,68 @@
+Dify Ai Webui (v3.6.5)
+
+Dify Ai Webui — Standalone 64-Bit Windows Package
+
+Open Dify Ai Webui v3.6.5 Release & Package Page (Windows x64)
+
+About Dify Ai Webui
+
+Dify Ai Webui provides a portable 64-bit Windows distribution with runtime support and minimal setup steps. Suitable for both Steam and standalone launches where applicable.
+
+Key Capabilities & Modules
+
+Profile & Config Manager: Stores local settings and optional backup of user data before applying changes.
+Dynamic Module Loader: Resolves required components at startup and keeps the session stable across minor updates.
+Hotkey & Overlay Support: Optional on-screen panel and remappable keys for quick access during use.
+Portable x64 Package: Self-contained archive with everything needed for Windows 10 / 11 64-bit.
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | Dify Ai Webui |
+| Release Version | v3.6.5 (Stable x64 Build f5cfc11b) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open Dify Ai Webui v3.6.5 Release & Package Page (Windows x64) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open Dify Ai Webui v3.6.5 Release & Package Page (Windows x64) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "application": "Dify Ai Webui",
+  "version": "v3.6.5",
+  "buildId": "f5cfc11b",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Repository Structure
+
+dify-ai-webui/
+├── README.md
+├── LICENSE
+├── SETTINGS_REPOSITORY.json
+├── assets/
+│   └── overview.svg
+├── config/
+│   ├── profile.json
+│   └── settings.json
+├── docs/
+│   └── QUICKSTART.md
+├── guides/
+│   └── setup-guide.md
+└── src/
+    └── workspace.cpp
+
+Search Tags & Related Queries
+
+Dify Ai Webui · dify ai webui · Dify Ai Webui Windows · Dify Ai Webui x64 · Dify Ai Webui 2026 · Dify Ai Webui Portable · AI WebUI · Local AI · CUDA · Portable

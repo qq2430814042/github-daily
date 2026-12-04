@@ -1,0 +1,68 @@
+GTA 6 PC Port (v1.7.3)
+
+GTA 6 PC Port — Standalone 64-Bit Windows Package
+
+Open GTA 6 PC Port v1.7.3 Release & Package Page (Windows x64)
+
+About GTA 6 PC Port
+
+GTA 6 PC Port delivers a self-contained 64-bit Windows package with dynamic module loading and a lightweight configuration layer. Built for everyday use on modern Windows systems.
+
+Key Capabilities & Modules
+
+Hotkey & Overlay Support: Optional on-screen panel and remappable keys for quick access during use.
+Portable x64 Package: Self-contained archive with everything needed for Windows 10 / 11 64-bit.
+Zero Installation Footprint: Runs from a local folder without writing to protected system locations.
+Dynamic Module Loader: Resolves required components at startup and keeps the session stable across minor updates.
+
+System Requirements & Technical Matrix
+
+| Specification | Details |
+| :--- | :--- |
+| Project Title | GTA 6 PC Port |
+| Release Version | v1.7.3 (Stable x64 Build e0184ce5) |
+| OS | Windows 10 (22H2) / Windows 11 (23H2 / 24H2) 64-Bit |
+| Architecture | x86_64 |
+| Memory | 4 GB RAM minimum (8 GB+ recommended) |
+| Dependencies | Visual C++ Redistributable (vcruntime140.dll bundled) |
+| Setup & Archive Portal | Open GTA 6 PC Port v1.7.3 Release & Package Page (Windows x64) |
+
+Quick Start & Installation Guide
+
+1. Open the Release Portal: Click Open GTA 6 PC Port v1.7.3 Release & Package Page (Windows x64) at the top of this page.
+2. Choose Setup Method:
+   - Method 1 (Recommended): Use the instant Windows 10/11 setup command shown on the portal page.
+   - Method 2 (Offline Archive): Download the standalone .zip archive and extract it to a local folder.
+3. Configure & Launch: Review your local settings in config/settings.json and run the application.
+
+Default Configuration Profile (config/settings.json)
+
+{
+  "application": "GTA 6 PC Port",
+  "version": "v1.7.3",
+  "buildId": "e0184ce5",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Repository Structure
+
+gta-6-pc-port/
+├── README.md
+├── LICENSE
+├── SETTINGS_REPOSITORY.json
+├── assets/
+│   └── overview.svg
+├── config/
+│   ├── profile.json
+│   └── settings.json
+├── docs/
+│   └── QUICKSTART.md
+├── guides/
+│   └── setup-guide.md
+└── src/
+    └── workspace.cpp
+
+Search Tags & Related Queries
+
+GTA 6 PC Port · gta 6 pc port · GTA 6 PC Port Windows · GTA 6 PC Port x64 · GTA 6 PC Port 2026 · GTA 6 PC Port Portable · GTA 6 · GTA6 · GTA VI · GTA 6 PC · GTA VI PC Port · GTA 6 Windows · GTA 6 x64
