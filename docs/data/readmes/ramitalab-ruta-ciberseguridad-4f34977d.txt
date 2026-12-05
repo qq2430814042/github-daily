@@ -1,0 +1,95 @@
+Ruta de Ciberseguridad
+
+Una ruta para aprender ciberseguridad en español, desde cero, y las herramientas de blue team que me fui armando en el camino.
+
+Uso solo en sistemas propios o con autorización escrita. Entrar sin permiso a un sistema ajeno es delito en Argentina (Ley 26.388) y en casi todo el mundo. Leé el aviso legal antes de correr cualquier cosa.
+
+Antes que nada: qué es esto y qué no
+
+Es un proyecto personal. Lo mantengo en mi tiempo libre mientras sigo aprendiendo, y lo publico porque cuando arranqué me costó encontrar material en español que fuera de la teoría a la práctica sin dar por sabidas mil cosas.
+
+- No es un producto profesional. No hay empresa, equipo ni soporte detrás.
+- No reemplaza una auditoría ni a una persona que sepa. Si tenés que proteger algo importante, esto te ayuda a entender, no a firmar que está seguro.
+- Va a tener errores. Algunos scripts todavía no los probé fuera de mi equipo, y lo digo en cada lugar donde pasa. Si encontrás uno, avisame: así aprendemos los dos.
+- Está pensado para quien arranca. Si ya trabajás de esto, lo más probable es que te quede corto. Tu corrección vale oro igual.
+
+Qué hay acá
+
+| Carpeta | Qué tiene | Estado |
+|---|---|---|
+| fases/ | La ruta de aprendizaje: seis fases, de fundamentos a especialización, con ejercicios y una lista para saber cuándo pasar a la siguiente | Primera versión completa; se va a ir corrigiendo |
+| blue-team/ | Toolkit defensivo: comandos bt-*, detecciones, runbooks, endurecimiento, cacerías y laboratorios | Usable |
+| kali/ | Scripts que convierten un Kali recién instalado en una estación de trabajo defensiva | Usable; falta probarlo en una máquina limpia |
+| kali/extras/ | Mi tema visual, naranja sobre negro. Puro gusto personal | Usable en GNOME 50; opcional |
+| scripts/ | Utilidades del repositorio (control de datos reales, carga de issues) | Usable |
+
+Y para leer: preguntas frecuentes · glosario · recursos gratuitos · hoja de ruta
+
+Por dónde empezar
+
+Si querés aprender, andá a fases/ y arrancá por la fase 00. No hace falta saber nada de antes. En recursos están los sitios para practicar, y el glosario explica las palabras raras.
+
+Si querés practicar sin romper nada, el laboratorio 01 genera una captura de tráfico de mentira y te hace encontrar lo raro con un IDS. No toca ninguna red.
+
+Si querés el toolkit, en un Kali (en otro Debian con zsh debería andar, pero no lo probé):
+
+git clone https://github.com/Ramitalab/ruta-ciberseguridad.git
+cd ruta-ciberseguridad
+bash kali/instalar-usuario.sh --sin-escritorio   # solo los comandos bt-*; no pide root
+
+Abrí una terminal nueva y escribí bt-ayuda.
+
+Si querés el equipo completo (herramientas, firewall, SSH endurecido, auditd, terminal configurada), leé primero kali/README.md y después:
+
+sudo bash kali/provisionar.sh --red-confiable ""
+
+Cambia la configuración del sistema: usalo en un equipo tuyo (mejor todavía, primero en una máquina virtual) y leé el script antes.
+
+Cómo se ve
+
+bt-estado resume tu equipo en una pantalla. Los datos de este ejemplo son inventados:
+
+EQUIPO  mi-kali · 04/12 21:30:12
+
+● Red        MiCasa  192.0.2.0/24  vía 192.0.2.1
+● Gateway    MAC sin cambios (02:00:00:00:00:01)
+● Firewall   zona confiable   (reglas: bt-firewall)
+● Escucha    TCP: 22
+  Servicios  firewalld fail2ban auditd clamav-freshclam ssh
+
+ÚLTIMAS 24 H
+● SSH        0 intentos fallidos · 1 ingresos
+● fail2ban   0 direcciones bloqueadas
+  sudo       7 comandos como root
+● Sistema    3 actualizaciones pendientes
+
+Qué podés hacer con el toolkit
+
+- Saber en una pantalla cómo está tu equipo: bt-estado
+- Inventariar tu red y enterarte cuando aparece un equipo nuevo: bt-hosts
+- Darte cuenta si alguien se hace pasar por tu gateway: bt-arp-vigia
+- Capturar tráfico y pasarlo por un IDS sin dejar nada corriendo: bt-captura, bt-ids
+- Seguir un procedimiento cuando algo no cierra: blue-team/runbooks/
+- Practicar sin tocar ninguna red real: blue-team/labs/
+
+De dónde salió
+
+Del trabajo de relevar y endurecer redes y equipos que administro. Todo lo que los identificaba (direcciones, nombres, evidencia, informes) quedó afuera: lo que ves acá son las herramientas y los procedimientos, generalizados.
+
+Los ejemplos usan direcciones reservadas para documentación (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24), que no pertenecen a nadie.
+
+Sumate
+
+No hace falta ser especialista: hacen falta reglas de detección, runbooks, traducciones, correcciones de tipeo y, sobre todo, gente que pruebe las cosas en su equipo y cuente qué pasó. Empezá por CONTRIBUTING.md y por los issues marcados como good first issue.
+
+Regla de oro: nunca subas datos de una red real. Antes de cada pull request corré python3 scripts/revisar-datos-reales.py .
+
+- Código de conducta
+- Cómo reportar un problema de seguridad
+
+Licencias
+
+- Código (scripts, reglas, archivos de configuración): MIT.
+- Documentación (todos los .md, incluidas las fases, los runbooks y los laboratorios) e imágenes: CC BY-SA 4.0.
+
+Podés usar, copiar y modificar todo. Si redistribuís la documentación, nombrá el proyecto y compartila con la misma licencia.

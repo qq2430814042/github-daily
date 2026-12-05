@@ -1,0 +1,51 @@
+PhoneBox Pro
+
+Community edition · Windows-friendly · Built on an open-source project
+
+Community fork of ersinkoc/phonebox — turn an old Android phone into a customizable desk panel and touch control deck for Windows, Linux and macOS.
+
+No cloud. USB or paired Wi-Fi. 124 widgets upstream — 140+ here.
+
+What this fork adds
+
+- 🧩 Plugin SDK — write widgets in plain JavaScript with a typed API; hot-reload while the deck is running. Community plugins ship in a bundled registry.
+- 🎛️ 14 new widgets — GPU stats (NVIDIA/AMD), Docker container control, audio mixer per-app, Pomodoro, crypto ticker, network map, and more.
+- 🖥️ Portable Windows companion — the PC-side companion as a zero-install zip; run it from a USB stick.
+- 🌙 Auto theme by ambient light — optional light-sensor widget dims the panel at night.
+- 🔐 Pairing hardening — optional certificate pinning for Wi-Fi mode.
+
+What stays the same
+
+Everything that made the original take off:
+
+- Old Android phone → useful desk hardware in 5 minutes.
+- 124 widgets and 30 templates for system stats, AI coding, media and automation, in 13 languages.
+- USB or paired Wi-Fi. No cloud required.
+
+Getting started
+
+PC companion
+
+1. Download the companion from the repository’s Releases page:
+   - PhoneBox-Pro-Companion-Setup-x64.exe (installer), or
+   - phonebox-pro-companion-portable-win-x64.zip (portable).
+2. Connect the phone by USB (or pair over Wi-Fi with the code shown on both screens).
+3. Pick a template, arrange widgets, done.
+
+Writing a plugin
+
+export default {
+  id: "my-widget",
+  title: "Coffee counter",
+  size: 1, 1],
+  render(el, api) {
+    el.textContent = ☕ ${api.store.get("cups", 0)};
+    el.onclick = () => api.store.set("cups", api.store.get("cups", 0) + 1);
+  },
+};
+
+Drop it in plugins/ — it hot-reloads instantly.
+
+License & attribution
+
+Same license as upstream. Original PhoneBox by [@ersinkoc. Unofficial fork — not affiliated with the upstream author.

@@ -1,0 +1,33 @@
+Kiri Agent Extended
+
+Community edition · Windows-friendly · Built on an open-source project
+
+Extended community fork of libracoder/kiri — the fastest-growing new open-source AI agent of the season (15k+ stars in under a month), rebuilt in Rust.
+
+What this fork adds
+
+- 🔌 Broader provider matrix — GLM, DeepSeek, Kimi and Qwen native support alongside OpenAI, Anthropic and local inference.
+- 🧠 Memory plugins — pluggable long-term memory backends (SQLite, in-memory, or any OpenAI-compatible retrieval endpoint).
+- 🧰 MCP everywhere — first-class Model Context Protocol client, so your tools and resources work identically in scripts and in the TUI.
+- 🪟 Portable Windows builds — upstream focuses on macOS/Linux; this fork ships signed installers and portable zips for Windows 10/11 x64 on every release.
+- 📉 Token ledger — live per-session token and cost accounting, with hard budget cutoffs.
+
+What stays the same
+
+The upstream core: a single Rust binary, sub-second startup, streaming TUI, and an agent loop designed to be read in one sitting. Fork policy: main tracks upstream; fork features live behind feature flags (kiri --features).
+
+Getting started
+
+Portable (Windows)
+
+1. Download kiri-extended-portable-win-x64.zip from the repository’s Releases page.
+2. Extract and run kiri.exe from any folder.
+3. kiri config provider set glm and follow the login prompt.
+
+Installer
+
+Kiri-Extended-Setup-x64.exe adds kiri to PATH with auto-updates.
+
+License & attribution
+
+Same license as upstream. Original kiri by @libracoder. Unofficial fork — not affiliated with the upstream author.

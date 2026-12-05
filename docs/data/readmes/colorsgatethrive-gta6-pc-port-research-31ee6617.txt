@@ -1,0 +1,73 @@
+GTA 6 VICE CITY PC PORT
+
+ &nbsp;
+
+An unofficial project for readers investigating how GTA VI's Vice City and Leonida experience might translate to Windows desktops. It covers porting concepts rather than promising a playable game.
+
+Visual reference · Research · Target environment · Package · FAQ
+
+Visual reference
+
+Research
+
+Windows desktop
+
+The project investigates application structure, configuration organization, graphics drivers, runtime dependencies, and 64-bit Windows compatibility.
+
+Graphics
+
+| Topic | Investigation |
+| :--- | :--- |
+| Resolution | Display and scaling |
+| Texture quality | Texture memory usage |
+| Lighting, shadows, reflections | Rendering and workload |
+| Anti-aliasing | Image smoothing |
+| View distance and frame pacing | Visibility and rendering consistency |
+
+Performance
+
+Research covers CPU and GPU workload, RAM and VRAM use, asset loading, storage performance, frame times, and driver and runtime stability.
+
+Input
+
+Keyboard and mouse mapping, controller configuration, device detection, button layouts, and responsiveness are topics of investigation. Actual controller support varies by build.
+
+Runtime
+
+Application initialization, dependencies, configuration validation, errors, and stability are explored as desktop execution topics. These research areas are not claims of implemented functionality.
+
+World references
+
+The source highlights Vice City, the Leonida Keys, Port Gellhorn, Grassrivers, and Ambrosia, as well as protagonists Jason Duval and Lucia Caminos.
+
+Target environment
+
+| Component | Project focus |
+| :--- | :--- |
+| Platform | Desktop PC |
+| Operating system | Windows 10 or 11, x64 |
+| Graphics and memory | Hardware-dependent |
+| Storage | SSD recommended |
+| Input | Keyboard, mouse, controller research |
+
+These are general project targets, not official game requirements.
+
+Package
+
+1. Open the download page and download the available archive.
+2. Extract it and enter the password when requested.
+3. Read the included documentation and follow the instructions for the particular build.
+
+Downloading the package does not guarantee a playable Windows version.
+
+Archive password
+
+123
+
+FAQ
+
+Is this official? No. The source describes a community-oriented, unofficial research project.
+
+Is controller support guaranteed? No. Controller compatibility is a research topic and actual support depends on the build.
+
+ &nbsp;

@@ -1,0 +1,55 @@
+抖音百宝箱 · huashu-douyin-kit
+
+基于抖音开放平台的命令行工具（douyin-open-cli）做的一个 Agent Skill。装进 Claude Code、Codex、Kimi Code 这类 AI 助手以后，用人话就能让它：
+
+2026-12-05 更新（v1.1.0）：抖音一夜之间收回了 CLI 的大部分能力：搜索、评论、观看历史、发视频、AI分身都没了，video text 也只能查自己的视频。现在 CLI 只剩「自己的作品、自己作品的文稿、收藏夹」。百宝箱加了两层补位，让主要玩法还能用：
+- 网页补位：在你已登录的抖音网页里取作品数据、高赞评论、搜索结果、主页作品和下载地址（需要 AI 助手有浏览器能力）。
+- 视频理解：下载视频后交给豆包 Seed 2.1 lite，一次看懂画面和口播，拿到逐字稿、前3秒、剪辑节奏、配乐（需要你自己的火山方舟 key）。
+
+| 玩法 | 你这样说 | 它做什么 | 现在 |
+|---|---|---|---|
+| 丢链接拆爆款 | 「拆解这条抖音」+ 分享口令 | 数据、高赞评论、下载视频、逐字口播稿、前3秒画面和剪辑节奏，按六步拆解 | ✅ 网页补位＋视频理解 |
+| 下载视频 | 「把这条抖音下载下来」 | 拿到带音轨的 mp4，用于分析 | ✅ 网页补位 |
+| 关键词热点 | 「AI编程最近抖音上什么火」 | 关键词近期高赞视频，聚类成简报，头部几条可读内容 | ✅ 网页补位 |
+| 对标账号 | 「分析一下这个账号」+ 主页分享口令 | 主页近况、爆款、系列、互动比值 | ✅ 网页补位 |
+| 作品复盘 | 「复盘我的抖音」 | 互动结构分析、内容分型、CSV 导出、每日快照 | ✅ CLI |
+| 今日抖音 | 「替我看看今天抖音有啥」 | 按你给的兴趣词找当天高赞，读完写速览 | ✅ 网页补位 |
+| 照妖镜 | 「给我照一下抖音照妖镜」 | 抖音眼里的你 | ⏸ 观看历史读不到了 |
+| 发布助手 | 「把这个视频准备好发抖音」 | CLI 不能发了；有浏览器时走创作者中心网页，停在发布前 | ⚠️ 只剩网页 |
+| 分身 | 「帮我配置抖音AI分身」 | — | ⏸ 接口下线 |
+
+它能不能……
+
+2026-12-05 用 CLI 1.0.11 实测的结论（详见 references/能做与不能做.md）：
+
+- 下载视频、看懂视频？ 能，靠补位：网页拿下载地址，Seed 2.1 lite 看画面听口播。只下你要分析的那几条，不批量搬运。
+- 替你刷抖音？ 不能。观看历史读不到了，也没有推荐流。
+- 找擦边视频？ 不能。搜到的就是抖音搜索本来会给的内容。
+- 替你跟粉丝互动？ CLI 回不了评论了；有浏览器时可以在创作者中心逐条回自己作品的评论，每条先给你看。
+- 替你发抖音？ CLI 不能了；有浏览器时走创作者中心网页，停在发布前等你确认。
+- 自动去评论别人？ 不做。使用说明禁止批量营销和刷评，本 skill 写死不做。
+
+安装
+
+1. 让你的 AI 助手装上抖音开放 CLI（安装指南：https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-installation-guide.md ），扫码登录。
+2. 把本仓库放进 AI 助手的 skill 目录（如 /.agents/skills/huashu-douyin-kit/ 或 /.claude/skills/huashu-douyin-kit/）。
+3. 网页补位：你的 AI 助手要能操作你已登录抖音的浏览器（例如 Claude in Chrome）。
+4. 视频理解：到火山方舟控制台建 API Key、开通 Seed 2.1 lite，export ARK_API_KEY=...；装好 ffmpeg。
+5. 照妖镜出卡需要 pip install playwright && playwright install chromium，其他脚本只用 Python 标准库。
+
+不会装？把这个仓库地址发给你的 AI，让它自己装。
+
+你需要知道的
+
+- 扫一次码会一次性授予当前版本的全部默认权限。不想用了，在抖音「设置—授权管理」撤销。CLI 会自动升级，能力随时可能再变，以 experience/经验.md 的最新实测为准。
+- 视频理解会把视频发给火山方舟，按量计费，用的是你自己的账号。
+- 照妖镜拉下来的原始数据只存在你本机；但 AI 读它写解读时，数据会经过你用的模型服务。
+- 所有写操作（上传、投稿、评论）都会先给你看具体内容再执行；发布默认停在最后一步。
+- 实测到的接口事实和坑记在 experience/经验.md。
+- 请遵守《抖音CLI开放接口使用说明》：不批量营销、不刷量刷评、不冒充他人；AI 生成的内容发到抖音要标识。本项目与抖音没有合作关系。
+
+关注作者
+
+English
+
+huashu-douyin-kit is an Agent Skill built on Douyin's open CLI (douyin-open-cli). On 2026-12-05 Douyin withdrew most CLI capabilities (search, comments, watch history, publishing, AI avatar; transcripts now only for your own videos), so v1.1.0 adds two fallback layers: a web layer that runs inside your own logged-in douyin.com tab (video details, top comments, search, profile posts, download URLs) and a video understanding layer that sends a downloaded video to Doubao Seed 2.1 lite for a verbatim transcript plus hook, structure, editing and music analysis. Working modes: Breakdown of any video from a share link, Download, Keyword trends, Competitor account analysis, Account review and Daily digest. Mirror and AI avatar are paused until Douyin restores the APIs. All write actions require explicit user confirmation; downloads are for analysis only. MIT licensed. Not affiliated with Douyin.

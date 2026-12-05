@@ -1,0 +1,39 @@
+RustyFiles X
+
+Community edition · Windows-friendly · Built on an open-source project
+
+Community fork of gelenmedya/rustyfiles — a fast file manager for Windows that never freezes: tabs, dual panes, archives as folders, Quick Look-style previews.
+
+What this fork adds
+
+- 🧩 Plugin system — Lua-based extensions (custom columns, context-menu actions, preview handlers) with hot reload.
+- 🔍 Everything-index search — optional instant search over NTFS/APFS MFT indexes; sub-50 ms results on million-file volumes.
+- 🗜️ Write support for archives — browse and modify zip/7z/tar in place, not just read.
+- 🖼️ Expanded previews — RAW camera formats, EPUB/PDF, CSV with big-file streaming, and code files with syntax highlighting.
+- 📦 Portable build — single-folder portable zip beside the installer; settings and cache inside the folder.
+
+The core promise, unchanged
+
+A file manager that never freezes. Every I/O operation is async and cancellable — a hung network share can't lock the UI. Rust core, GPU-accelerated UI.
+
+| | RustyFiles X | Typical file manager |
+|---|---|---|
+| Hung network share | UI stays live | UI freezes |
+| 1M-file folder | Instant filter | Multi-second scan |
+| Archive browsing | Read + write | Read-only or separate tool |
+
+Getting started
+
+Installer
+
+1. Download RustyFiles-X-Setup-x64.exe from the repository’s Releases page.
+2. Install and launch. The first-run tour covers tabs, panes and previews in 60 seconds.
+
+Portable
+
+1. Download rustyfiles-x-portable-win-x64.zip.
+2. Extract and run RustyFilesX.exe.
+
+License & attribution
+
+Same license as upstream. Original RustyFiles by gelenmedya. Unofficial fork — not affiliated with the upstream author.

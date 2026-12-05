@@ -1,0 +1,35 @@
+FLV to MP3 Converter
+
+FLV to MP3 Converter extracts a soundtrack from an FLV video already stored on your computer. Use the Audio Extractor Chrome extension to create an MP3 listening copy from a saved clip, an old video archive, or a recorded presentation.
+
+Download: https://chromewebstore.google.com/detail/audio-extractor-from-vide/gihfgfnkcmnlcockcjnackjddblpocjk?utm_source=github
+
+Reuse a soundtrack from a saved FLV file
+
+An older video folder may contain FLV recordings whose spoken content is still useful. Exporting the audio lets you review an interview, listen to a lesson, or keep a short passage from a presentation in an audio player. Begin with an accessible FLV video that you are entitled to process.
+
+The extension opens local files through its own workspace. Select your saved video from disk and choose the desired output controls. The extraction follows the soundtrack already present in that file, including any speech, music, and background sounds mixed into it.
+
+Export FLV audio as MP3
+
+1. Install Audio Extractor from the Chrome Web Store and click its toolbar icon.
+2. Select the saved FLV video from your computer in the extension workspace.
+3. Choose MP3 as the output format. Choose one of the available bitrates.
+4. Keep the full track, or enable the time range and enter start and end times.
+5. Select Extract audio. The finished audio file downloads automatically.
+
+Output settings
+
+MP3 offers 128, 192, 256, and 320 kbps. Try 128 or 192 kbps for a simple voice recording. Older FLV recordings may have low-rate or heavily compressed source audio, so compare a small export before using the largest bitrate. The settings determine the new MP3’s encoding rate, while the original recording determines the detail available to encode.
+
+Recording compatibility
+
+FLV is a container with several possible audio codecs. A readable soundtrack is required, and damaged or unsupported files produce an error. The exported track is stereo. The extension chooses the marked default audio track, with the first track as the fallback. Chrome’s preview support can differ from the bundled engine’s ability to extract the audio.
+
+A short export can be helpful for an old training clip with a lengthy opening. Set the start and end time to cover the lesson itself. Check the first and last seconds of the resulting MP3 before storing it with the rest of your listening files.
+
+Local processing and limits
+
+Select a saved FLV video no larger than 128 MiB. The installed conversion engine works offline and processes one file at a time locally. Keep its MP3 export within 256 MiB by reducing the bitrate or shortening a lengthy soundtrack. Store the downloaded listening file before closing the extension tab and clearing the current session.
+
+Open Audio Extractor in the Chrome Web Store

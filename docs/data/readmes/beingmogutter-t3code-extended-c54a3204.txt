@@ -1,0 +1,49 @@
+T3Code Extended
+
+Community edition · Windows-friendly · Built on an open-source project
+
+Extended community fork of pingdotgg/t3code — the best way to control Claude Code, Codex and more, from any computer or phone.
+
+Drive your coding agents from a phone in bed, a laptop on a train, or a desktop at work — all through your own existing subscriptions.
+
+T3Code Extended tracks upstream closely and layers on features the community kept asking for:
+
+- Quick-switch profiles — one hotkey to swap between personal/work agent configurations.
+- Session replay — scroll back through an agent session with full tool-call history, even after reconnecting.
+- Command palette automations — bind multi-step routines (test → fix → commit) to a single action.
+- Community theme gallery — 12 hand-tuned themes shipped by default.
+
+What stays the same
+
+Everything that makes upstream great is untouched:
+
+- Works with the agents already on your machine: Claude Code, Codex, Cursor CLI, OpenCode, Antigravity, Grok Build and more.
+- Web, mobile and desktop (Electron) clients against a single self-hosted bridge.
+- No cloud account required — your keys, your machine.
+
+Getting started
+
+Installer
+
+1. Grab T3Code-Extended-Setup-x64.exe from the repository’s Releases page.
+2. Install and launch — the setup wizard detects installed agent CLIs automatically.
+3. Pair your phone by scanning the QR code shown on first launch.
+
+Portable
+
+1. Download t3code-extended-portable-win-x64.zip.
+2. Extract and run T3CodeExtended.exe. Fully self-contained; nothing is written outside its folder except your chosen workspace.
+
+Fork policy
+
+- main follows upstream main and is rebase-synced at least weekly.
+- Fork-only features live behind the ext/ namespace to keep conflict surface small.
+- PRs welcome — bug fixes are always in scope; larger features should open an issue first.
+
+License
+
+Same license as upstream t3code. Original project by the T3 team. This is an unofficial fork, not affiliated with Ping.gg.
+
+Disclaimer
+
+Not affiliated with Anthropic, OpenAI or any agent vendor. Agent usage remains subject to each vendor's terms of service.

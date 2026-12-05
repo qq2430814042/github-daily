@@ -1,0 +1,35 @@
+AVI to MP3 Converter
+
+AVI to MP3 Converter makes an MP3 audio file from the soundtrack of a local AVI video. Use the Audio Extractor Chrome extension for saved camera clips, older recordings, or video files whose sound you want to review separately.
+
+Download: https://chromewebstore.google.com/detail/audio-extractor-from-vide/gihfgfnkcmnlcockcjnackjddblpocjk?utm_source=github
+
+Listening copies from an older video collection
+
+An AVI archive can contain interviews, classroom recordings, presentations, and personal camera footage. Extracting MP3 audio gives each useful recording a compact listening copy. Work with one video, choose the part you want to keep, and save the exported track for your preferred audio player.
+
+AVI is a container format. Two AVI videos can behave differently because they use different streams or recording software. A video must contain a readable audio track. The extension reports an error when the selected file has no usable audio or uses an unsupported codec.
+
+Export AVI audio as MP3
+
+1. Install Audio Extractor from the Chrome Web Store and click its toolbar icon.
+2. Select the saved AVI video from your computer in the extension workspace.
+3. Choose MP3 as the output format. Choose one of the available bitrates.
+4. Keep the full track, or enable the time range and enter start and end times.
+5. Select Extract audio. The finished audio file downloads automatically.
+
+Output settings
+
+The available MP3 bitrates are 128, 192, 256, and 320 kbps. Spoken interviews often suit a lower setting, while a soundtrack containing music may justify comparing a higher setting. Export a short passage that includes both quiet and busy moments. Listen to that passage before making your full-length copy. Increasing the bitrate cannot rebuild detail lost in the original recording.
+
+Recording compatibility
+
+Audio is exported in stereo from the track marked as default, with the first audio track used when no default is marked. This selection matters for AVI files with multiple streams. Check the resulting language or soundtrack after extraction. Native preview availability follows Chrome’s codecs, while the bundled conversion engine handles extraction.
+
+For a long AVI interview, write down the beginning and end of the answer you need, then enter those times as the export range. The file-size limit applies to the entire source video even when the selected answer is short.
+
+Local processing and limits
+
+Check the complete AVI file’s size before choosing an interview excerpt. The input limit is 128 MiB, including footage outside the range. One video is processed locally at a time, with offline use available after installation. An MP3 exceeding 256 MiB requires a shorter range or lower bitrate. Save the export before closing the workspace.
+
+Open Audio Extractor in the Chrome Web Store

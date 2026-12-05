@@ -1,0 +1,35 @@
+LocalSend Connect
+
+Community edition · Windows-friendly · Built on an open-source project
+
+Enhanced community fork of localsend/localsend — share files to nearby devices over your local network, free, open source, cross-platform. No internet needed.
+
+What this fork adds
+
+- 📂 Folders-first transfers — big folder transfers now preserve structure reliably with per-file resume, not just per-session.
+- 📬 Send queues — queue many transfers to many devices; the app works through them in order and retries failures.
+- 🖥️ Rebuilt portable Windows app — a true single-folder portable build with settings inside the folder.
+- 🖨️ Quick handoff tools — send clipboard text and screenshots with two taps (new quick-share overlay).
+- 🧭 Device discovery fallback — manual IP + port entry and mDNS-less discovery for locked-down networks (offices, hotels).
+
+What stays the same
+
+- No internet required — everything stays on your LAN.
+- End-to-end encrypted HTTPS transfers between devices.
+- Cross-platform — Windows, macOS, Linux, Android, iOS (this fork ships Windows builds; other platforms via upstream).
+- No accounts, no ads, no tracking.
+
+Getting started
+
+Portable (Windows)
+
+1. Download localsend-connect-portable-win-x64.zip from the repository’s Releases page.
+2. Extract and run LocalSendConnect.exe. Works from a USB stick.
+
+Installer
+
+LocalSend-Connect-Setup-x64.exe for standard installation with Start-menu and Explorer "Send to" integration.
+
+License & attribution
+
+Same license as upstream (see upstream for license terms). Original LocalSend by the LocalSend team. Unofficial fork — not affiliated with the upstream project.

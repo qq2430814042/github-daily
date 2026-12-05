@@ -1,22 +1,12 @@
-APILayer Unified Suite is now Live! 🎉 🥳
+Public APIs
 
-APILayer unified suite allows you to integrate production-grade REST APIs using One Account, One Dashboard, and One API key. Whether you need to geocode an address, validate an email, fetch a flight, pull stock market data, or scrape a search result.
+Sponsored by
 
-Sign up and start building today!
+    One free API key for IP geolocation, email validation, flight data, stock prices and web search.
 
-Fork our official APILayer Postman Collection and get started in under 60 seconds.
+    Get your free API key · Try it in Postman · Join our Discord
 
-APIs Covered Under APILayer Suite!
-
-- IPstack
-- Mediastack
-- Aviationstack
-- Positionstack
-- Mediastack
-- Mailboxlayer
-- Countrylayer
-- Serpstack
-- Scrapestack
+    Featured APIs: IPstack · Marketstack · Aviationstack · Weatherstack · Positionstack · Mailboxlayer · Numverify · Fixer · Serpstack
 
 Try Public APIs for free
 The Public APIs repository is manually curated by community members like you and folks working at APILayer. It includes an extensive list of public APIs from many domains that you can use for your own products. Consider it a treasure trove of APIs well-managed by the community over the years.
@@ -47,6 +37,7 @@ Model Context Protocol servers let AI agents call APIs as tools. You install one
 | Name | Description | Auth | Transport | Install |
 |:---|:---|:---|:---|:---|
 | IPstack MCP | IP geolocation, threat and timezone lookups for agents | apiKey | stdio, HTTP | Cursor · Glama |
+| Filestack MCP | Upload, transform, OCR, convert and sign files for agents; 19 tools | apiKey | stdio | Claude Code / Cursor |
 | 12happy | Create uptime monitors and read incidents, uptime and response times from an AI client | apiKey | stdio | Glama |
 | aamio | Ephemeral rendezvous for agents: expiring threads, receipts and an open board | No | HTTP | Glama |
 | Agent Nexus | Find agent-callable APIs, MCP servers and CLIs by capability, with live health and uptime data | No | HTTP | Glama |
@@ -87,5 +78,6 @@ Model Context Protocol servers let AI agents call APIs as tools. You install one
 | JamFrame MCP | Render images, carousels, PDFs and videos from your templates and post them to social accounts | OAuth | HTTP | Glama · MCP Registry |
 | Kuro | Create AI images, video clips, voice-overs, music and editable storyboard films | OAuth | HTTP | – |
 | Loupe | US legal citations checked: existence, the case named, pin cites; free lookup, filings by sign-in | No | HTTP | Anthropic · Glama |
+| LucyESL | English-teaching jobs in South Korea with pay, hours and housing as facts, plus salary statistics | No | HTTP | Anthropic · Glama · MCP Registry |
 
 …（内容已截断）

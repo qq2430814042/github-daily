@@ -1,0 +1,41 @@
+Audio Extractor
+
+Audio Extractor saves the soundtrack from a video as a separate MP3, WAV, or M4A file in Chrome. Choose a clip stored on your computer, select the audio format, and keep either the whole track or a specific time range. It is a convenient way to turn saved presentations, interviews, and personal recordings into audio you can use elsewhere.
+
+Download: https://chromewebstore.google.com/detail/audio-extractor-from-vide/gihfgfnkcmnlcockcjnackjddblpocjk?utm_source=github
+
+Choose an audio format
+
+The same video audio extractor offers three output choices. Your intended use helps determine which one to select.
+
+| Output | Useful for | Available settings |
+|---|---|---|
+| MP3 | Listening copies and sharing | 128, 192, 256, or 320 kbps |
+| WAV | Importing audio into an editing project | Uncompressed 16-bit PCM |
+| M4A | AAC audio in an M4A file | 128, 192, 256, or 320 kbps |
+
+Supported source containers include MP4, MOV, WebM, MKV, AVI, and MPEG, depending on the audio codec inside the file. A container identifies the file structure. The audio track supplies the sound being exported.
+
+Extract audio from a video
+
+1. Install the extension and click its toolbar icon to open the workspace.
+2. Select Choose a video, or drop your video file into the window.
+3. Pick MP3, WAV, or M4A under Audio format.
+4. For a clip, enable Extract a time range and enter the start and end in seconds.
+5. Select Extract audio and wait for the completed audio to download.
+
+You can use the preview to find a useful passage when Chrome supports playback of that video. Extraction uses the extension's bundled audio engine, so preview compatibility and extraction compatibility can differ.
+
+Sound extraction for everyday recordings
+
+A lecture recording can become a listening copy for revision. An interview can supply a short quotation for an editing project. A recorded demonstration can provide a voice track to review while working through written notes. Set a range when the useful section occupies only part of the recording.
+
+The extension processes files locally and works offline after installation. It handles one video at a time and exports the marked default audio track, falling back to the first audio track, in stereo.
+
+File size and output quality
+
+The entire input video must fit within 128 MiB. Selecting a short range changes the exported duration while the input size limit still applies. Output is limited to 256 MiB. A shorter range or compressed format can help when a WAV export would be too large.
+
+Choose settings that suit the source recording. Higher bitrate produces a larger compressed file, while the original recording sets the available detail. WAV preserves the source sample rate and stores the decoded audio as 16-bit PCM.
+
+Open Audio Extractor in the Chrome Web Store

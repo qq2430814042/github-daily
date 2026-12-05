@@ -1,0 +1,44 @@
+FreeLLMAPI Hub
+
+Community edition · Windows-friendly · Built on an open-source project
+
+Community fork of tashfeenahmed/freellmapi — 10.1 billion tokens per month, 87 free LLM providers, 1,313 free model endpoints — all behind one /v1 endpoint, plus any custom OpenAI-compatible endpoint.
+
+What this fork adds
+
+The upstream project is a gateway you deploy yourself. FreeLLMAPI Hub turns it into a product you can run in one click:
+
+- 🖥️ Desktop server app — tray icon, start-on-boot, live request log. No Node.js, no Docker, no terminal.
+- 🔁 Auto-recovery — providers go down constantly; the hub health-checks every provider every 30 seconds and reroutes instantly.
+- 📊 Token dashboard — per-provider quota burn-down so you know exactly how much of your free pool is left today.
+- 🔑 Local API key — a single generated key for your apps, mapped to whatever provider handles each request.
+- 📦 Portable build — drop it on a USB stick, run it anywhere on Windows.
+
+The pitch
+
+Point anything at it — it's just OpenAI-compatible:
+base_url = http://localhost:4000/v1
+api_key  = hub-generated key
+
+Works with OpenWebUI, Cursor, Continue, LobeChat, OpenClaw, any LangChain/LlamaIndex app, or plain curl.
+
+Getting started
+
+Installer (recommended)
+
+1. Download FreeLLMAPI-Hub-Setup-x64.exe from the repository’s Releases page.
+2. Install — the hub starts as a tray app and provisions on first launch.
+3. Copy your generated API key from the dashboard. You're done.
+
+Portable
+
+1. Download freellmapi-hub-portable-win-x64.zip.
+2. Extract and run FreeLLMAPIHub.exe. Config and logs stay in the folder.
+
+License & attribution
+
+Same license as upstream. Full credit to @tashfeenahmed for the core gateway. Unofficial fork — not affiliated with the upstream author or any model provider.
+
+Disclaimer
+
+Free provider quotas are managed by the providers themselves and can change without notice. The hub routes your prompts through third-party free endpoints — don't send secrets through providers you don't trust.

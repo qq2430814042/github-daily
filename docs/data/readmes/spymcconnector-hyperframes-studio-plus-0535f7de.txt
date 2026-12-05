@@ -1,0 +1,39 @@
+HyperFrames Studio Plus
+
+Community edition · Windows-friendly · Built on an open-source project
+
+Community fork of heygen-com/hyperframes — the open-source AI video editor: edit your own footage, or create and remake any video with Claude Code, Codex or the free Studio app. Write HTML, render MP4.
+
+What this fork adds
+
+- 🎬 Bundled Studio app — no Node.js needed. The desktop Studio (editor + renderer) ships in every release, portable or installed.
+- ⚡ Batch export — queue dozens of render jobs with per-job presets; overnight renders without babysitting.
+- 🎚️ Extra render presets — 4K/60fps H.265, ProRes for editing suites, and GIF/WebM for socials, on top of upstream's standard MP4.
+- 🧩 Community effects library — 30+ drop-in HTML/CSS effect templates (lower thirds, captions, transitions) reviewed and bundled.
+- 🔇 Silent mode for agents — stable exit codes and machine-readable render reports, built for Claude Code / Codex pipelines.
+
+The core idea, unchanged
+
+A HyperFrames project is just HTML. Agents edit it like code; you preview it like a web page; the renderer turns it into final MP4. Deterministic, diff-able, version-controlled video editing.
+
+Getting started
+
+Installer
+
+1. Download HyperFrames-Studio-Plus-Setup-x64.exe from the repository’s Releases page.
+2. Install and launch HyperFrames Studio Plus.
+3. Drop in footage or open one of the bundled templates and hit Render.
+
+Portable
+
+1. Download hyperframes-studio-plus-portable-win-x64.zip.
+2. Extract and run HyperFramesStudioPlus.exe. Renders and caches stay inside the folder.
+
+Requirements
+
+- Windows 10/11 x64
+- FFmpeg is bundled — nothing else to install
+
+License & attribution
+
+Same license as upstream. Original HyperFrames by HeyGen. Unofficial fork — not affiliated with HeyGen.

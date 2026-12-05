@@ -1,0 +1,39 @@
+MKV to M4A Converter
+
+Convert MKV to M4A in Chrome with Audio Extractor. Export the selected audio track from a local Matroska video as stereo AAC, choose a bitrate, and download the M4A file. An optional time range lets you keep one passage from a longer recording.
+
+Download: https://chromewebstore.google.com/detail/audio-extractor-from-vide/gihfgfnkcmnlcockcjnackjddblpocjk?utm_source=github
+
+A compact audio copy from MKV
+
+M4A can be useful when you want a separate listening file for a compatible audio player or application. A saved seminar, interview, narrated demonstration, or personal recording can supply that soundtrack once the MKV is stored on your computer.
+
+The converter decodes the source audio and produces a new AAC-encoded M4A. It offers 128, 192, 256, and 320 kbps settings. You can choose a setting for a spoken recording, or try a higher bitrate for material you intend to review more closely.
+
+For a short seminar excerpt, keep the explanation together with its relevant context. For an interview, identify the beginning and end of the answer. Each extraction can use a different range while the same source file remains selected.
+
+Track selection in an MKV file
+
+MKV can contain several audio tracks, such as different languages or commentary. Audio Extractor chooses the marked default track, falling back to the first audio track when no default is present. Check the source's track arrangement if the desired language is important to the result.
+
+The output is stereo. A source with multichannel audio is converted to stereo for the M4A export.
+
+Save MKV audio as M4A
+
+1. Open the installed extension using its Chrome toolbar icon.
+2. Choose the MKV file on your computer or drop it into the workspace.
+3. Select M4A and choose the desired bitrate.
+4. To export an excerpt, enable Extract a time range and enter the start and end in seconds.
+5. Select Extract audio. The finished M4A downloads automatically.
+
+The browser may show a preview warning for some MKV codecs. The bundled extraction engine handles decoding separately, so the audio extraction result can differ from preview availability.
+
+Size and quality planning
+
+A ten-minute AAC stream at 128 kbps is approximately 9.6 MB before container overhead. At 192 kbps the estimate is 14.4 MB, and at 320 kbps it is 24 MB. Actual encoding and container details can change the final size.
+
+Choose a bitrate with the original soundtrack in mind. Exporting at a higher rate cannot recreate detail already removed by earlier compression.
+
+The entire input MKV must fit within 128 MiB, and the M4A output limit is 256 MiB. Work with one local video at a time. Conversion runs on your device, and the installed extension can work offline with its bundled engine.
+
+Open Audio Extractor in the Chrome Web Store

@@ -1,0 +1,37 @@
+VoiceStudio Local
+
+Community edition · Windows-friendly · Built on an open-source project
+
+Community fork of debpalash/VoiceStudio — the open-source, fully-local alternative to ElevenLabs: voice cloning, voice design, video dubbing, dictation, transcription & audiobook creation in 646 languages.
+
+What this fork adds
+
+- 📦 One-click portable build — a self-contained Windows app with the runtime bundled. Download, extract, run. No Python, no CUDA toolkit, no venv.
+- 🧠 Model manager — pick and download voice/TTS/STT models from inside the app; shows exact disk and VRAM cost before downloading.
+- 🔊 Batch audiobook pipeline — drop a folder of EPUBs/PDFs, get chaptered audiobooks with consistent cloned voices, with resume-after-crash.
+- 🎛️ Voice mixing console — blend two cloned voices with a slider, live preview at draft speed before final render.
+- 🚫 Network kill-switch — one toggle proves (via firewall rules) that nothing leaves your machine.
+
+Fully local, really
+
+All inference runs on your hardware. No login, no sign-up, no API key, ever.
+
+- GPU: NVIDIA 6 GB+ VRAM recommended (RTX 20 series and up); CPU-only mode works for TTS and transcription at reduced speed.
+- Languages: 646 for transcription; high-quality voice cloning in 32 languages.
+
+Getting started
+
+Installer
+
+1. Download VoiceStudio-Local-Setup-x64.exe from the repository’s Releases page.
+2. Install and launch — the model manager opens on first run to pick your starter models.
+3. Clone a voice from a 30-second sample, or open the dictation tab and talk.
+
+Portable
+
+1. Download voicestudio-local-portable-win-x64.zip.
+2. Extract and run VoiceStudioLocal.exe. Models cache inside the folder — move the whole folder to move everything.
+
+License & attribution
+
+Same license as upstream. Original VoiceStudio by @debpalash. Unofficial fork — not affiliated with the upstream author or ElevenLabs.

@@ -1,0 +1,35 @@
+AVI to WAV Converter
+
+AVI to WAV Converter extracts the soundtrack of a saved AVI video into a WAV file for audio editing. Open the Audio Extractor extension in Chrome, select your video, and save a full track or a section defined by start and end times.
+
+Download: https://chromewebstore.google.com/detail/audio-extractor-from-vide/gihfgfnkcmnlcockcjnackjddblpocjk?utm_source=github
+
+Prepare archived footage for an audio project
+
+A WAV export is useful when an older AVI recording needs dialogue edits, a sound sample, or a separate track for an editing session. You can keep the voice from a presentation, prepare a camera recording for cleanup in another application, or collect a short piece of recorded material for a project you are allowed to use.
+
+The output is stereo, uncompressed 16-bit PCM at the source sample rate. This creates a straightforward editing file. Any noise, distortion, or compression already in the recording remains part of the extracted sound and can be addressed later in your audio workflow.
+
+Export AVI audio as WAV
+
+1. Install Audio Extractor from the Chrome Web Store and click its toolbar icon.
+2. Select the saved AVI video from your computer in the extension workspace.
+3. Choose WAV as the output format.
+4. Keep the full track, or enable the time range and enter start and end times.
+5. Select Extract audio. The finished audio file downloads automatically.
+
+Output settings
+
+Plan the duration before exporting. At a source sample rate of 44.1 kHz, stereo 16-bit WAV needs approximately 10.584 MB per minute. Ten minutes uses roughly 105.84 MB. At 48 kHz it needs about 11.52 MB per minute. A shorter range helps keep the output within the 256 MiB limit.
+
+Recording compatibility
+
+AVI can hold many different codecs. The extension’s ability to read a particular file depends on its audio codec and condition. Export uses the audio track marked as default or, if none is marked, the first track. Check the exported recording before adding it to a larger project, especially when an AVI has more than one language or commentary stream.
+
+If the preview is available, use it to locate a clean edit boundary. Then check the beginning and end in an audio editor after export. Preview playback uses Chrome’s codecs and can differ from the extraction engine’s support.
+
+Local processing and limits
+
+Archive footage can produce a large WAV even when its source video is compact. Keep the AVI within 128 MiB and the WAV within 256 MiB. Select a shorter editing passage when needed. Work on one local video at a time with the installed offline engine. Closing the tab clears its session after you have downloaded the result.
+
+Open Audio Extractor in the Chrome Web Store

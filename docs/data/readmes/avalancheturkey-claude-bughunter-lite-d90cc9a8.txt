@@ -1,0 +1,45 @@
+Claude-BugHunter Lite
+
+Community edition · Windows-friendly · Built on an open-source project
+
+Community fork of elementalsouls/Claude-BugHunter — the Claude Code skill bundle for bug hunting and external red-team work.
+
+Upstream: 85 skills, 16 slash commands, 681 disclosed-report patterns across 24 vulnerability classes. Lite: the 25 skills that do 90% of the work, loaded in a fraction of the context.
+
+Why Lite
+
+Skill bundles pay a context tax: every skill you might use competes for the window your target deserves. Claude-BugHunter Lite:
+
+- 🎯 25-skill core — recon, web, API, authn/authz, injection, IDOR, SSRF, business logic, reporting. Selected by frequency across 681 disclosed reports.
+- 📦 Progressive loading — skill packs load by topic when you describe the target, never all at once; 60% less standing context than loading the full bundle.
+- 📴 Offline pattern packs — the disclosed-report pattern corpus ships as local packs; hunts work without internet.
+- ⚡ Fast triage profile — a single /lite command switches the bundle to triage mode: shallow-but-wide sweep, ranked candidate list, deep-dive only where it matters.
+
+What's inside
+
+skills/
+  recon/        external-surface, subdomains, tech-fingerprint, js-analysis
+  web/          injection, idor, ssrf, access-control, business-logic
+  api/          rest-hunting, graphql, mass-assignment, rate-limit
+  auth/         oauth-flaws, session-logic, jwt, mfa-bypass
+  reporting/    triage, severity, evidence-hygiene
+patterns/       offline disclosed-report pattern packs (24 classes)
+commands/       /lite /hunt /report /triage
+
+Getting started
+
+1. Download the bundle from the repository’s Releases page (the release archive) and unzip into your Claude Code skills directory — or run the bundled Windows installer that auto-locates it.
+2. In Claude Code, type /lite to switch to triage mode or /hunt to start a full hunt.
+3. Describe your target — Lite loads only the relevant skill pack.
+
+Installer (Windows)
+
+Claude-BugHunter-Lite-Setup-x64.exe detects your Claude Code installation and installs skills + commands in the right location. Portable zip for manual control.
+
+Relationship to upstream
+
+Lite is a subset + repackaging of upstream, with attribution maintained in every skill header. Upstream remains the source of truth for new skills; Lite re-selects on each upstream release. If you need all 85 skills, use upstream.
+
+License & attribution
+
+Same license as upstream. Original bundle by @elementalsouls. Unofficial fork — not affiliated with the upstream author or Anthropic.

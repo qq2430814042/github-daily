@@ -1,0 +1,45 @@
+PortWatch VI Toolkit
+
+Community edition · Windows-friendly · Built on an open-source project
+
+Community fork of 4lwayz/portwatch-vi — a daily tracker of community recompilation and emulation efforts to get GTA VI running on PC.
+
+GTA VI PC ports are the hottest story in gaming right now. This fork turns the tracker into a desktop toolkit.
+
+What it does
+
+- 📈 Daily progress feed — pulls the latest state of every known GTA VI porting project (VIctory, VIctory-NVIDIA, Leonida, and new entries) into one timeline.
+- 🔔 Release & milestone alerts — desktop notifications when a tracked project ships a release, hits a milestone, or gains unusual momentum.
+- 🗂️ Compatibility matrix — community-maintained table of which builds work on which GPU/driver combos, with links to reports.
+- 📴 Offline cache — the last 30 days of data travel with the app; the timeline works on a plane.
+- 📦 Portable — single-folder app, no installer required, settings inside the folder.
+
+What it tracks
+
+| Project | Type | Status feed |
+|---|---|---|
+| VIctory | Compatibility layer / native recomp | Daily |
+| VIctory-NVIDIA | NVIDIA-tuned fork of VIctory | Daily |
+| Leonida | Xbox-version native recompilation | Daily |
+| New projects | Auto-discovered from GitHub trending | Daily |
+
+The toolkit aggregates public data only and contains no game files.
+
+Getting started
+
+Portable (recommended)
+
+1. Download portwatch-vi-toolkit-portable-win-x64.zip from the repository’s Releases page.
+2. Extract and run PortWatchVI.exe. That's it — data loads on first launch.
+
+Installer
+
+Prefer Start-menu integration? Use PortWatch-VI-Toolkit-Setup-x64.exe — same app, adds auto-start and update checks.
+
+Contributing to the compatibility matrix
+
+Open a PR editing data/matrix.yaml with: project, build hash, GPU, driver version, result, and a one-line note. Entries are verified against linked evidence (video, issue thread) before merge.
+
+License & attribution
+
+Same license as upstream. Original tracker by @4lwayz. Unofficial fork — not affiliated with the upstream author, Rockstar Games or any porting project.

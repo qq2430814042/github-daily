@@ -1,0 +1,53 @@
+Orca Community
+
+Community edition · Windows-friendly · Built on an open-source project
+
+Community fork of stablyai/orca — an open desktop interface for running a fleet of coding agents on your own subscriptions.
+
+Run Claude Code, Codex, Grok, Agy and more — from your desktop, your phone, or a remote runtime. No new subscription required.
+
+This fork keeps pace with upstream and adds community-driven quality-of-life improvements:
+
+- Multi-profile agent pools — rotate between several plans (Claude, ChatGPT, Codex) with automatic failover when quota runs out.
+- Portable build — a fully self-contained Windows build that runs from any folder, no installer or admin rights needed.
+- Workspace snapshots — one-click snapshot/restore of Git worktrees between agent runs.
+- Dark/light theme tokens exposed for community themes.
+
+Features
+
+| Feature | Orca upstream | Orca Community |
+|---|---|---|
+| Run agents in separate Git worktrees | ✅ | ✅ |
+| Control agents from phone / web / desktop | ✅ | ✅ |
+| Bring your own subscription (Claude Code, Codex, …) | ✅ | ✅ |
+| Multi-profile plan pool with failover | — | ✅ |
+| Portable (zip) Windows build | — | ✅ |
+| Signed installer (exe) | ✅ | ✅ |
+
+Getting started
+
+Installer (recommended for most users)
+
+1. Download Orca-Community-Setup-x64.exe from the repository’s Releases page.
+2. Run the installer and launch Orca Community from the Start menu.
+3. Connect at least one agent CLI (Claude Code, Codex, …) already installed on your machine.
+
+Portable
+
+1. Download orca-community-portable-win-x64.zip.
+2. Extract anywhere and run OrcaCommunity.exe.
+3. Settings are stored next to the executable — ideal for USB drives.
+
+Requirements
+
+- Windows 10/11 x64
+- At least one supported coding-agent CLI installed and authenticated
+- Node.js 20+ is not required (bundled in the portable build)
+
+License & attribution
+
+Distributed under the same license as upstream Orca. All credit for the original design and implementation goes to the Stably AI team. This repository is an unofficial community fork and is not affiliated with Stably AI.
+
+Disclaimer
+
+Orca Community is not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, xAI or any agent vendor. Use of agent CLIs remains subject to their respective terms of service.
