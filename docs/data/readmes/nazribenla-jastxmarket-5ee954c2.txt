@@ -1,0 +1,125 @@
+JASTX Market
+Born from the Core DNA of TradingView. Pioneering the AI Era of Global Quantitative Trading.
+
+We are the JASTX Automated Quantitative Research Group—an elite engineering and quant team rooted directly within the TradingView ecosystem. For years, we have built and witnessed the charting and automated execution infrastructure relied upon by tens of millions of traders worldwide. Yet, as large language models and autonomous agents reshape the technological landscape, legacy rule-based frameworks are reaching their limits. Rising to meet this paradigm shift, we made a bold decision: to break free from conventional constraints, architect a next-generation AI quantitative trading platform from the ground up, and release it 100% open-source to empower the global developer and trading community.
+
+JASTX is far more than a trading tool—it is a full-stack intelligent execution engine bridging premier financial data with frontier AI intelligence:
+
+Native Fusion of Full-Spectrum TradingView Indicators & Dynamic Standards: Backed by our native heritage, the platform natively unifies TradingView’s exhaustive library of technical indicators, multi-timeframe pattern algorithms, and real-time dynamic market benchmarks. Rather than reacting to fragmented price ticks, your AI operates with a panoramic, institutional-grade view of the entire market.
+
+Flagship High-Throughput AI Data Engine: Purpose-built for low-latency financial reasoning, our core data engine ingests, normalizes, and vectorizes massive streams of multi-dimensional market signals in real time—enabling frontier AI models to synthesize market sentiment, evaluate complex factors, and formulate high-conviction execution decisions within milliseconds.
+
+Institutional-Grade Security & Ultra-Resilient Capital Vault: Speed means nothing without absolute trust. Engineered with defense-in-depth security protocols, deterministic hard-coded risk circuit breakers, and an isolated, high-security Capital Vault, NOKI safeguards every API execution, portfolio rebalance, and asset custody workflow under strict cryptographic and programmatic control.
+
+From real-time market perception and autonomous reasoning to frictionless automated execution, JASTX is eliminating the technological divide between institutions and independent builders—accelerating the future of AI-driven trading automation.
+The codebase is open. The new era begins now. Join JASTX and help us forge the next global standard in intelligent trading.
+Institutional AI quant & TradingView automation, minus the paywall.
+JASTX Market is an open-source, full-stack AI quantitative trading platform built by the JASTX Automated Quantitative Research Group—unifying TradingView Pine Script transpilation, NautilusTrader Rust execution, Man Group ArcticDB versioned storage, a 4-Agent AI Investment Committee, and an isolated Capital Vault. - Project Homepage: https://jastx.com
+- Trading Portal: https://www.jastxmarket.com/
+- System Research Whitepaper: docs/RESEARCH_OVERVIEW.md
+
+Use our official portals above, or self-host your own copy with every feature unlocked.
+
+JASTX Market is an open-source quantitative engineering platform and not a registered brokerage. Market data freshness depends on your configured data provider (Finnhub / Yahoo Finance / IBKR). Nothing in this repository constitutes financial or investment advice.
+
+📋 Table of Contents
+
+1. 🔋 Features
+2. 📸 Live Terminal Screenshots
+3. ⏱️ How Fresh Is the Data
+4. 🏗️ Panoramic Architecture
+5. ⚙️ Tech Stack
+6. 🚀 Quick Start
+7. 🔐 Environment Variables
+8. 🐳 Self-Hosting: Docker, Railway, Vercel
+9. 🧱 Project Structure
+10. 🌍 Market Support
+11. 🧪 Scripts and Tests
+12. 🛡️ Security & Capital Vault
+13. 💎 Plans & Managed Subscriptions
+14. 🌱 NOKI Research Group Manifesto
+15. 🤝 Contributing, License & Acknowledgements
+
+🔋 Features
+
+- 🤖 4-Agent AI Investment Committee (AI Quant Desk) — Enter any US ticker and a natural-language strategy objective; four specialized agents (Macro Regime Sentinel, Technical & RSI-2 Scanner, GS Chief Risk Officer, AI Strategy Architect) collaborate, execute a live NautilusTrader backtest, and return a 0–100 consensus verdict.
+- 🧬 Pine Lab (TradingView → Rust Transpiler) — Paste any TradingView Pine Script v4/v5/v6 strategy to auto-compile into NautilusTrader Python and run offline US equity backtests with zero TradingView paywalls.
+- ⚡ 7 Built-In Battle-Tested Strategies — ATR SuperTrend, Connors RSI-2 + EMA200, Donchian Turtle Breakout, Bollinger Volatility Breakout, EMA Trend Crossover, MACD Momentum, and RSI(14) Mean Reversion.
+- 🗄️ Man Group ArcticDB Storage — Institutional versioned DataFrame storage (lmdb://) with automatic snapshot versioning and sub-millisecond reads.
+- 📊 Goldman-Style Institutional Risk Matrix — 1D VaR (95%), CVaR / Expected Shortfall, Sortino Ratio, Calmar Ratio, Annualized Volatility, Half-Kelly optimal sizing, Monthly Returns Heatmap, and strict Look-Ahead Bias Audit telemetry.
+- 📡 US Equity Signal Radar & Live TradingView Charts — Real-time embedded TradingView charting, Finnhub multi-key round-robin quotes (with automatic Yahoo Finance fallback), and live ^VIX + SPY EMA200 Macro Regime detection.
+- 🧩 Grid Parameter Optimizer & Multi-Asset Portfolio — In-memory parameter grid search ranked by Sharpe/Return with one-click Apply & Run, plus equal-weight multi-symbol basket backtesting with per-asset attribution.
+- 🔒 Isolated Capital Vault & IBKR Runner — Hard-coded risk circuit breakers (GET /api/v1/vault/status) and a paper-first Interactive Brokers TradingNode runner (python -m jastx.live.ibkr_runner --dry-run).
+
+📸 Live Terminal Screenshots & Video Showcase
+
+Product Showcase Videos
+
+01 · AI Quantitative Execution & Terminal Overview
+
+https://github.com/user-attachments/assets/13576756-7146-43c3-a3ff-fc758bc70631
+
+02 · Real-Time Market Signals & Strategy Analytics
+
+https://github.com/user-attachments/assets/e0506d38-c92f-48f8-a0eb-a0e553bfc3e9
+
+03 · Autonomous AI Trading Workflow
+
+https://github.com/user-attachments/assets/ff328b13-659e-42fd-9e35-60d514cb4d2a
+
+AI Quant Desk — 4-Agent Investment Committee, TradingView Live Feed & Capital Vault
+
+Pine Lab — TradingView Pine Script v5 → NautilusTrader Rust Transpiler & Backtest
+
+⏱️ How Fresh Is the Data
+
+- Live Charts: Real-time US equity candles via TradingView embeds (NASDAQ, NYSE, AMEX).
+- Quotes: Cached for 60s by default (JASTX_QUOTE_CACHE_TTL_SECONDS). Configure multiple comma-separated free keys in JASTX_FINNHUB_API_KEYS for round-robin rotation (60 req/min per key); falls back automatically to free Yahoo Finance if unconfigured.
+- Backtest Historical Bars: Stored locally in Man Group ArcticDB with versioned snapshots and millisecond telemetry.
+- Offline / CI Mode: Pass data_source: "synthetic" for 100% deterministic offline testing.
+
+🏗️ Panoramic Architecture
+
+flowchart TB
+    subgraph L1"1. Perception & TradingView Native Fusion"]
+        TV["TradingView Real-Time Charts
+& Full-Spectrum Indicators"]
+        Pine["Pine Lab Transpiler
+(Pine v4/v5/v6 -> Nautilus Python)"]
+        Feed["Multi-Key Finnhub + Yahoo Feed
+& US Equity Signal Radar"]
+    end
+
+    subgraph L2["2. High-Throughput AI & Data Engine"]
+        Arctic["Man Group ArcticDB
+(Versioned Time-Series Store)"]
+        Agents["4-Agent AI Investment Committee
+(Macro VIX · Tech RSI-2 · GS Risk · Architect)"]
+        Rust["NautilusTrader Rust Core
+(Strict Event-Driven · Zero Look-Ahead)"]
+    end
+
+    subgraph L3["3. Institutional Security & Capital Vault"]
+        Risk["GS-Style Risk Matrix
+(VaR 95% · CVaR · Sortino · Calmar · Kelly)"]
+        Vault["Isolated Capital Vault
+(Daily Loss Breaker · Dynamic Cash Floor)"]
+        Exec["Execution Gate
+(IBKR Paper/Live TradingNode)"]
+    end
+
+    TV --> Agents
+    Pine --> Rust
+    Feed --> Arctic
+    Arctic --> Rust
+    Agents --> Rust
+    Rust --> Risk
+    Risk --> Vault
+    Vault --> Exec
+
+⚙️ Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+
+…（内容已截断）

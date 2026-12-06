@@ -1,0 +1,159 @@
+Gora
+
+A whole AI team. In one app, on your server.
+
+Made in Armenia and Russia
+
+Gora is a desktop app (macOS, Windows, Linux), a headless server, a web client and an Android app for working with AI
+agents the way you work with a team. You give tasks to agents from several providers, they work in parallel in
+isolated copies of your projects, ask you questions when they need a decision, and hand back finished, reviewable
+work. The server runs on your own machine, so your code, files and credentials stay with you.
+
+Screenshots
+
+Screenshots are taken from a test profile with sample data (the interface is shown in Russian; Gora ships 12 languages).
+
+    Light theme: sidebar sections and the main chat
+    Dark theme: an answer streaming in, with a stop button
+Features
+
+Agents
+- Several providers in one app: Claude Code, Codex, Cursor, OpenCode, Qwen, Kimi, custom ACP agents and any
+  OpenAI-compatible endpoint, including local models running on your own machine. Switch per chat or per turn.
+- Tasks that keep running when you close the window: a turn is re-attached, not repeated.
+- Each task can work in its own git worktree, so agents do not step on each other or on you.
+- Plan mode, sub-agents, MCP servers, skills, slash commands and personalities.
+- Agents ask questions in the chat and wait for your answer instead of guessing.
+- A task board that shows every task by status (draft, in progress, needs your answer, done) and archives finished ones.
+
+Work with the result
+- Diff previews, live tool execution, file viewer, integrated terminal, preview of running dev servers.
+- Review, apply or undo what an agent did.
+- Studio and design canvas for generated images, video and screens, with a Figma plugin.
+
+Plugins
+- Install plugins from a recommended list or from a link to an archive. A plugin can bundle skills and MCP servers
+  for your agents. The first recommended one is Juice, a design service.
+
+Personal workspace
+- Notes and diary, calendar, habits and goals, finance, boards, people, memory, reminders and automations.
+- An encrypted vault and a file disk backed by your server.
+- Voice: dictation and server-side speech.
+
+Your server, your data
+- One headless server holds profiles, files, runs and tokens. Desktop, web and Android are clients of it.
+- Scoped agent tokens and a gora command line tool for agents running on the server.
+- No telemetry and no hosted backend operated by anyone else. See Privacy.
+
+Everywhere
+- Desktop app, a web client that installs as an app on a phone or computer, and a native Android app.
+- Twelve interface languages: Russian, English, German, French, Spanish, Italian, Dutch, Polish, Portuguese,
+  Swedish, Czech and Ukrainian.
+
+Quick start
+
+Desktop
+
+Requires Node.js 22 or newer with npm, Python 3 (with setuptools on Python 3.12+) and a C/C++ toolchain for
+native modules. On macOS: Xcode Command Line Tools with the licence accepted (sudo xcodebuild -license accept).
+
+git clone https://github.com/coytx/gora.git
+cd gora
+npm install                # rebuilds better-sqlite3 and node-pty for Electron, applies dependency patches
+npm run claude:download    # optional: Claude Code binary, only for Claude agent mode
+npm run dev
+
+Prebuilt installers (macOS, Windows, Linux) are on the releases page. They are not signed with a paid certificate, so macOS (right-click, Open, or xattr -dr com.apple.quarantine /Applications/Gora.app) and Windows SmartScreen (More info, Run anyway) warn on the first launch; each release lists the steps and a SHA256SUMS file.
+
+Server
+
+The server is a Docker image. Releases publish it to ghcr.io/coytx/gora-server; the desktop installer uses this
+image by default, and GORA_SERVER_IMAGE overrides it (another registry, or a locally built image). The image is published
+with each tagged release; to use your own build, build it locally (see "With Docker Compose") and point GORA_SERVER_IMAGE at it.
+
+From the desktop app (recommended). The server installer connects to a Linux machine over SSH, checks it,
+installs Docker if needed, pulls the image and starts the server, showing every step. See
+deploy/installer/README.md.
+
+With Docker Compose. On a machine you control (a home server, a VPS, a spare Mac or Linux box):
+
+git clone https://github.com/coytx/gora.git && cd gora
+docker build -f deploy/server/Dockerfile -t gora-server:local .
+deploy/installer/compose.universal.yml reads GORA_IMAGE, GORA_UID, GORA_GID and GORA_DATA_DIR (default /srv/gora),
+plus a secrets file at $GORA_DATA_DIR/secrets/gora-server.env (mode 0600) holding GORA_PAIR_INTERNAL_SECRET.
+mkdir -p ~/gora-data/{profile,files,vault-staging,secrets}
+echo "GORA_PAIR_INTERNAL_SECRET=$(openssl rand -hex 32)" > /gora-data/secrets/gora-server.env && chmod 600 /gora-data/secrets/gora-server.env
+GORA_IMAGE=gora-server:local GORA_UID=$(id -u) GORA_GID=$(id -g) GORA_DATA_DIR=$HOME/gora-data \
+  docker compose -p gora -f deploy/installer/compose.universal.yml up -d
+
+The server listens on 127.0.0.1:4820. Reach it from your computer over an SSH tunnel
+(ssh -L 4820:127.0.0.1:4820 you@your-server.example.com), a VPN such as WireGuard or Tailscale, or a reverse proxy
+with TLS. Do not expose port 4820 to the open internet without TLS and authentication in front.
+In the desktop app: Settings, Server, connect, and pair with the one-time code.
+
+Android
+
+The Android app lives in this repository under android/. Build the debug APK:
+
+cd android
+npm ci
+export JAVA_HOME=/path/to/jdk-17 ANDROID_HOME=/path/to/android-sdk
+eval "$(scripts/gen-enroll-key.sh)"     # your own enrolment key for a local build, git-ignored
+npm run build:apk                       # android/app/build/outputs/apk/debug/app-universal-debug.apk
+
+Full requirements, pairing and the web preview are in android/README.md. The app pairs with your
+server by scanning a QR code shown in the desktop app.
+
+Web
+
+Build the web client with npm run build:web:app, then serve it with
+GORA_WEB_SERVER=http://127.0.0.1:4820 npm run serve:web. It proxies to your server, so the browser sees one origin.
+Over HTTPS it installs as an app (see docs/web-pwa.md).
+
+Self-hosting
+
+- Where the data lives: everything is in the server profile directory (a SQLite database, files, vault, run
+  logs). Back it up like any database. A backup script is in deploy/backup/.
+- Agents' credentials: each agent provider uses your own account or API key, kept on your server. Gora does not
+  proxy them through anyone else.
+- Updates: pull a new image or tag and recreate the container. The server drains running tasks before restarting.
+- Local models and voice: optional sidecars in deploy/ (speech, local LLM). Model weights are not part of
+  this repository and have their own licences.
+- Source offer (AGPL): if you run a modified server for other people, you must offer them your source. See
+  Licence.
+
+Architecture
+
+Desktop (Electron)      Web        Android (android/)
+          \                |                 /
+           +------ tRPC over an SSH tunnel / VPN / TLS ------+
+                              |
+                    Gora server (Node, SQLite)
+              profiles, files, runs, tokens, vault
+               /            |                 \
+        agent runtimes   git worktrees     optional sidecars
+   Claude Code, Codex,   (one per task)    (voice, local models)
+   ACP agents, OpenAI-
+   compatible endpoints
+
+| Part | Path |
+|---|---|
+| Electron main process | src/main |
+| Preload bridge | src/preload |
+| React UI | src/renderer |
+| Headless server | src/server |
+| Shared types and logic | src/shared |
+| Web client | src/web |
+| Android app (React Native + native layer) | android/ |
+| Command line tool for agents | packages/gora-cli |
+| Figma plugin | packages/figma-plugin |
+| Docker deploy files | deploy/ |
+| DB schema and migrations | src/main/lib/db/schema, drizzle/ |
+
+Contributors and coding agents: see AGENTS.md.
+
+Privacy
+
+Gora has no analytics and no remote error reporting. The app talks only to services you configure: the agent
+
+…（内容已截断）

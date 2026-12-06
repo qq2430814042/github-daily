@@ -1,0 +1,151 @@
+AI Crypto Signals
+
+A Windows app and Telegram bot that sends trading signals for crypto. It reads price, volume and order book data, runs a small local model and posts entries with take profit and stop loss. Every signal carries a confidence score so you can filter the weaker ones.
+
+Contents
+
+- Overview
+- Features
+- Signal format
+- At a glance
+- Requirements
+- Installation
+- Telegram setup
+- How signals are made
+- Confidence score
+- FAQ
+- Roadmap
+- License
+
+Overview
+
+There is no shortage of signal channels. Most of them post a chart and a guess. This app is different in one simple way: it shows its work. Every call comes with a confidence score, a timeframe and a short reason, so you can judge the setup instead of trusting a stranger.
+
+The app is a normal Windows program. It pulls market data, runs a local model and shows the result in a list. If you want signals on your phone, connect a Telegram bot and the same alerts arrive there. No account, no subscription and no cloud.
+
+The model is small on purpose. It looks for setups where trend, momentum and volume agree. When they do not agree, it stays quiet. Quiet days are a feature, not a bug.
+
+Features
+
+- Signals for BTC, ETH, SOL and the top 30 alts
+- Entry, take profit and stop loss on every call
+- Confidence score from 0 to 100
+- Timeframes: 15m, 1h and 4h
+- Desktop alert and Telegram message
+- Backtest panel for the last 6 months
+- Low liquidity filter, on by default
+- Position size calculator based on your risk
+
+Signal format
+
+Every signal looks the same, whether it is in the app or on Telegram.
+
+PAIR      ETH/USDT
+SIDE      Long
+TIMEFRAME 1h
+ENTRY     3,412.50
+TP        3,498.00
+SL        3,366.00
+SCORE     78
+REASON    trend up, volume rising, book bid heavy
+
+The reason is short by design. It tells you which filters agreed, not a story.
+
+At a glance
+
+| Item | Value |
+| --- | --- |
+| Version | 1.0.4 |
+| Released | November 22, 2026 |
+| Platform | Windows 10 and 11, 64 bit |
+| Installer size | 58 MB |
+| License | MIT |
+| Coins | BTC, ETH, SOL and top 30 alts |
+| Timeframes | 15m, 1h, 4h |
+
+Requirements
+
+| Item | Minimum | Recommended |
+| --- | --- | --- |
+| System | Windows 10 64 bit | Windows 11 |
+| RAM | 4 GB | 8 GB |
+| Disk | 300 MB free | 1 GB free |
+| Network | Always on | Wired |
+| Optional | Telegram account | Telegram on phone |
+
+No API key is needed to see signals. A read only key is used only if you want the app to track your open positions.
+
+Installation
+
+1. Open the Releases page.
+2. Download AICryptoSignals-1.0.4-setup.exe.
+3. Run the installer and start the app.
+4. Leave it open. Signals arrive on their own.
+
+The app starts with a small list of coins. You can add or remove coins in Settings. Data is stored in %APPDATA%\AICryptoSignals.
+
+Telegram setup
+
+1. In Telegram, talk to @BotFather and create a bot.
+2. Copy the token.
+3. In the app, open Settings and paste the token.
+4. Press Connect. The app shows a chat id for your account.
+5. Send /start to your bot once.
+
+After that, every signal is sent to the chat. You can mute the desktop alert and keep only Telegram if you prefer.
+
+How signals are made
+
+The model combines three inputs: trend, momentum and volume. Trend comes from a moving average slope on two timeframes. Momentum comes from a rate of change filter. Volume and order book depth confirm that people are actually trading the move.
+
+A signal fires only when all three agree. If the trend is up but volume is falling, the app waits. If volume spikes but the trend is flat, it waits. This is why the app can be silent for hours and then send three signals in one session.
+
+The model runs locally. There is no server that decides for you and no hidden change between sessions.
+
+Confidence score
+
+The score is a number from 0 to 100. It is not a win rate. It is a rough measure of how many filters agree and how clean the setup looks.
+
+| Score | Meaning | What to do |
+| --- | --- | --- |
+| 80 to 100 | Strong setup | Normal size |
+| 60 to 79 | Good setup | Normal or half size |
+| 40 to 59 | Average | Half size or skip |
+| 0 to 39 | Weak | Ignore |
+
+Most days you will see a mix. Treat the score as a filter, not a promise.
+
+FAQ
+
+Is this financial advice?
+
+No. It is a tool that shows setups. You decide what to trade and how much.
+
+Does it place trades for me?
+
+Not by default. It sends signals. Auto trading is on the roadmap.
+
+Does it work offline?
+
+It needs internet for market data. The model itself runs locally.
+
+Why are there no signals on some days?
+
+The filters did not agree. Fewer, better entries is the goal.
+
+Can I use my own coin list?
+
+Yes. Add or remove coins in Settings. The model needs enough volume, so very small coins may be skipped.
+
+Roadmap
+
+- Auto trading through Binance and Bybit
+- More timeframes, including 5m and 1d
+- Mobile companion app
+- Custom model presets
+
+License
+
+MIT. See LICENSE.
+
+Signals are informational. Crypto is volatile. Never risk more than you can lose.

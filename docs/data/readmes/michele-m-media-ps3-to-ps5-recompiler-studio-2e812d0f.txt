@@ -1,0 +1,39 @@
+PS3 to PS5 Recompiler Studio
+
+v1.0 · Windows x64 · Created by Michele Media
+
+First launch — download the PS3 firmware before preparing your first game.
+Open Game → Runtime and destination and click Download PS3 firmware 4.93. Wait for Studio to confirm that the firmware is ready. Then select your dump and click Prepare game. Studio verifies the download and caches the extracted dev_flash for later use. If the download fails, select a local PS3UPDAT.PUP from PlayStation.
+
+Download Recompiler Studio for Windows · User guide · Build and runtime · Credits
+
+Studio prepares one extracted PS3 disc at a time for a compatible PS5 homebrew environment. It runs on Windows and packages the game with the PS3 TO PS5 LLVM RPCS3 RECOMPILER runtime. The runtime uses RPCS3 to execute PS3 code and translate graphics at run time. The Windows EXE includes the preparation tools and runtime. You can use it without installing desktop RPCS3, Python or a compiler.
+
+Prepare your first game
+
+1. Download Recompiler-Studio.exe from Releases. Complete the firmware step above.
+2. Under Game, select the folder containing PS3_GAME. Check the detected title, region and artwork. Leave PPSA blank for automatic assignment.
+3. Choose the base or Pro profile. Try the defaults first or use Import recommended graphics to review the RPCS3 recommendations for this title.
+4. If needed, import updates and DLC, then choose patches for the installed version. Skip these steps for a clean disc.
+5. Click Prepare game and wait for completion. Keep the generated files together with the disc folder.
+
+Studio works in place by default. It backs up replaced preparation files in .recompiler-backups. Keep your original disc data safe. The PS5 launcher needs the complete prepared folder, including sce_module/libc.prx.
+
+What you can configure
+
+| Area | Controls and output |
+| --- | --- |
+| Game | Title ID, local PPSA, localized titles, PS5 system language, compatibility lookup, optional disc verification |
+| Graphics | Vulkan, resolution scale, threshold, ZCULL, shader mode, frame limit, VBlank and optional frame generation |
+| CPU and SPU | PPU and SPU decoders, background compilation, hybrid and standard modes, advanced diagnostics |
+| Media | ICON0 preview and square export, localized PIC artwork and SND0 audio conversion |
+| Content | Multiple PKGs, update order, DLC selection, local licenses and RPCS3 YAML patches |
+| Input | DualSense motion, touchpad zones and the Options menu for trophies, RPCN and network settings |
+
+The RPCS3 compatibility label describes upstream results. Actual PS5 behavior depends on the game, update, profile, firmware and hardware. A 120 Hz output mode sets display timing. Game rendering speed and generated frames are separate measurements.
+
+Source and attribution
+
+The Windows application, package readers, media adapters, launcher sources, native patches and tests are available here. See how to rebuild Studio for the exact dependency versions and native inputs.
+
+Created by Michele Media. Special thanks to the RPCS3 developers and contributors for the emulator, research, documentation and compatibility infrastructure. Studio is an independent project. See credits and licenses.

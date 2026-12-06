@@ -1,0 +1,164 @@
+MT5 Gold Scalper EA
+
+A free Expert Advisor for MetaTrader 5 that trades XAUUSD on short timeframes. It uses a breakout with a trend filter, a fixed risk per trade and a session filter for London and New York. The installer copies the EA into your MT5 data folder and adds a ready preset.
+
+Contents
+
+- Overview
+- Strategy
+- Default settings
+- Input parameters
+- Sample backtest
+- At a glance
+- Requirements
+- Installation
+- How to attach it
+- Risk
+- FAQ
+- Roadmap
+- License
+
+Overview
+
+Gold trends in bursts during the London and New York sessions and chops outside them. Scalping it all day is a good way to donate spread to the broker. This EA waits for the busy hours, looks for a clean break of the recent range and enters only when the higher timeframe agrees.
+
+The goal is not a high win rate. The goal is a small average loss and a few larger winners. That means many days with small losses and a few days that pay for them. If you want a smooth line every day, this is not that.
+
+The EA is free and the preset is public. Test it on demo before you risk money.
+
+Strategy
+
+1. Mark the high and low of the last N bars on M5.
+2. Wait for a close outside that range during London or New York.
+3. Check the H1 trend. Long only if H1 is up, short only if H1 is down.
+4. Enter with a stop just beyond the range.
+5. Take profit at a fixed multiple of the stop distance.
+6. Trail the stop after the trade is in profit by one R.
+
+If the spread is too wide or the session is closed, no trade. News filter is optional and off by default.
+
+Default settings
+
+| Setting | Value |
+| --- | --- |
+| Pair | XAUUSD |
+| Timeframe | M5 |
+| Risk per trade | 0.5 percent |
+| Stop distance | 1.8 x ATR(14) |
+| Take profit | 2.0 R |
+| Sessions | London and New York |
+| Max spread | 35 points |
+| Max trades per day | 4 |
+| Magic number | 202611 |
+
+Input parameters
+
+| Parameter | Default | Range | Notes |
+| --- | --- | --- | --- |
+| RiskPercent | 0.5 | 0.1 to 3.0 | Percent of equity per trade |
+| ATRPeriod | 14 | 7 to 30 | Used for the stop |
+| ATRMultiplier | 1.8 | 1.0 to 3.0 | Wider stop, smaller size |
+| RewardRatio | 2.0 | 1.0 to 4.0 | Take profit in R |
+| UseTrailing | true | true or false | Trail after 1R |
+| SessionLondon | true | true or false | 08:00 to 11:00 server |
+| SessionNewYork | true | true or false | 13:00 to 16:00 server |
+| MaxSpreadPoints | 35 | 10 to 80 | Skip wide spread |
+| MaxTradesPerDay | 4 | 1 to 10 | Daily cap |
+
+Sample backtest
+
+This is one sample, not a promise. Results depend on the broker, spread and period.
+
+| Metric | Value |
+| --- | --- |
+| Period | Jan 2023 to Dec 2025 |
+| Pair | XAUUSD M5 |
+| Trades | 1,184 |
+| Win rate | 54.3 percent |
+| Profit factor | 1.42 |
+| Max drawdown | 9.8 percent |
+| Average trade | 0.11 R |
+
+The point of the table is the shape: many small losses, fewer bigger wins, a drawdown under 10 percent on the default risk. Run your own test with real ticks before you trust it.
+
+At a glance
+
+| Item | Value |
+| --- | --- |
+| Version | 3.0.2 |
+| Released | November 30, 2026 |
+| Platform | Windows 10 and 11, 64 bit |
+| Installer size | 4.2 MB |
+| License | MIT |
+| Pair | XAUUSD |
+| Timeframe | M5 |
+
+Requirements
+
+| Item | Minimum | Recommended |
+| --- | --- | --- |
+| System | Windows 10 64 bit | Windows 11 |
+| Terminal | MetaTrader 5 build 3800 or newer | Latest build |
+| Account | Any MT5 account | Low spread ECN account |
+| VPS | Optional | Recommended for 24/5 |
+
+Installation
+
+1. Open the Releases page.
+2. Download GoldScalperEA-3.0.2-setup.exe.
+3. Close MetaTrader 5.
+4. Run the installer. It finds your MT5 data folder automatically.
+5. Open MT5 and check the Navigator panel.
+
+If you use a portable terminal, point the installer at your data folder by hand.
+
+How to attach it
+
+1. Open XAUUSD M5 chart.
+2. Drag GoldScalper from Navigator onto the chart.
+3. Load the GoldScalper Default.set preset.
+4. Enable AutoTrading in the toolbar.
+5. Check the smiley face in the top right corner.
+
+The panel on the chart shows spread, session state and open risk. If the panel is red, AutoTrading is off.
+
+Risk
+
+No EA wins every week. This one takes small losses and lets winners run, so it expects a low win rate with a positive average. Run it on demo for a month before real money. Never risk more than you can lose.
+
+A wide spread broker can turn a good strategy into a losing one. Check the spread during your session before you judge the EA.
+
+FAQ
+
+Does it need a VPS?
+
+For 24/5 trading, yes. A cheap Windows VPS near your broker is enough.
+
+Can I use it on other pairs?
+
+It is tuned for gold. Other pairs need new settings and a new backtest.
+
+What does the magic number do?
+
+It tags the EA trades so they do not mix with manual trades or other EAs.
+
+Why does Windows warn about the installer?
+
+New signed installers still get a SmartScreen prompt for a while. Click More info and Run anyway.
+
+Is the source included?
+
+The release is a compiled EA. You get the .ex5 file and the preset, ready to run.
+
+Roadmap
+
+- News filter
+- Multi pair mode
+- Equity based risk
+- Partial close at 1R
+
+License
+
+MIT. See LICENSE.
+
+Trading involves risk. Past results do not guarantee future ones.

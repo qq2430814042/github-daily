@@ -1,0 +1,140 @@
+Atualização de segurança (05/12/2026). Se você baixou o Pulso antes e o git pull der erro, rode uma vez dentro da pasta:
+> git fetch origin
+git reset --hard origin/main
+Atenção: isso descarta alterações que você tenha feito no código. Depois disso o git pull volta a funcionar normalmente.
+
+Pulso
+
+Sistema para clínicas. Grátis, aberto e rodando no seu PC ou VPS.
+
+Agenda com sinal no Pix, recepção com caixa, prontuário com corpo 3D, WhatsApp com IA, financeiro, CRM e o site da clínica no mesmo lugar, sem mensalidade.
+
+&nbsp;
+
+🚧 Pedágio
+
+O Pulso é grátis. O pedágio não custa nada, só faz isso aqui antes de instalar:
+
+-  (https://x.com/mongarde_)
+-  (https://deidegraca.com.br)
+-  ] ⭐ Dar uma estrela aqui no Pulso
+
+Instalação rápida
+
+Mac ou Linux:
+
+git clone https://github.com/matheusmongarde/pulse.git
+cd pulse
+./instalar.sh
+npm start
+
+Windows (PowerShell):
+
+git clone https://github.com/matheusmongarde/pulse.git
+cd pulse
+powershell -ExecutionPolicy Bypass -File instalar.ps1
+npm start
+
+Abra  e crie a conta de quem manda na clínica. Precisa do Node.js 22.13 ou mais novo. Prefere Docker? Veja [Docker e Dokploy.
+
+Quer só dar uma olhada antes? Abra  e entre na clínica de exemplo, cheia de pacientes, agenda e caixa de três meses. Também dá para ver como cada pessoa da equipe enxerga o sistema: ?demo=recepcao, ?demo=enfermagem ou ?demo=medico.
+
+Atualizações
+
+- 05/12/2026 · LGPD. Termos de uso e aviso de privacidade (com link no agendamento, na triagem e no login), Baixar dados e Remover na ficha do paciente (quem já foi atendido é arquivado e o prontuário fica guardado 20 anos) e consentimento da triagem que não vem mais marcado.
+- 05/12/2026 · Correção de segurança, atualize. ⚠️ O agendamento pelo site não mexe mais na ficha de quem já é paciente (antes, quem sabia o telefone trocava o nome e via CPF, alergias e remédios no link da triagem). A triagem agora só soma alergias e remédios, nunca apaga. A recepção não recebe dado clínico nem na resposta de quando salva a ficha. Os links que vão para o paciente usam o endereço da clínica, não o que vem no pedido (configure PULSO_PUBLIC_URL no servidor). Só o dono cria ou tira alguém da gestão. E a TV da recepção agora abre com um código: clique em TV no painel e use o endereço que aparece (termina em ?k=...) no aparelho da recepção.
+- 05/12/2026 · Primeira versão. 🫀 O Pulso sai do forno: agenda com sinal no Pix, recepção que recebe no Pix (QR na hora), no dinheiro (com troco) ou no cartão e fecha o caixa do dia, fila com chamada na TV por voz, prontuário com CID-10, SIGTAP e corpo 3D com zoom onde você aponta, WhatsApp com IA, financeiro, CRM, relatórios, contratos, Radar SUS e o site da clínica. Vem muito mais por aí.
+
+Sobre
+
+Sistema de gestão para clínicas particulares e credenciadas ao SUS. Junta o site que agenda sozinho, a recepção, o consultório e a gestão numa aplicação local, com dados em SQLite na sua máquina.
+
+Cada pessoa da equipe vê só o que é dela, no espírito do PEC: a recepção cuida de fila, agenda, conversas e caixa e nunca vê prontuário; a enfermagem faz a escuta; quem atende abre o prontuário; a gestão vê tudo.
+
+O que o sistema reúne
+
+- Site da clínica e agendamento: página pronta com fotos, serviços e horários livres. O paciente marca sozinho e paga o sinal no Pix; horário ocupado é recusado.
+- Agenda Blindada: dia e semana, encaixes, bloqueios, confirmação e reagendamento pelo link do paciente.
+- Recepção e caixa: fila do dia, chegada, Pix com QR e copia e cola gerado na hora, dinheiro com troco, cartão, e o caixa de hoje separado por forma de pagamento.
+- Fila e TV: chamada na TV da recepção com voz em português, sala de espera ao vivo e prioridade por risco. A TV abre com um código secreto no link: clique em TV no painel e use esse endereço no aparelho.
+- Prontuário: evolução com CID-10 (15.615) e SIGTAP (5.572), problemas do paciente, exames, anexos, impressão A4 e mapa do corpo em 3D.
+- Conversas no WhatsApp: todas as conversas da clínica num lugar, setores, e uma IA que responde, triagem e passa para a equipe em assunto de saúde.
+- CRM e recuperação: funil Kanban, orçamentos parados, faltas e retornos vencidos com mensagem pronta.
+- Financeiro: quanto entrou, quanto sobrou, repasse por profissional, recibo A4 e cobrança Pix.
+- Relatórios e contratos: números do mês, pacotes com parcelas e sessões, convênios com teto.
+- Radar SUS: base oficial DATASUS/SIGTAP, preço SUS de cada serviço e mudanças da tabela mês a mês.
+- Agência e API: clone uma clínica de exemplo, chaves de API e webhooks para n8n, ZapFlow e afins.
+
+Telas
+
+| | |
+| --- | --- |
+|  |  |
+| Raio-X do dia: caixa garantido, dinheiro em risco e a fila do que fazer agora. | Recepção: Pix com QR na hora, dinheiro com troco e o caixa de hoje. |
+|  |  |
+| Prontuário: problemas, evolução e o corpo 3D para marcar onde dói. | Agenda Blindada: sala de espera, sinal no Pix e encaixes. |
+|  |  |
+| Conversas: WhatsApp da clínica por setor, com IA. | Financeiro: recebido, sobra do mês e repasse. |
+|  |  |
+| CRM Kanban: do lead do site ao paciente fiel. | Site da clínica: agenda sozinho, com sinal no Pix. |
+|  |  |
+| Relatórios: atendimentos, faltas e receita do mês. | TV da recepção: chama o paciente por voz. |
+
+Recepção e caixa
+
+A recepcionista recebe direto na fila do dia, em Atendimentos. Todo paciente com valor em aberto tem o botão Receber, já com o que falta pagar (preço menos o sinal do site).
+
+| Forma | Como funciona |
+| --- | --- |
+| Pix | O Pulso gera o QR e o copia e cola na hora, com a chave Pix da clínica e o valor certo. O paciente paga, cai direto na conta da clínica, e a recepção confirma em Pix caiu, confirmar. Se ele pagar a chave sem o QR, é só escolher Pix e confirmar. |
+| Dinheiro | Informe quanto o paciente entregou e o Pulso mostra o troco. |
+| Débito ou crédito | Passou na maquininha, confirma. |
+
+Ao lado da fila fica o Caixa de hoje: o total do dia e quanto entrou em dinheiro, Pix, débito e crédito. O dinheiro é o que tem que estar na gaveta no fim do dia. Relatórios, despesas e repasse ficam com a gestão.
+
+A chave Pix da clínica é cadastrada pela gestão em Estúdio do Site. Sem ela, o botão de gerar QR avisa o que falta.
+
+Tecnologias
+
+- Interface: React 19, TypeScript, Vite, three.js (corpo 3D) e lucide-react.
+- Servidor: Node.js, Express 5 e módulos ES.
+- Persistência: SQLite local (node:sqlite), com as tabelas criadas e atualizadas pelo próprio servidor.
+- Integrações: Pix EMVCo com QR, WhatsApp, provedores de IA com chave própria, base DATASUS/SIGTAP, webhooks e API v1.
+
+Requisitos
+
+- Node.js 22.13 ou superior (recomendado: a versão LTS).
+- npm (vem junto com o Node).
+- Para WhatsApp, IA e outras integrações, as contas e chaves de cada serviço, configuradas dentro do Pulso.
+
+Instalação e execução
+
+Com o instalador (instala as dependências e gera a interface):
+
+git clone https://github.com/matheusmongarde/pulse.git
+cd pulse
+./instalar.sh        # no Windows: powershell -ExecutionPolicy Bypass -File instalar.ps1
+npm start
+
+Ou na mão:
+
+npm ci
+npm run build
+npm start
+
+Abra . O site da clínica fica na raiz e o painel em /admin.
+
+Docker e Dokploy
+
+O repositório tem um Dockerfile.
+
+docker build -t pulso .
+docker run -d --name pulso --restart unless-stopped -p 4320:4320 -v pulso-data:/app/data pulso
+
+Abra . Para parar e iniciar de novo: docker stop pulso e docker start pulso. Os dados continuam no volume pulso-data.
+
+No Dokploy: crie um serviço do tipo Application, escolha GitHub como fonte e informe https://github.com/matheusmongarde/pulse. O Dokploy acha o Dockerfile sozinho. Coloque a porta do container 4320, ligue um domínio com HTTPS pelo proxy da plataforma e adicione um volume persistente com destino /app/data.
+
+- /app/data é obrigatório: é ali que ficam o banco, a chave de criptografia, a sessão do WhatsApp, fotos, exames e anexos. Sem o volume, tudo some a cada deploy.
+
+…（内容已截断）

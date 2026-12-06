@@ -1,0 +1,215 @@
+GTA6-KytyPS5-GTA-6
+
+A single-purpose KytyPS5 fork: one game, one goal — Grand Theft Auto VI playing well on PC.
+
+🎯 One game. One goal.
+
+This isn't a general-purpose emulator project. GTA6-KytyPS5-GTA-6 is a fork of KytyPS5 with a deliberately narrow scope: make Grand Theft Auto VI run comfortably on PC, and make it feel right while doing it.
+
+Everything here — the renderer, the shader pipeline, the frame scheduler, the presets — exists to serve that single target. Generic emulator features that don't help GTA 6 are deprioritized. What does help gets tuned hard.
+
+The result: a build that boots, runs, and holds steady — with a path to 147+ FPS on high-end hardware.
+
+download  →  extract  →  kyty.exe  →  play
+
+🚀 Performance milestone: 147+ FPS
+
+Through aggressive shader caching, a tuned Vulkan command processor, and frame-pacing work, the project has reached sustained frame rates above 147 FPS on high-end hardware.
+
+What made that possible:
+
+- Persistent shader cache — compiled once, reused across sessions, eliminating the worst stutter spikes.
+- Async shader compilation — background compilation keeps the frame pipeline busy instead of stalling it.
+- Lean Vulkan renderer — reduced CPU overhead in the command stream and fewer redundant state changes.
+- Frame pacing & overlay — a dedicated overlay for monitoring and a pacing layer that keeps frame delivery consistent, not just fast.
+- Balanced presets — performance, balanced, and quality-oriented profiles so the 147+ FPS target is reachable without manual tuning.
+
+147+ FPS is a measured ceiling on high-end configurations, not a guaranteed floor. Mid-range systems should expect smooth, playable frame rates with the Performance preset and an up-to-date Vulkan 1.3 driver.
+
+💻 System requirements
+
+| | Minimum | Recommended |
+|---|---|---|
+| OS | Windows 10 64-bit (22H2) | Windows 11 64-bit |
+| CPU | 6 cores, AVX2 | 8+ cores, high single-thread performance |
+| GPU | Vulkan 1.3 capable, 8 GB VRAM | 12 GB+ VRAM, recent NVIDIA / AMD |
+| RAM | 16 GB | 32 GB |
+| Storage | SSD, 300 GB free | NVMe SSD, 300 GB free |
+| Drivers | Latest GPU driver | Latest GPU driver |
+
+An SSD is not optional in practice: the game streams large amounts of data, and shader cache files are written continuously during the first hours of play. A slow disk directly costs you frames.
+
+Quick start (manual installation)
+
+1. Download the latest KytyPS5-GTA-6-vX.Y.Z-win64.zip from Releases.
+2. Extract to a short, special-character-free path — e.g. C:\Emulators\KytyPS5-GTA-6.
+3. Update your GPU driver (Vulkan 1.3 is required).
+4. Run kyty.exe.
+
+The very first launch is slower while shaders compile and cache. Every launch after that is faster — and noticeably smoother. That warm cache is a big part of how the fork reaches its 147+ FPS ceiling.
+
+Configuration
+
+Configuration lives in config/ next to the executable.
+
+KytyPS5-GTA-6/
+├── KytyPS5-GTA-6.exe
+├── config/
+│   ├── global.toml          # default settings
+│   └── games/
+│       └── gta6.toml        # per-game overrides
+├── cache/
+│   └── shaders/             # persistent shader cache
+├── logs/
+└── docs/
+
+Example config/games/gta6.toml:
+
+graphics]
+preset            = "balanced"
+resolution_scale  = 1.0
+upscaler          = "off"        # off | fsr
+frame_limit       = 0            # 0 = unlimited — needed to approach 147+ FPS
+vsync             = false
+
+[shaders]
+async_compile     = true
+cache_enabled     = true
+
+[audio]
+latency_ms        = 80
+
+[input]
+profile           = "xinput"     # xinput | dualsense
+deadzone          = 0.12
+
+[debug]
+overlay           = true
+log_level         = "info"       # error | warn | info | debug
+
+To chase the highest frame rates, set frame_limit = 0, disable vsync, and keep async_compile and cache_enabled on. The overlay (F1) shows live FPS so you can verify what you're actually getting.
+
+🎮 Controls
+
+| Action | Keyboard | Controller |
+|---|---|---|
+| Toggle overlay | F1 | Back + Y |
+| Screenshot | F12 | Back + X |
+| Pause emulation | F5 | Back + Start |
+| Toggle fullscreen | Alt + Enter | — |
+| Reload shader cache | Ctrl + R | — |
+| Quit | Alt + F4 | Back + Start (hold) |
+
+Troubleshooting
+
+The game does not start / crashes immediately
+
+- Confirm your GPU driver is current and supports Vulkan 1.3.
+- Verify the game folder is complete and uses a supported layout.
+- Delete the cache/ folder and retry.
+- Set log_level = "debug", reproduce, and attach logs/latest.log to an issue.
+
+Heavy stuttering
+
+- The first hours are the slowest — the shader cache is still being built.
+- Keep async_compile enabled and put the cache on an SSD.
+- Close third-party overlays (recording, RGB, monitoring tools).
+- Try the Performance preset.
+
+Black screen or missing graphics
+
+- If you have multiple GPUs, switch the Vulkan device in settings.
+- Disable third-party Vulkan layers (some overlays inject them).
+- Attach a log and your GPU model to an issue.
+
+No sound or crackling audio
+
+- Raise latency_ms in the audio section (try 120).
+- Make sure the default Windows audio device isn't held in exclusive mode by another app.
+
+Controller is not detected
+
+- Reconnect the controller before starting the emulator.
+- For DualSense, use USB or a supported Bluetooth connection and select the dualsense profile.
+
+Will other PS5 games work?
+
+Possibly — the fork shares the same core — but only GTA 6 is actively tested and tuned.
+
+Is there a Linux or macOS build?
+
+Windows is the primary target. Linux is experimental; macOS is not supported yet.
+
+Architecture
+
+flowchart LR
+    G[Guest game code] --> CPU[CPU / x86-64 execution layer]
+    CPU --> SYS[Kernel & syscall emulation]
+    CPU --> GFX[GPU command processor]
+    GFX --> SH[Shader translator + cache]
+    SH --> VK[Vulkan renderer]
+    SYS --> AUD[Audio backend]
+    SYS --> INP[Input: XInput / DualSense]
+    VK --> OVL[Overlay & frame pacing]
+
+| Module | Responsibility |
+|---|---|
+| core/ | Guest memory, CPU execution, syscalls |
+| gpu/ | GPU command stream, shader translation, shader cache |
+| render/ | Vulkan backend, upscaling, frame pacing |
+| audio/ | Audio output and latency handling |
+| input/ | Keyboard, XInput, DualSense |
+| launcher/ | Library, presets, bug reporter |
+
+Roadmap
+
+- [x] Fork setup and CI builds
+- [x] GTA 6 game profile and presets
+- [x] Persistent shader cache
+- [x] Performance overlay
+- [x] Sustained 147+ FPS on high-end hardware
+- [ ] Stable boot to main menu on all tested GPUs
+- [ ] Stable in-game performance on mid-range hardware
+- [ ] Remove remaining graphical artefacts
+- [ ] Audio sync in cutscenes
+- [ ] Controller polish (DualSense features)
+- [ ] Linux parity
+- [ ] Send generic fixes upstream
+
+See the [issue tracker and project board for details.
+
+Contributing
+
+Contributions are welcome.
+
+1. Fork the repository and create a branch: git checkout -b feature/my-change
+2. Keep generic emulator fixes in separate commits from GTA 6-specific changes.
+3. Add or update tests where it makes sense.
+4. Open a pull request describing what changed and how you tested it.
+
+Please read CONTRIBUTING.md and follow the Code of Conduct. For larger changes, open an issue first.
+
+Reporting issues
+
+Use the issue templates and include:
+
+- build version or commit hash,
+- game version,
+- CPU, GPU and driver version,
+- OS version,
+- your settings (config/),
+- logs/latest.log,
+- steps to reproduce, plus a screenshot or short video if relevant.
+
+The launcher's Create bug report button collects most of this automatically.
+
+Do not post links to game files, keys or firmware in issues or discussions. Such posts will be deleted.
+
+Credits
+
+- InoriRus — the original Kyty emulator
+- KytyPS5 contributors — the PS5 emulator this fork builds on
+- Everyone who tests builds and files detailed reports
+- FFmpeg, Vulkan, Qt and other open-source projects used by this fork
+
+If this project helps you, consider giving it a ⭐

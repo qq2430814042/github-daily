@@ -1,0 +1,57 @@
+Pump.fun Sniper Bot
+
+  &nbsp;
+
+Pump.fun Sniper Bot is a standalone Windows x64 utility for users who prefer a portable package, local settings and an optional on-screen panel. The supplied project description does not explain its trading or execution behavior.
+
+Features · Compatibility · Getting started · Settings · Archive password
+
+Features
+
+Local profiles and backups
+
+The configuration manager stores settings locally. An optional backup can preserve user data before changes are applied.
+
+Portable operation
+
+The self-contained archive runs from a local folder and does not write to protected system locations.
+
+Quick access
+
+The application offers an optional on-screen panel and remappable hotkeys for access during use.
+
+Compatibility
+
+| Specification | Documented requirement |
+| :--- | :--- |
+| Release | v3.2.6, build 288657a7 |
+| Operating system | Windows 10 22H2 or Windows 11 23H2 / 24H2, 64-bit |
+| Architecture | x86_64 |
+| Memory | 4 GB minimum; 8 GB+ recommended |
+| Dependency | Visual C++ Redistributable; vcruntime140.dll is bundled |
+
+Getting started
+
+1. Open the package page.
+2. Download the standalone ZIP archive and extract it to a local folder.
+3. Review config/settings.json and run the application.
+
+Settings
+
+The documented default profile contains:
+
+{
+  "application": "Pump.fun Sniper Bot",
+  "version": "v3.2.6",
+  "buildId": "288657a7",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+The example enables autoBackup for the optional user-data backup.
+
+Archive password
+
+123
+
+  &nbsp;

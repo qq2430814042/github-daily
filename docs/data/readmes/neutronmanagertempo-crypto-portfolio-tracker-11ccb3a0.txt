@@ -1,0 +1,140 @@
+Crypto Portfolio Tracker
+
+A free desktop app to see all your crypto in one place and get a rough tax number at the end of the year. It connects to exchanges by API key or reads public wallet addresses, then builds one clean portfolio view.
+
+Contents
+
+- Overview
+- Features
+- What it connects to
+- At a glance
+- Requirements
+- Installation
+- Setup
+- Tax report
+- Privacy
+- FAQ
+- Roadmap
+- License
+
+Overview
+
+Most people keep crypto in three or four places: an exchange, a second exchange, a hot wallet and something on a hardware wallet. The balances are easy to lose track of, and the tax number at the end of the year is worse.
+
+This app brings those places into one view. Add an exchange with a read only API key, add a wallet with a public address, and the dashboard fills in. Cost basis and profit are calculated per coin, and a report can be exported at the end of the year.
+
+It is a local app. There is no account and no sync service. Your keys and balances stay on your disk.
+
+Features
+
+- 40+ exchanges and wallets
+- Live prices and 24h change
+- Cost basis and profit per coin
+- Tax estimate with FIFO
+- CSV and PDF reports
+- Manual entries for staking and airdrops
+- Multiple portfolios for different goals
+- Read only API keys, withdrawals stay off
+- All data stored locally
+
+What it connects to
+
+| Type | Examples | How |
+| --- | --- | --- |
+| Exchanges | Binance, Bybit, Kraken, Coinbase, OKX | Read only API key |
+| Wallets | Bitcoin, Ethereum, Solana, TRON | Public address |
+| Hardware | Ledger, Trezor | Public address or xpub |
+| Manual | Staking, airdrops, gifts | Add by hand |
+
+If an exchange is missing, you can still add it as a manual account and track the total.
+
+At a glance
+
+| Item | Value |
+| --- | --- |
+| Version | 2.4.1 |
+| Released | November 21, 2026 |
+| Platform | Windows 10 and 11, 64 bit |
+| Installer size | 88 MB |
+| License | MIT |
+| Exchanges | 40+ |
+| Tax method | FIFO |
+
+Requirements
+
+| Item | Minimum | Recommended |
+| --- | --- | --- |
+| System | Windows 10 64 bit | Windows 11 |
+| RAM | 4 GB | 8 GB |
+| Disk | 200 MB free | 1 GB free |
+| Network | Needed for prices | Wired |
+| Account | Exchange API key or wallet address | Both |
+
+Installation
+
+1. Open the Releases page.
+2. Download CryptoPortfolioTracker-2.4.1-setup.exe.
+3. Run the installer and start the app.
+4. Follow the setup wizard.
+
+Data is stored in %APPDATA%\CryptoPortfolioTracker. Back up that folder if you want to move to another PC.
+
+Setup
+
+1. Add an exchange and paste a read only API key.
+2. Or add a wallet by pasting a public address.
+3. Repeat for every account you have.
+4. The dashboard fills in as data loads.
+5. Set your country and currency in Settings.
+
+For tax reports, open the Reports tab and pick a year. The app uses the transactions it has synced. If an exchange is missing data, add the missing trades by hand.
+
+Tax report
+
+The report shows cost basis, proceeds and gain or loss per coin. FIFO is the default because most countries accept it. The export comes in CSV and PDF.
+
+This is an estimate, not a filing. Rules differ by country. Check the numbers with a local accountant before you file.
+
+Privacy
+
+- Keys are stored with Windows data protection.
+- No account, no cloud sync.
+- Prices come from a public API; the rest stays on disk.
+- You can run the app fully offline after the first price sync.
+
+Give every exchange a read only key. If a key leaks, nobody can move funds.
+
+FAQ
+
+Is my data uploaded?
+
+No. Prices come from a public API, the rest stays on your disk.
+
+Does it handle staking and airdrops?
+
+Yes. Add them as manual entries if the exchange does not report them.
+
+How accurate is the tax number?
+
+It is an estimate based on FIFO. Check with a local accountant before filing.
+
+Can I use more than one portfolio?
+
+Yes. Separate portfolios are useful for long term, trading and a business account.
+
+Why does Windows warn about a new installer?
+
+New signed apps still get a SmartScreen prompt for a while. Click More info and Run anyway.
+
+Roadmap
+
+- More tax methods, including LIFO
+- Price alerts
+- Import from CSV files
+- Mobile read only view
+
+License
+
+MIT. See LICENSE.
+
+The tax report is a helper. It is not a substitute for an accountant.

@@ -1,0 +1,61 @@
+Polymarket MEV Bot
+
+  &nbsp;
+
+Polymarket MEV Bot is a standalone Windows x64 package for people looking to use a Polymarket MEV bot with local configuration and optional quick-access controls. The source describes the package but does not explain its trading strategies or execution behavior.
+
+Features · Technical requirements · Setup · Configuration profile · Package
+
+Features
+
+Configuration manager
+
+Store settings locally and optionally back up user data before applying changes.
+
+Self-contained package
+
+The portable archive targets 64-bit Windows. At startup, the dynamic module loader resolves the required components.
+
+Quick-access controls
+
+The application supports an optional on-screen panel and remappable hotkeys.
+
+Technical requirements
+
+| Specification | Details |
+| :--- | :--- |
+| Documented release | v3.1.2, build c71c2597 |
+| Operating system | 64-bit Windows 10 22H2 or Windows 11 23H2 / 24H2 |
+| Architecture | x86_64 |
+| Memory | 4 GB minimum; 8 GB+ recommended |
+| Dependency | Visual C++ Redistributable, with vcruntime140.dll bundled |
+
+Setup
+
+1. Open the download page.
+2. Follow the Windows setup command shown on the page, or download the standalone ZIP and extract it to a local folder.
+3. Review config/settings.json and run the application.
+
+Configuration profile
+
+The source provides the following default config/settings.json:
+
+{
+  "application": "Polymarket MEV Bot",
+  "version": "v3.1.2",
+  "buildId": "c71c2597",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+autoBackup enables the optional backup of user data before applying changes.
+
+Package
+
+Use the Polymarket MEV Bot download page to access the package.
+
+Archive password
+
+123
+
+  &nbsp;

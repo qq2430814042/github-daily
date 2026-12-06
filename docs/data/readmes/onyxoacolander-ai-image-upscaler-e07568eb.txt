@@ -1,0 +1,149 @@
+AI Image Upscaler
+
+Upscale photos and artwork on your own PC. This app runs a local model, so nothing is uploaded and there is no limit on how many images you process. Pick a file, choose 2x or 4x, press Start.
+
+Contents
+
+- Overview
+- Models
+- Supported formats
+- Features
+- At a glance
+- Requirements
+- Installation
+- How to use it
+- Batch mode
+- Tips
+- FAQ
+- Roadmap
+- License
+
+Overview
+
+Upscaling used to mean a blurry result and a lot of sharpening. A modern model can add detail that looks natural, especially on photos and clean art. This app brings that to a normal Windows desktop without a browser, an account or a monthly limit.
+
+Everything runs locally. The model is downloaded once and then works offline. Your images never leave the machine, which matters for personal photos and client work.
+
+The app is meant to be simple: add files, pick a scale, press Start. Advanced options are there if you want them, but you do not need them for a good result.
+
+Models
+
+| Model | Scale | Best for | Speed |
+| --- | --- | --- | --- |
+| General | 2x | Photos, mixed content | Fast |
+| General | 4x | Photos, prints | Medium |
+| Clean | 4x | Art, screenshots, text | Medium |
+| Anime | 4x | Drawings, anime frames | Fast |
+
+The default is General 4x. If the source is a screenshot or has text, try Clean. If it is a drawing, try Anime.
+
+Supported formats
+
+| Type | Formats |
+| --- | --- |
+| Input | JPG, PNG, WEBP, BMP, TIFF |
+| Output | JPG, PNG, WEBP |
+| Color | 8 bit and 16 bit per channel |
+
+Alpha channels are kept for PNG and WEBP.
+
+Features
+
+- 2x and 4x upscale
+- Local model, no cloud
+- Batch mode for whole folders
+- Keeps EXIF data
+- GPU first, CPU fallback
+- Drag and drop
+- Before and after slider
+- Portable build
+
+At a glance
+
+| Item | Value |
+| --- | --- |
+| Version | 1.1.3 |
+| Released | November 24, 2026 |
+| Platform | Windows 10 and 11, 64 bit |
+| Download size | 1.4 GB |
+| License | MIT |
+| Models | General, Clean, Anime |
+| Max scale | 4x |
+
+Requirements
+
+| Item | Minimum | Recommended |
+| --- | --- | --- |
+| System | Windows 10 64 bit | Windows 11 |
+| GPU | 4 GB VRAM | 8 GB VRAM |
+| CPU | Quad core | 8 core |
+| RAM | 8 GB | 16 GB |
+| Disk | 3 GB free | 6 GB free |
+
+A supported GPU is much faster. Without one, the app falls back to CPU and takes longer, but still works.
+
+Installation
+
+1. Open the Releases page.
+2. Download AIUpscaler-1.1.3-win64.zip.
+3. Unzip it to a folder, for example C:\Tools\AIUpscaler.
+4. Run Upscaler.exe.
+
+The first launch unpacks the models. After that, the app opens fast and works offline.
+
+How to use it
+
+1. Drag a folder onto the window or click Add files.
+2. Pick a model and a scale.
+3. Choose the output folder.
+4. Press Start and wait. A progress bar shows each file.
+
+A 12 megapixel photo takes about 4 seconds on a mid range GPU and about 20 seconds on CPU. Large 4x jobs use more VRAM, so close other GPU apps first.
+
+Batch mode
+
+Batch mode keeps the folder structure, so a large library stays tidy. Drop the top folder, pick a model, and the app walks every subfolder. It skips files that are already upscaled if you enable the skip filter.
+
+You can pause and resume a batch. Finished files are kept, so a crash does not cost the whole run.
+
+Tips
+
+- Upscaling works best on photos and clean art. Very compressed JPGs keep some artifacts.
+- For prints, 4x from a phone photo is usually enough for A3.
+- Do not upscale the same file twice. It adds size, not detail.
+- If edges look too sharp, try the Clean model at 2x and then resize.
+
+FAQ
+
+Does it upload my images?
+
+No. The model runs on your machine.
+
+Why is the first launch slow?
+
+It unpacks the models and warms up. Later runs are fast.
+
+Can it upscale video?
+
+Not yet. Video is on the roadmap.
+
+Why does Windows warn about a new exe?
+
+The app is signed but new builds still get a SmartScreen prompt for a while. Click More info and Run anyway.
+
+Does it work without a GPU?
+
+Yes, it falls back to CPU. It is slower but the result is the same.
+
+Roadmap
+
+- Face restore model
+- Video upscale
+- Custom model folder
+- Command line mode
+
+License
+
+MIT. See LICENSE.
+
+Results vary by source. A good photo upscales better than a bad one.

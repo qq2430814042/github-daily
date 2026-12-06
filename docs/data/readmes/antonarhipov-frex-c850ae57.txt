@@ -1,0 +1,98 @@
+frex
+
+An IntelliJ-style project tree, file viewer and editor for the Rex terminal.
+
+The idea
+
+These days my terminal tabs mostly run coding agents. The agent does the work. My job is to keep up with it: what does the project look like, which files did it just touch, what exactly changed in them. For that I don't need an IDE. I need a quick look, without leaving the tab.
+
+So that's frex. The agent runs in a Rex tab. When I want to check on it, Cmd+Shift+E opens the project tree beside it, in the same tab. Changed files stand out in their git colours, with +/− line counts. b narrows the tree to everything the branch has changed so far, the pull request before there's a pull request. If a file needs a closer look, it opens in a viewer pane next to the agent, as the file or as its diff. A line I really must fix, I fix right there. Then Cmd+Shift+E again, and the panel is gone. The agent never stopped, and I never left the tab.
+
+frex doesn't turn the terminal into an IDE. It gives the terminal a window onto the project, open only while you look.
+
+How it looks
+
+Press Cmd+Shift+E in a Rex terminal. A tree of the terminal's project opens on the left, coloured by git status the way IntelliJ colours it. Files open as tabs in a viewer pane in the same Rex tab, IntelliJ's editor area in miniature: syntax highlighting, change markers in the gutter, diffs, rendered Markdown, inline images. Press e and you're editing.
+
+It's a "plugin" in the only sense Rex has today: a Lua module for Rex's config plus two Python programs that run in panes. No dependencies beyond Python and git. Pygments, for highlighting, is optional and the installer sets it up.
+
+Install
+
+You need Rex, python3 (3.8 or newer) and git.
+
+curl -fsSL https://raw.githubusercontent.com/antonarhipov/frex/main/install.sh | sh
+
+Or clone it wherever you like and run the installer from there, which is the better choice if you want to hack on it:
+
+git clone https://github.com/antonarhipov/frex.git && cd frex && ./install.sh
+
+The installer is short; read it first if you like. It:
+
+1. uses the checkout it runs from, or clones to ~/.local/share/frex (set FREX_HOME to change that)
+2. makes a venv in the checkout with Pygments (FREX_NO_PYGMENTS=1 skips it)
+3. writes ~/.config/rex/frex.lua, a three-line loader pointing at the checkout
+4. appends require("frex").setup{} to /.config/rex/init.lua between -- >>> frex and `--  /.config/frex/keys.conf   # or frex/keys.py in your checkout
+Key names are a character (a, G, /, ?), or space, enter, tab, shift+tab, esc, backspace, delete, up, down, left, right, home, end, pgup, pgdn, f1–f12 and ctrl+. The viewer also takes alt+ and cmd+. Text after # is a comment, so # itself can't be bound. A few keys stay fixed: the editing keys (they're the usual editor shortcuts), 1–9 for viewer tabs, and ctrl+p in the tree, which is what Cmd+Shift+O sends, unless you give it to another action.
+
+The tree
+
+Cmd+Shift+E works like IntelliJ's Cmd+1. It opens the tree, focuses it if it's open elsewhere, and closes it if it's focused. The tree follows the directory of the terminal it was opened from. cd somewhere else and it re-roots at that git repository.
+
+| Colour (Darcula) | Meaning |
+| --- | --- |
+| green | added (staged new file) |
+| blue | modified, renamed, or a directory that contains changes |
+| red | unversioned (new, not added to git) |
+| grey | deleted, not yet committed (still shown in the tree) |
+| magenta, bold | merge conflict |
+| olive | ignored |
+
+The git XY code is shown at the right edge too, so you don't depend on colour alone. Next to it, changed files show how many lines were added and removed, +12 −3, against HEAD, or against main in branch mode. Untracked files count all their lines as added, and binary files show none. The counts only appear where the name fits beside them, and n hides or shows them (remembered).
+
+Files and folders get type icons, coloured by language, as in IntelliJ, and so do the finder results and the viewer's tabs. The icons are Nerd Font glyphs. Rex draws them without a patched font, because Ghostty's core, which Rex uses, ships the symbols. In another terminal, or if you see empty boxes, install a Nerd Font or turn icons off with icons = false (or FREX_ICONS=0). File types live in frex/icons.py, and adding one is a single line.
+
+| Key | Action |
+| --- | --- |
+| j/k, arrows, mouse | move, click again to open |
+| →/← (l/h) | expand a folder or move down / collapse a folder or move up. Hold → to open the whole tree, hold ← to fold it back, like IntelliJ |
+| / | Go to File (below) |
+| Enter | open the file in the viewer and focus it |
+| o / Space | open the file in the viewer, stay in the tree |
+| d | diff against HEAD in the viewer |
+| e | edit the file in the viewer |
+| p | inline preview, v switches content/diff, J/K scroll |
+| c | changes only (like IntelliJ's Commit view) |
+| b | compare with the base branch, main, instead of HEAD (below) |
+| i | show / hide ignored files (remembered for the next tree) |
+| n | show / hide the +/− line counts (remembered) |
+| f | follow the terminal's directory on/off |
+| u / C | move the root up / root at the selection |
+| r, ?, q | refresh, help, quit |
+
+Compare with main
+
+b shows what a pull request from your branch would contain: every file that differs from where the branch left main, committed or not, plus untracked files. The colours and codes then describe the branch: A added, M modified, D deleted, R renamed. The header reads vs main, and changed files only are shown (c brings back the whole tree, still coloured against main). The viewer follows: d shows the file's diff against main (the status bar says Diff vs main), and the gutter marks, while viewing and while editing, mark the lines changed on the branch. So you can walk a PR file by file. The tree's inline preview diff (p, then v) does the same. Files already open in the viewer move along when you press b, and unsaved edits stay. b again goes back to comparing with HEAD, everywhere, and to the tree as it was: the whole tree, or changed files only if c was already on.
+
+The comparison point is the merge-base, as on GitHub, so commits that land on main after you branched don't show up. The base is the remote's default branch (origin/HEAD), else main or master. For anything else, say a develop workflow, set it per repository:sh
+git config frex.base develop
+On main itself the view shows just your uncommitted work. With no shared history (a shallow clone, say) the tree says so and stays on HEAD.
+
+Go to File
+
+Cmd+Shift+O from any pane in the tab, or / in the tree, opens a fuzzy finder over every file in the project, like IntelliJ's Go to File. It searches git's view of the project, tracked and untracked files but not ignored ones. Outside git it walks the directory and skips node_modules, target, build and the like. If the tab has no tree yet, one opens, already in the finder.
+
+Type any letters of the path, in order. day finds Day.java, kdomday finds kernel/…/domain/Day.java, and 02/rules finds spec/02-verification/rules.md. Matches in the file name, at word starts and in runs rank first, and shorter paths win ties. Before you type anything, changed files are listed first. Results show the file name in its git colour, then its folder, with the matched letters underlined.
+
+| Key | Action |
+| --- | --- |
+| ↑/↓, ⌃P/⌃N, wheel | move |
+| Enter, click | open in the viewer and show it in the tree |
+| Tab | only show it in the tree |
+| ⌃U, ⌃W | clear the query, delete a word |
+| Esc | cancel |
+
+Add :42 to open at line 42: Day.java:42.
+
+The viewer
+
+…（内容已截断）

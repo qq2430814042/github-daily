@@ -1,0 +1,206 @@
+Unsloth is the first desktop app to run and train models.
+
+  Features •
+  Quickstart •
+  Notebooks •
+  Documentation
+
+⚡ Get started
+Download the native Unsloth Desktop app for your operating system:
+
+    Platform
+    Link
+
+    Windows (x64 and ARM64)
+    Download
+
+    macOS
+    Download
+
+    Linux / Ubuntu (deb)
+    Download
+
+    Linux / Ubuntu (ARM64) (deb)
+    Download
+
+    Linux (AppImage)
+    Download
+
+Download from Unsloth or GitHub Releases.
+
+Or if you prefer to install manually:
+
+macOS, Linux, WSL:
+curl -fsSL https://unsloth.ai/install.sh | sh
+
+Windows:
+irm https://unsloth.ai/install.ps1 | iex
+Docker:
+
+The Unsloth Docker image unsloth/unsloth is available on Docker. Read guide.
+
+Homebrew:
+brew install --cask unsloth
+
+Winget (Windows):
+winget install --id UnslothAI.Unsloth -e
+If endpoint protection blocks irm ... | iex on a managed PC, use winget.
+
+Community:
+
+- Discord
+- 𝕏 (Twitter)
+- Reddit
+
+⭐ Features
+Unsloth works on Windows, Linux, WSL and macOS. We support Multi GPU setups, NVIDIA, AMD, Intel GPUs, CPUs and the Vulkan backend.
+
+Run & Build with AI
+* Run and train LLMs, MLX, GGUF, NVFP4, FP8, diffusion, decision, embedding, audio models: Qwen4, Qwen3.8, GLM-5.3-Flash, Kimi K3, Qwen-Image-2.1, MiniMax-H3, DeepSeek-V4, Gemma 4.
+* Agents & Tools: Use local models with Claude Code, Codex, and MCP, including tool calling and code execution.
+* Browser & Computer use: Have local LLMs edit your desktop, Edit files & sites, fill out forms, read PDFs
+* Sandboxing: Limit file access for commands your model runs.
+* Search & RAG: Use private and unlimited web search, deep research, auto-compaction (rolling context window) and RAG.
+* Image and video: Run and train image and video diffusion or multimodal models
+* Remote & LAN: Access your local models from any device on LAN or remotely through secure Cloudflare HTTPS.
+* API: Serve models through an OpenAI compatible API. Connect your ChatGPT/Codex subscription, Claude and cloud providers
+
+Train & Deploy
+* Fine-tuning: Train LLMs, diffusion, decision, TTS, and embedding models 2× faster with 70% less VRAM with no accuracy loss
+* Complete support: Supports reinforcement learning, LoRA, QLoRA, full fine tuning, pretraining, RL, GRPO, DPO, and FP8.
+* Export & Deploy: Export or Deploy models including GGUF, NVFP4, FP8 and more formats.
+* Datasets: Build datasets from PDFs, CSVs, DOCX files, and more with Data Recipes.
+🚀 Unsloth Start
+
+Unsloth Start connects Claude Code, Codex and other agents to local models with one command.
+
+unsloth start claude --model unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS
+
+| Agent | Command |
+| --- | --- |
+| Claude Code | unsloth start claude |
+| OpenAI Codex | unsloth start codex |
+| Visual Studio Code | unsloth start vscode |
+| DeepSeek Harness | unsloth start dsh |
+| OpenCode | unsloth start opencode |
+| Hermes Agent | unsloth start hermes |
+| Pi | unsloth start pi |
+| OpenClaw | unsloth start openclaw |
+
+📥 Install
+Unsloth can be used in three ways: Unsloth Desktop, the desktop app; Unsloth Studio, the web UI; or Unsloth Core, the code based version.
+
+Unsloth Desktop (recommended)
+
+    Platform
+    Link
+
+    Windows (x64 and ARM64)
+    Download
+
+    macOS
+    Download
+
+    Linux / Ubuntu (deb)
+    Download
+
+    Linux / Ubuntu (ARM64) (deb)
+    Download
+
+    Linux (AppImage)
+    Download
+
+For Desktop's local HTTP port, set UNSLOTH_DESKTOP_PORT=9000 in its launch environment and fully restart the app. Unset or empty uses 8888. Choose 1024–65515. If the port is busy, Desktop tries the next 20. It rejects ranges with browser-restricted ports. This covers backend restarts after updates. unsloth studio -p and LAN use separate ports.
+
+Unsloth Studio (web UI)
+
+macOS, Linux, WSL:
+curl -fsSL https://unsloth.ai/install.sh | sh
+
+Windows:
+irm https://unsloth.ai/install.ps1 | iex
+
+Homebrew:
+brew install --cask unsloth
+
+Docker
+Use our Docker image bash
+curl -fsSL https://raw.githubusercontent.com/unslothai/unsloth/main/docker/install_nvidia_toolkit.sh -o install_nvidia_toolkit.sh && sudo -E bash install_nvidia_toolkit.sh
+For Windows instructions and more information, read our Unsloth Docker Guide.
+
+Linux / WSL (Bash):bash
+for a public Cloudflare HTTPS link: use  -e UNSLOTH_STUDIO_SECURE=1  instead of -p 8000:8000, and  -p 127.0.0.1:8888:8888  instead of -p 8888:8888
+docker run -d --name unsloth --gpus all --ipc=host \
+  -p 8000:8000 -p 8888:8888 \
+  -v "$PWD":/workspace/host \
+  -v unsloth-workspace:/workspace \
+  -v "$HOME/.cache/huggingface":/workspace/.cache/huggingface \
+  -v unsloth-studio:/opt/unsloth-studio \
+  unsloth/unsloth && docker logs -f unsloth
+See Docker docs for more information. For notebooks only, use the unsloth/unsloth:core tag; all tags and options are on Docker Hub.
+For AMD there is a separate image: unsloth/unsloth-rocm.
+
+Launchbash
+unsloth studio
+HTTP Secure Deploymentbash
+unsloth studio --secure
+Remote HTTPS & LAN Access
+Server-side tools are on by default - so be careful! Keep your password safe, or use --disable-tools when exposing Unsloth.
+
+Global HTTPS Access:
+Creates a free Cloudflare link that serves Unsloth - you can access the link globally (even on your phone!)bash
+unsloth studio --secure
+-H 0.0.0.0 and different ports also work:bash
+unsloth studio -H 0.0.0.0 -p 8888
+LAN Access (home network): Settings > API keys > LAN access
+
+For a reverse proxy or custom domain, run the proxy on the same machine as Desktop (e.g., Cloudflare Named Tunnel, nginx, or Caddy). Set a comma-separated list of allowed hostnames, then quit and reopen Desktop.bash
+export UNSLOTH_STUDIO_PROXY_HOSTS=studio.example.com            # Linux: start Unsloth Desktop from this shell
+launchctl setenv UNSLOTH_STUDIO_PROXY_HOSTS studio.example.com  # macOS
+setx UNSLOTH_STUDIO_PROXY_HOSTS studio.example.com              # Windows
+Forward the allowed hostname in Host or X-Forwarded-Host. In cloudflared, leave the HTTP Host Header override unset. Sign in with the password under Settings > Remote access > Remote password.
+
+For HTTPS with your own certificate, set both variables before unsloth studio (Docker or systemd). Either --ssl-certfile or --ssl-keyfile overrides both.bash
+UNSLOTH_STUDIO_SSL_CERTFILE=/path/to/full-chain.pem \
+UNSLOTH_STUDIO_SSL_KEYFILE=/path/to/private-key.pem \
+unsloth studio
+Password management & headless starts
+Exposing Unsloth (--secure, --cloudflare, or a non-loopback -H) asks once at the terminal for a new admin password. Ctrl+C there aborts the launch rather than exposing the auto-generated one; set a password non-interactively instead, or use -H 127.0.0.1 to stay off the network.
+
+Headless starts:bash
+UNSLOTH_STUDIO_PASSWORD='your-strong-password' unsloth studio --secure   # via env var
+Reset your password:bash
+unsloth studio reset-password
+Developer, Nightly, Uninstall
+To see developer, nightly and uninstallation etc. instructions, see advanced installation.
+
+Unsloth Core (code-based)
+Linux, WSL:bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv venv unsloth_env --python 3.13
+source unsloth_env/bin/activate
+uv pip install unsloth --torch-backend=auto
+Windows:powershell
+winget install -e --id Python.Python.3.13
+winget install --id=astral-sh.uv  -e
+uv venv unsloth_env --python 3.13
+.\unsloth_env\Scripts\activate
+uv pip install torchao
+uv pip install unsloth --torch-backend=auto
+Install torchao first on Windows: --torch-backend looks for it only on the PyTorch index, which has no recent Windows torchao, so a one-step install silently resolves an old Unsloth.
+
+AMD, Intel, DGX Spark, Blackwell:
+See our Blackwell guide and DGX Spark guide.
+
+To install Unsloth on AMD and Intel GPUs, follow our AMD Guide, NPU Guide, and Intel Guide.
+
+📒 Free Notebooks
+
+Train for free with our notebooks.
+Read our guide. Add dataset, run, then deploy your trained model.
+
+| Model | Free Notebooks | Performance | Memory use |
+|-----------|---------|--------|----------|
+| Unsloth Studio      | ▶️ Start for free               |  |  |
+
+…（内容已截断）

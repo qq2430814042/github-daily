@@ -2,7 +2,13 @@ llama.cpp
 
 LLM inference in C/C++
 
-ggml / ops / maintainer PRs%20sort%3Aupdated-desc) / dev stats / lib llama API / llama-server REST API
+v1.0.0 / ggml / ops / maintainer PRs%20sort%3Aupdated-desc) / dev stats / lib llama API / llama-server REST API
+
+Description
+
+The main goal of llama.cpp is to enable LLM (and MLLM) inference with minimal setup and state-of-the-art performance on a wide range of hardware - locally and in the cloud.
+
+The llama.cpp project is built on top of the ggml library.
 
 Quick start
 
@@ -29,45 +35,7 @@ llama serve -hf ggml-org/Qwen3.5-0.8B-GGUF
 
             VLM session with llama cli
 
-            Built-in web UI against llama serve
-Description
-
-The main goal of llama.cpp is to enable LLM (and VLM) inference with minimal setup and state-of-the-art performance on
-a wide range of hardware - locally and in the cloud.
-
-- Plain C/C++ implementation without any dependencies
-- Apple silicon is a first-class citizen - optimized via ARM NEON, Accelerate and Metal frameworks
-- AVX, AVX2, AVX512 and AMX support for x86 architectures
-- RVV, ZVFH, ZFH, ZICBOP and ZIHINTPAUSE support for RISC-V architectures
-- 1.5-bit, 2-bit, 3-bit, 4-bit, 5-bit, 6-bit, and 8-bit integer quantization for faster inference and reduced memory use
-- Custom CUDA kernels for running LLMs on NVIDIA GPUs (support for AMD GPUs via HIP and Moore Threads GPUs via MUSA)
-- Vulkan and SYCL backend support
-- CPU+GPU hybrid inference to partially accelerate models larger than the total VRAM capacity
-
-The llama.cpp project is build on top of the ggml library.
-
-Supported backends
-
-| Backend | Target devices |
-| --- | --- |
-| BLAS | All |
-| BLIS | All |
-| CANN | Huawei Ascend NPU |
-| CUDA | Nvidia GPU |
-| HIP | AMD GPU |
-| Hexagon | Snapdragon |
-| IBM zDNN | IBM Z & LinuxONE |
-| MUSA | Moore Threads GPU |
-| Metal | Apple Silicon |
-| OpenCL | Adreno GPU |
-| OpenVINO [In Progress] | Intel CPUs, GPUs, and NPUs |
-| RPC | All |
-| SYCL | Intel GPU |
-| VirtGPU | VirtGPU APIR |
-| Vulkan | GPU |
-| WebGPU | All |
-| ZenDNN | AMD CPU |
-
+            Llama Chat, the built-in chat app, against llama serve
 Documentation
 
 Tools
@@ -75,6 +43,7 @@ Tools
 - cli
 - completion
 - server
+- Text-to-speech (TTS) models
 - GBNF grammars
 
 Development
