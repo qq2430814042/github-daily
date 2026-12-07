@@ -1,0 +1,63 @@
+Atlasos Playbook Setup
+
+  &nbsp;
+
+Atlasos Playbook Setup is a standalone Windows x64 package for users who want local configuration, dynamic module loading, and optional hotkey and overlay controls.
+
+Capabilities · Requirements · Quick start · Configuration · Package
+
+Capabilities
+
+Profiles and configuration
+
+The profile and config manager stores settings locally and supports an optional backup of user data before changes are applied. The documented default configuration enables autoBackup.
+
+Dynamic module loading
+
+The module loader resolves required components at startup and is intended to keep sessions stable across minor updates.
+
+Hotkeys and overlay
+
+An optional on-screen panel and remappable keys provide quick access during use.
+
+Local-folder operation
+
+The standalone package runs from a local folder without writing to protected system locations.
+
+Requirements
+
+| Specification | Details |
+| :--- | :--- |
+| Version | v3.9.1, stable x64 build 20023232 |
+| Operating system | 64-bit Windows 10 22H2 or Windows 11 23H2 / 24H2 |
+| Architecture | x86_64 |
+| Memory | 4 GB minimum; 8 GB or more recommended |
+| Dependency | Visual C++ Redistributable; vcruntime140.dll is bundled |
+
+Quick start
+
+1. Open the package page.
+2. Choose a setup method: use the Windows setup command shown on the page, or download the standalone .zip archive and extract it to a local folder.
+3. Review local settings in config/settings.json and run the application.
+
+Configuration
+
+The documented default profile is stored in config/settings.json:
+
+{
+  "application": "Atlasos Playbook Setup",
+  "version": "v3.9.1",
+  "buildId": "20023232",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Package
+
+Use the Atlasos Playbook Setup package page to select a setup method.
+
+Archive password
+
+123
+
+  &nbsp;

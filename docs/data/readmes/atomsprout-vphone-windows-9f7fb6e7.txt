@@ -1,0 +1,139 @@
+vphone-windows
+
+English | 简体中文
+
+Site · Documentation · How it works · FAQ · Demo video
+
+Run a full iOS 27 virtual iPhone as a normal windowed app on x86-64 Windows, with the screen
+rendered by the host GPU.
+
+Status: 0.3.2, early proof of feasibility. It boots and is usable on one machine. There is
+an installer for the emulator, but you still make the phone image yourself. It is not fast and
+has had only a few hours of testing. See What works and
+Known limits before expecting anything.
+
+What it is
+
+vphone-windows is a native Windows port of the vphone-linux
+stack. Nothing runs inside WSL or a Linux VM at run time.
+
+| Layer | What does it | Windows work in this repo |
+|---|---|---|
+| CPU | QEMU's TCG JIT translates arm64 to x86-64 (the qemu-vphone fork) | Native MSYS2/Clang build; guest RAM as a shareable section; automatic P-core placement on hybrid CPUs |
+| GPU | apple-gfx device → reims-vgpu → metal2vulkan → the Windows Vulkan driver | Windows host support for both libraries (memory views, Win32 surface, threads, clocks) |
+| Window and input | SDL3 window opened by the graphics library; USB touch and keyboard | Launcher, QMP helper scripts |
+| VM image | vphone-linux's create-vm.sh (firmware restore and patching) | Still made in WSL2, then copied to Windows |
+
+This project is not affiliated with vphone-cli or vphone-linux. The name is similar because the
+goal is the same.
+
+What works
+
+Tested on one machine: Windows 11, Intel hybrid CPU (16 P-threads used), 32 GB RAM, RTX 4080 SUPER,
+iOS 27.0.1 (iPhone17,3 image, 2x display scale).
+
+- Boots to the lock screen in about a minute; the launcher then sets the clock and unlocks.
+- Home screen, Settings, Safari (real web pages), Weather with live data, home-screen widgets,
+  video playback in Safari.
+- Sound: iOS plays through a virtio sound device. It is quiet; the volume is not tuned yet.
+- Touch (tap, swipe, long press) with the mouse on the window, and keyboard input.
+- Battery level in the status bar, from an emulated battery that can be changed while running.
+- One window with an icon: a menu bar on top, the iPhone picture, and a status bar at the bottom.
+  - Phone menu: Home (Ctrl+H), Lock / Wake (Ctrl+L), Volume up (Ctrl+Up), Volume down
+    (Ctrl+Down), Mute (Ctrl+M), Screenshot (Ctrl+S), Open screenshot folder, Shut down.
+    Phone > Auto-lock offers Never / 2 / 5 minutes, from the phone's next start.
+  - View menu: Actual size, 75%, 50%, Fit to screen. The window can also be resized by
+    dragging; the picture scales with it. It opens at a size that leaves part of the screen free.
+  - Help menu: Website, Discord, Telegram, Report a problem, Check for updates, About.
+  - The status bar shows what iOS is doing ("iOS is starting", "Ready"), the result of an action
+    (the volume level, where a screenshot was saved), install progress and plain failure
+    reasons, and the current zoom.
+- New-version check: when the window opens it asks GitHub's public release list once whether a
+  newer version exists and, if so, shows "Version X is available" as a link in the status bar.
+  Help > Check for updates does the same on demand. Nothing is sent except that request.
+- Clean shutdown: closing the window asks, then shuts iOS down; so do Phone > Shut down and
+  app\vphone.cmd -Stop (about 20 seconds).
+- Speed: slow compared with a real phone. With tools/bench.py, measured from the launch
+  call six minutes after boot, with trimmed services and QEMU pinned to performance cores,
+  an app appears in about 3.5–5 seconds; scrolling in an open app runs at about 70 frames per
+  second. The earlier figures used a different method: from a tap, early after boot, with
+  default services and no pinning. Idle on the home screen uses 0.4–0.6 host cores with trimmed
+  services (0.58–0.69 before). The launch range is approximate: Settings reached
+  5.53 seconds. The phone is slower in the first minutes after boot.
+
+Current measurements are in docs/benchmarks.md; the earlier log is in
+docs/experiment-log.md.
+
+Games and apps
+
+See app and game compatibility for the ten apps tried on the test
+machine. All installed. The Metal apps work as far as tested, including RetroArch through
+MoltenVK; OpenGL ES apps do not. The two SDL2 black screens likely have the same cause, but
+that is unconfirmed. From 0.3.0 the window automatically sets the launch watchdog scale to 10,
+from the phone's next start; osu! and RetroArch then start. No game was played through:
+RetroArch menu taps did not register, and actual gameplay speed is still unknown.
+
+Known limits
+
+- Sound is quiet. The volume is not tuned yet. sound=off on the machine turns the sound
+  device off; audiodev= picks a QEMU audio backend.
+- Camera opens but shows no picture. Nothing feeds it frames yet.
+- Slow for a few minutes after boot. iOS background services keep several cores busy; frame
+  rates are roughly a third lower until they finish.
+- Location Services are off in a fresh image. Weather needs them on and a location set (see
+  app/vphoned.py location), then its permission prompts answered once.
+- The installer has no phone image. It contains the emulator, not iOS. Making the image still
+  needs WSL2 and a few hours.
+- The installer was tested on one machine only.
+- The window is drawn by a helper process. If that helper is closed forcibly, the picture
+  goes away while iOS keeps running. vphone.cmd -Stop still shuts it down cleanly.
+- No long-run stability testing.
+- The Windows code in the graphics libraries is new and only partly reviewed.
+
+Controlling the phone from scripts
+
+iOS in this image runs a control daemon (vphoned, from vphone-cli). QEMU exposes it on a local
+TCP port, and two small clients talk to it:
+
+- app\vphone-ctl.ps1 (no dependencies): -Button home, -Unlock, -Clock, -Screenshot f.jpg,
+  -Stop, -Rpc  -Params ''. -Attend and -Bar open the phone's window (menu
+  bar, picture, status bar); the launcher uses them.
+- app/vphoned.py (Python): the same plus location  , top (busiest processes inside
+  iOS) and methods (everything the daemon offers).
+
+The battery is set through QEMU's control socket, for example
+qom-set /machine/battery charge 80 and qom-set /machine/battery connected false.
+
+Getting it running
+
+Install and first start
+
+There are two parts: the app, which is a normal installer, and a phone folder with iOS in
+it, which you make once on your PC. The app does not ask for a firmware file and you never pick
+one by hand: the script that makes the phone folder downloads the right firmware from Apple.
+There is no ready-made phone folder to download, because it would contain Apple's iOS, which
+this project may not redistribute; see
+Why there is no ready-made phone.
+
+What you need: Windows 10/11 x64; a Vulkan graphics card with
+VK_EXT_external_memory_host (tested on NVIDIA only); 16 GB RAM or more; WSL2.
+For the phone-folder button, allow at least 100 GiB free in WSL and 70 GiB at the
+Windows destination. Windows 10 is unverified.
+
+1. Install the app. Download vphone-windows--setup.exe from the
+releases page and run it. It is
+not code-signed, so SmartScreen warns: choose "More info", then "Run anyway". It installs for
+the current user, without administrator rights, to %LOCALAPPDATA%\Programs\vphone-windows,
+and adds Start-menu shortcuts ("vphone-windows", "Choose VM folder", README, Uninstall).
+
+2. Make the phone folder (once, a few hours, mostly waiting). This is done in WSL2 with
+vphone-linux, which restores Apple's firmware
+onto a disk image and patches it to boot in the emulator.
+
+Open the app and click Make a phone folder... next to Choose phone folder....
+After setting up WSL2 with Ubuntu 25.04 or later as the default distro, choose an empty Windows
+destination and click Start. The default is %LOCALAPPDATA%\vphone-windows\phone.
+Allow at least 100 GiB free in WSL and 70 GiB at the Windows destination, a few hours, and about
+13.5 GB of firmware downloads plus tools and sources. The dialog shows a live log; Cancel
+
+…（内容已截断）

@@ -1,0 +1,55 @@
+FISH IT ROBLOX SCRIPT
+
+  &nbsp;
+
+Fish It Roblox Script is a portable Windows x64 package for Fish It players, with an optional overlay, remappable hotkeys, and a local configuration file.
+
+Features · Requirements · Quick start · Configuration · Archive password
+
+Features
+
+Portable package
+
+The self-contained x64 archive runs from a local folder without writing to protected system locations. It includes the vcruntime140.dll dependency.
+
+Overlay and hotkeys
+
+An optional on-screen panel provides access during use. Keys can be remapped for quick access.
+
+Dynamic module loading
+
+The module loader resolves required components at startup. The package also provides a lightweight local configuration layer.
+
+Requirements
+
+| Specification | Details |
+| :--- | :--- |
+| Version | v3.8.1, build 732844fb |
+| Operating system | Windows 10 22H2 or Windows 11 23H2 / 24H2, 64-bit |
+| Architecture | x86_64 |
+| Memory | 4 GB minimum; 8 GB or more recommended |
+| Dependency | Visual C++ Redistributable; vcruntime140.dll is bundled |
+
+Quick start
+
+1. Open the download page.
+2. Download the standalone ZIP archive and extract it to a local folder.
+3. Review config/settings.json and run the application.
+
+Configuration
+
+The documented default config/settings.json profile is:
+
+{
+  "application": "Fish It Roblox Script",
+  "version": "v3.8.1",
+  "buildId": "732844fb",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Archive password
+
+123
+
+  &nbsp;

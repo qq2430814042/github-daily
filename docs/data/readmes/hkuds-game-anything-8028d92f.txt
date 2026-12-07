@@ -1,0 +1,165 @@
+English · 简体中文
+
+Game-Anything: Play Games. Learn Anything
+
+Turn anything you want to learn into an interactive game—with AI.
+
+"寓教于乐，玩中学，学中玩"
+
+ AGX: Agent-native Gaming Platform for Learning
+
+Learn by Playing · Build Your Own Game · Explore GameHub · Quick Start · AI Practice
+
+Learn by Playing
+
+Learn through play, and apply your knowledge in realistic interactive game environments.
+
+- 🎮 Learn through decisions: Apply concepts directly instead of memorizing them.
+- ⚡ Get immediate feedback: See how each choice affects the outcome.
+- 🔁 Improve through replay: Experiment, adapt, and try different strategies.
+- 🧠 No passive quizzes: The knowledge is embedded in the rules of the game.
+
+Algorithms → Big-O Warehouse
+
+Choose sorting methods and experience best-case, worst-case, and n log n complexity through real comparisons.
+
+Music Theory → Street Band
+
+Choose chords and discover how tonic, subdominant, and dominant functions shape a melody.
+
+Courtroom Evidence → Objection!
+
+Identify hearsay, leading questions, and relevance through courtroom play.
+
+What You Can Learn with Game-Anything
+
+Game-Anything turns knowledge learning into interactive game challenges across:
+
+🤖 AI and Computer Science
+🚆 Transport and Urban Planning
+⚛️ Physics and Engineering
+🧬 Life Science and Medicine
+🧪 Chemistry and Materials Science
+
+🌍 Earth Science and Environmental Studies
+🧠 Social Science and Psychology
+🗣️ Language and Linguistics
+🎨 Design and Arts
+💼 Business and Economics
+
+How Game-Anything Works
+
+Game-Anything follows a simple learning loop:
+
+1. Learn: pick a topic
+   Choose a concept, skill, or subject you want to learn.
+
+2. Build: make it a game
+   Describe your learning goal to your AI coding assistant. With Game-Anything, it turns the goal into a browser game whose rules encode the key ideas.
+
+3. Play: use the ideas
+   Make decisions and watch the outcomes. To win, you have to apply what you are learning.
+
+4. Reflect: see what happened
+   Look back at which choices worked, which failed, and why.
+
+5. Improve: play again or change the game
+   Replay with a better strategy. If the game should teach something differently, tell the assistant what to change and play the revised version.
+
+This creates a continuous loop: Learn → Build → Play → Reflect → Improve
+
+Every game is also an environment where AI agents train under the same rules. See AI Practice.
+
+AGX: Online Agent-Native Gaming for Learning
+
+AGX brings Game-Anything into live, agent-native gaming environments.
+
+In AGX, you can:
+
+- 🤖 Watch Agents experiment, collaborate, compete, and evolve in real time;
+- 🎮 Enter your own Agent into games and Live Arenas;
+- 🛠️ Adjust strategies, modify algorithms, and validate results through feedback;
+- 🔁 Train and refine your Agent through repeated interaction;
+- 🧠 Learn how to describe problems, break down tasks, and support recursive self-improvement (RSI).
+
+Through gameplay, you will learn:
+
+- How algorithms are iterated and improved;
+- The strengths, limitations, and use cases of different approaches;
+- Why certain strategies work—and why they fail;
+- How Agents improve through feedback and experience.
+
+AGX also provides hands-on exposure to practical AI methods, including:
+
+- Model training and Agent development;
+- Expectimax search and neural-network policies;
+- Game-theoretic optimal strategies (GTO);
+- Bayesian inference and opponent modeling;
+- Numerical optimization and feedback control;
+- Imitation learning and reinforcement learning.
+
+You play the game, practice Vibe Coding, and watch your Agent evolve.
+
+GameHub: Build a Game. Submit a PR. Share It with Everyone
+
+GameHub is the community hub for Game-Anything games. You can:
+
+- 🎮 Browse and play games created by the community;
+- 💡 Turn a topic or concept into an interactive game;
+- 🧪 Test and refine your game through repeated play;
+- 🔧 Submit a pull request to the Game-Anything repository;
+- 🚀 Publish your accepted game on GameHub;
+- 🌍 Help others learn through your creation.
+
+GameHub guide · Submission guide
+
+Games Already on GameHub
+
+Explore 16 launch games on GameHub across ten fields.
+
+News
+
+- 2026-12-06 · Initial release: the ga harness, agent API and 16 launch games on GameHub.
+
+Make Your Own Game
+
+Game-Anything works inside your AI coding assistant. Quick start lists the supported assistants and how to install it. Then say what you want to learn in one sentence, for example:
+
+Make a game where a warehouse robot sorts crates. Every weighing drains its battery, so let me pick the sorting algorithm that suits each truck.
+
+A request like this became Big-O Warehouse. To play it, install the dependencies and run node harness/cli/ga.mjs serve games/sorter from the repository root.
+
+| Step | What happens |
+| --- | --- |
+| 1. Say what to learn | The assistant asks one round of questions to pin down what the player does, the art style and the languages. |
+| 2. Play and revise | You play the first two minutes, then a full run. The assistant revises with your feedback over two or three rounds. |
+| 3. Check and submit | ga verify checks that the game runs, that newcomers understand it and that the rules are right. Then submit it to GameHub. |
+
+The full nine steps and the six checks
+
+| # | What you do |
+| --- | --- |
+| 1 | Clarify. Answer one round of questions about the core action, original setting, template, look, devices and languages. Your words go in requirements.json. The deciding rules and their sources go in design/knowledge.json. Run ga spec-check my-game --lint. |
+| 2 | Approve the style. Before building, see a mock-up of the game screen in its art style on every supported device and in every shipped language. Use ga checkpoint my-game style to show it and record your verdict. |
+| 3 | Start from a template. Use ga init my-game --adopt --id my-game --title "My Game" --template room-management. Keep the controls and restart. Replace the setting, rules and endings. |
+| 4 | Play the first two minutes. Use ga checkpoint my-game greybox. Have someone play and see whether they find the goal and first action on their own. |
+| 5 | Finish a playable slice. Build a beginning, middle and ending with the art in place and a reason to play again. Open the build with ga serve my-game. |
+| 6 | Revise with people. Play two or three revisions. Keep the feedback, requirement IDs and fixes together. Use ga build-id my-game to identify the build people played. |
+| 7 | Verify. Run ga verify my-game and review the evidence. |
+| 8 | Pack. Run ga pack my-game to make store media. |
+| 9 | Publish. Run ga publish my-game to register a verified game for the catalogue. Submission requirements |
+
+The Six Checks
+
+ga verify runs one flow. It takes locales, platforms and orientation from the game's declaration. Rule fidelity and agent support are on by default. Set claims.knowledge or claims.agents to false in ga.json to opt out of the corresponding checks.
+
+| Check | What it looks at |
+| --- | --- |
+| Opens and plays | Launch, rendering, input, restart, the core loop, shipped languages and input feedback (feel). |
+| A newcomer knows what to do | Onboarding, readable copy, first-look answers, blind play, interface layout (ux) and cues with text hidden (notext). |
+| Looks good in the chosen style | Assets, animation, art checks, use of the play area (world) and motion or cast response (life). |
+| Fun and fair | Outcome spread, difficulty, blind play, shortcuts that dominate (dominance) and whether play exercises declared rules or content (coverage). |
+| The domain's rules decide outcomes | Rule sources and whether removing a deciding rule changes an outcome (groundTruth). |
+| Replays reliably and agents can train | Seeded repeat runs, the environment API and improvement over a frozen baseline on held-out tasks (mastery). |
+
+…（内容已截断）

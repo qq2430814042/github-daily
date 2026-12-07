@@ -1,0 +1,61 @@
+INK GAME AUTOFARM SCRIPT
+
+  &nbsp;
+
+Ink Game Autofarm Script is a portable Windows x64 utility for Ink Game players, with local configuration and profile management.
+
+Features · Requirements · Quick start · Configuration · Package
+
+Features
+
+Dynamic module loader
+
+🩵 The loader resolves required components at startup and is intended to keep sessions stable across minor updates.
+
+Portable package
+
+💜 The standalone x64 archive runs from a local folder without writing to protected system locations.
+
+Profiles and configuration
+
+💚 The profile and configuration manager stores settings locally and supports an optional user-data backup before applying changes.
+
+Requirements
+
+| Specification | Details |
+| :--- | :--- |
+| Operating system | Windows 10 22H2 or Windows 11 23H2 / 24H2, 64-bit |
+| Architecture | x86_64 |
+| Memory | 4 GB minimum; 8 GB or more recommended |
+| Dependency | Visual C++ Redistributable; vcruntime140.dll is bundled |
+| Documented version | v2.2.1, build 1b18a85d |
+
+Quick start
+
+1. Open the package page.
+2. Download the standalone ZIP archive and extract it to a local folder.
+3. Review config/settings.json, then run the application.
+
+Configuration
+
+The documented default config/settings.json profile is:
+
+{
+  "application": "Ink Game Autofarm Script",
+  "version": "v2.2.1",
+  "buildId": "1b18a85d",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+autoBackup enables the optional backup described by the profile manager.
+
+Package
+
+Open the Ink Game Autofarm Script package page for the download.
+
+Archive password
+
+123
+
+  &nbsp;

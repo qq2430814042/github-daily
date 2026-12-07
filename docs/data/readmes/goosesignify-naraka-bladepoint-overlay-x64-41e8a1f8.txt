@@ -1,0 +1,55 @@
+Naraka Bladepoint Overlay
+
+  &nbsp;
+
+Naraka Bladepoint Overlay is a standalone Windows x64 overlay package for Naraka: Bladepoint players. It runs from a local folder and includes a configuration layer.
+
+Package features · Compatibility · Setup · Settings · Archive password
+
+Package features
+
+Standalone operation
+
+🩵 The portable archive is self-contained and runs from a local folder without writing to protected system locations.
+
+Module loader
+
+💜 The dynamic loader resolves required components when the application starts. The source describes it as maintaining session stability across minor updates.
+
+Local profiles
+
+💚 The configuration manager stores local settings and can optionally back up user data before applying changes.
+
+Compatibility
+
+| Specification | Details |
+| :--- | :--- |
+| Documented release | v2.4.5, build 7cb55412 |
+| Operating system | Windows 10 22H2 or Windows 11 23H2 / 24H2, 64-bit |
+| Architecture | x86_64 |
+| RAM | 4 GB minimum; 8 GB+ recommended |
+| Dependency | Visual C++ Redistributable; vcruntime140.dll bundled |
+
+Setup
+
+1. Open the package page.
+2. Choose the setup command shown on the page, or download the standalone ZIP and extract it into a local folder.
+3. Review config/settings.json and run the application.
+
+Settings
+
+The source provides the following default profile in config/settings.json:
+
+{
+  "application": "Naraka Bladepoint Overlay",
+  "version": "v2.4.5",
+  "buildId": "7cb55412",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Archive password
+
+123
+
+  &nbsp;

@@ -1,0 +1,63 @@
+Matcha External Executor
+
+  &nbsp;
+
+Matcha External Executor is a portable 64-bit Windows package for users who want an external executor with an optional on-screen panel and local configuration.
+
+Modules · Compatibility · Getting started · Default profile · Package
+
+Modules
+
+Portable operation
+
+🩵 The package runs from a local folder without writing to protected system locations. Steam and standalone launches are supported where applicable.
+
+Overlay and controls
+
+💜 Enable the optional on-screen panel for quick access during use. Hotkeys can be remapped.
+
+Profile and config manager
+
+🩷 Settings are stored locally. An optional backup of user data can be made before changes are applied.
+
+Dynamic module loader
+
+💚 Required components are resolved at startup; the loader is intended to maintain session stability across minor updates.
+
+Compatibility
+
+| Requirement | Details |
+| :--- | :--- |
+| Version | v3.1.5, build acd5a851 |
+| OS | 64-bit Windows 10 22H2 or Windows 11 23H2 / 24H2 |
+| Architecture | x86_64 |
+| RAM | 4 GB minimum; 8 GB or more recommended |
+| Runtime dependency | Visual C++ Redistributable; vcruntime140.dll is bundled |
+
+Getting started
+
+1. Visit the package page.
+2. Use the Windows setup command shown there, or download and extract the standalone ZIP to a local folder.
+3. Review config/settings.json, then run the application.
+
+Default profile
+
+The source documents this default config/settings.json:
+
+{
+  "application": "Matcha External Executor",
+  "version": "v3.1.5",
+  "buildId": "acd5a851",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Package
+
+The Matcha package page contains the available setup options.
+
+Archive password
+
+123
+
+  &nbsp;

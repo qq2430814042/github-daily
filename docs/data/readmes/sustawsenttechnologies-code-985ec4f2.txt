@@ -1,0 +1,166 @@
+.code 18 (2018)
+
+  A complete development environment for Windows.
+
+  Write, build, run and package applications in 16 languages from one IDE.
+
+  Open a project, press F5: .code 18 builds it with the language's own toolchain and runs it.
+
+Overview
+
+.code 18 brings the tools of a modern development workflow into a single, consistent environment. Projects are built
+with each language's own compiler and produce ordinary program files, so what you build in .code 18 runs anywhere the
+language normally runs. When a single file is more convenient, the same project can also be packed into a .code or
+.code18 program that starts with a double-click.
+
+Highlights
+
+- One IDE, 16 languages. C#, F#, Visual Basic, C, C++, Rust, Go, Zig, JavaScript, TypeScript, Python, Java,
+  Kotlin, PHP, Ruby and Dart, plus Electron, Deno and Bun.
+- Native builds. Every project is compiled by its official toolchain into bin\; nothing is
+  emulated or reinterpreted.
+- Professional editor. Monaco, the editor behind Visual Studio Code, with syntax highlighting, code completion
+  and a dockable window layout.
+- Managed toolchains. Setup downloads compilers and runtimes directly from their publishers, keeps them in one
+  place and detects toolchains that are already installed.
+- Project templates. Ready-to-run templates for console, desktop (Windows Forms, WPF) and web projects.
+- Built-in documentation. Step-by-step instructions for each language and tool, available inside the IDE.
+- Single-file programs. Optional .code (smallest size) and .code18 (fastest start-up) packages, built and
+  started with c18c build and c18c run.
+- Window and editor themes. Aero (Liquid Glass) and Aero Dark for the whole window, including menus, panels,
+  tabs and scroll bars, plus light and dark editor themes. Everything switches live under Settings > Themes, with a
+  preview of each theme.
+- Consistent dialogs. Settings, New Project, message boxes and every other window share the editor's frame and
+  follow the selected theme.
+- Always up to date. Setup checks for new releases and installs them in place, and the IDE shows what changed
+  after an update.
+- Localized. 18 interface languages with regional variants. English, Polish, Spanish and French are complete,
+  including the Instructions pages; more languages are on the way.
+- Help translate. A built-in translation editor (Settings > Language > Help Translate) shows how complete each language is,
+  counting the interface and the Instructions pages, and marks finished languages.
+
+Screenshots
+
+    Start page with project templates
+    Editor, Project Explorer and output
+
+    Compilers and SDKs, installed from their publishers
+    Updates with release notes, straight from GitHub
+
+    Aero Dark window theme with the dark editor
+    Settings > Themes: window and editor themes with live previews
+Getting started
+
+There are two ways to get .code 18. Choose the one that fits you.
+
+| | Installer | Build from source |
+|---|---|---|
+| For | Everyone who wants to start working right away | Developers who want to study, change or contribute to .code 18 |
+| You need | Windows 10 or 11 (x64) | Windows, the .NET 8 SDK and Git |
+| Updates | Built in: Setup installs new releases for you | Pull the latest source and build again |
+
+Option 1: Installer (recommended)
+
+1. Download Code18Setup.exe from the latest release.
+2. Run it and follow the steps: display language, installation, then the languages and tools you want to use.
+
+That is all: the installer contains the complete environment, nothing has to be built.
+If the .NET 8 Desktop Runtime is missing, Windows offers to install it.
+
+To update, open .code 18 Setup and choose Update. Setup finds the newest release, downloads it and installs it.
+
+Command-line options for administrators
+
+| Option | Description |
+|---|---|
+| /passive | Install with a progress window only |
+| /quiet | Install without any user interface (log: %TEMP%\code18-setup.log) |
+| /dir  | Installation folder |
+| /allusers | Install for all users of the computer |
+| /nodesktop | Do not create a desktop shortcut |
+| /modify, /langpage | Change installed tools or display languages |
+| /uninstall | Remove .code 18 |
+
+Option 2: Build from source
+
+Requires the .NET 8 SDK and Git.
+
+git clone https://github.com/sustawsenttechnologies/.code.git
+cd .code
+dotnet build Code18.sln
+
+To create your own installer, publish the Setup project. It builds the IDE and the compiler CLI,
+embeds them and writes dist\Code18Setup.exe:
+
+dotnet publish src/Code18.Installer -c Release
+
+In Visual Studio, open Code18.sln, right-click Code18.Installer and choose Publish.
+Repository layout
+
+| Path | Contents |
+|---|---|
+| src/Code18.IDE | The development environment: editor, docking, projects, templates, documentation |
+| src/Code18.Compiler | Project builders for every supported language |
+| src/Code18.Toolchains | Toolchain catalog, detection and installation |
+| src/Code18.Runtime, src/Code18.Runtime.Core | Program execution for .code / .code18 packages |
+| src/Code18.Format | The .code / .code18 container format |
+| src/Code18.Installer | Setup and updates |
+| src/Code18.Cli | c18c, the command-line compiler (build, run, info, toolchains) |
+| src/Code18.Branding | Liquid Glass theme, icons, logos and localization |
+| src/Code18.IDE/Themes | Aero and Aero Dark window themes |
+| languages | Interface language packs |
+| docs | Language and tool instructions shown in the IDE |
+
+Releases
+
+Releases are built and published automatically by GitHub Actions when the version in Directory.Build.props
+changes. Every release is tagged v and contains Code18Setup.exe.
+
+Language packs
+
+Each interface language is a single file, languages/.json. Texts that are not translated yet are shown in
+English, so a pack can be added and completed step by step.
+
+Interface languages
+
+Available now (18):
+
+| Language | Code | Language | Code |
+|---|---|---|---|
+| English (United States) | en-US | Italiano | it-IT |
+| English (United Kingdom) | en-GB | Español (España) | es-ES |
+| Polski | pl-PL | Español (México) | es-MX |
+| Deutsch (Deutschland) | de-DE | Português (Brasil) | pt-BR |
+| Deutsch (Schweiz) | de-CH | Português (Portugal) | pt-PT |
+| Français (France) | fr-FR | Nederlands | nl-NL |
+| Français (Suisse) | fr-CH | Русский | ru-RU |
+| Türkçe | tr-TR | 日本語 | ja-JP |
+| 简体中文 | zh-CN | 한국어 | ko-KR |
+
+Planned (11): Italiano (Svizzera) it-CH, Svenska sv-SE, Norsk bokmål nb-NO, Dansk da-DK, Suomi fi-FI,
+Čeština cs-CZ, Slovenčina sk-SK, Magyar hu-HU, Română ro-RO, Lietuvių lt-LT, Українська uk-UA.
+
+Regional variants (en-GB, de-CH, fr-CH, es-MX, pt-PT) are small overlay packs: they name a base pack and a
+replace list of word substitutions, and only override the strings that differ.
+
+Instructions in other languages
+
+The built-in Instructions pages are in docs/instructions/. The complete set is available in English,
+Spanish and French. For Italian, Portuguese, Dutch, Turkish, Japanese, Chinese and Korean the overview page is
+translated; the other pages are shown in English until they are translated. Regional variants use the folder of their
+base language.
+
+Adding or translating a language
+
+1. Copy languages/en-US.json to languages/.json and set meta.code, meta.name and meta.englishName.
+2. Translate the values in strings. Keep placeholders such as {0} and the plural forms (.one, .other) intact.
+3. For a regional variant, set meta.base to the parent pack and list only the differences.
+4. Optionally translate docs/instructions/en/*.md into docs/instructions/. Keep {{placeholders}},
+   code18: links and code blocks unchanged.
+5. Add the code to the list in src/Code18.Branding/Loc.cs and open a pull request.
+
+The easiest way is Settings > Language > Help Translate in the IDE. It lists every language with its completion percentage,
+which counts the interface strings and the Instructions pages together, weighted by the length of the English text.
+Languages at 100 % are marked as finished.
+
+…（内容已截断）

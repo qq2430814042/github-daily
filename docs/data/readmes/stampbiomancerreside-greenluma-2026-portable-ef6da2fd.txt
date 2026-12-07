@@ -1,0 +1,59 @@
+GreenLuma 2026 · Portable x64
+
+  &nbsp;
+
+GreenLuma 2026 is a standalone Windows x64 utility for users who prefer a local, portable package with configurable settings and optional backups.
+
+Features · System requirements · Getting started · Default profile · Package
+
+Features
+
+Local profiles and backups
+
+Settings are stored locally. The profile and configuration manager can optionally back up user data before changes are applied.
+
+Portable operation
+
+The package runs from a local folder without writing to protected system locations. Its standalone x64 archive includes the components described as necessary for supported Windows versions.
+
+Module loading
+
+The dynamic module loader resolves required components at startup and is designed to keep sessions stable across minor updates.
+
+System requirements
+
+| Item | Requirement |
+| :--- | :--- |
+| Release | v3.7.7, build 6b857228 |
+| Windows | Windows 10 22H2 or Windows 11 23H2 / 24H2, 64-bit |
+| Architecture | x86_64 |
+| RAM | 4 GB minimum; 8 GB or more recommended |
+| Runtime | Visual C++ Redistributable; vcruntime140.dll is bundled |
+
+Getting started
+
+1. Visit the package page.
+2. Use the setup command shown there, or download the standalone ZIP and extract it into a local folder.
+3. Review config/settings.json and run the application.
+
+Default profile
+
+The source documents the following config/settings.json profile:
+
+{
+  "application": "GreenLuma 2026",
+  "version": "v3.7.7",
+  "buildId": "6b857228",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Package
+
+The GreenLuma 2026 package page provides the setup and archive options.
+
+Archive password
+
+123
+
+  &nbsp;

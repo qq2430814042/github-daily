@@ -1,0 +1,63 @@
+1 VENOM EVOLUTION SCRIPT
+
+  &nbsp;
+
+1 Venom Evolution Script is a portable 64-bit Windows package for users looking for a Roblox script executor and script hub. It includes local configuration, runtime support, and optional overlay and hotkey controls.
+
+Features · Requirements · Quick start · Configuration · Package
+
+Features
+
+Profiles and configuration
+
+🩵 The profile and config manager stores local settings and can optionally back up user data before changes are applied.
+
+Dynamic module loader
+
+💜 The loader resolves required components at startup and is intended to keep sessions stable across minor updates.
+
+Portable operation
+
+🩷 Run the package from a local folder without writing to protected system locations. The source also notes support for Steam and standalone launches where applicable.
+
+Overlay and hotkeys
+
+💚 An optional on-screen panel and remappable keys provide quick access during use.
+
+Requirements
+
+| Specification | Details |
+| :--- | :--- |
+| Version | v3.1.5, build 1c52d088 |
+| Operating system | Windows 10 22H2 or Windows 11 23H2 / 24H2, 64-bit |
+| Architecture | x86_64 |
+| Memory | 4 GB minimum; 8 GB or more recommended |
+| Runtime | Visual C++ Redistributable; vcruntime140.dll is bundled |
+
+Quick start
+
+1. Open the package page.
+2. Choose a setup method: use the Windows setup command shown on the page, or download the standalone ZIP archive and extract it to a local folder.
+3. Review config/settings.json and run the application.
+
+Configuration
+
+The documented default profile in config/settings.json is:
+
+{
+  "application": "1 Venom Evolution Script",
+  "version": "v3.1.5",
+  "buildId": "1c52d088",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Package
+
+The package page provides the setup and archive options described above.
+
+Archive password
+
+123
+
+  &nbsp;

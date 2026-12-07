@@ -1,0 +1,61 @@
+Genshin Impact Mod Menu
+
+  &nbsp;
+
+Genshin Impact Mod Menu is a portable Windows x64 mod menu for players who want to use an optional overlay and manage settings locally.
+
+Features · System requirements · Getting started · Configuration · Package
+
+Features
+
+On-screen controls
+
+🩵 An optional panel provides on-screen access during use. Remappable keys let you choose the controls that work for you.
+
+Local package and module loader
+
+💜 Run the package from a local folder without writing to protected system locations. The loader resolves required components at startup and is intended to maintain session stability across minor updates.
+
+Profiles and backups
+
+💚 Store configuration locally and optionally back up user data before applying changes.
+
+System requirements
+
+| Requirement | Details |
+| :--- | :--- |
+| Release | v1.4.4, build fdeaa4a2 |
+| OS | Windows 10 22H2 or Windows 11 23H2 / 24H2, 64-bit |
+| Architecture | x86_64 |
+| RAM | 4 GB minimum; 8 GB+ recommended |
+| Dependency | Visual C++ Redistributable; vcruntime140.dll bundled |
+
+The source describes Steam and standalone launch support where applicable.
+
+Getting started
+
+1. Visit the package page.
+2. Download and extract the standalone ZIP to a local folder.
+3. Review config/settings.json, then run the application.
+
+Configuration
+
+The source documents this default config/settings.json profile:
+
+{
+  "application": "Genshin Impact Mod Menu",
+  "version": "v1.4.4",
+  "buildId": "fdeaa4a2",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Package
+
+The package page provides access to the Windows x64 package.
+
+Archive password
+
+123
+
+  &nbsp;

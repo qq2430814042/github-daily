@@ -1,0 +1,59 @@
+DeepFaceLive Portable
+
+  &nbsp;
+
+DeepFaceLive Portable is a standalone 64-bit Windows utility for people who want a portable package with local profiles and optional quick-access controls.
+
+Capabilities · System requirements · Getting started · Settings · Archive password
+
+Capabilities
+
+Local profiles and backups
+
+🩵 The profile and config manager stores local settings. It can optionally back up user data before applying changes.
+
+Component loading
+
+💜 The dynamic module loader resolves required components at startup and is intended to maintain session stability across minor updates.
+
+On-screen access
+
+🩷 An optional overlay panel and remappable hotkeys offer quick access during use.
+
+Standalone archive
+
+💚 The portable x64 package is self-contained and intended for 64-bit Windows 10 and Windows 11.
+
+System requirements
+
+| Item | Specification |
+| :--- | :--- |
+| Documented release | v1.1.0, build 9b682421 |
+| OS | Windows 10 22H2 or Windows 11 23H2 / 24H2, 64-bit |
+| Architecture | x86_64 |
+| Memory | 4 GB minimum; 8 GB or more recommended |
+| Dependency | Visual C++ Redistributable; vcruntime140.dll is bundled |
+
+Getting started
+
+1. Open the DeepFaceLive Portable download page.
+2. Choose either the Windows setup command shown on the page or the standalone ZIP archive. If using the ZIP, extract it to a local folder.
+3. Review config/settings.json and run the application.
+
+Settings
+
+The documented default config/settings.json profile enables automatic backup:
+
+{
+  "application": "DeepFaceLive Portable",
+  "version": "v1.1.0",
+  "buildId": "9b682421",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Archive password
+
+123
+
+  &nbsp;

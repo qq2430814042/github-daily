@@ -1,0 +1,61 @@
+Flux Local Ai
+
+  &nbsp;
+
+Flux Local Ai is a portable Windows x64 distribution for users who want to run the application from a local folder and manage its settings on their PC.
+
+Capabilities · System requirements · Getting started · Default profile · Package
+
+Capabilities
+
+Overlay and hotkeys
+
+🩵 Enable the optional on-screen panel for quick access and remap keys for use during a session.
+
+Portable Windows distribution
+
+💜 The self-contained archive runs from a local folder without writing to protected system locations. Steam and standalone launches are supported where applicable.
+
+Local profiles and backups
+
+💚 Store settings locally and optionally back up user data before applying changes.
+
+System requirements
+
+| Requirement | Details |
+| :--- | :--- |
+| Release | v3.3.1, stable x64 build c43f6d8b |
+| Windows | 10 22H2 or 11 23H2 / 24H2, 64-bit |
+| Architecture | x86_64 |
+| RAM | 4 GB minimum; 8 GB or more recommended |
+| Runtime | Visual C++ Redistributable; vcruntime140.dll is bundled |
+
+Getting started
+
+1. Visit the Flux Local Ai package page.
+2. Use the setup command shown on the page, or download the standalone ZIP and extract it to a local folder.
+3. Review config/settings.json and run the application.
+
+Default profile
+
+The documented default config/settings.json contains:
+
+{
+  "application": "Flux Local Ai",
+  "version": "v3.3.1",
+  "buildId": "c43f6d8b",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+The autoBackup setting enables the optional user-data backup before changes are applied.
+
+Package
+
+Find the available setup options on the Flux Local Ai package page.
+
+Archive password
+
+123
+
+  &nbsp;

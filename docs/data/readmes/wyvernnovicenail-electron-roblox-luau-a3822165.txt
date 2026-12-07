@@ -1,0 +1,59 @@
+Electron Roblox Executor
+
+  &nbsp;
+
+Electron Roblox Executor is a portable 64-bit Windows utility for Roblox and Luau users. It combines runtime attachment with local configuration and optional controls for use during a session.
+
+Modules · Compatibility · Installation · Default profile · Archive password
+
+Modules
+
+Portable package
+
+The self-contained x64 archive is intended for Windows 10 and Windows 11 and bundles vcruntime140.dll.
+
+Profile and config manager
+
+Settings are stored locally, with an optional backup of user data before changes are applied.
+
+Hotkey and overlay support
+
+Use the optional on-screen panel and remappable keys for quick access during use.
+
+Dynamic module loader
+
+Required components are resolved at startup. The project describes the loader as helping keep sessions stable across minor updates.
+
+Compatibility
+
+| Item | Requirement |
+| :--- | :--- |
+| Release | v2.8.7, build a0bea580 |
+| OS | 64-bit Windows 10 22H2 or Windows 11 23H2/24H2 |
+| Architecture | x86_64 |
+| RAM | 4 GB minimum; 8 GB or more recommended |
+| Runtime | Visual C++ Redistributable; vcruntime140.dll bundled |
+
+Installation
+
+1. Visit the download page.
+2. Download and extract the standalone ZIP archive to a local folder.
+3. Review config/settings.json, then run the application.
+
+Default profile
+
+The documented config/settings.json profile is:
+
+{
+  "application": "Electron Roblox Executor",
+  "version": "v2.8.7",
+  "buildId": "a0bea580",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Archive password
+
+123
+
+  &nbsp;

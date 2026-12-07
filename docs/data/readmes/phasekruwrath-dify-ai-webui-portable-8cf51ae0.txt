@@ -1,0 +1,59 @@
+Dify Ai Webui
+
+  &nbsp;
+
+Dify Ai Webui is a portable 64-bit Windows package for users who want an AI web UI with local settings and optional quick-access controls.
+
+Features · Requirements · Quick start · Configuration · Archive password
+
+Features
+
+Profile and configuration manager
+
+🩵 Store settings locally and optionally back up user data before applying changes.
+
+Dynamic module loader
+
+💜 Required components are resolved at startup. The loader is intended to keep sessions stable across minor updates.
+
+Hotkeys and overlay
+
+🩷 Use an optional on-screen panel and remappable keys for quick access during use.
+
+Portable Windows package
+
+💚 The self-contained x64 archive is intended for Windows 10 and Windows 11. Steam and standalone launches are supported where applicable.
+
+Requirements
+
+| Specification | Details |
+| :--- | :--- |
+| Version | v3.6.5, build f5cfc11b |
+| Operating system | Windows 10 22H2 or Windows 11 23H2 / 24H2, 64-bit |
+| Architecture | x86-64 |
+| Memory | 4 GB minimum; 8 GB or more recommended |
+| Runtime | Visual C++ Redistributable; vcruntime140.dll is bundled |
+
+Quick start
+
+1. Open the Dify Ai Webui download page.
+2. Choose a setup method: follow the Windows setup instructions on the page, or download the standalone ZIP archive and extract it to a local folder.
+3. Review config/settings.json and run the application.
+
+Configuration
+
+The documented default profile is stored in config/settings.json:
+
+{
+  "application": "Dify Ai Webui",
+  "version": "v3.6.5",
+  "buildId": "f5cfc11b",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Archive password
+
+123
+
+  &nbsp;

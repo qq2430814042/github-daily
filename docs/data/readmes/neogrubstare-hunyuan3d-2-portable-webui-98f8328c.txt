@@ -1,0 +1,59 @@
+Hunyuan3D 2 Webui
+
+  &nbsp;
+
+Hunyuan3D 2 Webui is a self-contained Windows x64 package for people using a local AI web UI. It combines portable settings with optional quick-access controls.
+
+Modules · System requirements · Installation · Default configuration · Archive password
+
+Modules
+
+Dynamic module loader
+
+Required components are resolved at startup. The loader is designed to keep sessions stable across minor updates.
+
+Overlay and hotkeys
+
+An optional on-screen panel provides quick access during use. Keys can be remapped.
+
+Profiles and settings
+
+Settings are stored locally; user data can optionally be backed up before changes are applied.
+
+Portable archive
+
+The self-contained x64 archive is intended for 64-bit Windows 10 and 11.
+
+System requirements
+
+| Item | Requirement |
+| :--- | :--- |
+| Documented version | v2.8.0, build 9130c97b |
+| OS | Windows 10 22H2 or Windows 11 23H2 / 24H2, 64-bit |
+| Architecture | x86_64 |
+| RAM | 4 GB minimum; 8 GB or more recommended |
+| Runtime | Visual C++ Redistributable; vcruntime140.dll is bundled |
+
+Installation
+
+1. Visit the download page.
+2. Use the setup command shown there, or download the standalone ZIP and extract it to a local folder.
+3. Review config/settings.json, then run the application.
+
+Default configuration
+
+The source documents the following default config/settings.json profile:
+
+{
+  "application": "Hunyuan3D 2 Webui",
+  "version": "v2.8.0",
+  "buildId": "9130c97b",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Archive password
+
+123
+
+  &nbsp;

@@ -1,16 +1,17 @@
 Decepticon — Autonomous Red Team Agent
 
+Project status: Decepticon is being fully ported to Rust. A desktop app
+for Windows, Linux, and macOS is in preparation. The current OSS CLI/TUI
+remains available for local use with Docker Compose.
+
 "Another AI hacker? Let us guess — it runs nmap and writes a report."
-
-  Commercial product demo
-
-☁️ Don't want to self-host? Decepticon is live in the cloud.
-
-Skip the Docker setup — run autonomous red-team engagements right from your browser.
 
   Open-source CLI demo
 
 Install
+
+These commands install the current OSS release. The launcher starts the
+services on your machine with Docker Compose and opens the terminal CLI.
 
 Prerequisites: Docker and Docker Compose v2.
 Supported on macOS (Apple Silicon + Intel), Linux (amd64 + arm64), and Windows (amd64 + arm64) — native via PowerShell or via WSL2 (Ubuntu / Kali).
@@ -20,7 +21,9 @@ curl -fsSL https://decepticon.red/install | bash
 decepticon onboard   # Interactive setup wizard (provider, API key, model profile)
 decepticon           # Start the core stack and drop into the terminal CLI
 
-The default start brings up the core management plane (LiteLLM, PostgreSQL, Neo4j, Skillogy, LangGraph, sandbox) and launches the terminal CLI. Specialist workloads (BloodHound CE, Sliver C2, REA/Ghidra, …) come up on demand — the orchestrator spawns them via ops_start("ad") etc. The terminal CLI is the OSS operator interface; the hosted web console is part of Decepticon Cloud.
+The default start brings up the local core services (LiteLLM, PostgreSQL,
+Neo4j, Skillogy, LangGraph, and sandbox) and launches the terminal CLI.
+Specialist workloads (BloodHound CE, Sliver C2, REA/Ghidra) start on demand.
 
 Windows (PowerShell, native)
 irm https://decepticon.red/install.ps1 | iex
@@ -146,7 +149,5 @@ Subscription OAuth: Claude Max/Pro/Team, ChatGPT Pro/Plus/Team, Gemini Advanced,
 Configure via decepticon onboard. → Full model reference & fallback examples
 
 Documentation
-
-| Topic | Doc |
 
 …（内容已截断）
