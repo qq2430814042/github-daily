@@ -1,0 +1,130 @@
+PHOTON Rebuilt
+
+Dr. Yuma Ichikawa of Fujitsu's Artificial Intelligence Research Institute granted permission to publish this independent implementation for noncommercial, no-fee use only.
+
+PHOTON Rebuilt was independently implemented using the published PHOTON paper as a reference.
+This is an unofficial implementation, not an official Fujitsu project.
+
+日本語 · 简体中文 · Changelog · Credits
+
+PHOTON Rebuilt converts compatible GGUF text models into .photon bundles for local inference with PHOTON HierGen. Shino Engine is the runtime that runs these bundles. A bundle contains the original model weights, hierarchy weights, and runtime configuration. The original weights are stored byte for byte.
+
+α1.2.1 (experimental)
+
+α1.2.1 reduces memory use in optional PyTorch MTP calibration. See the changelog for the scope and test results.
+
+α1.2 added Windows CUDA builds (verified by the contributor on Windows 11 ARM64; Windows x64 is not yet verified). See the Windows setup and changelog.
+
+New in α1.1.1: Apple Silicon CPU builds, Windows ARM64 and Vulkan support, and calibration and diagnostic updates. See the changelog.
+
+New in α1.1: Linux CUDA inference for the public Inkling .photon sample. See the CUDA setup guide.
+
+This is an experimental version. You may encounter bugs.
+
+Known issues:
+
+- The model converter may not convert some models correctly, which can reduce the quality of the model's responses.
+- Inference engine issues can reduce accuracy on long-document reading and comprehension tasks.
+
+Pull requests that fix these issues are welcome.
+
+Linux setup (CPU)
+
+Install Git, CMake 3.20 or later, a C/C++17 toolchain with gcc and g++, and Python 3.11 or later with venv. Then clone this repository and build the converter and Shino Engine's native worker with the same llama.cpp revision.
+
+git clone https://github.com/kiyo2010/Fujitsu-Kozuchi-PHOTON-Rebuilt-Ver.git PHOTON-Rebuilt
+cd PHOTON-Rebuilt
+python3 -m venv ../photon-venv
+. ../photon-venv/bin/activate
+python -m pip install numpy jinja2
+
+git clone https://github.com/ggml-org/llama.cpp.git ../llama.cpp
+git -C ../llama.cpp checkout 527b67126edabbaec810786ef4ffa98046f6e7b0
+python -m pip install ../llama.cpp/gguf-py
+cmake -S ../llama.cpp -B ../llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGGML_CUDA=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF
+cmake --build ../llama.cpp/build --target llama --parallel
+python build.py --llama-source ../llama.cpp --llama-lib ../llama.cpp/build/bin
+
+./shino-engine --help
+./shino-engine chat --help
+
+The same CLI provides conversion and chat. Both use the native worker at .build/photon-core. For another supported backend, point --llama-source and --llama-lib to matching sources and shared libraries.
+
+The Linux CPU recipe uses publicly available llama.cpp sources. The specialized JSON Lines benchmark worker is a separate entry point.
+
+Linux setup (CUDA)
+
+For the public Inkling sample, build the backend from public sources with the Linux CUDA setup guide.
+
+Multiple GPUs
+
+With --device cuda, Shino Engine uses every CUDA GPU that the native backend can see and splits the model across them by layer. The default split is weighted by free memory, so mixed-capacity systems work without extra flags. Models whose loop layers expand the logical layer count are split over their physical blocks, so the weights still reach every GPU. Set CUDA_VISIBLE_DEVICES before launch to restrict the visible GPUs.
+
+./shino-engine devices
+./shino-engine chat model.photon --device cuda
+./shino-engine chat model.photon --device cuda --split-mode none --main-gpu 1
+
+- devices lists the inference backends and GPUs detected by the native worker.
+- --gpu-layers N offloads only N layers to the GPUs. The default is all layers.
+- --split-mode layer|none selects the multi-GPU strategy. layer is the safe default; none keeps the whole model on one GPU.
+- --main-gpu N selects the GPU used by --split-mode none.
+- --tensor-split W0,W1 overrides the automatic weighting (advanced). Values follow llama.cpp's logical layer count, which loop models expand, so the automatic split is usually better.
+
+macOS setup (Apple Silicon CPU)
+
+Install the Xcode Command Line Tools, CMake 3.20 or later, and Python 3.11 or later.
+Follow the Linux setup through the installation of ../llama.cpp/gguf-py to
+prepare the virtual environment and the pinned llama.cpp source. Then build
+the CPU worker from that source with:
+
+python build.py --llama-source ../llama.cpp
+
+This produces .build/photon-core for conversion and chat.
+
+To opt in to llama.cpp Metal offload on Apple Silicon, build a separate worker
+and select it when running an existing bundle:
+
+python build.py --llama-source ../llama.cpp --metal --output .build/photon-core-metal
+./shino-engine chat model.photon --worker .build/photon-core-metal --device gpu
+
+The default build and device remain CPU. Metal availability does not guarantee
+that a particular GGUF and hierarchy sidecar will work.
+
+Windows x64 setup (CPU)
+
+Install Python 3.12 with the py launcher, Git, CMake 3.20 or later, and Visual Studio Build Tools with the Desktop development with C++ workload. In PowerShell, clone the repository and build the same native worker for Windows.
+
+git clone https://github.com/kiyo2010/Fujitsu-Kozuchi-PHOTON-Rebuilt-Ver.git PHOTON-Rebuilt
+Set-Location PHOTON-Rebuilt
+py -3.12 -m pip install numpy jinja2
+git clone https://github.com/ggml-org/llama.cpp.git ..\llama.cpp
+git -C ..\llama.cpp checkout 527b67126edabbaec810786ef4ffa98046f6e7b0
+py -3.12 -m pip install ..\llama.cpp\gguf-py
+py -3.12 .\build.py --llama-source ..\llama.cpp
+
+Start the converter and enter the source path at GGUF>. If the input is model.gguf and you use the default output path, the second command opens it.
+
+py -3.12 .\shino-engine
+py -3.12 .\shino-engine chat .\.photon\model.photon --device cpu
+
+For the Linux examples below, replace ./shino-engine with py -3.12 .\shino-engine on Windows.
+
+Install PyTorch and Transformers only for the Torch calibration backend. The native backend and prebuilt bundles use the base dependencies above.
+
+Windows ARM64, Vulkan, and CUDA setup
+
+On Windows on ARM, install the ARM64 builds of Python 3.12 and CMake, and Visual Studio Build Tools with the C++ ARM64 build tools; build.py builds the worker for the architecture of the Python that runs it. To run on a GPU through Vulkan, also install the Vulkan SDK and add --vulkan. Keep the checkout at a short path such as C:\src\PHOTON-Rebuilt: the Vulkan build's nested paths approach Windows' 260-character limit.
+
+py -3.12 .\build.py --llama-source ..\llama.cpp --vulkan
+py -3.12 .\shino-engine chat .\.photon\model.photon --device gpu
+
+--device gpu takes a CUDA GPU first and otherwise the first other GPU that llama.cpp finds, integrated ones included; --device cuda takes a CUDA GPU only. On a laptop with Modern Standby, Windows moves the GPU's memory to system memory when the screen turns off, so keep the screen on while the model runs on the GPU.
+
+The public Inkling sample ran this way on an NVIDIA RTX Spark N1X (Windows 11 ARM64, Vulkan SDK 1.4.363.0) with 49/49 layers on the GPU. This is a startup and generation check, not a speed or model-quality benchmark.
+
+To run on an NVIDIA GPU through CUDA instead, install the CUDA Toolkit after Visual Studio Build Tools, so that its Visual Studio integration is installed, and add --cuda. Windows on ARM needs CUDA Toolkit 13.4 or later; use the arm64 installer. Open a new terminal after the install so that the CUDA_PATH variables are set. On ARM64, the build compiles the CUDA kernels for the GPU it finds; this takes several minutes.
+
+py -3.12 .\build.py --llama-source ..\llama.cpp --cuda
+py -3.12 .\shino-engine chat .\.photon\model.photon --device cuda
+
+…（内容已截断）

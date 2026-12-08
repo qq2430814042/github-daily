@@ -1,0 +1,128 @@
+Meshmuse
+
+An AI assistant and MCP bridge that lives inside Blender.
+
+Describe what you want in plain words, and a local or cloud model builds the objects, materials and lights for you, step by step, with a checkpoint before every change.
+
+Install ·
+What it does ·
+Features ·
+Screenshots ·
+First scene ·
+External clients ·
+Settings ·
+FAQ ·
+How it works
+
+Install and create
+
+1. Download meshmuse.zip from Releases. Keep it as a ZIP, there is no need to unzip it.
+2. In Blender, open Edit → Preferences → Get Extensions → menu (˅) → Install from Disk.
+3. Select the ZIP, enable Meshmuse, then open 3D Viewport → N → Muse.
+4. In Edit → Preferences → Add-ons → Meshmuse, pick a connection profile: choose a provider (a local model server or a cloud provider), add your connection details or key, select a model and press Test Connection.
+5. Back in the Muse tab, type a request such as "Add a small wooden table with a lamp on it" and press Send.
+
+The release bundle targets Windows x64 with Blender 4.2 or later. Keep Blender open while you work with the Muse tab or with an external AI client, because the assistant talks to the scene that is currently loaded.
+
+What Meshmuse does
+
+Blender can do almost anything, but getting there often means dozens of small clicks: add a mesh, scale it, move it, bevel it, make a material, set a colour, add a light, aim it, check the view, repeat. Meshmuse lets you hand that routine work to an AI model and keep your attention on the idea.
+
+You write what you want, the way you would explain it to a colleague. The assistant reads the current scene, makes a short plan, and then performs real Blender operations one by one: it creates objects, edits transforms, assigns and tunes materials, adds and adjusts lights, and takes a quick viewport snapshot to check that the result looks right. Everything it does is a normal Blender change. It lands in your undo history, shows up in the Outliner and can be edited by hand afterwards.
+
+Meshmuse also runs a small MCP server (Model Context Protocol) inside Blender. That means other AI tools you already use, such as a desktop chat app or an agent in your code editor, can connect to the same scene and use the same set of tools, under the same permissions.
+
+Who it is for
+
+- Artists and designers who want to block out a scene, a room or a product shot in minutes and then polish it by hand.
+- Game developers who need quick greybox layouts, props and lighting passes for level ideas.
+- Teachers and students who want to see how a scene is built, step by step, with every operation visible in the log.
+- Technical artists who want a safe, permission-based way to let AI agents operate Blender without giving them free rein.
+- Anyone new to Blender who knows what they want to see but does not yet know where every button is.
+
+Features
+
+Chat right in the 3D Viewport
+- A Muse tab in the sidebar (press N) with a full conversation history per file.
+- Every reply shows the exact tool calls that were made, with targets and timings, so you always know what changed.
+- Choose the scope of a request: the whole scene, the selected objects or a single collection.
+
+A plan you can follow
+- For larger requests the assistant first writes a numbered plan, then ticks steps off as it builds.
+- Pause, Stop and Keep or Stop and Undo at any moment.
+- New objects go into a dedicated collection, so assistant work stays tidy and easy to find.
+
+Objects, materials and lighting
+- Creates and edits meshes with sensible names, real-world dimensions and clean transforms.
+- Builds materials with base colour, roughness, metallic, coat and emission, and reuses them across objects.
+- Places and tunes point, spot, area and sun lights, including colour temperature and power.
+- Adjusts the world, the camera and the viewport shading when you ask for a mood such as "evening" or "studio".
+
+Checkpoints and review
+- A checkpoint is saved before every batch of changes. Restore any of them from the Checkpoints panel.
+- Review mode lists every planned change (added, edited, deleted) and lets you apply all of them, some of them or none.
+- Changed objects can be highlighted in the viewport while you review.
+
+Built-in MCP server
+- Starts with Blender or on demand, on a port you choose.
+- Accepts connections from this computer only by default, protected by a client token.
+- Shows every connected client, when it connected and how many calls it made.
+- One click copies the client setup snippet for your AI app.
+
+Tool permissions
+- Each tool group can be allowed, set to ask every time or turned off.
+- Running Python suggested by the model and deleting objects ask for confirmation by default.
+- Rendering to file is off until you allow it.
+
+Any model you like
+- Connection profiles for a local model server on your own machine or for cloud providers with an API key.
+- Switch profiles in one click, for example a fast model for quick edits and a stronger model for big scenes.
+- Context options decide what the model sees: a scene summary, the current selection and an optional viewport snapshot.
+
+Activity log
+- A separate Activity window lists every tool call with time, source (panel chat or an external client), tool, target, duration and result.
+- Select an entry to see its details, select the affected object or undo back to that point.
+- Logs are kept for as many days as you choose and can be exported.
+
+Screenshots
+
+Chat in the viewport. A request in the Muse tab became a finished desk corner. Each reply lists the tool calls it made.
+
+Step-by-step plan. The assistant shows its plan and builds group by group, so you can stop it at any point.
+
+Tool activity. Every call from the panel and from external clients, with timings and results.
+
+MCP server and clients. See who is connected and decide what each tool group is allowed to do.
+
+Model provider settings. Profiles for local and cloud models, context options and a connection test.
+
+Review changes. Approve the assistant's changes before they touch your scene.
+
+Your first scene
+
+1. Open a new file or a scene you are working on and press N in the 3D Viewport. Select the Muse tab.
+2. Check the status line at the top of the tab. A green dot and the model name mean the connection works.
+3. Start with something concrete: "Add a desk 1.6 m wide against the back wall, with a lamp on the right and a stack of books on the left."
+4. Watch the plan appear. The assistant creates the desk, then the lamp, then the books, and checks the view after each group.
+5. Refine with short follow-ups: "Make the lamp brass", "Warmer light, less blue fill", "Move the books closer to the edge."
+6. If you do not like a result, press Restore on the last checkpoint or simply use Ctrl+Z.
+7. Switch the viewport to rendered shading to see the lighting the assistant set up.
+
+Tips for good results
+- Give sizes and positions when they matter: "1.2 m tall", "against the left wall", "next to the mug".
+- Name the mood instead of every number: "soft morning light", "studio product shot", "dark and moody".
+- For big scenes, ask for a block-out first and the details second.
+- Turn on Review mode when you work on an important file and want to approve each batch.
+- Smaller local models do best with one clear task per message.
+
+Connecting external AI clients
+
+Meshmuse speaks the Model Context Protocol, so AI tools that support MCP can work with your Blender scene directly.
+
+1. Open the Muse tab and expand MCP Server. Make sure the status says running.
+2. Press Copy Client Setup. This copies a ready-made configuration snippet with the port and the client token.
+3. Paste it into the MCP settings of your desktop chat app or your code-editor agent and restart that app.
+4. Ask the external assistant something like "What objects are in my Blender scene?" The client appears in the Connected clients list.
+5. Use Tool Permissions to decide what external clients may do. The same rules apply to the built-in chat.
+
+…（内容已截断）

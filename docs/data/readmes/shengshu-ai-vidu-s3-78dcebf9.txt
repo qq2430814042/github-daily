@@ -1,0 +1,156 @@
+Vidu S3
+
+Key Features
+
+Avatar and Editing each come with Pro and Mini backbones and a task-specific refiner.
+
+- Avatar animates a portrait with lip sync and body movement. Talk to the character or ask it to pick up a prop while it speaks.
+- Editing transforms live camera feeds or recorded videos in real time using text prompts, reference images, or both to alter appearance, props, or surroundings.
+- Real-time 1080p. Avatar and Editing can stream 1080p video on multiple consumer GPUs. See the technical report for the inference setup and the quick start for the hardware used by Studio and the offline CLI.
+
+The repository includes inference code, a direction service, a browser client, example configurations and sample inputs for Avatar and Editing. The runtime fetches model checkpoints separately.
+
+Official website and API documentation
+
+| Model | Official website | Open source models | Hosted API documentation |
+| --- | --- | --- | --- |
+| Avatar | Vidu Stream | Hugging Face | Live avatar quickstart · Avatar component · Offline avatar quickstart |
+| Editing | Vidu Stream | Hugging Face | Video editing quickstart · Offline editing quickstart |
+
+Model components
+
+| Component | Role |
+| --- | --- |
+| S3-Director | Real-time direction and media relay between S3-Studio and S3-Engine. For Avatar, it tracks the character's visual baseline across turns and uses an audio model to process viewer speech, returning spoken replies and staged English Recap prompts (I2V/R2V). For Editing, it uses a VLM to generate edit captions from text and reference images while relaying video streams. |
+| S3-Engine | Video inference and H.264 streaming engine running Pro/Mini backbones and refiners (animating the Avatar portrait with lip sync, camera motion, and body movement, or streaming edited video). |
+| S3-Studio | Browser client for Avatar and Editing workspaces, model switching, and live playback. |
+
+Model specifications
+
+| Video model | Inputs in Studio | Inputs for offline inference |
+| --- | --- | --- |
+| Avatar | A default or uploaded first frame. Guide the character with speech or text and optionally add reference images during the session. | Initial portrait, driving audio, and a video prompt or prompt timeline. Optionally provide reference images and specify when each one takes effect in the video. |
+| Editing | Camera feed or uploaded video. Guide the edit with text, one or two reference images, or both. | Source video and edit prompt. One or two reference images are recommended. |
+
+| Component | Architecture | Avatar parameters | Editing parameters |
+| --- | :---: | --- | --- |
+| Pro backbone | MoE | 132.8B total, 23.6B active | 125.0B total, 15.8B active |
+| Mini backbone | Dense | 19.2B | 12.8B |
+| Refiner | Dense | 12.9B | 6.5B |
+
+Quick start
+
+      Run locally
+      Result
+      Hardware
+      What else you need
+
+      GPU
+      Disk space
+
+      Studio
+      Interact with and direct an avatar, or edit a camera feed or uploaded video in real time
+      8 NVIDIA GPUs for the bundled configs (≥32 GB VRAM each recommended)
+      70–150 GB for the selected model on first use with an empty cache.
+      DashScope API key and a browser with WebCodecs H.264 support
+
+      CLI
+      Generate an MP4 from your own media and caption
+      4 NVIDIA GPUs
+      —
+Install Vidu S3
+
+Use a Python 3.14 environment on a Linux GPU server:
+
+conda create -n vidu-s3 python=3.14 pip -y
+conda activate vidu-s3
+
+Clone the repository and install S3-Engine, S3-Director, and the prebuilt SageAttention and FlashAttention wheels:
+
+git clone https://github.com/shengshu-ai/Vidu-S3.git
+cd Vidu-S3
+pip install -r requirements.txt
+
+Optional installation with locally built attention wheels
+
+Use Python 3.14, PyTorch 2.11.0+cu130, and CUDA Toolkit 13.0. Follow the upstream build instructions for SageAttention 2.2.0 and FlashAttention 2.8.3.post2.
+
+For a multi-architecture SageAttention wheel that includes Hopper, apply the SM90a build patch in the linked SageAttention checkout before building.
+
+git apply --unidiff-zero /path/to/Vidu-S3/assets/wheels/sageattention-sm90-build.patch
+
+Run pip wheel --no-build-isolation --no-deps . from each source checkout to produce a wheel. Set FLASH_ATTENTION_FORCE_BUILD=TRUE for the FlashAttention build.
+
+In Vidu S3's pyproject.toml, replace both attention wheel URLs, including their #sha256 fragments, with absolute file:/// URLs to your built wheels. Run pip install -e . from the Vidu S3 repository root.
+
+Access the models
+
+Sign in with a Hugging Face account that has access to Vidu S3 weights and has accepted the T5Gemma terms:
+
+hf auth login
+
+Studio and the CLI download weights on first use and share the same Hugging Face cache.
+
+Use local weights (optional). If you already have a prepared model directory, add --model-root /path/to/models to your scripts/run_avatar.sh or scripts/run_editing.sh command. See Run offline with the CLI for the full commands.
+
+Optional: pre-download all four quantized models
+
+From the repository root, run one command per model:
+
+bash scripts/run_avatar.sh --variant mini --download-only
+bash scripts/run_avatar.sh --variant pro --download-only
+bash scripts/run_editing.sh --variant mini --download-only
+bash scripts/run_editing.sh --variant pro --download-only
+
+Or use the Hugging Face CLI from any directory to download all four models and their shared components:
+
+hf download GensPI/Vidu-S3 --include '/quantized/'
+hf download GensPI/Vidu-S3 lightvae/decoder.safetensors audio_vae/config.json audio_vae/model.safetensors
+hf download google/t5gemma-9b-9b-prefixlm-it
+hf download Wan-AI/Wan2.2-TI2V-5B Wan2.2_VAE.pth
+hf download facebook/wav2vec2-base-960h config.json preprocessor_config.json model.safetensors
+
+Stream in real time with S3-Studio
+
+Start the web service
+
+Run this in the environment you installed above. When prompted, enter your DashScope API key from Alibaba Cloud Model Studio.
+
+bash scripts/start-all.sh --local
+
+When Studio is ready, open http://localhost:8000.
+
+Optional: Configure content safety moderation for self-hosted live streams.
+
+Interact with and direct Avatar Pro in real time
+
+Upload a portrait as the first frame or click Start with the default frame. Once connected, you can talk to the avatar and direct its actions by voice or text. During the session, you can also add a reference image and describe how you want the avatar to interact with the object it shows.
+
+Click Start talking to turn on your microphone. Stop talking turns it off and keeps the session open. Click Start talking again to resume, or End session to disconnect.
+
+Edit video in real time with Editing Pro
+
+If an Avatar session is active, click End session before switching models. Open Editing, select Editing Pro, and click Switch model.
+
+Once the model is ready, select Open camera or Upload video. Describe the changes in text, add up to two reference images, or use both. Click Start editing to see the live result in Editing output. To change reference images while editing, select the new images and click Apply references.
+
+Run offline with the CLI
+
+Sign in to Hugging Face before the first run. The CLI downloads missing weights to the shared cache.
+
+Run an official example
+
+Run the command for your task from the repository root. Select --variant mini or --variant pro.
+
+bash scripts/run_avatar.sh --variant mini
+bash scripts/run_editing.sh --variant mini
+
+The scripts use the complete official example when you leave all input options unset. The Editing example uses two reference images to replace the subject and background. You can still set run options such as --duration and --output.
+
+Use your own inputs
+
+When you pass any input option, provide all required inputs for that task.
+
+Avatar. A single caption can be saved as a UTF-8 text file. For actions, expressions, or camera movements that change over time, give the Avatar prompt-writing skill the first frame and your directions. Ask for a JSON timeline and save it as timeline.json.
+
+…（内容已截断）

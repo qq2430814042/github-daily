@@ -1,0 +1,151 @@
+An agent meta-harness for Claude Code and Codex.
+
+ruOS Desktop
+
+Get ruOS free → · Connect it to ChatGPT or Claude via MCP: https://ruos.cognitum.one/mcp
+
+Run your first task
+
+Run this in your project folder:
+
+npx ruflo@latest init
+
+Then open Claude Code in the same folder and give it a real task, for example:
+
+Use a ruflo swarm to review this repo: find the riskiest module, write tests for it, and summarise what you changed.
+
+init adds ruflo's agents, hooks, memory and MCP server to the project, and Claude Code picks them up on its next start. Codex and other MCP clients work too: point them at npx -y ruflo@latest mcp start.
+
+Check the result. Ask the agent to name the module it chose, show the test it added, and report the test command and result. Review the diff in your project.
+
+First task walkthrough · Inspect a run in Mission Control · Other ways to install
+
+Other ways to install
+
+There are two different install paths with very different surface areas. Pick based on what you need (#1744):
+
+| | Claude Code Plugin | CLI install (npx ruflo init) |
+|---|---|---|
+| What it gives you | Slash commands + a few skills + agent definitions per-plugin | Full Ruflo loop — 98 agents, 60+ commands, 30 skills, MCP server, hooks, daemon |
+| Files in your workspace | Zero | .claude/, .claude-flow/, CLAUDE.md, helpers, settings |
+| MCP server registered | Only if ruflo-core is installed (it ships its own .mcp.json) — most other plugins don't | Yes |
+| Hooks installed | No | Yes |
+| Best for | Try a single plugin's commands without committing to the full install | Production use — everything works as documented |
+
+Claude Code plugins only. This route installs core tools, the visual console and runtime mods, with no files added to your project. It needs Claude Code 2.1.287 or later. Run inside Claude Code:
+
+/plugin marketplace add ruvnet/ruflo
+/plugin install ruflo-core@ruflo
+/plugin install ruflo-console@ruflo
+/plugin install ruflo-mods@ruflo
+/reload-plugins
+/ruflo
+
+From a terminal, on Claude Code 2.1.292 or later: claude plugin install ruflo-core@ruflo --marketplace ruvnet/ruflo. Mods run with your account's permissions, so review their code before installing.
+
+Codex or another MCP client, without project setup. Configure the command npx with the arguments "-y", "ruflo@latest", "mcp", "start"]. To set up a project interactively, run npx ruflo@latest init wizard.
+
+Plain terminal. The console also runs on its own, without Claude Code: npx ruflo tui. Add --plain to print one frame for scripts. See the [terminal UI guide.
+
+ruflo-core registers its own MCP server. Its tools use the mcp__plugin_ruflo-core_ruflo__ prefix.
+
+CLI Install
+
+macOS / Linux / WSL / Git-Bash:
+
+One-line install (POSIX shells only — see Windows note below)
+curl -fsSL https://cdn.jsdelivr.net/gh/ruvnet/ruflo@main/scripts/install.sh | bash
+
+All platforms (including native Windows PowerShell / cmd):
+
+Interactive setup wizard — runs identically on every platform
+npx ruflo@latest init wizard
+
+Quick non-interactive init
+npx ruflo@latest init
+
+Or install globally
+npm install -g ruflo@latest
+
+💡 Windows users: the curl ... | bash form needs a POSIX shell (Git-Bash, WSL, MSYS). The npx ruflo@latest init wizard line works natively in PowerShell and cmd. If you hit an 'bash' is not recognized error, use the npx line instead — both end up running the same init flow.
+
+MCP Server
+
+Add Ruflo as an MCP server in Claude Code
+claude mcp add claude-flow -- npx ruflo@latest mcp start
+
+For static inspection of local applications and binaries, see the ruRE plugin guide.
+
+Grok Build: npx ruflo init --grok writes the project host surface (.grok/, the team bus, and the operator guide) and nothing outside the project; add --dry-run to preview. Setup, the spawn_subagent contract, the optional status row, and what to re-check when Grok updates: the Grok operator guide.
+
+Google Antigravity (agy): npx ruflo init --antigravity writes a ruflo hook set to .agents/hooks.json, plus the hook script, .agents/rules/ruflo.md and 12 core skills in .agents/skills/; any hook sets already in the file are kept. Add --antigravity-mcp to register the MCP server, which agy stores per user, not per project. Details: USERGUIDE — Google Antigravity CLI.
+
+Mission Control
+
+Open /ruflo in Claude Code to monitor agent work, inspect a run, or give Claude permission to operate the console.
+
+If you use the console, open the agent’s log and compare its actions with the diff and test result from your first task.
+
+| Task | What you can do |
+| --- | --- |
+| Monitor work | Track workflows, agents, models, token use, and cost. Workflow demo with sample data |
+| Inspect a run | Search logs and results, triage failures, replay a run, and compare outcomes. |
+| Customize the console | Preview Orbital, switch among six palettes, save a theme, or import its JSON. 38 second renderer replay · Theme Studio guide |
+| Control Claude’s access | Choose a permission level and approval mode in Settings → Claude control. Review each action in the live log. Permission details |
+
+Install and open the console
+
+Use Claude Code 2.1.287 or later. Review mods before installing them because they run with your account’s permissions.
+
+/plugin marketplace add ruvnet/ruflo
+/plugin install ruflo-console@ruflo
+/plugin install ruflo-mods@ruflo
+/reload-plugins
+
+Open /plugin to check the active mods, then /ruflo to launch the console. For a project initialized through the CLI, run npx ruflo init and restart Claude Code before opening /ruflo.
+
+Console mods and catalog
+
+| Mod | Purpose |
+| --- | --- |
+| ruflo-console | Opens the console beside Claude Code. |
+| ruflo-mods | Routes prompts and enforces policy in process. |
+| ruflo-swarm | Adds a pane showing the swarm. |
+| ruflo-ruos | Adds the ruOS status segment. |
+
+Open /ruflo market to inspect plugins, mods, and skills. The catalog asks for confirmation before installing, enabling, disabling, or updating an item.
+
+Create a mission with Claude
+
+The default is read + ask. Available levels are read, write, manage, and full, with ask or auto approval. Actions above the selected level are refused. Network, spending, and destructive actions require confirmation even in auto.
+
+1. In Settings → Claude control, select write + ask.
+2. Ask Claude, “Create a mission to add a dark mode toggle. Show me the mission and its status.”
+3. Confirm the pending creation request. Check Missions for the goal and Overview for the action log. This verifies that the mission was created.
+4. Select Take back control, then ask Claude to take another console action. The console should refuse it until you restore access.
+
+Watch the recorded Claude Haiku session to see mission creation, page navigation, a refused swarm stop, and control being taken back. The recording uses write + auto. Step 1 uses ask so you can approve creation yourself. Recorded test findings · Reproduction script
+
+Phone connector
+
+Pair the RuFlo or Orca phone app with this computer over your LAN or Tailscale. The link is end-to-end encrypted and needs no desktop app, relay or account. The connector is an opt-in add-on (@claude-flow/phone-host) that is installed only when you run setup:
+
+ruflo phone setup                 # installs the add-on into ~/.ruflo/phone-host
+ruflo phone daemon start --full   # leave out --full for a read-only phone
+ruflo phone pair --full           # shows a QR code for one phone
+
+- Read-only by default. A phone sees the shared workspaces and their status, and changes nothing.
+- With --full, it opens terminals and Claude, Codex and other agent tabs that run as you, with a chat view for Claude and Codex.
+- A pairing code is a password. Check ruflo phone devices and remove a phone with ruflo phone revoke .
+
+Setup, access levels and security
+
+Choose your next capability
+
+Capability counts and implementation details
+
+| Capability | Description |
+|------------|-------------|
+|  100+ Agents | Specialized agents for coding, testing, security, docs, architecture |
+
+…（内容已截断）

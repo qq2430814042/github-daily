@@ -1,0 +1,134 @@
+Biomewright
+
+An all-in-one procedural world kit for Blender.
+
+Scatter forests, meadows and boulders, raise dry-stone walls and fences along a curve, grow ivy over ruins and shape whole terrains, all from one sidebar tab and all fully editable with Geometry Nodes.
+
+Install ·
+What it does ·
+Features ·
+Screenshots ·
+First valley ·
+Panel reference ·
+FAQ ·
+How it works
+
+Install and create
+
+1. Download biomewright.zip from Releases. Keep it as a ZIP, there is no need to unzip it.
+2. In Blender, open Edit → Preferences → Get Extensions → menu (˅) → Install from Disk.
+3. Select the ZIP, enable Biomewright, then open 3D Viewport → N → Biome.
+4. Select a ground mesh (or click New Terrain) and pick a starter biome such as Temperate Valley from the preset list.
+5. Click Grow Biome. Forest, meadow, rocks and grass appear on the ground in a few seconds, and every layer stays live so you can tweak it right away.
+
+The release bundle targets Windows x64 with Blender 4.2 or later. Large scatters are shown as lightweight proxies in the viewport and only turn into full geometry at render time, so keep Viewport Display → Proxy on while you lay out a big scene.
+
+What Biomewright does
+
+Building a believable outdoor scene by hand is slow. You place a tree, duplicate it, rotate it, scale it, move it off the path, and do the same for every rock, bush and tuft of grass, then start over when the layout changes. Walls and fences have to be assembled stone by stone and plank by plank, and ivy is almost impossible to model by hand at all.
+
+Biomewright turns all of that into a handful of procedural tools that live together in one tab:
+
+- Scatter puts vegetation and rocks on any surface with sensible rules: keep pines off steep slopes, keep grass out of the water, keep everything off the path, thin the forest toward the meadow.
+- Walls & Fences follows a curve you draw and builds a dry-stone wall, a split-rail fence, a hedge or a picket line that sits on the terrain and bends with it.
+- Ivy grows climbing plants over any mesh, hugging the surface, reaching for light and hanging over edges.
+- Arrays repeats objects along curves, grids and circles with jitter, so you get columns, lamp rows, bridges and stepping stones without manual duplication.
+- Terrain creates ground from layered noise and simple erosion, carves paths and lakes, and paints the surface with grass, dirt, sand and rock automatically.
+
+Every tool writes a normal Geometry Nodes modifier onto your object. Nothing is baked behind your back, nothing is locked. You can change a value a week later and the whole scene updates.
+
+Who it is for
+
+- Environment and concept artists who need a believable landscape in an afternoon instead of a week.
+- Archviz artists who want lawns, hedges, garden walls and mature trees around a building without hunting for assets.
+- Game artists and level designers who block out a level, iterate on the layout and then export instanced vegetation to an engine.
+- Animators and short-film makers who need a backdrop that holds up from several camera angles.
+- Hobbyists and students who want good-looking results quickly while still learning how the node trees behave.
+
+Features
+
+Scatter
+
+- Up to 32 scatter layers per surface, each with its own asset collection, density, seed, scale range and rotation.
+- Placement rules per layer: slope range, altitude range, distance from curves (paths, rivers, walls), distance from other layers and a painted density mask.
+- Scatter Brush to paint density in or out directly in the viewport, with falloff and a quick erase mode.
+- Collision spacing so trunks and boulders never overlap, and grass automatically thins around tree bases.
+- Camera culling and distance-based density to keep huge scenes fast.
+- Per-instance colour variation, so a forest of four tree models still looks varied.
+- Viewport proxies: boxes, points or simplified meshes while you work, full geometry for the final render.
+
+Walls & Fences
+
+- Builds along any curve and drapes onto the terrain below.
+- Styles: Dry Stone, Cut Stone, Split Rail, Picket, Hedge and Ruined Wall.
+- Stone size, course count, cap stones, gaps and wear controls for stone styles.
+- Post spacing, rail count, lean and weathering for wooden styles.
+- Openings and gates at any point along the curve.
+
+Ivy
+
+- Grows from a seed point or from the bottom of the selected mesh.
+- Controls for climbing strength, gravity, branching, maximum length and leaf density.
+- Leaves orient to the surface and get size and colour variation.
+- Re-grow with a new seed in one click or freeze a growth you like.
+
+Arrays
+
+- Curve, grid, radial and fill arrays with random offset, rotation and scale.
+- Align to curve tangent, snap to the surface below and skip every Nth element.
+- Perfect for fences, columns, lamp posts, stepping stones and bridges.
+
+Terrain
+
+- New terrain from layered noise with presets: Rolling Hills, Valley, Highlands, Dunes, Island.
+- Simple hydraulic-style erosion pass for natural gullies and ridges.
+- Carve lakes and paths from curves, raise mounds from empties.
+- Automatic ground painting: grass, dirt, sand, rock and snow by slope and altitude.
+- Altitude preview mode to read the shape of the land at a glance.
+
+Biome presets
+
+- Ready-made biomes that set up terrain painting and all scatter layers at once: Temperate Valley, Pine Highlands, Birch Meadow, Rocky Coast, Old Ruins, Garden Lawn.
+- Save your own biome from any scene and reuse it in other projects.
+- A built-in asset pack of trees, bushes, rocks, grass tufts, wildflowers and ivy leaves, ready to scatter.
+
+Screenshots
+
+A complete valley in the rendered viewport: six scatter layers, a dry-stone wall, a fence and an ivy-covered ruin.
+
+Scatter layers with slope, altitude and path rules, plus the Scatter Brush for painting density by hand.
+
+Walls & Fences: a dry-stone wall that follows a curve and sits on the uneven ground.
+
+Ivy grows over the ruined arch, hugging the stone and spreading across the pillars.
+
+The Terrain tool in altitude preview, with noise layers, erosion and carved lake and path.
+
+Every tool writes a readable Geometry Nodes tree that you can open and extend.
+
+The biome library: start from a preset and adjust it to your scene.
+
+Your first valley
+
+A short walkthrough that ends with a scene like the one in the first screenshot.
+
+1. Create the ground. In the Biome tab open Terrain, choose the Valley preset, set the size to 130 m and click New Terrain. Turn on Altitude Preview if you want to read the shape of the land.
+2. Carve a path and a lake. Draw a curve across the terrain with Add → Curve → Bezier, then pick it in Terrain → Carve → Path. Add a second closed curve and pick it under Lake. The ground sinks along both and gets dirt and sand painted on it.
+3. Grow the biome. In Scatter, choose Temperate Valley and click Grow Biome. Pines settle on the hills, broadleaf trees mix in at the forest edge, boulders appear on steeper ground, and grass and wildflowers fill the meadow.
+4. Keep the path clear. Every layer already avoids the carved path. Increase Path Margin on the bush layer if you want a wider verge.
+5. Add a wall. Draw another curve where the wall should run, open Walls & Fences, choose Dry Stone and click Build on Curve. Adjust Courses and Stone Size until it looks right.
+6. Add a fence. Repeat with a second curve and the Split Rail style.
+7. Grow ivy. Select an object, such as an old arch or a wall, open Ivy, and click Grow Ivy. Try a few seeds until you like the growth.
+8. Render. Switch to the camera view and render as usual. Proxies turn into full geometry automatically.
+
+Panel reference
+
+The Biome tab is split into five tool sections plus a library. The most used controls:
+
+| Section | Control | What it does |
+| --- | --- | --- |
+| Scatter | Layer list | Add, duplicate, hide or reorder scatter layers |
+| Scatter | Density | Instances per square metre before rules are applied |
+| Scatter | Slope / Altitude | Allowed range for this layer |
+
+…（内容已截断）

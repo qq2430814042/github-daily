@@ -20,7 +20,7 @@ Table of contents
 * Support
 * Release types
   * Download
-    * Current and LTS releases
+    * LTS, Current and Alpha releases
     * Nightly releases
     * API documentation
   * Verifying binaries
@@ -79,13 +79,21 @@ Download
 Binaries, installers, and source tarballs are available at
 .
 
-Current and LTS releases
+LTS, Current and Alpha releases
+
+The latest-codename directory is an alias for the latest LTS release.
+For example, the
+latest-lithium
+directory contains the latest Lithium (Node.js 26) release.
 
 The latest directory is an
-alias for the latest Current release. The latest-codename directory is an
-alias for the latest release from an LTS line. For example, the
-latest-hydrogen
-directory contains the latest Hydrogen (Node.js 18) release.
+alias for the latest release, not including Alpha releases. The latest release
+is also an LTS release during an active Alpha phase, otherwise it is the Current
+release.
+
+The latest-vn.x directories are aliases for the corresponding latest
+release of each vn.x release line. During an active Alpha phase,
+the alias is equivalent to the latest Alpha release.
 
 Nightly releases
 
@@ -286,20 +294,5 @@ Collaborators
 * efekrskl -
   Efe Karasakal > (he/him)
 * ErickWendel -
-  Erick Wendel > (he/him)
-* Ethan-Arrowood -
-  Ethan Arrowood > (he/him)
-* Flarna -
-  Gerhard Stöbich > (he/they)
-* gabrielschulhof -
-  Gabriel Schulhof >
-* geeksilva97 -
-  Edy Silva > (he/him)
-* gengjiawen -
-  Jiawen Geng >
-* GeoffreyBooth -
-  Geoffrey Booth > (he/him)
-* gireeshpunathil -
-  Gireesh Punathil > (he/him)
 
 …（内容已截断）

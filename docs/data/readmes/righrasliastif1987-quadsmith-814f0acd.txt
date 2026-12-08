@@ -1,0 +1,123 @@
+Quadsmith
+
+Clean quad topology from any sculpt, scan or messy mesh, right inside Blender.
+
+Pick an object, choose how many faces you want and click one button. Quadsmith rebuilds the surface as an even grid of four-sided faces that follows the shape, ready for UVs, rigging, subdivision and animation.
+
+Install ·
+What it does ·
+Features ·
+Screenshots ·
+First retopology ·
+Panel reference ·
+FAQ ·
+How it works
+
+Install and create
+
+1. Download quadsmith.zip from Releases. Keep it as a ZIP, there is no need to unzip it.
+2. In Blender, open Edit → Preferences → Get Extensions → menu (˅) → Install from Disk.
+3. Select the ZIP, enable Quadsmith, then open 3D Viewport → N → Quadsmith.
+4. Select the mesh you want to clean up (a sculpt, a scan or an imported model) and set Target faces, for example 4000. Leave Mode on Adaptive and turn on Symmetry X for characters.
+5. Click Remesh to Quads. A new object with clean quad topology appears next to your original, and the Last Result box shows the face count, quad share and time.
+
+The release bundle targets Windows x64 with Blender 4.2 or later. Your original mesh is never changed unless you pick Replace under Output, so you can try several densities on the same sculpt and keep the one you like.
+
+What Quadsmith does
+
+Sculpting, photo scanning, voxel remeshing and boolean modelling all leave the same thing behind: a dense soup of triangles. It looks fine in a still render, but it is hard to work with. UV unwrapping produces chaos, subdivision makes lumps, weight painting fights you, deformations crease in the wrong places and the file is heavy enough to slow everything down.
+
+The classic answer is manual retopology: hours of placing vertices one by one over the high-poly surface. It is precise, but it is slow, and for most props, background characters, game assets and 3D prints it is simply more work than the result needs.
+
+Quadsmith does that work for you. It reads the surface of your mesh, works out which way the shape "wants" its edges to run, and lays a new grid of quads over it. Edges follow curvature, wrap around eyes and limbs, and stay even on flat areas. The result is a light, tidy mesh that subdivides smoothly, unwraps cleanly and deforms well, and it lands in your scene as an ordinary Blender object.
+
+When you need more control, you stay in charge. Paint a few strokes to tell Quadsmith where loops should go, mark the edges that must stay sharp, mirror the result across an axis, or let it put smaller faces where the detail is and larger ones where the surface is calm.
+
+Who it is for
+
+- Character artists who sculpt first and need an animation-friendly base mesh without spending an evening on manual retopology.
+- Game artists who turn high-poly sculpts and scans into light, clean in-game models and bake the detail back as a normal map.
+- Photogrammetry users who want scanned rocks, statues and props to become usable assets instead of million-triangle blobs.
+- Hard-surface and product modellers who used booleans or voxel remesh and now need a mesh that subdivides without pinching.
+- 3D printing hobbyists who want an even, lighter shell that slices fast and is easy to edit.
+- Students and teachers who want to see what good topology looks like and compare it with the original surface.
+
+Why quad topology matters
+
+Four-sided faces are what most of Blender's tools expect. Edge loops can be selected with one click, Subdivision Surface gives smooth predictable results, the UV unwrapper can follow seams along loops, and rigs bend the mesh along the edge flow instead of tearing it. Clean topology is not about looks; it is what makes every next step faster.
+
+Features
+
+One-click quad remeshing
+Select a mesh, set a face count and click Remesh to Quads. Quadsmith produces an all-quad result in seconds for typical sculpts and keeps your original untouched as a reference.
+
+Three ways to set density
+- Count: give an exact target, for example 1,200 faces for a game prop.
+- Length: give the size of an average edge in millimetres or metres, handy for 3D printing and archviz.
+- Adaptive: smaller faces in curved and detailed areas, larger ones on calm surfaces, controlled by one Adaptivity slider. Optional Density paint lets you brush areas finer or coarser.
+
+Flow guides you draw on the surface
+Switch to Guide Paint and draw strokes directly on the mesh:
+- Loop strokes become closed edge loops around eyes, mouths, joints and holes.
+- Flow strokes steer the direction of the grid across a surface.
+- Edge strokes force a crease line that the new mesh must follow.
+Strokes snap to the surface, can be mirrored, smoothed, recoloured and deleted, and are saved with your file.
+
+Sharp edges that stay sharp
+Quadsmith detects hard edges by angle and can also use edges you marked as sharp or as seams. Panels, bevels and mechanical parts keep their silhouette.
+
+Real symmetry
+Choose the X, Y or Z axis and Quadsmith builds one side and mirrors it, welding a single clean column of edges along the centre. Add a Mirror modifier afterwards and keep working on half the model.
+
+Density preview
+Not sure how many faces you need? Generate three previews at different targets side by side, click the one you like, and keep it.
+
+Before and after report
+Every run ends with a short report: face count, share of four-sided faces, number of poles, largest distance to the original surface and file size. A quality section in the panel shows the same numbers as bars.
+
+Detail transfer
+Quadsmith can unwrap the new mesh and bake the fine detail of the sculpt into a normal map, or add a Multires modifier and project the detail back, so the light mesh still looks like the heavy one.
+
+Batch queue
+Send a whole collection through Quadsmith: scanned props, rocks, kitbash pieces or a folder of characters. The batch window shows a preview of each object, input and result counts, progress and status, and can keep originals in a hidden collection and write a report at the end.
+
+Safe by default
+Results are created as new objects, originals stay where they are, and a backup is saved before any Replace operation. One undo step brings everything back.
+
+Screenshots
+
+One click: a 51,180-triangle sculpt becomes 4,047 clean quads
+
+Paint flow guides around the eyes, mouth and belly before remeshing
+
+Compare three densities and keep the one you need
+
+Sculpt and result side by side with a retopology report
+
+Mirror symmetry with a welded centre line
+
+Batch queue for a whole collection of scanned props
+
+Add-on preferences: solver threads, safety, defaults and shortcuts
+
+Your first retopology
+
+A short walkthrough with a sculpted character. It takes about five minutes.
+
+1. Prepare the sculpt. Open your sculpt or a scanned model. Apply scale (Ctrl A → Scale) so the sizes in the panel make sense.
+2. Open the tab. Press N in the 3D Viewport and pick Quadsmith. The Source box shows the object name, its triangle count and whether the mesh is closed.
+3. Pick a density. For a character that will be animated, start with Adaptive and 4,000 faces. For a background prop try 1,200 with Count.
+4. Turn on symmetry. If the model is symmetrical, set Symmetry to X.
+5. Draw a few guides (optional). Switch to Guide Paint, draw a Loop stroke around each eye and the mouth and one or two Flow strokes across the body. Three to six strokes are usually enough.
+6. Remesh. Click Remesh to Quads. Check the result with the wireframe overlay and the Last Result numbers.
+7. Try another density. Not happy? Use Preview 3 densities, click the best version and keep it.
+8. Bring back the detail. In Detail Transfer choose Normal map, keep UV unwrap first on and click Bake Detail to Quads. Hide the sculpt with Alt H and admire the light mesh.
+
+Panel reference
+
+The Quadsmith tab contains Source, Remesh, Flow Guides, Output, Last Result, Compare and Detail Transfer sections. Batch and preferences open in their own windows.
+
+| Setting | Section | What it does |
+|---|---|---|
+
+…（内容已截断）

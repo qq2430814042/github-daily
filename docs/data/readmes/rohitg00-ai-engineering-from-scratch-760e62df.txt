@@ -4,7 +4,11 @@ Start learning · Choose a path · Try a lab · Build a project · Browse the cu
 
 Free, open source, MIT. Learn on the website, with a coding agent, or by running local code.
 
-542 lessons. 20 phases. Python, TypeScript, Rust, Julia.
+542 lessons. 20 phases. Python, TypeScript, Rust, Julia, Go.
+
+Turn your coding agent into a tutor with one command:
+
+npx skills add rohitg00/ai-engineering-from-scratch
 
 Read in your language
 
@@ -46,6 +50,17 @@ Read in your language
 Sponsors
 
   Your support keeps every lesson free and open source. See all supporters · Become a sponsor
+
+Why build it from scratch
+
+A framework call hides the part that breaks. When a loss turns into NaN or an agent repeats the same tool call, the person who wrote the small version knows where to look. Most lessons have you write that small version first and run it, then show where production tools do the same work.
+
+Text version
+
+- 01 · THE PROBLEM: An LLM returns text. It cannot act.
+- 02 · BUILD IT: A ReAct loop in stdlib Python.
+- 03 · USE IT: Where agent SDKs run the same loop.
+- 04 · SHIP IT: skill-agent-loop.md, ready for your agent.
 
 Learning paths
 
@@ -164,17 +179,5 @@ in other compatible hosts, ask to use the skill by name.
 
 Only want Model Context Protocol (MCP)? Use the MCP invocation for your host. It creates
 MCP-LEARNING.md and follows one 17-lesson route through stateless
-requests, transports, bidirectional work, security, reliability, registry
-governance, and conformance evidence. The exact order and checkpoints live in
-the Model Context Protocol (MCP) manifest.
-
-Only want Agent Skills? Use the Agent Skills invocation for your host. It
-creates AGENT-SKILLS-LEARNING.md and follows one coherent five-lesson route:
-contract, discovery, invocation, sandbox boundaries, then release evals and
-real-host portability. Start on the web with the
-Agent Skills path.
-
-The installer lists the hosts it can configure and asks where to install. If
-you do not have Node.js, npx, python3, a supported host, or a writable
 
 …（内容已截断）

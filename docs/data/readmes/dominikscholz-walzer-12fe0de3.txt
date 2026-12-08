@@ -1,0 +1,106 @@
+Songs in a few lines of JavaScript, small enough to ship in any app,
+
+  with sampled instruments and studio effects instead of a plain MIDI synth.
+
+  Open the browser editor
+
+Why Walzer
+
+Walzer aims to be the three.js of audio. It has two parts:
+
+- An interactive editor in the browser, where you (or an agent) write a song and hear every edit live.
+- A rendering library that plays the finished song inside your app: in the browser as WASM, or natively as a Rust crate or C library.
+
+Most apps that want music either ship large audio files or play them through a stock General MIDI synth. Walzer gives you a third option: a song is a short text file, and a small engine (about 350 KB of gzipped WASM, plus the samples you use) renders it at runtime with sampled instruments, filters, reverb and sidechain mixing.
+
+Walzer is AI-first. Its design assumes an agent will write many of the tracks:
+
+- A song is a few lines of JavaScript in a Strudel-compatible pattern language (language reference), which models already write well.
+- Mistakes fail fast with a plain message and a line number, such as Line 3: s(...).revreb is not a function, and a valid song compiles to a JSON score an agent can read and check.
+- npm run render -- song.music.js --wasm turns a song into a WAV file from the command line, so an agent can render its work without a browser.
+- The WASM engine in the browser and the native engine render the same audio, so the WAV an agent checks is what your app plays.
+
+A song in a few lines
+
+To write and play songs in your app, install the library:
+
+npm install walzerjs
+
+import { chord, note, s, setcpm, song } from "walzerjs";
+
+setcpm(104 / 4);
+
+const kick = s("bd*4");
+const bass = note("c2  g1 ").s("bass").gain(0.2).duck(0.4);
+const keys = chord("").voicing().s("keys").gain(0.06).room(0.3)
+  .during("2-4 6-8");
+
+export default song({ title: "Eight bars", bars: 8 }, { kick, bass, 0.5: { keys } });
+
+Each constant is a named track, and song() exports one eight-bar loop that repeats seamlessly. .during("2-4 6-8") picks the bars of the loop a track plays in (counted from 0, end excluded). Grouping keys under 0.5 makes it fade in once your app raises the intensity (0 to 1) past 0.5, so the music follows what happens in your app or game.
+
+Because a song is plain JavaScript, you can import it directly: const player = await play(song) starts it and player.setIntensity(0.9) brings in the upper layers (playing a song in an app). In the editor, you can also switch between Module and the shorter Labels style (kick: s("bd*4")); both play the same (labels or a module).
+
+Pattern language
+
+Walzer uses a cycle-based pattern language compatible with Strudel, which brought Tidal Cycles to JavaScript. Strings are mini-notation ("bd*2 ~ sd]", `, (3,8)), parameters can be patterned, and familiar functions like note, s, .fast, .every, .jux, .chord().voicing(), .lpf and .room` work.
+
+Walzer adds what songs in apps need: named tracks, intensity layers, bar windows (.during()), and song settings with a master stage. Pasting Strudel code into the editor is an experimental extra with no guarantee.
+
+Walzer is an independent TypeScript and Rust reimplementation and does not depend on the Strudel runtime, for two reasons:
+
+- License. Strudel uses the AGPL. Walzer publishes its original code under MIT and ships third-party notices with its library and editor (see [licensing). Because of this, we enforce strict rules for compatibility work; see CONTRIBUTING.md.
+- AI. We respect Strudel's choice to stay AI-free. With Walzer, we hope to offer an AI-friendly alternative built for agents to write songs, and we welcome AI-assisted contributions.
+
+Thanks to the Tidal Cycles and Strudel communities, and to Alex McLean and Felix Roos in particular, for pioneering the pattern language.
+
+How it plays
+
+A song compiles to a portable JSON score: one loop of notes, sounds and effects, with no JavaScript left in it. A small Rust engine plays it:
+
+| Engine                 | Where                                | Use it for                           |
+| ---------------------- | ------------------------------------ | ------------------------------------ |
+| Rust engine (WASM) | Browser, in an AudioWorklet          | The editor, and web apps and games   |
+| Rust engine        | Native: Rust crate, C library or CLI | Native apps and games, WAV rendering |
+
+Both are the same Rust code and render the same audio, so what you hear in the editor is what your app plays. The engine repeats the loop seamlessly, carrying notes, echoes and reverb tails across the wrap.
+
+Try it
+
+You need Node.js 22.12 or newer. Rust is only needed to change the engine or use the native one: a prebuilt WASM build is checked in.
+
+npm ci
+npm run dev
+
+Open http://127.0.0.1:4173, pick an example and press Play (or Ctrl/Cmd+Enter). Edits take over at the next bar without stopping the music. Press Play again to pause, and click the timeline to jump to any position.
+
+Features
+
+- Patterns: Cycle-based mini-notation and a Strudel-compatible function library (time, structure, conditions, layering, arithmetic and sampling functions), signals for modulation, and seeded randomness that repeats with the loop.
+- Harmony: scales, chord symbols ("") voiced by Walzer's own voicing rules (open jazz voicings, rootless left hand, triads, guide tones), and chord notes by number; write the progression once and let chords, bass and arpeggios follow it.
+- Sounds: synths (supersaw, pulse, FM, additive, noise, ZzFX), the uzu-drumkit as the default drums, a sampled grand piano, orchestral percussion and vocal syllables, with General MIDI soundfonts and VCSL instruments loaded on demand; filters with envelopes, distortion, phaser, delay, reverb and sidechain ducking.
+- Editor: highlighting of the notes that are sounding, completion, hover help for every pattern, and a timeline whose clips you can drag to rewrite the code.
+- Embedding: seamless loops, sample-accurate scheduling, an intensity control that fades layers in and out, and a C ABI for native apps and game engines (with an optional Firewheel node).
+- Sandboxed: the editor compiles each song in a sandbox with no network access, so you can try code someone sends you.
+
+Render from the command line
+
+npm run render -- examples/melange-fable.music.js --wasm
+npm run render -- examples/kanal-fable.music.js --wasm
+
+This writes WAV files to artifacts/. To use the native engine instead, run npm run native:build once and drop --wasm. See native integration to embed it in an app or game.
+
+Documentation
+
+- Language reference: songs, mini-notation, functions, sounds, and embedding in apps
+- The editor: playback, live editing and the timeline
+- Native integration: Rust API, C ABI and Firewheel
+- Architecture and sound design
+
+Contributing
+
+Issues and pull requests are welcome. See CONTRIBUTING.md for setup and tests.
+
+License
+
+Walzer's own code, example songs and sounds are MIT. Third-party code, dependencies and bundled sounds retain their own licenses and notices; see docs/LICENSING.md and THIRD_PARTY_NOTICES.txt.

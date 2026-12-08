@@ -1,0 +1,124 @@
+Patchmind
+
+Free AI for Blender that edits only what you select.
+
+Draw a rectangle, pick a few faces or click one object, describe the change, and Patchmind rewrites just that part: new texture, new material, sculpted detail or a swapped piece of clothing. Everything outside your selection stays exactly as it was. No API key, no account, no setup.
+
+Install ·
+What it does ·
+Selection modes ·
+Features ·
+Screenshots ·
+First edit ·
+Studio window ·
+Settings ·
+FAQ ·
+How it works
+
+Install and create
+
+1. Download patchmind-free-api-for-blender.zip from Releases. Keep it as a ZIP, there is no need to unzip it.
+2. In Blender, open Edit → Preferences → Get Extensions → menu (˅) → Install from Disk.
+3. Select the ZIP, enable Patchmind, then open 3D Viewport → N → Patchmind.
+4. Pick a selection mode at the top of the tab: Region (draw a rectangle in the viewport), Part (use the faces you selected in Edit Mode) or Object (the active object). The free service is already connected, so there is nothing to fill in.
+5. Type what should change, for example "moss in the brick joints and a few hairline cracks", and press Patch Selection. Or click Open Studio to work in the larger side-by-side window.
+
+The release bundle targets Windows x64 with Blender 4.2 or later. Keep an internet connection while generating: the AI runs on the free hosted service, and only the selected area is sent.
+
+What Patchmind does
+
+Most AI tools for 3D treat the whole picture as one thing. You ask for a change, and the tool repaints everything, including the parts you were happy with. Patchmind works the other way round. It starts from your selection and treats everything else as locked.
+
+- Mark a rectangle on a brick wall, and only that patch gets weathered with moss and cracks, blended softly into the bricks around it.
+- Select the faces of a character's fingertip in Edit Mode, ask for a small wart, and the sculpted bump appears on those faces only. The rest of the hand keeps every vertex where it was.
+- Click a jacket on a mannequin and ask for quilted cognac leather with brass buttons. The jacket gets a new material, new surface relief and, if you allow it, new geometry details, while the mannequin, the stand and the room stay untouched.
+
+All of this lives in one add-on panel in the 3D Viewport sidebar. When you need more room to compare results, a separate Studio window opens with a large before and after view, variations and the full edit history.
+
+The AI service is included and free. You do not paste keys, create accounts or choose billing plans. Install the ZIP and start editing.
+
+Who it is for
+
+- Environment artists who want to break up repeating textures with local wear, dirt, moss, stains or damage exactly where the camera looks.
+- Character and prop artists who need quick surface detail on one part: scars, stitches, wrinkles, rivets, engravings or a wart on a finger.
+- Product and fashion visualisers who show the same model in several materials, fabrics and colourways without rebuilding the scene.
+- Game developers who need fast texture variants of one asset for different levels or factions.
+- Students and hobbyists who want strong results from a short sentence and do not want to manage API keys or paid accounts.
+
+Three ways to select
+
+| Mode | How you select | Best for |
+|---|---|---|
+| Region | Drag a rectangle, lasso or soft brush stroke directly over the viewport | Patches on large surfaces: walls, floors, terrain, cloth panels |
+| Part | Select faces in Edit Mode as usual, then switch back to the Patchmind tab | Exact anatomical or mechanical parts: a finger, a collar, a handle, a door |
+| Object | Make an object active, or select several objects | Swapping a whole item's look: a jacket, a sofa, a car body, a vase |
+
+Each mode feeds the same edit engine, so you can mix them freely. A typical session might use Object to restyle a jacket, then Part to add worn edges on its cuffs, then Region to put a small stain near a pocket.
+
+The mask edge can be hard for crisp mechanical parts or feathered (0 to 64 px) so the new detail fades into the existing surface without a visible seam.
+
+Features
+
+Region and part editing
+- Rectangle, lasso and brush masks drawn straight over the viewport, with feather, grow and shrink controls.
+- Face selection masks taken from Edit Mode, with an option to include a ring of neighbouring faces for smooth blending.
+- Mask preview in amber over the viewport, so you always see what will be changed before you press the button.
+- Protect areas: paint a second mask to keep eyes, logos, labels or seams from ever being touched.
+
+What the AI can change
+- Retexture: new base colour, roughness and normal detail painted into the selected area only.
+- Restyle material: switch the selected part to a different material family, such as knit to leather, wood to painted metal or plaster to brick, with matching PBR maps.
+- Sculpt detail: add or remove relief such as warts, scars, rivets, cracks, embossing, fluting or wrinkles as real displacement on the selected faces.
+- Replace part: generate new geometry details for the selection, for example lapels, buttons, pockets or straps, kept as a separate, editable mesh.
+- Clean up: remove stains, seams, stretched pixels or unwanted text from a texture region.
+
+Non-destructive by design
+- Every patch is stored as its own edit layer with its mask, prompt, seed and settings.
+- Layers can be hidden, reordered, faded with an opacity slider or removed at any time; the original material and mesh are never overwritten.
+- Bake down merges chosen layers into clean image textures when you are ready to export.
+- Full undo support: each accepted patch is one normal undo step.
+
+Results you can choose from
+- Generate 1 to 4 variations per request and pick the best one.
+- Retry with the same mask and a tweaked sentence, or lock the seed to make small, controlled changes.
+- Reference image: drop in a photo or swatch to guide colour and texture.
+- Style memory: Patchmind remembers your recent material words and offers them as one-click chips.
+
+Studio window
+- A separate, resizable window with a large before and after slider.
+- Variation strip, prompt history and the full layer stack in one place.
+- Works on a second monitor while the main viewport stays free for modelling.
+
+Free hosted AI, no keys
+- Connected out of the box to the free Patchmind service: no API key, no sign-up, no card.
+- Only the selected region, its depth and normals and your sentence are sent. The rest of the scene stays on your computer.
+- A small queue indicator shows when your request starts and how long it is expected to take.
+
+Screenshots
+
+Region mode: a feathered rectangle on the wall, the prompt and the Patch Selection button in the Patchmind tab.
+
+The result blends into the bricks around it. Three variations are ready to compare; the rest of the scene is untouched.
+
+Object mode: the knitted jacket becomes quilted leather with brass buttons, while the mannequin and room stay the same.
+
+Studio window: before and after slider, variations, prompt history and the edit layer stack.
+
+Part mode with Sculpt detail: fluting is added only to the selected band of faces on the vase.
+
+Preferences: the free service is connected with no key, plus quality, privacy and cache options.
+
+Your first edit
+
+1. Open any scene with a textured object, or add a plane and give it a simple material.
+2. Press N in the 3D Viewport and open the Patchmind tab.
+3. Choose Region, click Draw Region and drag a rectangle over the area you want to change. Adjust Feather if you want a softer edge.
+4. Choose an action: Retexture is a good start.
+5. Type a short sentence: "old paint peeling off, rust showing underneath".
+6. Set Variations to 3 and press Patch Selection.
+7. When the results arrive, click each thumbnail to preview it in the viewport. Press Accept on the one you like.
+8. The patch appears as a new layer under Edit Layers. Hide it, fade it or delete it whenever you like.
+
+Editing one part of a mesh
+
+…（内容已截断）

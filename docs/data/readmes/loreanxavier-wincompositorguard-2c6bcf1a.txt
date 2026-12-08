@@ -1,0 +1,59 @@
+WinCompositorGuard
+
+A standalone Windows 10/11 daemon that stops mouse stutter, sluggish typing, and slow Alt-Tab under heavy CPU and GPU load.
+
+Why Windows stalls · Measured results · How it works · Install · Configuration · Safety and limits · Building · AI Disclosure · Support
+
+WinCompositorGuard is made by one person in their spare time. If it fixed your stutter and you want to support further work on it, please consider supporting on Patreon.
+
+What it does
+
+Under mixed load (a DX12 game, screen capture or streaming, a background build, CUDA/AI inference, or a sensor monitor), Windows can drop desktop composition, cursor motion, typing animations, and Alt-Tab down to 2-15 FPS even when the GPU still has headroom. Registry tweaks and Windows Settings do not fix it because the bottleneck sits in runtime thread scheduling, WDDM GPU queue priority, and Desktop Window Manager (dwm.exe) saturation.
+
+WinCompositorGuard.exe is a single native C++20 binary (~1.2 MB, static build, zero external DLLs, no Windhawk, no kernel driver, no DLL injection). It runs in the system tray or headless in the background, keeps a dedicated physical performance core clear for dwm.exe and input handling, raises dwm.exe to WDDM REALTIME GPU scheduling, demotes runaway Priority >= 15 threads that spin on a core, protects shell and global input hook processes from being pushed to Idle, and can reset a leaked dwm.exe cleanly if it collapses.
+
+Why Windows stalls under load
+
+When we profiled a Ryzen 7 7800X3D + RTX 3090 system (2560x1440 at 240 Hz) experiencing 2-3 FPS mouse stutter, delayed keystrokes, and frozen Alt-Tab under load, three simultaneous timings separated the real cause from guesswork:
+
+| Probe | Measured Value (Before) | Meaning |
+| --- | --- | --- |
+| IDXGIOutput::WaitForVBlank() | 4.20 ms (238.2 Hz) | Physical scanout and display VBlank were fine. |
+| D3D11_QUERY_EVENT GPU fence | 0.46 ms median (2.75 ms max) | The GPU command processor was responsive. |
+| DwmFlush() | 14.74 ms avg (67.8 Hz, 30.36 ms max) | DWM could not finish a desktop frame inside a 4.16 ms VBlank window. |
+
+Reading live kernel thread counters through NtQuerySystemInformation(SystemProcessInformation) exposed four overlapping failures that standard Windows settings cannot address:
+
+1. No hardware Multi-Plane Overlays (IDXGIOutput2::SupportsOverlays = False). On Ampere GPUs running 1440p at 240 Hz with DSC, MPO hardware planes are disabled in hardware. Every window, overlay, Alt-Tab preview, and software cursor fallback passes through dwm.exe's single main composition thread (CPartitionVerticalBlankScheduler).
+2. DWM main thread saturation and multi-day leak. After 5 days of uptime alongside Windows Graphics Capture (WGC) and WDA_EXCLUDEFROMCAPTURE windows, dwm.exe's Priority 16 render thread was pinned at 93-100.8% of a full 7800X3D core (495 MB private bytes, 80,103 MB reported dedicated GPU memory counter).
+3. Runaway Priority >= 15 background threads. A sensor utility (HWiNFO64.exe, TID 9700) had a stuck Priority 15 (TimeCritical) thread burning 100.0% of a second physical core for 16+ hours. Because Priority 15 outranks normal apps and input hooks, it starved the rest of the desktop whenever CPU utilization hit 100%.
+4. Priority inversion on global input hooks and shell hosts. Any app using SetWindowsHookExW(WH_KEYBOARD_LL) or WH_MOUSE_LL (push-to-talk clients, hotkey managers, mouse tools) receives every keystroke and mouse packet synchronously from win32kbase.sys on a Priority 8 thread. When Priority 15/16/26 threads saturate all cores (made worse by SystemResponsiveness = 0 in MMCSS and third-party RAM optimizers demoting sihost.exe to Idle (4)), the hook thread misses its wake-up window and input stalls up to LowLevelHooksTimeout (300 ms, ~3.3 FPS).
+
+Measured results
+
+Same host (Windows 11 Pro 26200, Ryzen 7 7800X3D, RTX 3090, 2560x1440 @ 240 Hz, MPO disabled) under simultaneous DX12 game + WGC NVENC screen share + local Whisper CUDA + background Cargo build:
+
+| Metric | Default Windows | With WinCompositorGuard | Change |
+| --- | --- | --- | --- |
+| DwmFlush() average | 14.74 ms (67.8 Hz) | 4.19 ms (238.8 Hz) | 3.52x faster |
+| DwmFlush() p95 / max | 25.16 ms / 30.36 ms | 5.40 ms / 8.70 ms | 3.49x lower peak stall |
+| dwm.exe hot compositor thread | 100.8% of 1 core | 18.3% of 1 core | 5.5x lower CPU |
+| dwm.exe private bytes | 495 MB (leaked) | 153 MB (post-heal) | -69% |
+| Runaway Priority 15 thread (HWiNFO64) | 100.0% @ Prio 15 | Demoted to BELOW_NORMAL | Core reclaimed |
+| sihost.exe base priority | 4 (Idle) | 8 (Normal) | Restored live |
+| Daemon own overhead | - | 0.01% CPU, 8 MB RAM | Background |
+
+How it works
+
+1. Topology-aware physical core isolation. On startup, GetLogicalProcessorInformationEx(RelationProcessorCore) and RelationCache (L3) map physical cores, EfficiencyClass tiers, and CCD cache domains:
+   - Dual-CCD Ryzen X3D (7900X3D / 7950X3D / 9900X3D / 9950X3D): detects asymmetric L3 cache domains (32 MB vs 96 MB) and pins dwm.exe to the last physical core of the non-X3D frequency CCD, keeping 100% of 3D V-Cache cores untouched for games while giving DWM higher boost clocks.
+   - Symmetric multi-CCD Ryzen (5950X / 7950X / 9950X): pins dwm.exe to the last core of CCD1 so the primary CPPC-preferred CCD0 stays uncontested.
+   - Single-CCD Ryzen (e.g. 7800X3D / 9800X3D): selects the last physical core (Core 7, mask 0xC000, CPUs 14-15 on an 8-core chip).
+   - Intel / AMD hybrid CPUs (12th Gen+ / Core Ultra / Ryzen AI): selects the last P-core by default so 240 Hz+ composition stays off shared E-core clusters; set prefer_e_core = 1 in config.ini to reserve a compute E-core instead (skipping low-power SoC LP-E cores on 3-tier Core Ultra chips).
+   - Automatically disables core isolation on  64-thread multi-group workstations (Threadripper/EPYC) so multi-group apps are never confined to Group 0.
+2. Dynamic workload classification. Rather than relying on a hardcoded game list, a 1 Hz NtQuerySystemInformation(5) delta pass detects any non-OS process using >= 12% of a core or >= 512 MB private memory and confines it to Cores 0..N-2 via SetProcessAffinityMask. Heavy games, browsers, capture tools, and AI runtimes stay off the compositor core automatically.
+3. WDDM kernel GPU priority enforcement. Using SeDebugPrivilege and gdi32.dll!D3DKMTSetProcessSchedulingPriorityClass, the daemon sets dwm.exe to D3DKMT_SCHEDULINGPRIORITYCLASS_REALTIME (5) and caps unfocused background compute/transcode apps configured in low_gpu_processes (default: Python, Ollama, llama-server, FFmpeg, HandBrakeCLI) to BELOW_NORMAL (1), automatically restoring them to NORMAL (2) when focused.
+4. Surgical runaway thread neutralizer. Any non-OS thread (excluding System, dwm.exe, csrss.exe, audiodg.exe) sustaining >= 65% of a core at Priority >= 15 for 2 consecutive ticks has only that thread lowered to THREAD_PRIORITY_BELOW_NORMAL. The parent application keeps running without locking a core.
+5. Shell and input-hook anti-demotion + compiler governor. Prevents core Windows shell/input processes (sihost.exe, explorer.exe, TextInputHost.exe, ShellExperienceHost.exe, ctfmon.exe) plus any user apps listed in hook_protected_processes from dropping below NORMAL_PRIORITY_CLASS, and sets background compiler workers (compiler_processes in config.ini) to IDLE_PRIORITY_CLASS with PROCESS_POWER_THROTTLING_EXECUTION_SPEED (EcoQoS).
+
+…（内容已截断）
