@@ -1,0 +1,117 @@
+Face recognition API examples for Python: face matching, 1:N face search, liveness and age screening
+
+Runnable Python examples and a browser demo for the Veristack face recognition API. Compare two faces (1:1 face matching / face verification), enroll faces into a collection and search it (1:N face search) or log a user in with their face, detect photo, screen and mask spoofs with face liveness detection, and screen a selfie against a minimum age. Python 3.9+, only requests.
+
+Get an API key |
+API reference |
+Try it in the browser |
+Step-by-step guide
+
+| Endpoint | What it does | Client method |
+|---|---|---|
+| POST /face/compare | Match or no match for two photos, with the similarity of the best pair of faces | compare_faces(a, b), compare_faces_base64() |
+| POST /face/liveness | Tells a live person from a printed photo, screen or mask | check_liveness(img), check_liveness_base64() |
+| POST /face/age | Passes a selfie that is clearly over a minimum age, or asks for an ID check | estimate_age(img, minimum_age=18) |
+| POST /collections | Creates a collection of face templates (templates only, never images) | create_collection(name), ensure_collection(name) |
+| POST /collections/{name}/subjects | Enrolls one face under your own subject id | enroll_face(name, subject_id, img) |
+| POST /collections/{name}/search | Finds the person in a collection (1:N) | search_faces(name, img, top_k=5) |
+| POST /collections/{name}/subjects/{id}/verify | Face login: checks a photo against one enrolled person | verify_face(name, subject_id, img) |
+
+Managing collections is free: list_collections(), get_collection(name), list_subjects(name),
+delete_subject(name, id) and delete_collection(name).
+
+Setup
+
+python -m venv .venv && .venv\Scripts\activate      # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env                              # macOS/Linux: cp; then set VERISTACK_API_KEY
+
+Command-line examples
+
+With no arguments, each script uses the photos in samples/.
+
+python examples/compare.py                              # same person, two photos
+python examples/compare.py id_photo.jpg selfie.jpg --threshold 0.75
+
+python examples/liveness.py                             # checks every liveness-*.jpg sample
+python examples/age.py selfie.jpg --minimum-age 21      # pass, or id_check
+
+python examples/enroll.py                               # person-a, person-b, person-c into "examples"
+python examples/enroll.py --subject user-1042 new-user.jpg
+python examples/search.py person-a-2.jpg                # who is this? ranked candidates
+python examples/face_login.py person-a person-a-2.jpg   # is this person-a?
+python examples/manage_collections.py                   # list collections; also: subjects, remove, delete
+
+python examples/selfie_check.py selfie.jpg id_photo.jpg # liveness first, then match
+
+Enroll a face once, then search or verify against it as often as you like without sending the
+enrolled photos again. Use your own opaque ids (a user id) as subject ids, never names or emails.
+Pass --collection  to use a collection other than examples.
+
+Browser demo
+
+python web/server.py      # http://localhost:3041
+
+It has four tabs. Compare shows the decision and similarity and draws the matched face boxes.
+Search 1:N enrolls a set of photos into a collection and searches it with another photo.
+Liveness shows the decision, the score and the capture report. Age screens a selfie
+against a minimum age. web/server.py uses only the standard library plus requests. It serves
+the page and forwards only the face and collection endpoints, adding X-API-Key on the server,
+so the key never reaches the browser. The page itself (web/public/) is HTML and JavaScript, as
+browser code has to be.
+
+Using the client
+
+from veristack import Veristack, VeristackError, capture_issues
+
+vs = Veristack(api_key="...")
+try:
+    live = vs.check_liveness("selfie.jpg")                     # paths, bytes or file objects
+    retake = capture_issues(live"capture_checks"])            # e.g. ["move closer"]
+    cmp = vs.compare_faces("id_photo.jpg", "selfie.jpg")
+    passed = live["decision"] == "live" and cmp["decision"] == "match"
+
+    vs.ensure_collection("customers")
+    vs.enroll_face("customers", "user-1042", "user-1042.jpg")
+    candidates = vs.search_faces("customers", "probe.jpg")["candidates"]
+except VeristackError as e:
+    if e.code == "insufficient_funds":                         # 402
+        print("Top up:", e.body["error"].get("required_usd"))
+    else:
+        raise
+
+Reading the results
+
+- Every result has a decision, the policy that was applied (threshold and its source: vendor_default, configured or request) and warnings.
+- /face/compare: match, no_match or no_face. missing says which image had no face. similarity is the best pair across all faces in the two images.
+- /face/liveness: live, spoof or no_face. capture_checks can be None. When it reports a poor capture, ask for a new selfie instead of rejecting the person.
+- /face/age: pass (clearly above the minimum age, with a safety margin) or id_check (ask for a document). estimated_age is an estimate, never proof of age.
+- A photo without a face is not an error for compare, liveness and search: they return 200 with decision: "no_face". Enrolling needs exactly one face; otherwise it fails with 422 no_face.
+- The default thresholds (0.67 for matching, 0.7 for liveness) are not calibrated for your traffic. Pass your own threshold once you have test data.
+- Errors look like {"error": {"code", "message"}, "request_id"} and raise VeristackError with .status, .code and .request_id. 401 means a bad key, 402 a balance that is too low, 404 an unknown collection or subject, 409 a collection that already exists, and 503 an engine that can't serve the request right now. Failed requests are not charged.
+
+The person-*.jpg photos come from Wikimedia Commons under CC BY-SA. See samples/ATTRIBUTION.txt.
+
+Learn more
+
+- [Product page
+- Guide: Face liveness detection in Python
+- Face Liveness API
+- KYC onboarding use case
+- Age verification use case
+- API reference
+- Pricing
+
+Other Veristack examples
+
+- Face recognition (JavaScript)
+- ID document verification (JavaScript)
+- ID document verification (Python)
+- Synthetic test documents (JavaScript)
+- Synthetic test documents (Python)
+
+About Veristack
+
+Veristack provides developer APIs for face recognition, face liveness,
+ID document verification and synthetic test documents, all behind one API key.
+Questions or integration help: veristack.id.

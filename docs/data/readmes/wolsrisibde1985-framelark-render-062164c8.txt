@@ -1,0 +1,121 @@
+Framelark
+
+Framelark Render: a render queue and batch render manager for Blender.
+
+A Blender render queue add-on that renders every camera, scene and view layer for you while you get on with other work. Batch render multiple cameras in one pass, give each job a Blender render preset with format, resolution, samples and file naming, see a render time estimate before you press Start, get a Blender render notification when the queue is done and re-render failed frames automatically. Works with Cycles and EEVEE.
+
+Install ·
+What it does ·
+Features ·
+Screenshots ·
+First queue ·
+Panel reference ·
+FAQ ·
+How it works
+
+Install and create
+
+1. Download framelark.zip from Releases.
+2. In Blender, open Edit → Preferences → Get Extensions → menu (˅) → Install from Disk.
+3. Select the ZIP (do not unzip it), enable Framelark, then open 3D Viewport → N → Framelark.
+4. In Batch Builder, tick the cameras and view layers you need, pick an output preset and click Add Jobs to Queue.
+5. In Render Queue, click Start Queue and keep working while Framelark renders every job in order.
+
+The release bundle targets Windows x64 with Blender 4.2 or later. Save your .blend file before you start the queue, so every job renders the exact state of the scene you see.
+
+What Framelark does
+
+Rendering one image in Blender is easy. Rendering four camera angles, a clay pass, a mist layer and a 120-frame turntable for the same scene is where the evening disappears: switch camera, change output path, press F12, wait, save, repeat, and hope nothing crashed while you were away.
+
+Framelark turns that routine into a single list. You describe what you want once, as jobs in a render queue, and the add-on works through them one after another. Each job knows its scene, camera, view layer, frame range and output preset. When a job finishes, the next one starts. When a frame fails, it is retried with a safer setting. When the whole queue is done, you get a notification and a short report with every frame, time and file.
+
+It is a Blender render manager for people who render a lot of variations of the same work:
+
+- Product and packshot artists who deliver the same object from five fixed cameras, in color and in clay.
+- Archviz studios that need day, dusk and interior views of one model, each with its own view layer setup.
+- Motion designers and animators who batch render shots, turntables and preview versions overnight.
+- Freelancers who want to know the finish time before promising a client a delivery.
+- Teachers and students who render many scenes for a portfolio or course in one session.
+
+Features
+
+Render Queue
+- One ordered list of jobs with status, progress bar and time left for every row.
+- Start, pause, skip and stop the queue; reorder jobs by dragging; duplicate a job to make a variation.
+- Stills and animations in the same queue, from one scene or several scenes in the same .blend file.
+- Queue summary with finished jobs, frames total, time left and expected finish clock time.
+
+Batch render multiple cameras, scenes and view layers
+- Batch Builder finds every camera and view layer in the scene and shows them as a simple grid.
+- Tick the combinations you need and Framelark creates one job per camera and layer, so render all cameras in Blender is one click.
+- Frame source per job: current frame, a custom range or timeline markers bound to cameras.
+- Option to skip frames that already exist on disk, so an interrupted batch picks up where it stopped.
+
+Output presets
+- Reusable Blender render presets: engine, resolution, scale, samples, noise threshold, denoiser, file format, color management.
+- Naming template with tokens such as {scene}, {camera}, {layer} and #### for frame numbers, plus a live preview of the file name.
+- Built-in presets for quick previews, PNG stills, 4K client stills, EXR multilayer animation and social formats; save your own.
+- Folders are created automatically, and an optional .blend snapshot is saved next to the frames for later reference.
+
+Render time estimate
+- Benchmark mode renders each job at reduced size and samples and scales the result to a full-size estimate.
+- History mode reuses measured times from earlier runs of the same jobs.
+- Per-job bars show where the time goes; the total updates live from finished frames while the queue runs.
+- Peak memory is reported, so you can see in advance whether a heavy job is close to the limit.
+
+Retry failed frames
+- Frame Monitor shows every frame of an animation job as a colored cell: done, rendering, failed, retrying, waiting.
+- Automatic retries with a configurable count and wait time.
+- Escalating recovery: halve tile size, then reopen the .blend file and resume from the failed frame.
+- Detection of black or empty frames and of files that went missing on disk, so silent failures are also caught.
+- One button to re-render failed frames in Blender after you fix the cause.
+
+Notifications and finish actions
+- Desktop notification and sound when the queue finishes, after each job or only on failures.
+- Open the output folder and write an HTML summary report automatically.
+- Choose what happens next: keep Blender open, quit Blender, put the computer to sleep or shut it down.
+
+Render Report
+- Contact sheet of finished frames with per-frame render time.
+- Queue totals: start and finish time, frames saved, recovered frames, average and slowest frame, disk space used.
+- Re-queue any selected frames or jobs straight from the report.
+
+Screenshots
+
+Render Queue with two finished jobs, one rendering and three waiting, plus the queue summary and expected finish time.
+
+Batch Builder: every camera and view layer of the scene in one grid, turned into seven jobs at once.
+
+Output Presets with resolution, samples, denoiser, file format and a naming template with a live file name preview.
+
+Time Estimate from a quick benchmark pass, with a bar per job and the expected finish time.
+
+Frame Monitor and Retry Policy: failed frames are retried with safer settings while the turntable keeps rendering.
+
+When Finished: desktop notification, sound, output folder, summary report and the action after the queue.
+
+Render Report with a contact sheet of turntable frames and the totals for the whole queue.
+
+Your first render queue
+
+This walkthrough uses a simple desk scene with four cameras and three view layers: Beauty, Clay and Mist.
+
+1. Open the tab. In the 3D Viewport press N and switch to the Framelark tab.
+2. Build the batch. Expand Batch Builder. Framelark lists CAM_Wide, CAM_Close_Mug, CAM_Side, CAM_Top and CAM_Turntable. Tick Beauty for all cameras, add Clay for CAM_Wide and Mist for CAM_Side.
+3. Choose presets. Set Output preset to Stills · PNG 16-bit and the turntable to Anim · EXR Multilayer. The builder shows how many jobs and frames will be created.
+4. Add the jobs. Click Add Jobs to Queue. Each job appears in Render Queue with its camera, layer, frames and preset.
+5. Check the time. Open Time Estimate and click Run Benchmark. After a short test pass you see a time per job and the expected finish clock time.
+6. Set the finish action. In When Finished, choose Both for desktop and sound, tick Write HTML summary report and leave Keep Blender open.
+7. Start. Click Start Queue. You can keep modelling in another scene or simply walk away.
+8. Review. When the notification appears, open Render Report to scroll through the contact sheet, check recovered frames and open the output folder.
+
+Tip: give your cameras clear names before you build the batch. Framelark uses them in file names and folders, so CAM_Close_Mug becomes Beauty_CAM_Close_Mug_0001.png in renders/Studio_Desk/CAM_Close_Mug/.
+
+Panel reference
+
+| Panel | What you set there |
+|---|---|
+| Render Queue | Job list, order, status and progress; Add, Duplicate, Remove; Pause, Skip Job, Stop; Start Queue; queue summary. |
+| Batch Builder | Scene, camera source (all, selected, marked), frame source (current, range, markers), camera × view layer grid, preset per type, skip existing frames. |
+
+…（内容已截断）

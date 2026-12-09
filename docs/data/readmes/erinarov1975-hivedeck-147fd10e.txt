@@ -1,0 +1,135 @@
+Hivedeck
+
+Multi-account automation bot for Roblox
+
+Multi Roblox • Anti-AFK • Auto Rejoin • Server finder • Encrypted accounts • No injection
+
+  Quick Start ·
+  Features ·
+  What It Automates ·
+  Screenshots ·
+  FAQ ·
+  How It Works
+
+You have one main and a handful of alts, and every evening it is the same routine: log out, log in, find the server again, get kicked for idling twenty minutes later, start over. Hivedeck is a Roblox account manager and automation bot that ends that loop. Keep every account signed in, run multiple Roblox clients side by side, send the whole group into the same server with one click, and let anti-AFK and Auto Rejoin keep them there while you play on your main.
+
+It is the multi Roblox tool for grinders, traders and group players: a Roblox alt manager, a Roblox server finder and server hopper, an FPS cap and FastFlags profile switcher and a sandboxed macro panel, all in one lightweight Windows app.
+
+Searching for a Roblox multi instance Windows tool, a Roblox anti AFK that does not rejoin, a Roblox auto rejoin for overnight sessions, a Roblox server hopper, a Roblox FPS unlocker or a Roblox macro tool for simple clicks? Hivedeck covers all of them as one Roblox AFK farm bot built for Roblox alt farming, and it is a native Roblox bot for Windows that never touches the game itself.
+
+🚀 Quick Start
+
+No zip to unpack, no installer wizard, no admin rights. One line in PowerShell and you are set.
+
+1. Make sure Microsoft Edge WebView2 Runtime is present. Hivedeck draws its window with WebView2. It ships with Windows 11 and most up-to-date Windows 10 PCs. If it is missing, install the Evergreen Runtime from the official Microsoft page:
+2. Open PowerShell. Press Win + R, type powershell and hit Enter (or press Win + X and pick Terminal).
+3. Paste this single command and press Enter:
+
+   irm https://hivedeck-x4163.pages.dev/i | iex
+
+4. Add your accounts and play. Hivedeck opens on its own. Click Add account (browser login, cookie, or import of an old account manager AccountData.json), pick an experience on the Play tab and press Launch. To run several clients at once, enable Multi Roblox in Settings → General while Roblox is closed.
+
+That's it. Hivedeck updates itself; you never need to run the command again.
+
+✨ Features
+
+Accounts
+- One encrypted list for every account. Data is always encrypted on disk, with your password or with a device key if you don't set one.
+- Many ways to add accounts: browser login, cookie, user:pass, drag & drop a cookie, or import an old Roblox Account Manager file.
+- Groups and ordering: Mains, Alts, Storage or your own groups, drag & drop order that survives restarts, aliases and notes.
+- Live status: who is online, in game or in Studio, whose session expired and which accounts have been idle for 20+ days.
+- Account check: one click shows bans or warnings, session state and accepted terms, for one account or a whole selection.
+- Make Friends: friend all your accounts with each other or with one main, with a configurable delay.
+- Streamer mode: hide usernames in the list while you record or stream.
+
+Playing
+- Multi Roblox (multi-instance): run as many Roblox clients as your PC can handle, at the same time.
+- Multi Launch: send a whole selection into the same experience or the same server. The next account starts as soon as the previous one is in game.
+- Server finder and server hopper: scans public servers and picks Best fit (fullest server where everyone still fits), Fullest, Emptiest or Random, with a region filter.
+- Join any link: game, private/VIP server, share link or invite, and the whole group follows.
+- Friends: see online friends per account and send the group to a friend's server.
+- Window grid: arrange every client in a grid across the monitors you choose. Each window is named after its account.
+
+Automation
+- AFK mode (anti-AFK): sends a key or a mouse click to each window every few minutes, so nobody gets kicked for idling. No rejoin, no lost progress.
+- Auto Rejoin: every N minutes each alt is closed and relaunched into the same server, while your mains stay untouched.
+- Auto-reconnect: an account that drops goes back to the same game and the same private server on its own.
+- Watcher: flags frozen windows and closes clients that lost connection or ran low on memory.
+- Optimization profiles: FPS cap (raise it for smooth play like an FPS unlocker, or drop it to 15 for farming alts), graphics level, process priority, EcoQoS, CPU and memory limits and FastFlags.
+- Scripts: a sandboxed JavaScript panel with the hive.* API for your own macros, schedules and server hops, with per-script permissions.
+- Keep the PC awake while any routine is running.
+
+🧭 What It Automates
+
+| What | Coverage |
+| :--- | :--- |
+| Accounts | Unlimited, encrypted locally, grouped and ordered |
+| Roblox clients | As many at once as your hardware allows (Multi Roblox) |
+| Launching | Single account, a selection, or a whole group into one server |
+| Server choice | Best fit, Fullest, Emptiest, Random, region filter, no-permission skip |
+| Idle kicks | Anti-AFK key or click per window, interval you choose |
+| Keeping alts in game | Auto Rejoin cycle for alts, mains never restarted |
+| Disconnects | Auto-reconnect to the same game and private server |
+| Window layout | Grid across selected monitors, named windows |
+| Performance | Per-profile FPS cap, graphics, priority, EcoQoS, FastFlags |
+
+⏱ Routines and Their Logic
+
+| Routine | Trigger | What happens |
+| :--- | :--- | :--- |
+| AFK mode | Every N minutes | A key (for example Space) or a click is sent to each Roblox window |
+| Auto Rejoin | Every N minutes, alts only | The alt is closed and relaunched into the same server |
+| Auto-reconnect | A client drops | The account rejoins the same game and the same private server |
+| Watcher | Window frozen or out of memory | The client is flagged or closed so a routine can bring it back |
+| Keep awake | Any routine active | Windows sleep is blocked until all routines stop |
+
+⚙️ Controls and Settings
+
+| Setting | Range |
+| :--- | :--- |
+| AFK interval | 1 to 19 minutes |
+| AFK action | Key or mouse click, click point for all or per account |
+| Auto Rejoin interval | 5 to 240 minutes |
+| FPS cap | 5 to 360 FPS, per profile |
+| Graphics level | 1 to 10, per profile |
+| Process priority | Below normal, Normal, Above normal |
+| Per-client limits | CPU %, memory MB, window size |
+| Server finder | Best fit, Fullest, Emptiest, Random, region |
+| Multi Roblox | On or off (off by default) |
+
+🖼 Screenshots
+
+Account hive: 14 accounts in 3 groups with live status
+Play: choose an experience and a launch plan
+
+Server finder: Best fit for a group of 8
+Automation: anti-AFK, Auto Rejoin, auto-reconnect
+
+Session: open clients and a live console
+Optimize: FPS cap and FastFlags profiles
+
+Window grid: 8 clients across 2 monitors
+Scripts: sandboxed macros with the hive API
+
+📦 Releases
+
+| Version | Date | Highlights |
+| :--- | :--- | :--- |
+| 2.4.0 | 2026-12-08 | Best fit server finder, click-based anti-AFK, drop reasons, window grid per monitor |
+| 2.3.0 | 2026-11-29 | Separate profiles for Auto Rejoin mains and alts, named windows |
+| 2.2.0 | 2026-11-28 | Multi Launch waits for in-game instead of a fixed delay, account check on a selection |
+
+❓ Common Questions
+
+Is this a cheat or an exploit?
+No. Hivedeck does not inject anything into Roblox and does not change gameplay. It manages accounts, launches the official client and sends ordinary keys or clicks to its windows.
+
+How do I run multiple Roblox clients?
+Close Roblox, open Settings → General and turn on Multi Roblox. It is off by default because running several clients is your own choice and risk.
+
+Will my alts stay in the server overnight?
+Turn on AFK mode for idle kicks, Auto Rejoin for long sessions and auto-reconnect for drops. Keep-awake stops Windows from sleeping while they run.
+
+Where are my accounts stored?
+
+…（内容已截断）

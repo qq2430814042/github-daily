@@ -1,0 +1,118 @@
+Unfoldry
+
+Unfoldry UV: unwrap, check and pack clean UV layouts right inside Blender.
+
+A UV toolkit for Blender that puts smart seams, one-click UV unwrapping, checker maps, texel density and UV island packing into one sidebar tab, so every asset leaves your scene with tidy, even, game-ready UVs.
+
+Install ·
+What it does ·
+Features ·
+Screenshots ·
+First UV layout ·
+Panel reference ·
+FAQ ·
+How it works
+
+Install and create
+
+1. Download unfoldry.zip from Releases. Keep it as a ZIP, there is no need to unzip it.
+2. In Blender, open Edit → Preferences → Get Extensions → menu (˅) → Install from Disk.
+3. Select the ZIP, enable Unfoldry, then open 3D Viewport → N → Unfoldry (the same tab also appears in the UV Editor sidebar).
+4. Select one or more meshes, set Texture size to 2048 and pick a checker map such as Color Grid under Checker Maps.
+5. Click Unwrap Selected, then Set Density and Pack Islands. The Last Unwrap box shows islands, stretch, overlaps and coverage for the new UV layout.
+
+The release bundle targets Windows x64 with Blender 4.2 or later. Unfoldry never touches your image textures: checker maps sit in a temporary material slot, and Restore Materials brings your original shading back in one click.
+
+What Unfoldry does
+
+UV unwrapping is the step most artists rush and then regret. A model can look perfect in the viewport and still fall apart the moment a texture lands on it: stretched tiles, blurry corners, seams in the middle of a face, one prop four times sharper than its neighbour, and a UV layout that wastes a third of the texture.
+
+Unfoldry is a Blender UV unwrap add-on that turns that chore into a short, repeatable routine:
+
+- Unwrap with smart seams that follow sharp edges, hard normals and your existing seams, on one object or many at once.
+- Check the result with UV Grid and Color Grid checker maps that you can toggle on and off without losing your materials.
+- Measure and match texel density so every asset in a scene gets the same pixels per centimetre, with a heatmap that shows mismatches at a glance.
+- Straighten and relax islands with Rectify, Align, Straighten Edge Loop and a pinned Relax.
+- Pack UV islands into a tight atlas with margins measured in real pixels, 90° rotation and stacking of identical islands.
+
+Everything lives in one sidebar tab in both the 3D Viewport and the UV Editor, so you can work on UV mapping without hunting through menus.
+
+Who it is for
+
+- Game artists who need clean UV layouts, consistent texel density and tight UV packing for props, modular kits and characters.
+- Texture and look-dev artists who paint in external tools and want UVs that bake and paint without surprises.
+- Hard-surface and architectural modellers whose crates, panels, pipes and furniture need straight, rectangular UV islands.
+- Students and generalists who want a calm, visual way to learn UV unwrapping in Blender with instant feedback from checker maps.
+
+Features
+
+Smart seams and one-click unwrap
+- Smart Seams method: seams are placed on sharp edges (angle limit slider), hard normals and material borders, and your own marked seams are kept.
+- Unwrap Selected works in multi-object edit mode, so a whole set of props is unwrapped in one pass.
+- Mark Seams / Clear Seams from the current islands, plus Follow Quads for clean grids on quad strips such as belts, pipes and trims.
+- A Last Unwrap report after every run: objects, faces, islands, angle stretch, area stretch, overlaps, flipped islands and time.
+
+Checker maps
+- Built-in UV Grid and Color Grid checker textures at 1K, 2K or 4K, with tiling and Closest or Linear interpolation.
+- Apply to the selection or to every mesh in the scene; Toggle switches between checker and original look instantly.
+- Original materials are stored in a hidden slot and come back with Restore Materials (optionally on file save).
+- Color Grid letters make flipped and rotated islands obvious, and square tiles reveal stretching immediately.
+
+Texel density
+- Get from Active or Get Average reads the current texel density in px/cm, px/m or px/inch for a chosen texture size.
+- Set Density scales islands or whole objects to a target value while keeping islands in place.
+- Match to Active copies the density of one asset onto the rest; Even Islands equalises islands inside one object.
+- A density heatmap in the viewport: blue is too low, green is on target, red is too high. A per-object table shows the before and after numbers.
+
+Align, straighten and relax
+- Rectify turns a quad-based island into a perfectly rectangular grid, ideal for trims, planks and panels.
+- Align Top / Bottom / Left / Right / V / H, Straighten Edge Loop, Rotate to Edge and Orient Islands.
+- Relax with iterations and strength, pinned island borders and an option to keep straight edges straight.
+- Stretch Check with angle and area stretch values and the worst island named for you.
+
+UV packing
+- Pack Islands into UDIM 1001 or the 0–1 space with a margin in pixels for 1K, 2K or 4K textures, so padding survives mipmaps.
+- Rotation: none, 90° steps or any angle; exact-shape packing for irregular islands.
+- Keep texel density while packing several objects together into one shared UV atlas.
+- Stack Similar / Unstack for identical islands (bolts, planks, tiles) to save texture space, with Lock pinned islands for parts you placed by hand.
+- A Result box with coverage, wasted space, margin, overlaps, island count and how many islands were rotated.
+
+Island tools
+- Select Similar, Select Overlap, Select Flipped and Mirror to find and fix the islands that cause baking errors.
+
+Screenshots
+
+Smart unwrap with a live checker preview: three props unwrapped together, 23 islands packed into one UV layout.
+
+Checker maps: Color Grid on every selected object, with UV Grid and fine grid presets one click away.
+
+Texel density heatmap: mixed density before, one even value of 4.90 px/cm after Set Density.
+
+Pack islands: a shared UV atlas with an 8 px margin at 2K, 70.4% coverage and zero overlaps.
+
+Straighten and relax: a stretched front projection fixed with seams, Rectify and Relax.
+
+Preferences: default texture size, density units, pack margin, checker map and shortcuts.
+
+Your first UV layout
+
+A short routine that works for most props, from a crate to a full modular kit.
+
+1. Select the meshes. Pick every object that should share one texture, then press Tab to enter Edit Mode. Unfoldry works in multi-object edit mode.
+2. Show a checker. In Checker Maps, choose Color Grid, set Resolution to 2K and click Apply Checker. Now every problem is visible: stretched squares, mirrored letters, tiles of different sizes.
+3. Unwrap. In Unwrap, keep Method on Smart Seams, leave Angle limit around 60° and click Unwrap Selected. Check the Last Unwrap box: angle and area stretch should stay in single digits.
+4. Fix what stands out. Select a stretched island and use Rectify for rectangular parts or Relax for organic ones. Select Flipped finds islands that would bake inside out.
+5. Match density. In Texel Density, set Texture size to 2048, type a target such as 4.90 px/cm and click Set Density with Scope: Objects. Turn on the heatmap: everything should be green.
+6. Pack. In Pack, set Margin to 8 px, Rotation to 90°, enable Keep texel density and Pack selected objects together, then click Pack Islands. The Result box reports coverage and overlaps.
+7. Restore and export. Click Restore Materials to bring your shading back and export or bake as usual.
+
+Tip: save your favourite numbers as defaults in Preferences → Add-ons → Unfoldry, so every new file starts with the same texture size, density and margin.
+
+Panel reference
+
+| Panel | What you set | What you get |
+|---|---|---|
+| Unwrap | Method (Smart Seams, Angle Based, Conformal, Follow Quads), angle limit, seam sources | UV unwrap of all selected objects and a Last Unwrap report |
+| Checker Maps | Map type, resolution, tiling, interpolation, target objects | Non-destructive checker preview, Toggle and Restore Materials |
+
+…（内容已截断）

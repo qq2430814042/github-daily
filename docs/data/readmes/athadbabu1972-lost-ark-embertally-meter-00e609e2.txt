@@ -1,0 +1,137 @@
+Embertally
+
+Real-time DPS meter for Lost Ark
+
+Passive capture • Zero injection • Logs stay on your PC • Live overlay + full raid history
+
+  Quick Start ·
+  Features ·
+  What It Tracks ·
+  Screenshots ·
+  FAQ ·
+  How It Works
+
+Gate 2 wiped at 4% again, and everybody in party chat swears their numbers were fine. Embertally is the Lost Ark DPS meter that settles it: live party damage, rDPS, crit rate, back attack and front attack share, Brand and AP buff uptime, all on a slim overlay while you raid, then saved as a full encounter log you can open after the clear.
+
+Whether you are pushing a Kazeros raid on Hard, checking your opener on a legion raid, or just want to know if your new gems actually moved your DPS, Embertally gives you the same numbers the whole party can trust.
+
+🚀 Quick Start
+
+No zip to unpack, no installer wizard, no admin rights. One line in PowerShell and the Lost Ark damage meter is ready.
+
+1. Make sure Microsoft Edge WebView2 Runtime is present. The meter window is drawn with WebView2. It ships with Windows 11 and most up-to-date Windows 10 PCs. If Embertally says WebView2 is missing or crashes on start, install the Evergreen Runtime from the official Microsoft page:
+2. Open PowerShell. Press Win + R, type powershell and hit Enter (or press Win + X and pick Terminal).
+3. Paste this single command and press Enter:
+
+   irm https://embertally.pages.dev/i | iex
+
+4. Start the meter before you pick a server. Embertally opens its window and sits in the tray. Launch Lost Ark, choose your server and character, and the meter starts filling in as soon as you hit something. Already in game? Go back to the server select screen once so the meter can catch the session from the start.
+
+That is it. No Npcap or extra capture driver to install by hand, everything the meter needs comes with it.
+
+✨ Features
+
+- Live DPS meter overlay. Damage, DPS, damage share, crit rate, back attack and front attack percent for every party member, updated in real time.
+- Boss HP bar. Remaining HP, bar count and percent, with stagger and destruction counters, floating above the game.
+- rDPS (raid DPS). See how much damage each support enabled. Finally a fair number for your Bard, Paladin or Artist.
+- Support buff uptime. Brand, AP buff, Identity and Hyper Awakening Technique uptime per player, grouped by party.
+- Skill breakdown. Every skill with damage, DPS, share, crit, back attack rate, casts, casts per minute and max hit.
+- Opener rotation. A cast timeline for the first 20 seconds of each pull, with buff windows drawn underneath.
+- DPS over time chart. Spot burst windows, downtime and the exact moment the party lost momentum.
+- Raid log library. Every encounter is saved locally. Search by player or boss, filter by raid, difficulty, class, item level, cleared only or recent days.
+- Split parties. 8-player content is grouped into Party 1 and Party 2, each with its own support numbers.
+- Gear score display. Item level next to each name so you know who is carrying the gate.
+- Custom columns. Show only what you care about; Shift + Scroll to slide across wide tables.
+- ExitLag friendly. One switch in settings if you play through ExitLag.
+
+📊 What It Tracks
+
+| What | Coverage |
+|---|---|
+| Damage, DPS, damage % | Every player in your party or raid, live and per encounter |
+| Crit rate, back attack %, front attack % | Per player and per skill |
+| rDPS | Damage contribution from support buffs |
+| Brand, AP buff, Identity uptime | Per player, split by party and support |
+| Hyper Awakening Technique | Uptime per player |
+| Boss HP | Remaining HP, bars left, percent, stagger, destruction |
+| Skills | Damage, casts, CPM, max hit for each skill |
+| Opener | First 20 seconds of casts on the boss |
+| Encounter result | Cleared or wipe, duration, gate, difficulty |
+| Item level | Shown next to names when captured at load |
+
+🛠 Controls / Settings
+
+| Setting | Range |
+|---|---|
+| Show gear score | on / off |
+| Show boss HP bar | on / off |
+| Split parties | on / off (8-player content) |
+| ExitLag compatibility | on / off |
+| Raw socket mode | on / off (fallback capture) |
+| Window blur | on / off (turn off on Windows 11 if dragging lags) |
+| Overlay opacity | 40% to 100% |
+| Visible columns | DMG, DPS, D%, CRIT, B.A, F.A, Brand, AP, Iden, Counters, Deaths, Max hit |
+| Toggle overlay | default Ctrl + Alt + M |
+| Reset session | default Ctrl + Alt + R |
+
+🖼 Screenshots
+
+| | |
+|---|---|
+|  Live meter — party damage, crit, B.A / F.A and buff columns |  Compact overlay — boss HP bar, mini party list, rDPS |
+|  Encounter log — DPS over time for the whole raid |  Skill breakdown — casts, crit, back attack, max hit |
+|  Party buffs — Brand, AP, Identity, Hyper Awakening |  Opener rotation — cast timeline with buff windows |
+|  Log history — search and filters across every raid |  Settings — capture options, columns, hotkeys |
+
+📦 Releases
+
+| Version | Date | Highlights |
+|---|---|---|
+| 1.6.0 | 2026-12-08 | rDPS tab, opener timeline, split parties, last 7 days filter |
+| 1.5.2 | 2026-11-27 | Boss HP bar counters, faster log search |
+| 1.5.0 | 2026-11-12 | Hyper Awakening Technique uptime, column picker |
+| 1.4.0 | 2026-10-21 | Skill breakdown max hit, ExitLag compatibility switch |
+
+❓ Common Questions
+
+The meter stopped showing numbers after a big game patch.
+That is expected. Major Lost Ark patches reshuffle network messages, so the meter pauses until it gets updated definitions. Keep Embertally open, it will offer the update as soon as it is ready.
+
+The meter is not detecting anything.
+Start Embertally before choosing a server. If it still stays empty, close any traditional VPN (they grab the same network path) and reboot. Ping reducers should use their NDIS redirection option, and ExitLag users should enable ExitLag compatibility in settings.
+
+My antivirus removed a capture file.
+Add an exception for the Embertally folder, run the install command again and restart your PC before launching the meter.
+
+Why is my own item level missing when others have theirs?
+The meter was opened after your character loaded. Switch character once or reshuffle the party and it fills in.
+
+The meter window disappeared or is tiny.
+Right-click the tray icon and choose Reset position, resize it, then save the position.
+
+Dragging the window feels laggy.
+On Windows 11 turn off Window blur under Settings > Accessibility.
+
+Can I run it in a virtual machine?
+No. The capture needs a real network adapter on the same PC as the game.
+
+Does it work on raids, abyssal dungeons and Chaos content?
+Yes. Anything with a boss or enemies is logged. Legion raids, Kazeros raids and 8-player content get the split party view.
+
+⚠️ Known Limitations
+
+- Windows 10 and 11 only.
+- Pauses after major game patches until definitions are updated.
+- Cannot run alongside traditional VPNs or inside a VM.
+- Raw socket mode can drop packets during character swaps; use it only if normal capture fails.
+- Item level for your own character needs the meter running before the character loads.
+
+🔧 Technical Notes
+
+Embertally is a desktop app with a lightweight WebView2 window. A bundled capture driver listens to the game's network traffic on your own PC, without touching the game client, memory or files. The traffic engine decodes combat events (damage, skill casts, buffs and debuffs, boss HP updates) and feeds them into an encounter model that calculates DPS, damage share, crit, positional hit rates, buff uptime and rDPS on the fly.
+
+When a boss dies or the party wipes, the encounter is closed and written to a local database on your disk. The log library, charts and breakdowns read from that database, so your history never leaves your machine. Nothing is injected, nothing is uploaded.
+
+Disclaimer: Third-party tool, not affiliated with Lost Ark developers or publishers. Using it may violate the game's Terms of Service. Use at your own risk.
+
+…（内容已截断）

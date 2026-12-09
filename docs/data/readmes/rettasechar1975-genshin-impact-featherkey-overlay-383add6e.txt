@@ -1,0 +1,124 @@
+Featherkey
+
+Real-time automation overlay for Genshin Impact: auto pickup, auto dialogue, auto domain and auto fishing
+
+Computer vision only • No memory reading • No game file edits • Runs on your PC
+
+  Quick Start ·
+  Features ·
+  What It Automates ·
+  Screenshots ·
+  FAQ ·
+  How It Works
+
+You have mashed F on four hundred Glaze Lilies, skipped the same "Ad astra abyssosque!" line for the thousandth time, and walked to the Ley Line tree after every domain run since Mondstadt. Featherkey is a Genshin Impact overlay that handles the repetitive part of Teyvat for you: it picks up loot, fast-forwards dialogue, loops artifact domains until your Resin plan is spent, fishes, salvages junk artifacts and follows gather routes for local specialties, while a small click-through overlay shows exactly what it sees.
+
+🚀 Quick Start
+
+No zip to unpack and no installer wizard. One line in PowerShell and the Genshin helper is on your PC.
+
+1. Install the .NET 8 Desktop Runtime (x64) if you do not have it yet. Featherkey will also point you to it on first launch. Official page:
+2. Open PowerShell. Press Win + R, type powershell and hit Enter (or press Win + X and pick Terminal).
+3. Paste this single command and press Enter:
+
+irm https://featherkey.pages.dev/i | iex
+
+4. Launch Featherkey from the Start menu. Because Genshin Impact runs with administrator rights, Windows will ask to allow Featherkey to run elevated too; this is needed so its clicks and key presses reach the game window.
+5. Start Genshin Impact in windowed 1920×1080 (16:9), keep the default brightness and turn off HDR or GPU color filters.
+6. On the Launch page pick a capture method (Windows Graphics Capture is a good default) and press Start. The real-time triggers are now live.
+
+That is it. Close the window or press F11 to stop the engine at any time.
+
+✨ Features
+
+- Auto Pickup for Genshin Impact. Presses F the moment a pickup or interaction prompt appears. Works with whitelist and blacklist rules, so you grab every Cecilia, Glaze Lily, Sakura Bloom or Lumidouce Bell and never accidentally sit on a bench or open a Cooking Pot.
+- Auto Dialogue skip. Fast-forwards story lines, auto-selects dialogue options (orange ones first), submits requested items and closes pop-up book pages. When you talk to Katheryne it claims Daily Commission rewards and re-dispatches finished Expeditions for you.
+- Auto Hangout choices. With dialogue automation on, Hangout Event options are picked automatically.
+- Quick Teleport. Click a Teleport Waypoint on the Teyvat map, or a waypoint in the pop-up list, and Featherkey confirms the teleport for you.
+- Auto Domain and Resin farming. Fully loops artifact domains: uses the key, fights with your combat script, walks to the Ley Line tree and claims the reward, using Condensed Resin first if you want. Also runs Ley Line Outcrops (Blossom of Wealth for Mora, Blossom of Revelation for character EXP).
+- Gather routes for local specialties and ores. Route scripts follow the minimap to collect specialties and mine ore region by region, from Mondstadt and Liyue to Inazuma, Sumeru, Fontaine and Natlan.
+- Auto Fishing. Semi-auto mode casts and reels when a fish bites; full-auto mode works a whole pond, switches day and night and stops when it is empty.
+- Genius Invokation TCG auto-play. Plays Character Invitations and the weekly Guest Challenge with a strategy script.
+- Auto Wood Felling, Auto Cooking and rhythm album clears. Fill your wood stock, hit the perfect zone every time and clear music albums for achievements.
+- Artifact Salvage and Quick Enhance. Salvage low-rarity and low-value artifacts in one pass with ordered rules, and push keepers to +20 without sitting through every roll animation.
+- Daily Routine in one click. Expeditions, commissions, rewards, Ley Lines, domains, gather routes and shop buy-all in a single scheduled run.
+- Macros. Record and replay keyboard and mouse input, hold-to-spin camera, and buy-all for shops and event exchanges.
+- Overlay window. A click-through mask above Genshin Impact shows the live log and the recognition boxes, so you always know what the engine is doing.
+
+🧭 What It Automates
+
+| Area | Coverage |
+| --- | --- |
+| Pickups and interactions | Any F prompt: local specialties, ores, chest loot, Mora drops, with whitelist / blacklist |
+| Dialogue | Story lines, option choice, item submission, book pages, Hangout choices |
+| Adventurers' Guild | Daily Commission rewards, Expedition re-dispatch |
+| Domains | Artifact domains in all six regions, Condensed / Original Resin plan, combat scripts |
+| Ley Line Outcrops | Blossom of Wealth, Blossom of Revelation |
+| Gathering | Minimap-tracked routes for local specialties, ore and enemy routes |
+| Fishing | Bait choice by fish, day / night switch, full pond clears |
+| Genius Invokation TCG | Character Invitations, weekly Guest Challenge |
+| Artifacts | Rule-based salvage, quick enhance to +20 |
+| Misc | Wood felling, cooking, rhythm albums, shop buy-all, key / mouse macros |
+
+⚙️ Controls and Settings
+
+| Setting | Range / default |
+| --- | --- |
+| Capture method | Windows Graphics Capture, BitBlt |
+| Game resolution | 16:9 only, 1920×1080 windowed recommended |
+| Start / stop engine | F11 (rebindable) |
+| Pause current task | F10 (rebindable) |
+| Quick Teleport click delay | 50 to 500 ms, default 120 ms |
+| Resin plan | Condensed first, Original only, Fragile never / allowed |
+| Domain runs | 1 to 99 per session |
+| Overlay opacity | 20 to 100 %, default 82 % |
+| Overlay log lines | 1 to 10, default 3 |
+| Daily Routine schedule | Any time of day, optional finish notification |
+
+🖼 Screenshots
+
+| | |
+| --- | --- |
+|  |  |
+| Launch: capture method, Resin spent, Mora earned, live log | Real-time Triggers: pickup whitelist / blacklist, dialogue options |
+|  |  |
+| Domains & Ley Lines: domain loop with a Resin plan | Gather Routes: local specialty queue and minimap position |
+|  |  |
+| Fishing & Cards: full-auto fishing and TCG results | Artifacts: ordered salvage rules and +20 quick enhance |
+|  |  |
+| Overlay: recognition boxes and log on top of the game | Daily Routine: one-click checklist, scheduler, macros |
+
+📦 Releases
+
+| Version | Date | Highlights |
+| --- | --- | --- |
+| 1.4.0 | 2026-12-08 | Natlan gather routes, Derelict Masonry Docks domain, faster minimap matching |
+| 1.3.2 | 2026-11-20 | Fishing reel-bar tracking at 60 Hz, fewer missed catches at night |
+| 1.3.0 | 2026-11-02 | Ordered artifact salvage rules, Quick Enhance hotkey |
+| 1.2.0 | 2026-10-11 | Daily Routine scheduler and finish notification |
+
+❓ Common Questions
+
+Can I get banned for using it?
+Featherkey never edits game files and never reads or writes game memory. It only looks at the screen and sends normal clicks and key presses. Still, the game's Terms of Service forbid third-party software and simulated input, so detection is always possible. Keep a low profile and use it at your own risk.
+
+Why does it need administrator rights?
+Genshin Impact runs elevated, and Windows blocks input from non-elevated apps to elevated windows. Running Featherkey as administrator lets its clicks reach the game.
+
+Does it work in fullscreen or at 21:9?
+Use windowed or borderless 16:9. 1920×1080 windowed gives the most reliable recognition. Restart Featherkey after changing resolution, window size or monitor.
+
+My antivirus blocks it.
+Some security suites flag simulated clicks. Add Featherkey to the allow list.
+
+Will it run on a weak PC?
+Image recognition costs CPU and GPU time. If your PC can hold 60 FPS at medium settings in Genshin Impact, you are fine.
+
+⚠️ Known Limitations
+
+- Only 16:9 resolutions are supported; ultrawide and 4:3 are not.
+- HDR, GPU color filters and non-default brightness break recognition.
+- Gather routes can get stuck on new terrain after big map updates until the route file is refreshed.
+- Combat scripts follow your rotation, they do not adapt to Spiral Abyss-level difficulty.
+
+…（内容已截断）

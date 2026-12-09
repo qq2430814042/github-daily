@@ -1,0 +1,82 @@
+playbanana3
+
+Turn a single image into a 3D scene you can orbit, relight and throw things into, using the depth, normal and segmentation maps from Nano Banana 3.
+
+Live demo: https://xikhar.github.io/playbanana3/
+
+Everything runs in the browser. There is no server and no model call at view time: the page takes a picture plus its maps and rebuilds the geometry itself.
+
+What you can do
+
+- Look around. Orbit, pan, zoom or fly through the scene as a surface mesh or a point cloud.
+- Relight. Swing the sun, dim it, and add up to eight coloured point lights that you drag around in 3D. Shadows are ray-marched against the scene's own depth map, with specular highlights from the normals.
+- Throw basketballs (B). They bounce off the reconstructed surfaces, collide with each other, roll to rest and cast soft shadows.
+- Throw paintballs (P). Each one bursts into a splat with spikes, flying droplets and drips that run down walls.
+- Throw glow balls (G). Each has a random colour and lights the room around it as it bounces.
+- Use a flashlight (F). A spotlight that follows the pointer through a darkened room.
+- Export GLB. Save the reconstructed surface as a binary glTF with normals and vertex colours, to open in Blender or any glTF viewer.
+- Drop in your own maps. Drag a picture and its maps anywhere on the page; they are sorted into the right slots automatically.
+
+Controls
+
+| Input | Action |
+|---|---|
+| Drag | Orbit |
+| Right-drag / two fingers | Pan |
+| Scroll | Zoom |
+| W A S D Q E | Fly |
+| B / G / P | Throw a basketball / glow ball / paintball at the pointer |
+| F | Toggle the flashlight |
+| Esc | Stop click-to-throw |
+
+The Play buttons in the sidebar arm the mouse instead: click, or hold, in the scene to throw.
+
+Run it locally
+
+npm install
+npm run dev
+
+Then open http://localhost:5183. npm run build writes a static site to dist/.
+
+Using your own images
+
+Each scene is one picture plus maps of the same view. Only colour and depth are required.
+
+| Map | Needed | Used for |
+|---|---|---|
+| Colour | yes | The picture itself |
+| Depth | yes | Geometry, collisions, shadows |
+| Normals | no | Sharper geometry, lighting, depth offset correction |
+| Segments | no | Segments view and showing objects only |
+| Background + its depth | no | Filling the holes behind foreground objects |
+
+The bundled samples were made with Nano Banana 3 on fal: google/nano-banana-3 for the picture, google/nano-banana-3/dense-perception for metric depth, surface normals and instance segmentation, and google/nano-banana-3/layer-decomposition for the emptied background. Grayscale depth maps from other models also work; pick the encoding under Geometry.
+
+Scenes shot from inside a room or down a corridor work best, because most surfaces face the camera. Wide landscape views tear more when you orbit.
+
+How it works
+
+1. Decode depth. Nano Banana 3 encodes metric depth as a colour path through the RGB cube. The viewer projects each pixel back onto that path and converts the position to metres.
+2. Fix the offset. Depth from a single image is only right up to a scale and shift. The shift is estimated by comparing depth slopes with the slopes the normal map predicts.
+3. Refine with normals. A screened Poisson solve pulls the depth surface towards the normals while keeping real depth edges.
+4. Mesh it. Pixels become a grid mesh, cut where depth jumps. The optional background layer is fitted behind the foreground to fill the gaps.
+5. Light and play. One shader does relighting, shadows, paint, glow light and the flashlight. Balls collide with the depth map as seen from the original camera, treating each nearby pixel as a small tangent plane.
+
+Layout
+
+index.html         sidebar and canvas
+src/main.js        scene building, shader, lights, controls
+src/maps.js        map loading, depth decoding, refinement
+src/balls.js       ball physics
+src/paint.js       paint splats and droplets
+public/samples/    twelve sample scenes with their maps
+
+Limits
+
+- It is one view, so surfaces the camera never saw are missing and edges tear at wide orbit angles.
+- Paint splats smear on very cluttered or grazing surfaces such as bookshelves.
+- Glow balls light the scene without casting shadows.
+
+Licence
+
+MIT

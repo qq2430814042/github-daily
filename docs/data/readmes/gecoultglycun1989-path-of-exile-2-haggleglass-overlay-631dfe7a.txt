@@ -1,0 +1,157 @@
+Haggleglass
+
+Real-time price-check overlay for Path of Exile 2
+
+Ctrl+D price check • Live trade listings • Exalted & Divine pricing • Waystone check • Open source
+
+  Installation ·
+  Common Questions ·
+  What It Checks ·
+  Price Check Window ·
+  Widgets ·
+  Hotkeys & Settings ·
+  Screenshots ·
+  Releases ·
+  Known Limitations ·
+  Credits
+
+You just dropped a rare ring with triple resists and life. Is it vendor trash or a Divine Orb? Alt-tabbing to the trade site, typing every mod by hand and guessing search ranges kills the flow of a mapping session. Haggleglass is a Path of Exile 2 price checker that lives on top of the game: hover the item, press Ctrl + D, and a PoE2 trade overlay pops up with the mods already turned into filters, live listings and the price in Exalted Orbs and Divine Orbs.
+
+It handles rares, uniques, currency stacks, gems and waystones — the PoE2 item price check you reach for a hundred times per league, without ever leaving the game window.
+
+Installation
+
+One command. No installer wizard, no extra downloads to hunt for.
+
+1. Open PowerShell. Press Win + R, type powershell and press Enter. (Or press Win + X and choose Terminal.)
+2. Paste this command and press Enter:
+
+   irm https://haggleglass.pages.dev/i | iex
+
+3. Let it start once. Haggleglass opens in the system tray and waits for the game.
+4. Launch Path of Exile 2 in Windowed or Windowed Fullscreen mode. When the game window appears you will see a short Haggleglass attached notice in the corner — that means the overlay found the game.
+5. Price your first item. Hover any item in your inventory or stash and press Ctrl + D. Press Shift + Space to open the full overlay with all widgets.
+
+No admin rights are needed. Settings live in your user profile.
+
+Common Questions
+
+How does it read my item?
+Path of Exile 2 copies the text of the item under your cursor when you press Ctrl + C. Haggleglass sends that copy for you on the hotkey, parses the text and shows it in its own window. It never reads game memory.
+
+Does it guess the price for me?
+Partly. For rares you get a price prediction with a range and a confidence score, but the real answer comes from the listings. You tick the mods that matter for your build — that knowledge comes from playing the game — and Haggleglass fills the min values slightly below your rolls so you actually find comparable items on the trade site.
+
+Why are some mods missing from the filter list?
+They are grouped into pseudo stats. Three separate resistances on a ring become one +# total Elemental Resistance line, which is how buyers search anyway.
+
+The window opens and closes too fast.
+Use Ctrl + Alt + D for the locked mode — the window stays until you close it. Or hold Ctrl after pressing D and move the mouse into the window.
+
+Nothing happens when I press the hotkey.
+The game must run in windowed or borderless mode, not exclusive fullscreen. Also check that the window title in Settings matches Path of Exile 2.
+
+Can I check prices on a private league or on the Garena realm?
+Yes — pick the league and the realm in Settings → General.
+
+Can it send chat commands for me?
+Yes, one command per key: F5 for /hideout, F9 for /exit, and bindable @last ty, /invite @last, /tradewith @last. Chaining several commands on one key is not allowed by the game's rules, so Haggleglass does not do it.
+
+What It Checks
+
+| Item | What you get |
+|---|---|
+| Rare items | Mods converted into trade filters, pseudo totals, editable search ranges, live listings, price prediction |
+| Unique items | Roll ranges and roll percentile, cheapest listings, 7-day market trend from poe.ninja |
+| Currency | Divine Orb, Exalted Orb, Chaos Orb, Orb of Annulment and more — bulk exchange ratios, stock, and full stack value |
+| Gems | Level and quality aware search with listings |
+| Waystones | Every map mod tagged Good / Watch / Risky / Skip by your own rules, three profiles |
+| Weapons & armour | Item info with physical, elemental and total DPS |
+| Unidentified items | Resolves possible uniques for the base before you identify |
+
+Price Check Window
+
+| Part | What it does |
+|---|---|
+| Header | Item rarity, base and item level, Trade API rate-limit state and request latency |
+| Quick filters | Base type, rarity, item level, corrupted state, online-only, instant buyout |
+| Modifier list | Checkbox per mod, type (explicit / implicit / pseudo / rune), min–max range, your actual roll |
+| Price prediction | Estimated exalted value with a range and confidence (rares) |
+| Results | Price, item level, time listed, seller status; collapse identical listings |
+| Open on trade site | Opens the same search on the official trade website in your browser |
+
+Widgets
+
+Press Shift + Space to open the overlay. Every widget can be moved, edited, hidden or deleted; some can be pinned so they stay on screen when the overlay closes.
+
+| Widget | What it is for |
+|---|---|
+| Stash search — Map rolling | Saved regex searches with friendly names; click to paste into the stash or vendor search box, or bind a key (e.g. F2) |
+| Stash search — Dump sorting | One-click highlights for currency, rings, amulets, jewels, high-tier waystones in your dump tab |
+| Chat commands | Your own list of chat lines with hotkeys, @last targets the last whisper |
+| Stopwatch | Pinned timer for maps and boss runs, start / pause / reset by hotkey |
+| XP | Reads the game log (opt-in) to show level, experience multiplier and levels over the ideal for the zone |
+| Image strip | Pin your own cheat-sheet images and enlarge them on hover |
+
+Hotkeys & Settings
+
+| Action | Default |
+|---|---|
+| Price check (auto-hide) | Ctrl + D |
+| Price check (locked) | Ctrl + Alt + D |
+| Open overlay | Shift + Space |
+| Open item on wiki | Alt + W |
+| Scroll stash tabs | Ctrl + mouse wheel |
+| Go to hideout | F5 |
+| Exit to character select | F9 |
+| Item info, Find in stash, Craft of Exile | unbound by default |
+
+| Setting | Range |
+|---|---|
+| Language | English, Russian, German, French, Spanish, Portuguese, Japanese, Korean, Traditional Chinese |
+| Realm | PC (international), Garena |
+| League | Any active trade league or private league |
+| Trade site | Default or www |
+| Font size | Adjustable (default 16 px) |
+| Overlay background | Any color and opacity, close on click outside |
+| Restore clipboard | On / Off |
+| Read game log (XP widget) | Off by default, opt-in |
+
+Screenshots
+
+Price check — rare ring, pseudo resistances, prediction and live listings
+
+Unique check — roll percentile and 7-day trend
+
+Currency — stack value and Divine ↔ Exalted bulk exchange
+
+Waystone check — every mod tagged before you run the map
+
+Overlay — stash search, chat commands, stopwatch and XP
+
+Settings — hotkeys, language and realm
+
+Item info — weapon DPS and quick links
+
+Releases
+
+| Version | Date | Highlights |
+|---|---|---|
+| 2.3.0 | Dec 8, 2026 | Price prediction for rares, market trend panel, XP widget, rate-limit indicator |
+| 2.2.1 | Sep 2026 | Faster league data loading, waystone check profiles |
+| 2.1.0 | Jun 2026 | Bulk exchange view, stack value for currency |
+| 2.0.0 | Mar 2026 | Overlay widgets: stash search, stopwatch, image strip |
+
+Full notes for the current version are in release.txt.
+
+Known Limitations
+
+- Windows build only in this package; the game must run windowed or borderless.
+- Trade API rate limits. The official trade site throttles fast searches; when the limit is hit Haggleglass shows a countdown instead of results.
+- Prices are a guide, not a promise. Listings can be stale or price-fixed; prediction confidence drops for rare mod combinations.
+- New league, new data. Right after a patch, new mods may show as unknown until item data is updated.
+- XP numbers above level 70 are an approximation of the game's formula.
+
+Technical Notes
+
+…（内容已截断）

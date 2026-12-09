@@ -1,0 +1,113 @@
+Face recognition API examples for Node.js: face matching, 1:N face search, liveness and age screening
+
+Runnable Node.js examples and a browser demo for the Veristack face recognition API. Compare two faces (1:1 face matching / face verification), enroll faces into a collection and search it (1:N face search) or log a user in with their face, detect photo, screen and mask spoofs with face liveness detection, and screen a selfie against a minimum age. No dependencies, Node.js 20+.
+
+Get an API key |
+API reference |
+Try it in the browser |
+Step-by-step guide
+
+| Endpoint | What it does | Client method |
+|---|---|---|
+| POST /face/compare | Match or no match for two photos, with the similarity of the best pair of faces | compareFaces(a, b), compareFacesBase64(b64a, b64b) |
+| POST /face/liveness | Tells a live person from a printed photo, screen or mask | checkLiveness(img), checkLivenessBase64(b64) |
+| POST /face/age | Passes a selfie that is clearly over a minimum age, or asks for an ID check | estimateAge(img, { minimumAge }) |
+| POST /collections | Creates a collection of face templates (templates only, never images) | createCollection(name), ensureCollection(name) |
+| POST /collections/{name}/subjects | Enrolls one face under your own subject id | enrollFace(name, subjectId, img) |
+| POST /collections/{name}/search | Finds the person in a collection (1:N) | searchFaces(name, img, { topK }) |
+| POST /collections/{name}/subjects/{id}/verify | Face login: checks a photo against one enrolled person | verifyFace(name, subjectId, img) |
+
+Managing collections is free: listCollections(), getCollection(name), listSubjects(name),
+deleteSubject(name, id) and deleteCollection(name).
+
+Setup
+
+cp .env.example .env     # set VERISTACK_API_KEY
+
+Command-line examples
+
+With no arguments, each script uses the photos in samples/.
+
+npm run compare                               # same person, two photos
+npm run compare -- id_photo.jpg selfie.jpg --threshold 0.75
+
+npm run liveness                              # checks every liveness-*.jpg sample
+npm run liveness -- selfie.jpg
+
+npm run age -- selfie.jpg --minimum-age 21    # pass, or id_check
+
+npm run enroll                                # person-a, person-b, person-c into the "examples" collection
+npm run enroll -- --subject user-1042 new-user.jpg
+npm run search -- person-a-2.jpg              # who is this? ranked candidates
+npm run face-login -- person-a person-a-2.jpg # is this person-a?
+npm run collections                           # list collections; also: subjects, remove, delete
+
+npm run selfie-check -- selfie.jpg id_photo.jpg   # liveness first, then match
+
+Enroll a face once, then search or verify against it as often as you like without sending the
+enrolled photos again. Use your own opaque ids (a user id) as subject ids, never names or emails.
+Pass --collection  to use a collection other than examples.
+
+Browser demo
+
+npm run web       # http://localhost:3031
+
+- Compare 1:1: shows the decision and similarity, draws the matched face boxes, and sends the threshold you pick with the slider.
+- Search 1:N: enrolls a set of photos into a collection (the file name becomes the subject id), searches it with another photo, lists the subjects and deletes the collection.
+- Liveness: shows the decision, the score and the capture report (facing the camera, covered face, eyes closed, small face, quality, lighting).
+- Age: screens a selfie against the minimum age you set.
+
+The browser only talks to web/server.js, which adds X-API-Key and forwards only the face and
+collection endpoints. The key never reaches the browser.
+
+Using the client
+
+import { Veristack, captureIssues } from "./src/veristack.js";
+
+const vs = new Veristack({ apiKey: process.env.VERISTACK_API_KEY });
+
+const live = await vs.checkLiveness("selfie.jpg");
+const retake = captureIssues(live.capture_checks);   // e.g. "move closer"]
+
+const cmp = await vs.compareFaces("id_photo.jpg", "selfie.jpg");
+const passed = live.decision === "live" && cmp.decision === "match";
+
+await vs.ensureCollection("customers");
+await vs.enrollFace("customers", "user-1042", "user-1042.jpg");
+const { candidates } = await vs.searchFaces("customers", "probe.jpg");  // [{ subject_id, similarity, match }]
+
+Reading the results
+
+- Every result has a decision, the policy that was applied (threshold and its source: vendor_default, configured or request) and warnings.
+- /face/compare: match, no_match or no_face. missing says which image had no face. similarity is the best pair across all faces in the two images.
+- /face/liveness: live, spoof or no_face. capture_checks can be null. When it reports a poor capture, ask for a new selfie instead of rejecting the person.
+- /face/age: pass (clearly above the minimum age, with a safety margin) or id_check (ask for a document). estimated_age is an estimate, never proof of age.
+- A photo without a face is not an error for compare, liveness and search: they return 200 with decision: "no_face". Enrolling needs exactly one face; otherwise it fails with 422 no_face.
+- The default thresholds (0.67 for matching, 0.7 for liveness) are not calibrated for your traffic. Pass your own threshold once you have test data.
+- Errors look like {"error": {"code", "message"}, "request_id"}. 401 means a bad key, 402 a balance that is too low, 404 an unknown collection or subject, 409 a collection that already exists, and 503 an engine that can't serve the request right now. Failed requests are not charged. Quote the request_id if you contact support.
+
+The person-*.jpg photos come from Wikimedia Commons under CC BY-SA. See samples/ATTRIBUTION.txt.
+
+Learn more
+
+- [Product page
+- Guide: Selfie-to-ID face matching in Node.js
+- Face Liveness API
+- KYC onboarding use case
+- Age verification use case
+- API reference
+- Pricing
+
+Other Veristack examples
+
+- Face recognition (Python)
+- ID document verification (JavaScript)
+- ID document verification (Python)
+- Synthetic test documents (JavaScript)
+- Synthetic test documents (Python)
+
+About Veristack
+
+Veristack provides developer APIs for face recognition, face liveness,
+ID document verification and synthetic test documents, all behind one API key.
+Questions or integration help: veristack.id.

@@ -1,12 +1,20 @@
 Decepticon — Autonomous Red Team Agent
 
-Project status: Decepticon is being fully ported to Rust. A desktop app
-for Windows, Linux, and macOS is in preparation. The current OSS CLI/TUI
-remains available for local use with Docker Compose.
+Project status: We’re porting all of Decepticon to Rust. We’re also building a desktop app for Windows, Linux, and macOS.
 
 "Another AI hacker? Let us guess — it runs nmap and writes a report."
 
   Open-source CLI demo
+
+Coming soon: Self-hosted web workspace
+
+The desktop app is taking longer than I thought. In the meantime, I figured I’d release the web app we used to charge for as a free, self-hosted Docker image.
+
+The web workspace brings the terminal, browser, Ghidra, and BloodHound together in one place. You can watch the agents use them live, right from your browser.
+
+Try the interactive preview
+
+WEB DEMO
 
 Install
 
@@ -142,12 +150,5 @@ Tier-based, credentials-aware fallback chain. You declare which credentials you 
 | eco (default) | Per-agent (HIGH for orchestrator/exploiter/patcher/analyst, MID for execution, LOW for recon/soundwave) | Production |
 | max | Every agent on HIGH | High-value targets |
 | test | Every agent on LOW | Development / CI |
-
-Tier-mapped providers: Anthropic, OpenAI, Google Gemini, MiniMax, DeepSeek, xAI, Mistral, OpenRouter, Nvidia NIM, Ollama (local).
-Subscription OAuth: Claude Max/Pro/Team, ChatGPT Pro/Plus/Team, Gemini Advanced, Copilot Pro, SuperGrok, Perplexity Pro.
-
-Configure via decepticon onboard. → Full model reference & fallback examples
-
-Documentation
 
 …（内容已截断）

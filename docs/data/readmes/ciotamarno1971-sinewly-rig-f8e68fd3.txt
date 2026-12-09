@@ -1,0 +1,120 @@
+Sinewly
+
+Sinewly Rig: one-click auto-rigging for characters right inside Blender.
+
+A Blender auto rig add-on that turns a static character mesh into an animation-ready rig: drop bone placement guides, generate a humanoid or quadruped rig in one click, get automatic weight painting, switch IK/FK on the fly and export a clean skeleton to game engines.
+
+Install ·
+What it does ·
+Features ·
+Screenshots ·
+First rig ·
+Panel reference ·
+FAQ ·
+How it works
+
+Install and create
+
+1. Download sinewly.zip from Releases. Keep it as a ZIP, there is no need to unzip it.
+2. In Blender, open Edit → Preferences → Get Extensions → menu (˅) → Install from Disk.
+3. Select the ZIP, enable Sinewly, then open 3D Viewport → N → Sinewly.
+4. Select your character mesh, choose a template under Body Guides (Humanoid or Quadruped) and click Add Guides. Drag the joint markers onto the shoulders, elbows, knees and so on, or press Snap Guides to Mesh.
+5. Click Generate Rig, then Bind with Auto Weights. Your character is ready to pose, with IK/FK switching and colour-coded control shapes.
+
+The release bundle targets Windows x64 with Blender 4.2 or later. Sinewly never edits your mesh topology: it adds an armature, vertex groups and an Armature modifier, and Unbind returns the mesh to its original state at any time.
+
+What Sinewly does
+
+Character rigging is the step that stands between a finished model and the first frame of animation. Doing it by hand means placing dozens of bones, naming them, setting up inverse kinematics, building control shapes, painting weights joint by joint and then fixing all of it once more for export. For a single character this can take a full day; for a cast of characters it becomes a project of its own.
+
+Sinewly is a Blender rigging add-on that compresses that work into a short, repeatable auto-rig routine:
+
+- Guide the rig with bone placement markers that snap to the volume of your mesh, mirrored left to right.
+- Generate a complete humanoid or quadruped rig in one click: deform skeleton, mechanism bones, IK chains, pole targets and control shapes.
+- Bind the mesh with automatic weight painting that combines bone heat with a voxel fallback, so closed and open meshes both get smooth skin weights.
+- Animate with IK/FK switching and seamless snapping on every limb, plus rig layers that hide what you are not working on.
+- Export a clean deform-only skeleton to game engines with predictable bone names, a bone budget check and baked animation.
+
+Everything lives in one sidebar tab in the 3D Viewport, so character rigging in Blender stops being a chore of menus and becomes a few deliberate clicks.
+
+Who it is for
+
+- Indie game developers who need many characters rigged the same way, with skeletons that import cleanly into a game engine.
+- Animators who want a dependable rig with IK/FK switching and readable controls without building it themselves.
+- 3D artists and sculptors who want to pose and present their characters without learning deep rigging theory.
+- Students and teachers who want to see how a production-style rig is organised: deform, mechanism and control layers side by side.
+- Small studios that want a consistent rig standard across humanoid and quadruped characters.
+
+Features
+
+Body Guides (bone placement)
+- Humanoid and Quadruped templates, plus Humanoid (no fingers) and Quadruped (with tail) variants.
+- Joint markers drawn over the mesh with connecting guide lines, so the future skeleton is visible before a single bone exists.
+- Snap Guides to Mesh centres every marker inside the limb cross-section; X-Mirror keeps both sides symmetrical.
+- Per-guide spine, neck and tail segment counts; finger count from 0 to 5.
+- Guides are saved with the file, so you can come back and regenerate the rig later.
+
+One-click rig generation
+- Generate Rig builds a complete armature from the guides: deform bones, mechanism bones, IK chains with pole targets and FK chains.
+- Clean, predictable bone names (upper_arm.L, thigh.R, spine.001) and correct bone roll on every limb.
+- A Last Build report with bone counts, mirrored pairs, IK chains and build time.
+- Regenerate keeps your existing animation as long as bone names stay the same.
+
+Automatic weight painting
+- Bind with Auto Weights uses bone heat first and falls back to voxel-based weights when the mesh has holes, overlaps or separate parts.
+- Weight smoothing, normalisation and a limit on influences per vertex (4 by default, which most game engines expect).
+- A per-bone weight heatmap in the viewport, a list of empty or zero-weight groups and a one-click Fix Empty Groups.
+- Weight transfer from one character to another with the same rig, ideal for clothing and alternate outfits.
+
+IK/FK switching
+- Every arm and leg has an IK/FK slider from 0 to 1, so you can blend between both modes.
+- Snap IK → FK and Snap FK → IK match the pose before you switch, so the limb never jumps.
+- Pole targets for elbows and knees, foot roll and heel pivot controls, and optional stretchy IK.
+- Hand and foot space switching: world, root, chest or hips.
+
+Control shapes
+- A library of control shapes: circle, square, cube, sphere, arrows, diamond, gear and foot plate.
+- Colour sets for left, right and centre controls, so sides are readable at a glance (warm for left, cool for right, gold for centre).
+- Size, line thickness and offset per control, and Apply to Selected for quick edits.
+- Controls are custom bone shapes, so they never render and never export.
+
+Quadruped rigging
+- Four-legged template with spine, neck, head, jaw, ears and a tail chain of up to 12 segments.
+- Front and back leg IK with paw roll, and a spine that bends evenly with a single control.
+- The same auto weights, control shapes and export workflow as the humanoid rig.
+
+Rig layers and picker
+- Layer buttons for Torso, Arms, Legs, Fingers, Face, Tweak and Root, each with a visibility toggle.
+- Select Mirror, Select Chain and a reset-to-rest pose button for each layer.
+
+Game engine export
+- Export presets for a Generic game engine, Mobile (75 bones max) and Humanoid retarget naming.
+- Deform bones only: mechanism and control bones are stripped, leaving a single clean hierarchy under one root.
+- Bake IK and constraints to keyframes, apply scale, Y-up or Z-up axis and frame range.
+- A validation checklist before export: bone budget, single root, no scale on bones, weights normalised, influences per vertex within limit.
+
+Screenshots
+
+1. Body Guides. Joint markers and guide lines placed over a character mesh, with the template, symmetry and snapping options in the sidebar.
+
+2. Generated rig. A full humanoid auto-rig: deform bones, IK/FK controls and colour-coded control shapes, with the Last Build report.
+
+3. Automatic weight painting. Heatmaps for the upper arm and thigh after Bind with Auto Weights, with influence limits and the per-bone result list.
+
+4. IK/FK switching. Arm in IK mode with a pole target, the IK/FK sliders and snap buttons for every limb.
+
+5. Quadruped rig. The four-legged template with tail chain, paw controls and leg IK on a walking pose.
+
+6. Control shapes. Shape library, colour sets per side and size controls for the selected bones.
+
+7. Game export. The export dialog with a game engine preset, deform-only skeleton and the validation checklist.
+
+Your first rig
+
+A complete walkthrough with a standard humanoid character:
+
+1. Prepare the mesh. Apply scale (Ctrl A → Scale), face the character along -Y, feet on the ground. An A-pose or T-pose works best; Sinewly reads both.
+2. Add guides. In Sinewly → Body Guides, choose Humanoid, set Fingers to 0 for a quick test and click Add Guides. Markers appear at the hips, spine, chest, neck, head, shoulders, elbows, wrists, knees, ankles and toes.
+3. Place the joints. Turn on X-Mirror, click Snap Guides to Mesh and adjust any marker that needs it. Elbows and knees should sit slightly towards the back and front of the limb respectively, which gives the IK chain a clean bend.
+
+…（内容已截断）

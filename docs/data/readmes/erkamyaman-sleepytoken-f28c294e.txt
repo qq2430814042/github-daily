@@ -1,0 +1,150 @@
+sleepytoken
+
+You sleep. Your agents don't.
+
+Your AI usage resets at 3am with 40% still unused. sleepytoken spends it. It reads your notes and agent sessions, picks the ideas you never got to, and your coding agents build them overnight. No questions asked.
+
+Install · Releases · Agents · Idea sources · Safety
+
+Made in Türkiye 🇹🇷 by erKam Yaman · ❤️ Sponsor me
+
+  An example night (docs/demo-night), played back with sleepytoken replay.
+
+      Mine
+
+      Reads your Claude, Codex, Gemini and other agent sessions, your notes, TODO comments and issues, and ranks the ideas you keep coming back to.
+
+      Pick
+
+      An agent reads the ranked ideas and picks tonight's work: unfinished, worth doing, and doable alone in a few hours.
+
+      Grill
+
+      Each idea is grilled one decision at a time, and the agent answers every question itself from your own notes. The result is a SPEC.md.
+
+      Build
+
+      Every agent works in parallel. When one hits its limit, the next takes the task over from NOTES.md. When a window resets, that agent comes back.
+
+Your subscriptions reset whether you used them or not. Claude Pro and Max, ChatGPT Plus and Pro
+(Codex), Gemini, Grok, Cursor and Copilot all give you a window of usage, and whatever is left when it
+resets is gone. sleepytoken turns that leftover into work: projects you mentioned and never started,
+research you said you would do later, fixes in your own repositories on a branch of their own. It
+runs the agents you already have, with the logins you already have, so it costs nothing on top of
+what you pay (as long as paid overage is off). In the morning there is one report: what it picked and why, what got done, and where
+each result is.
+
+A night looks like this (example):
+
+☾ sleepytoken v1.0.4
+until Wed 07:30 · results in ~/sleepytoken/2026-12-08
+  claude   ············ no usage report · runs until claude says stop
+  codex    ███████░░░░░  56% left · resets 01:40 · week 93% left
+  gemini   ············ no usage report · runs until gemini says stop
+▸ read 4 sources (claude sessions, markdown notes, TODO comments, GitHub issues) · 529 snippets → 60 ideas
+▸ claude is reading the ideas and choosing tonight's work
+✓ picked grok-adapter · build · came up in 3 sessions and your ideas.md this week
+✓ picked usage-limits-research · research · you said "look into this later" twice
+23:41 claude   ▸ grilling grok-adapter
+23:52 claude   ✓ SPEC.md grok-adapter
+02:14 claude   ☾ hit its limit · back at 03:00 · grok-adapter goes back in the queue
+02:14 claude   ⤓ saved grok-adapter · 6 files changed, 241 insertions(+)
+02:14 codex    → takes over grok-adapter
+03:00 claude   ☀ window reset, back to work
+05:12 codex    ✓ DONE grok-adapter
+05:12 codex    ⤓ saved grok-adapter · 14 files changed, 612 insertions(+)
+
+☀ good morning 2 done, 1 in progress, 14 runs, 3 limits hit · ~/sleepytoken/2026-12-08/REPORT.md
+
+Quick start
+
+npm install -g sleepytoken     # or: cargo install sleepytoken
+sleepytoken status             # which agents you have, and how much is left
+sleepytoken ideas              # what it would pick from, ranked
+sleepytoken run --until 07:30  # go to sleep
+
+Something specific in mind? Give it as the first prompt, and it still never asks a question after that:
+
+sleepytoken run "research how every coding agent reports its usage limits" --until 08:00
+sleepytoken run "X and Reddit launch posts plus a 30s demo video for ~/code/my-app" --until 07:30
+sleepytoken pin "a menu bar app that shows tokens left"   # queue it for the next night
+
+It doesn't have to be code: posts, docs or a demo video (with ffmpeg or vhs installed) end up as files in the task folder. Nothing is ever posted or sent for you.
+
+In the morning:
+
+sleepytoken report    # what got done, and where
+sleepytoken replay    # the whole night in 20 seconds
+
+Prebuilt binaries for macOS, Linux and Windows are on each
+GitHub release. On macOS it keeps the machine
+awake for the night (caffeinate); leave the laptop plugged in with the lid open.
+
+Works with
+
+Every agent installed on your PATH takes part. Each one runs headless, in the task's folder:
+
+| Agent | Runs as | Knows its budget from |
+| --- | --- | --- |
+| Claude Code | claude -p, edits accepted, git push, gh and publishing blocked | its session logs: limit messages and reset time |
+| Codex | codex exec --sandbox workspace-write | its session files: 5-hour and weekly windows, used percent and reset time |
+| Gemini CLI | gemini --approval-mode yolo | its quota message |
+| Grok CLI | grok --prompt | its limit message |
+| Cursor | cursor-agent -p --force | its limit message |
+| Copilot CLI | copilot -p --allow-all-tools, git push denied | its limit message |
+| OpenCode, Qwen Code, Droid, Amp, Goose, Crush, Aider | their headless modes | their limit messages |
+| Anything else | your command in the config | the patterns you give it |
+
+Where a budget is readable, sleepytoken plans with it: an agent already at its limit waits for its
+reset, and the picker runs on the agent with the most left. Where it is not, the agent runs until it
+says stop. Either way, a limit message ends that agent's turn, its task goes back in the queue with
+its notes, and the agent comes back when its window resets, if that is before your wake time.
+
+Where the ideas come from
+
+| Source | What it reads |
+| --- | --- |
+| Agent sessions | what you asked Claude Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode, Qwen and Goose in the last 21 days, and how each session ended |
+| Markdown notes | unchecked -  ] boxes, Idea: / TODO: / Next: lines and lists under headings like Ideas or Next steps, in Obsidian, Logseq, ~/notes, Claude's memory files, and TODO.md / IDEAS.md / ROADMAP.md in your repositories |
+| Bear and Apple Notes | the same lines, from notes changed in the last four months |
+| Your repositories | TODO: and FIXME: comments in repositories you committed to recently, and aider's chat history |
+| GitHub | open issues assigned to you or opened by you (gh) |
+| Notion, Linear, Jira | recent pages and your open issues, when NOTION_TOKEN, LINEAR_API_KEY or JIRA_URL + JIRA_EMAIL + JIRA_API_TOKEN are set |
+
+By default, Markdown discovery also checks Obsidian's local vault registry for vaults outside the
+usual notes folders. Set sources.markdown to a list of folders to choose the Markdown roots
+yourself.
+
+Mining happens on your machine. Before ideas go to the picking agent, keys, tokens, passwords and
+email addresses are replaced with [redacted], and only short snippets are sent. An idea that came up
+in several places, or recently, ranks higher; sleepytoken ideas shows the list.
+
+What a night leaves behind
+
+~/sleepytoken/2026-12-08/
+  REPORT.md            the morning report
+  events.jsonl         every step, for replay
+  grok-adapter/        one folder per task
+    TASK.md            the idea, why it was picked, and the notes it came from
+    GRILL.md           every question the agent asked itself, and its answers
+    SPEC.md            what it decided to build
+    NOTES.md           progress, so another agent can take over
+    DONE.md            what was made, how to try it, what is left
+    ...                the project itself
+
+Each task folder is its own local git repository, with one checkpoint commit per run, so
+git log shows how the night went. A fix to one of your repositories is made in a git worktree on a local branch
+(sleepytoken/2026-12-08-) and never pushed. The report says how to keep it, continue it the
+next night (sleepytoken pin "continue "), or throw it away.
+
+Commands
+
+| Command | Does |
+| --- | --- |
+| sleepytoken run [prompt] | the night: --until 07:30 or --for 6h, --agents claude,codex, --max-tasks 6, --dry-run |
+| sleepytoken ideas | the ranked ideas (--json, --limit) |
+| sleepytoken status | every known agent, whether it is installed, and its budget |
+| sleepytoken pin  | queue something for the next night |
+| sleepytoken report | the latest morning report |
+
+…（内容已截断）

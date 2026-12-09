@@ -1,0 +1,177 @@
+Nano Banana 3 API — Python, Node.js and cURL examples (Gemini Nano Banana 3)
+
+Nano Banana 3 API client and examples: generate and edit images with Google's Nano Banana 3 (gemini-nano-banana-3), Nano Banana Pro and Nano Banana 2 / 2.1 through one REST API and one API key — Runblob.
+
+- Python client in one file (nano_banana.py), Node.js and cURL examples
+- Text-to-image, image editing, multi-image composition (up to 10 reference images)
+- 1K / 2K / 4K output, 11 aspect ratios, webhooks, idempotent retries
+- Pay as you go, no subscription; cards, crypto and Russian cards / SBP accepted
+
+Made with Nano Banana 3 — see the full same-prompt comparison with Nano Banana Pro, 2.1, 2 and Lite
+
+Status — December 8, 2026: Google released Nano Banana 3 today. It is coming to Runblob next, and Runblob will launch it cheaper than Google's own API price ($0.0336 per 1K image). Until the switch, every example here runs on Nano Banana Pro — change one line (model=) when Nano Banana 3 goes live. Launch status / get notified →
+
+Contents
+
+- Nano Banana 3 on Runblob
+- What's new in Nano Banana 3
+- Nano Banana 3 API price
+- Quick start (Python)
+- Image editing
+- Node.js · cURL
+- API reference
+- Nano Banana 3 vs Nano Banana Pro vs Nano Banana 2.1
+- Same prompt comparison: Nano Banana 3 vs Pro vs 2.1 vs 2 vs Lite (with images)
+- FAQ
+- На русском
+
+Nano Banana 3 on Runblob
+
+| | |
+| --- | --- |
+| Google model id | gemini-nano-banana-3 |
+| Google release | December 8, 2026 (Gemini API, paid tier only — no free tier) |
+| On Runblob | coming next — this repository is updated the day it goes live |
+| Runblob launch price | below Google's list price of $0.0336 / 1K image |
+| Live on Runblob today | Nano Banana Pro, Nano Banana 2.1, Nano Banana 2, Nano Banana 2 Lite, Nano Banana |
+
+Star or watch this repository to see the switch: the client, examples and tables below get the Nano Banana 3 model name and its new modes (transparency, layers, SVG, masks, 8K) the same day.
+
+What's new in Nano Banana 3
+
+From Google's announcement and the Gemini API model card:
+
+| Feature | What it does |
+| --- | --- |
+| Up to 8K | Native 1K (default) and 2K; upscaling to 4K and 8K |
+| Transparent PNG | Native alpha channel: product shots, icons, stickers and cutouts with a transparent background |
+| Layer decomposition | Split one image into 3–6 full-canvas layers (background, objects, text) in a single call |
+| Layered SVG | Editable image/svg+xml with live `` and grouped layers, plus a flat PNG preview |
+| Object segmentation | Extract one or several objects onto transparent PNGs |
+| Mask editing | Edit only the white area of a binary mask; every other pixel stays unchanged |
+| Upscaling | Upscale an existing image to 2K, 4K or 8K without changing the composition |
+| Depth, normals, segmentation maps | Pixel-aligned perception maps for 3D and compositing workflows |
+| Brand control | Recolor with HEX codes, restyle text by font name |
+| Thinking levels | minimal, medium (default), high |
+| Search grounding | Generation grounded in Google Web and Image Search |
+| Consistency | Characters and products stay consistent across many edit turns |
+
+Input: text, images and video. Output: images and text. Every image carries a SynthID watermark.
+
+Nano Banana 3 API price
+
+Google's official Gemini API price for gemini-nano-banana-3 (paid tier, December 2026):
+
+| Resolution | Google Gemini API | Runblob |
+| --- | --- | --- |
+| 1K | $0.0336 | launch price below Google |
+| 2K | $0.0504 | launch price below Google |
+| 4K | $0.113 | launch price below Google |
+| 8K | $0.3402 | launch price below Google |
+
+Live on Runblob today — price per image, from:
+
+| Model | 1K | 2K | 4K |
+| --- | --- | --- | --- |
+| Nano Banana Pro (pro) | $0.013 | $0.015 | $0.018 |
+| Nano Banana 2.1 (v2_1) | $0.010 | $0.011 | $0.015 |
+| Nano Banana 2 (v2) | $0.010 | $0.011 | $0.0128 |
+| Nano Banana 2 Lite (v2_lite) | $0.006 | — | — |
+| Nano Banana (standard) | $0.0065 | — | — |
+
+Prices on the Runblob Pro tier (up to −77%). Pay as you go, no subscription; a failed generation is refunded automatically. Current prices: runblob.io.
+
+Quick start (Python)
+
+git clone https://github.com/runblob/nano-banana-3-api.git
+cd nano-banana-3-api
+pip install -r requirements.txt
+export RUNBLOB_API_KEY="your_runblob_api_key"     # https://runblob.io/?utm_source=github&utm_medium=readme&utm_campaign=nano-banana-3-api&utm_content=quickstart&utm_term=nano-banana-3-api&rb_cl=gh-nb3-api
+python examples/generate.py
+
+from nano_banana import NanoBanana
+
+nb = NanoBanana()  # reads RUNBLOB_API_KEY
+
+image = nb.generate(
+    "A tiny glass greenhouse on a mossy forest floor, morning light, macro photo",
+    model="pro",          # Nano Banana Pro today → Nano Banana 3 as soon as it is live
+    quality="2k",         # standard (1K) | 2k | 4k
+    aspect_ratio="16:9",
+)
+print(image"result_image_url"])
+
+generate() submits the task and polls until it is done (usually 20–90 s). For servers, call submit() with a callback_url and receive a webhook instead of polling.
+
+Image editing
+
+Pass up to 10 reference images (https URLs or base64) to edit a photo, keep a character consistent, or combine several images:
+
+image = nb.edit(
+    "Keep the subject and composition exactly; change the lighting to a warm golden-hour sunset",
+    images=["https://example.com/photo.jpg"],
+    model="pro",
+    quality="2k",
+)
+
+Node.js
+
+const API = "https://platform.runblob.io/v1/gemini";
+const headers = { Authorization: Bearer ${process.env.RUNBLOB_API_KEY}, "Content-Type": "application/json" };
+
+const task = await fetch(${API}/generate, {
+  method: "POST",
+  headers,
+  body: JSON.stringify({ prompt: "Product shot of matte black headphones on marble", model: "pro", quality: "2k" }),
+}).then((r) => r.json());
+// poll GET ${API}/generations/${task.task_uuid} until status is "completed" → result_image_url
+
+Full example: [examples/generate.mjs.
+
+cURL
+
+curl -X POST https://platform.runblob.io/v1/gemini/generate \
+  -H "Authorization: Bearer $RUNBLOB_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"prompt": "Isometric cutaway of a cozy ramen shop at night", "model": "pro", "quality": "2k", "aspect_ratio": "1:1"}'
+
+→ {"task_uuid": "…", "status": "pending", "price": "0.0150"}
+
+curl https://platform.runblob.io/v1/gemini/generations/TASK_UUID \
+  -H "Authorization: Bearer $RUNBLOB_API_KEY"
+
+→ {"task_uuid": "…", "status": "completed", "result_image_url": "https://…", "message": null}
+
+Polling loop: examples/curl.sh.
+
+API reference
+
+Base URL https://platform.runblob.io/v1/gemini · auth Authorization: Bearer
+
+| Method | Route | |
+| --- | --- | --- |
+| POST | /generate | create a task → 201 {task_uuid, status, price} |
+| GET | /generations/{task_uuid} | {task_uuid, status, prompt, result_image_url, message} |
+| GET | /generations?limit=50&offset=0 | your recent tasks |
+
+Request body:
+
+| Field | Required | Values |
+| --- | --- | --- |
+| prompt | yes | 1–4000 characters |
+| model | no | pro, v2_1, v2, v2_lite, standard (default) — Nano Banana 3 added at launch |
+| quality | no | standard (1K), 2k, 4k — 2K/4K on pro, v2, v2_1 |
+| aspect_ratio | no | auto (default), 21:9, 16:9, 4:3, 3:2, 1:1, 9:16, 3:4, 2:3, 5:4, 4:5 |
+| images | no | reference / edit images: https URLs or base64; up to 10 (pro, v2, v2_1, v2_lite), 4 (standard); JPEG, PNG, WEBP ≤ 20 MB |
+| temperature | no | 0.0–1.0, default 0.7 |
+| callback_url | no | webhook URL, called once on completed or failed |
+
+Header Idempotency-Key:  makes retries safe: the same key returns the same task and is charged once.
+
+Statuses: pending → processing → completed | failed. Webhook body: {"task_uuid", "status", "result_image_url", "message"}.
+
+Errors: 400 invalid input · 401 bad key · 402 INSUFFICIENT_CREDITS · 404 unknown task · 422 schema · 503 maintenance. Failure codes in message: MODERATION_FAILED, TIMEOUT, NO_IMAGE, URL_UNAVAILABLE, INVALID_IMAGE, IMAGE_TOO_LARGE, UNSUPPORTED_IMAGE_FORMAT, API_ERROR, TASK_FAILED.
+
+Nano Banana 3 vs Nano Banana Pro vs Nano Banana 2.1
+
+…（内容已截断）

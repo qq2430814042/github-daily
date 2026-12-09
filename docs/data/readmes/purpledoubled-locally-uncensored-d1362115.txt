@@ -1,0 +1,88 @@
+Locally Uncensored
+
+The all-in-one local AI studio for your desktop. Chat, images, video and a coding agent in one app. Install it, pick a model, go.
+
+Free and open source. In local mode everything runs on your own machine. No Docker, no terminal, no config files. The platforms are listed under Download.
+
+Download · Three steps · What is in the box · How it compares · Models · FAQ
+
+| Chat that draws your images | Images and video in the same window |
+|:---:|:---:|
+|  |  |
+| The coding agent shows the diff first | Agent mode does the legwork |
+|  |  |
+
+In short
+
+- What it is: one desktop app for AI on your own machine: chat, a coding agent, images and video. Free and open source (AGPL-3.0), no account needed for local use.
+- Who it is for: anyone who wants local AI without a terminal, Docker or config files, from first try to daily use.
+- Download: Windows 10 and 11 (setup.exe), macOS 14 or newer on Apple Silicon (.dmg), Linux (.AppImage, .deb, .rpm) and Android (.apk). The files are in the Download table.
+- Your hardware: chat runs on most PCs with 8 GB of RAM. Images want a graphics card with 6 to 8 GB of VRAM, the bigger video models 12 GB or more.
+- Not enough GPU? Optional LU Cloud runs the big models on hosted GPUs from the same app, with the Cloud switch: a credit pack for €15 with no subscription, or Hosted for €19 a month. Plans and packs. Local mode stays free.
+
+Download
+
+Take the latest build from Releases.
+
+| Platform | File | Status |
+|----------|------|--------|
+| Windows 10 and 11 | Locally.Uncensored_3.1.6_x64-setup.exe (NSIS, recommended) or Locally.Uncensored_3.1.6_x64_en-US.msi | Tested every release, signed auto update channel |
+| Linux | Locally.Uncensored_3.1.6_amd64.AppImage, Locally.Uncensored_3.1.6_amd64.deb or Locally.Uncensored-3.1.6-1.x86_64.rpm | Built on every release |
+| macOS 14 or newer, Apple Silicon (Beta) | LU_3.1.6_aarch64.dmg | Signed with an Apple Developer ID and notarized by Apple. Intel Macs are not supported. The app has run on one Mac so far. Voice has been tried by hand in the app on a Mac and works. Computer control is in the Mac app but not fully tested yet on macOS. Remote Access and the automatic update are not confirmed on macOS |
+| Android 7.0 or newer (arm64) | LU-3.1.6-Android.apk | The phone app. Not in the Play Store yet: install the file from this page. SHA-256 46e78c38677007f088574b4e998eb2e313bd53eb1bf1f8c55521c1aec1bafdfb |
+
+Some antivirus engines flag unsigned NSIS installers that download other binaries, which is a false positive. The installer is built by GitHub Actions from the public source on master, and the update channel is signed against a public minisign key, so you can verify both: see SECURITY.md.
+
+Windows shows a blue "Windows protected your PC" box? That is SmartScreen, and it is expected for now: the installer does not carry a code signing certificate yet, so Windows does not know it. Click More info, then Run anyway. The installer is built by GitHub Actions from the public source, and SECURITY.md shows how to check it before you run it.
+
+Code signing for the Windows installers: free code signing provided by SignPath.io, certificate by SignPath Foundation. SignPath Foundation has accepted the project, and the box goes away once the certificate is in place.
+
+Current release: v3.1.6 (December 2026). Every change since 1.0.0 is in CHANGELOG.md.
+
+3.1.6 loads Qwen 4 models and fixes the image model install on a Mac. 3.1.5 puts two or three of your trained characters in one picture, makes long videos from scenes, and frees the graphics card by itself before a run. 3.1.3 brought Scene to Video to the desktop app.
+
+3.1.0 rebuilds the coding agent (review changes hunk by hunk, steer a running task, rewind to before any message), adds watchers that run a task on a schedule, makes 3D models in Create on your own computer or on LU Cloud, and gives your characters one place in Create. Web search reads the pages for you with sources, the gallery keeps every picture, the chat gets its own look, Neurons is back as a plugin, and Parakeet joins Whisper for dictation. The full list is in CHANGELOG.md.
+
+3.0.10 fixed lost chats from 3.0.8 and 3.0.9. Short summaries of the earlier releases, 3.0.9 back to 3.0.1, are at the end of CHANGELOG.md.
+
+Mobile app (Android, iPhone)
+
+LU is also available as an app for your phone. The current APK comes from the 3.1.6 release.
+
+- Android: download LU-3.1.6-Android.apk from the 3.1.6 release. Needs Android 7.0 or newer on a 64-bit (arm64) phone. Allow installing apps from your browser or file app when Android asks. SHA-256: 46e78c38677007f088574b4e998eb2e313bd53eb1bf1f8c55521c1aec1bafdfb
+- iPhone: in review at the App Store.
+- Google Play: coming later.
+
+What the app does:
+- Run AI models on your phone and chat offline. Chats with on-device models stay on the phone.
+- Ask questions about your own documents. Memory and personas.
+- Optional LU Cloud with your account: larger hosted chat models, Create (images and video) and dictation.
+- Connect to LU on your own computer over your home Wi-Fi and chat with the models on your PC.
+
+Later APKs install over this one and keep your data. The Google Play version will be signed by Google: to switch to it, export your chats first (Settings, Data) and uninstall the APK.
+
+Three steps
+
+1. Install. Run the installer like any other program. On first launch a wizard looks for an AI engine that is already running on your machine, and installs one for you with a single click if there is none. It does the same for ComfyUI, which draws the images and video.
+2. Pick a model. The model manager marks which models fit your hardware and downloads them in one click. It works with the engine you already have (Ollama, LM Studio and others) and can link models those tools already store, without copying them. Loading a model in Ollama or LM Studio can be cancelled, and an Ollama model that runs partly on the processor says so.
+3. Create. Chat, Create, Code and Agent are tabs in one window. Type in one, switch to the next, keep the same models.
+
+Walkthrough with screenshots: Getting started guide. New to local AI: the five minute beginner guide.
+
+Build from source, or contribute
+
+git clone https://github.com/PurpleDoubleD/locally-uncensored.git
+cd locally-uncensored
+npm install
+npm run dev          # browser dev mode
+npm run tauri build  # desktop binary
+
+setup.bat on Windows and setup.sh on Linux and macOS bootstrap Node, Git and Ollama for dev mode. See the contributing guide.
+
+What is in the box
+
+Chat. Models that answer directly, without refusals, next to the mainstream ones in the same menu. Thinking is shown as it happens, with an effort control on the models that offer one. Upload an image and ask about it (a local model with image input is downloaded together with its image part, the second file it needs to see pictures), chat with your own documents through a local index, talk instead of typing and have answers read back, keep a memory across conversations, switch personas, and import your ChatGPT, Claude or Gemini export so the old threads come with you. A long conversation folds its older turns into a summary instead of running out of room.
+
+Create. Images and video on your own GPU through a ComfyUI the app installs, starts, repairs and updates for you. No node graphs. The lanes are text to image, edit and image to image with a mask for inpainting, remove background, video, animate an image, extend a clip, motion control, talking character, music, and Character Studio, which trains a character on your own card and drops it into your local LoRA folder. A LoRA picker with a stack and strength sliders reads the folder live, and everything you make lands in the gallery. Upscale and Erase Object are the two lanes that run in the cloud only. How it works.
+
+…（内容已截断）

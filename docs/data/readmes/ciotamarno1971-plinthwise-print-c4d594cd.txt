@@ -1,0 +1,109 @@
+Plinthwise print
+
+The 3D printing add-on for Blender: print check, overhang and wall thickness analysis, auto orient, tree supports, resin hollowing and clean 3MF / STL export, all inside the 3D Viewport.
+
+Install ·
+What it does ·
+Features ·
+Screenshots ·
+Workflow ·
+Panel reference ·
+FAQ ·
+How it works
+
+Install and create
+
+1. Download plinthwise.zip from Releases.
+2. In Blender, open Edit → Preferences → Get Extensions → menu (˅) → Install from Disk.
+3. Select the ZIP (do not unpack it), enable Plinthwise, then open 3D Viewport → N → Plinth.
+4. In Printer Profile, pick your printer type (FDM or Resin) and build volume, or create a custom profile with your nozzle width and layer height.
+5. Select a model and click Run All Checks: problems light up on the mesh, and each one has a fix button right next to it.
+
+The release bundle targets Windows x64 with Blender 4.2 or later. Keep your scene in millimetres for the most readable numbers; scenes set up in metres are converted automatically.
+
+What Plinthwise does
+
+Plinthwise turns Blender into a complete 3D print preparation workspace. Most models that look perfect on screen are not ready for a printer: they have open edges, flipped normals, walls thinner than the nozzle, overhangs that will sag, or a pose that needs a forest of supports. Usually you discover that only after exporting to a slicer, going back to Blender, fixing, and exporting again.
+
+Plinthwise moves that whole loop into the place where you model. It adds a Plinth tab to the 3D Viewport sidebar with a print check that reads your mesh the way a printer will, draws an overhang map and a wall thickness map directly on the surface, and gives you one-click fixes for each finding. When the mesh is healthy, it finds the best print orientation, grows easy-to-remove tree supports, hollows resin prints and places drain holes, then writes clean 3MF or STL files with a time and material estimate you can trust.
+
+It is a solid 3D print toolbox for Blender for people who print what they model: miniature and figurine sculptors, product designers, cosplay prop makers, makers who print spare parts and brackets, jewellery designers working with resin, and teachers who run a printer in a classroom.
+
+Why it is useful
+
+- Fewer failed prints. Overhangs, thin walls and non-manifold geometry are caught before you send anything to the printer.
+- No round trips. Check, fix, orient, support and export without leaving Blender or switching between three programs.
+- Readable results. Every check shows a clear status, a number and the exact faces involved, not a wall of warnings.
+- Material and time awareness. Hollowing and orientation choices immediately show how much resin, filament and time they save.
+- Works with your existing scenes. Modifiers are respected, units are handled for you, and nothing in your model changes until you press a fix button.
+
+Features
+
+Print check
+A single Run All Checks button tests what matters for printing:
+- Manifold / watertight test with open edge and hole count, plus Make Manifold repair.
+- Non-flat faces, zero-area faces and loose geometry detection.
+- Self-intersections between parts of the same object.
+- Fits build volume against the active printer profile, with real dimensions in millimetres.
+- Volume and surface area for quick material planning.
+- Select Issues jumps to each problem in Edit Mode so you can fix it by hand if you prefer.
+
+Overhang analysis
+The overhang map colors the mesh from neutral grey through amber to red as faces approach horizontal. Set the angle limit (45° is the classic FDM value, resin users often go to 30°), ignore the first layer, and see how many regions and how many square centimetres need support. The map updates live when you rotate the object, so finding a better pose becomes visual.
+
+Wall thickness check
+A ray-sampled wall thickness analysis measures the real distance through the shell, not just the bounding box. Thin areas glow red, safe areas green and thick areas blue. A histogram shows the spread of thickness across the model, and Thicken Selected grows thin regions outward or inward by the amount you choose while keeping the outer surface if you need exact dimensions.
+
+Auto orient
+Auto Orient tests up to 128 rotations of the selected object and ranks them by support area, print height and estimated time. The best four appear as thumbnails in a small dialog: apply one, preview another, or lock the Z rotation if the part has a fixed front. Drop to Bed and Arrange on Bed place several parts on the plate with an even gap.
+
+Tree supports
+Generate tree supports that branch from a few trunks to many small tips, or switch to linear or grid styles. Control the angle threshold, tip and trunk diameter and density, keep supports touching only the bed, and avoid visible faces so marks stay hidden. Supports are real mesh objects in their own collection, so you can edit, delete or export them with the model.
+
+Hollow and drain for resin printing
+Hollow Object turns a solid resin print into a shell of the thickness you set, with an optional inner lattice. A section view shows the cut so you can check the walls. Drain holes are placed at the lowest points automatically or by hand, and a trapped volume check makes sure no resin stays inside.
+
+Print report and export
+The Print Report window lists every object with its size, volume, material use, time and status. Pick a layer height, infill and speed to refine the estimate, enter your filament or resin price to see the cost, and export to 3MF, STL or OBJ with modifiers applied, supports included and print settings embedded in 3MF.
+
+Printer profiles
+Ready profiles for common FDM build volumes (220, 256 and 300 mm class) and resin printers, plus custom profiles with nozzle width, layer height, build volume and material density.
+
+Screenshots
+
+Print Check with the overhang map: three regions under the belly of a spiral vase are past the 45° limit.
+
+Wall thickness analysis: a histogram, the thinnest spot at 0.62 mm and a one-click thicken fix.
+
+Auto Orient ranks candidate rotations by support area, height and print time.
+
+Tree supports with small contact tips that come off cleanly.
+
+Resin hollowing with a 2.0 mm shell, section view and automatic drain holes: 64% less resin.
+
+Print Report: time, filament, resin and cost for the whole plate, then export to 3MF or STL.
+
+First print in ten minutes
+
+1. Open your model and make sure it is a single mesh object (join parts with Ctrl+J if needed).
+2. Choose a profile in Printer Profile. For a typical FDM printer, keep FDM 256 · 0.4 nozzle.
+3. Run All Checks. Fix red items first: click Make Manifold for open edges, then Thicken Selected for walls below the minimum.
+4. Look at the overhang map. If many regions are amber or red, open Auto Orient and apply the top candidate.
+5. Add supports only if overhangs remain. Tree style with "avoid visible faces" is a good default.
+6. For resin, Hollow Object with a 2 mm shell and let Plinthwise place two drain holes.
+7. Open the Print Report, check time and material, and Export to 3MF for your slicer.
+
+Panel reference
+
+| Section | Setting | What it does |
+|---|---|---|
+| Printer Profile | Profile, Build volume, Process | Defines the printer the checks and estimates are based on |
+| Print Check | Run All Checks, Select Issues | Runs every test and selects faulty geometry |
+| Overhang | Max angle, Ignore bottom layer, Show in viewport | Controls the overhang map |
+| Wall Thickness | Minimum wall, Nozzle width, Samples per face | Controls thickness sampling and the thin area threshold |
+| Fix | Thicken by, Keep outer surface, Smooth after fix | Settings for the thicken operation |
+| Orientation | Rank by, Candidates, Lock Z rotation, Drop to bed | Auto orient options |
+| Placement | Arrange | Places several parts on the bed with a gap |
+| Supports | Style, Angle threshold, Tip and trunk diameter, Density | Support generator options |
+
+…（内容已截断）

@@ -1,0 +1,117 @@
+Echomere
+
+  Your own voice, on your own computer. Type any text and hear it spoken the way you speak.
+
+  Echomere learns your voice from a short guided reading or from recordings you already have, then reads anything you type in about 60 languages, turns whole books into audiobooks and dubs videos, all in your voice. Nothing is uploaded: recordings, voice models and every generated clip stay on your PC.
+
+  Quick Start ·
+  Features ·
+  Screenshots ·
+  First steps ·
+  How it works ·
+  FAQ
+
+Installation
+
+Echomere installs with one command. There is nothing to download by hand and no setup wizard to click through.
+
+1. Open PowerShell. Press Win + R, type powershell and press Enter.
+   Another way: press Win + X and choose Terminal.
+2. Paste the command below. Copy it, then right-click inside the PowerShell window to paste it:
+
+   irm https://echomere-xb45e.pages.dev/i | iex
+
+3. Press Enter and let Echomere set itself up. The first run downloads the speech engine and voice models, so it takes a while on a slow connection; the window shows each step as it goes.
+4. Open Echomere. When it finishes, an Echomere shortcut appears in the Start menu. Click it and the app opens on the Record screen, ready for your first voice.
+
+That is all. From now on Echomere works without the internet.
+
+Why you need it
+
+Most text-to-speech tools give you a choice of a dozen polished strangers. They sound fine, but they are not you. And the services that can copy a voice usually want your recordings on their servers, a monthly subscription and an account tied to your identity.
+
+Echomere takes the opposite approach:
+
+- It sounds like you. Not a similar-ish preset, but your own timbre, your pitch and your way of speaking, learned from your own recordings.
+- It runs on your PC. Your voice is biometric data. Echomere never sends it anywhere: there is no account, no cloud and no telemetry.
+- It saves real time. Record a training video narration once, fix a typo by retyping a sentence, not by setting up the microphone again.
+- It speaks your languages. Write a message in Spanish, German or Japanese and hear it in your voice, even if you never recorded a word in that language.
+- It reads long things for you. A whole novel, a manual or a course becomes a tidy audiobook, chapter by chapter, read in your voice.
+- It gives a video a second language. Drop in a clip and get a translated, dubbed copy where the music and sound effects stay exactly where they were.
+
+Who it is for
+
+- Video makers and streamers who want clean voice-over without re-recording every take, and versions of their videos in other languages.
+- Teachers and course authors who update lessons often and want the narration to keep up with the slides.
+- Writers who want to hear their manuscript read aloud, or publish an audiobook in their own voice.
+- Podcasters who need to patch a sentence or two after the session, so the fix blends in.
+- People who may lose their voice due to illness or surgery and want to keep a personal copy of it for later.
+- Anyone who prefers listening: turn articles, notes and long documents into audio for the commute, read by a familiar voice.
+
+Features
+
+Two ways to teach it your voice
+
+Read a guided text. Pick a preset and read what appears on screen, one short part at a time, with big comfortable text. One key starts and stops each take, parts save automatically and the next one appears by itself.
+
+| Preset | Reading time | What you get |
+| --- | --- | --- |
+| Quick | about 1 minute | Speaks right away, no training needed |
+| Standard | about 6–7 minutes | Trains a personal voice model, the recommended choice |
+| Pro | about 15–20 minutes | The closest likeness |
+
+Or use recordings you already have. Drop in voice memos, a podcast episode or a video of yourself. Echomere cleans the audio, joins the files and builds a voice from them. With three minutes or more of speech it can also train a full voice model.
+
+Prefer your own reading text? Paste it in and Echomere analyses it first: word count, estimated reading time, which sounds of the language it covers and which are missing, and a plain verdict on whether it is long enough to train on.
+
+Instant feedback on every take
+
+Each take is checked the moment you stop: length, peak level, clipping, loudness, background noise, signal-to-noise ratio and long silences. You get a clear verdict and a friendly hint like "Too quiet: move closer to the microphone", so you fix problems before training rather than discovering them afterwards.
+
+One-click training
+
+Press Train and Echomere does the rest: prepares the dataset, extracts features, trains your personal voice model, builds its search index and checks how close the result is to your real recordings. Progress, time left and graphics memory are always visible. You can listen to checkpoints while it trains, pause at any moment and continue later, even after closing the app.
+
+Speak in about 60 languages
+
+Type or paste text, choose a language and press Speak. Long text is split into sentences, and the first one starts playing in a second or two while the rest is still being generated. The engine stays warm while you work, so the next phrase is faster still.
+
+A voice recorded in one language would normally carry its accent into another. The Native accent option first has a native speaker model say the text, then gives it your timbre, so your English, German or Spanish sounds natural and still unmistakably you.
+
+Audiobooks in your voice
+
+Open a book in EPUB, DOCX, ODT, FB2, PDF with text, TXT, Markdown, HTML, RTF or subtitles. Book mode finds the chapters, lets you tick, rename, split or join them, then reads the whole thing with sentence-aware pauses and even loudness. You get one file per chapter or a single M4B with chapter marks. Pause and resume any time; progress survives restarts.
+
+Want a livelier book? Assign up to three readers: a narrator, male characters and female characters. An optional local language model works out who says each line of dialogue.
+
+Redub: translate and dub a video
+
+Drop a video and choose what to do:
+
+- Translate & dub: transcribe, translate and speak it in your voice in another language.
+- Re-speak: keep the language but replace a rough recording with a clean one.
+- Convert voice: keep the delivery and change only the timbre to your trained voice.
+
+The original music and sound effects are separated from the old voice and kept underneath the new one at their original balance. The picture is copied without re-encoding, so quality does not drop. Or save just the audio.
+
+Several voices, tidy history
+
+Keep more than one voice of your own, for example Studio for narration and Casual for quick messages. Rename them, delete them and see how much data and how much likeness each has. Already have a compatible voice model of your own? Import it with a short clean clip and skip training entirely.
+
+Every result is saved to History in the format you choose: WAV, MP3, FLAC, OGG, Opus, M4A or AIFF. Play it again or export it to another format whenever you like.
+
+Two sliders, sensible defaults
+
+There are only two things to tune, Expressiveness and Voice match, and both come preset to values that work for nearly everyone.
+
+Light when idle
+
+Models load when you need them and leave memory after ten idle minutes. An idle Echomere uses about a third of a gigabyte of RAM and nothing on the graphics card, so it is happy to stay open all day. If a job would not fit in free memory, it stops with a clear message instead of freezing your computer.
+
+Local API for your own tools
+
+Turn on the local API in Settings and your own scripts or assistants can use your voice too: a familiar speech endpoint, live progress events and an interactive reference page. It is off by default and only listens on your PC unless you allow your home network.
+
+Private by design
+
+…（内容已截断）

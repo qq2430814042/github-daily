@@ -1,0 +1,222 @@
+Context Mode
+
+A free, local plugin for 11 coding agents. It keeps tool output out of your agent's context window and keeps all usage data on your machine. The plugin is free forever.
+
+35K GitHub stars · 1.1M npm downloads (read 2026-12-09, stats.json) · on the Hacker News front page and GitHub Trending: charts and sources
+
+The Context Mode plugin is free and local, with its source open on GitHub. Context Mode Gateway is a separate hosted service with its own account and subscription. It takes the same idea from tool output to the whole conversation: Gateway Recall keeps long sessions searchable, and Gateway Memory shares what your agents learn across sessions and tools. See how the Gateway works
+
+Contents: Why · Adoption · Install · Try it · Use cases · Benchmarks · How it works · Tools · Security and privacy · Context Mode Gateway · License · Community
+
+Why
+
+A coding agent reads files, runs commands and fetches pages, and every result goes into its context window.
+The Context Mode plugin runs that work in a local sandbox, keeps the full output in a SQLite index on your machine, and gives the agent the part it asks for.
+
+- The plugin is free forever. Use it at home and at work, free of charge, under a source-available license.
+- Runs on your machine. The hooks, the sandbox and search run as local processes next to your agent.
+- The plugin keeps your data on your machine. Every index lives in ~/.context-mode: one context.db per project.
+- Zero telemetry. The plugin keeps all usage data on your machine. Security and privacy lists each network call it makes.
+- Works offline after install. Sandbox runs, file indexing and search use local SQLite and your own runtimes.
+- Code Mode. The agent writes a short script instead of reading the data, and only what the script prints reaches the context: see How it works, step 5.
+- Small replies. On the 36 bench rows with 10 KB or more of raw output, the plugin's median reply is 99.4% smaller than the raw output.
+
+Adoption: stars and npm downloads
+
+Open the interactive chart and point at a bar to read its value. Tabs there show days, weeks, months and years. Stars come from the GitHub GraphQL API (starredAt); npm downloads come from api.npmjs.org/downloads/range. The total up to 2026-10-29 is 683K npm downloads (stats.json keeps a daily copy). A daily job redraws both charts.
+
+- Hacker News. "MCP server that reduces Claude Code context consumption by 98%" reached the front page with 570+ points and 107 comments on 2026-02-28 (thread).
+- GitHub Trending. A bot that watches GitHub Trending logged the repo there on 14 days from 2026-04-24 to 2026-10-17 (uibm/trending-watcher).
+
+Starred by engineers at these companies: each name is the company field of 2 or more stargazer profiles, read with the GitHub GraphQL API on 2026-11-01 (data).
+
+Install
+
+Pick your agent: Claude Code · Codex · Gemini CLI · Qwen Code · Pi · OMP · OpenCode · Copilot CLI · Kiro · VS Code · ZCode
+
+Open its block and copy its own install command. Each block also holds the update, check and remove steps, and the Install guide walks through them.
+
+The plugin needs Node 24.15.0 or later, from the engines field in package.json. On Windows, add Git for Windows: the shell tools run in Git Bash, and doctor checks for it.
+contextmode installs as the npm package and command context-mode.
+Claude Code, Codex, Gemini CLI and Qwen Code install from GitHub, and each of their commands names the release branch.
+
+Claude Code
+
+claude plugin marketplace add mksglu/context-mode
+claude plugin install context-mode@context-mode
+
+update
+claude plugin update context-mode@context-mode
+check
+claude plugin list
+remove
+claude plugin marketplace remove context-mode
+
+Hooks ✓ (package) · MCP ✓ · Skills ✓
+
+Codex
+
+codex plugin marketplace add mksglu/context-mode
+codex plugin add context-mode@context-mode
+one-time step: trust the plugin hooks
+npm i -g context-mode
+context-mode setup --agents codex
+
+update
+codex plugin marketplace upgrade context-mode
+check
+codex mcp list
+remove
+codex plugin remove context-mode@context-mode
+
+Hooks ✓ (hook file) · MCP ✓ · Skills ✓
+
+Gemini CLI
+
+gemini extensions install https://github.com/mksglu/context-mode
+
+update
+gemini extensions update context-mode
+check
+GEMINI_CLI_TRUST_WORKSPACE=true gemini mcp list
+remove
+gemini extensions uninstall context-mode
+
+Hooks ✓ (package) · MCP ✓ · Skills ✓
+
+Qwen Code
+
+qwen extensions install https://github.com/mksglu/context-mode:context-mode
+
+update
+qwen extensions update context-mode
+check
+qwen extensions list
+remove
+qwen extensions uninstall context-mode
+
+Hooks ✓ (package) · MCP ✓ · Skills ✓
+
+Pi
+
+pi install npm:context-mode
+
+update
+pi update --extensions
+check
+pi list
+remove
+pi remove npm:context-mode
+
+Hooks ✓ (the plugin's own event handlers) · MCP ✓ (ctx tools built into the plugin) · Skills ✓
+
+OMP
+
+omp plugin install context-mode
+
+update
+omp plugin upgrade context-mode
+check
+omp plugin list
+remove
+omp plugin uninstall context-mode
+
+Hooks ✓ (the plugin's own event handlers) · MCP ✓ (ctx tools built into the plugin) · Skills ✓
+
+OpenCode
+
+opencode plugin add context-mode
+
+update
+opencode plugin update
+check
+opencode mcp list --pure          # OpenCode 1.19
+opencode mcp list --standalone    # OpenCode 2
+remove
+opencode plugin remove context-mode
+
+Hooks ✓ (the plugin's own event handlers) · MCP ✓ · Skills ✓
+
+Copilot CLI
+
+npm i -g context-mode
+context-mode setup --agents copilot-cli
+
+update
+context-mode upgrade
+check
+context-mode doctor --agents copilot-cli
+copilot mcp list
+remove
+context-mode setup --remove --agents copilot-cli
+
+Hooks ✓ (hook file) · MCP ✓ · Skills ✓
+
+Kiro
+
+npm i -g context-mode
+context-mode setup --agents kiro
+
+update
+context-mode upgrade
+check
+context-mode doctor --agents kiro
+remove
+context-mode setup --remove --agents kiro
+
+Hooks ✓ (hook file) · MCP ✓ · Skills ✓
+
+VS Code (Copilot)
+
+npm i -g context-mode
+context-mode setup --agents vscode
+
+update
+context-mode upgrade
+check
+context-mode doctor --agents vscode
+remove
+context-mode setup --remove --agents vscode
+
+Hooks ✓ (hook file) · MCP ✓ · Skills ✓
+
+ZCode
+
+zcode plugins marketplace add mksglu/context-mode
+zcode plugins install context-mode@context-mode
+
+update
+zcode plugins update context-mode@context-mode
+check
+zcode plugins list
+remove
+zcode plugins uninstall context-mode@context-mode
+
+Hooks ✓ (hook file) · MCP ✓ · Skills ✓
+
+The npm route works for every agent:
+
+npm i -g context-mode
+context-mode setup
+
+Setup is also the repair. It shows a plan, saves your earlier config, then applies the plan; when a step ends early, it restores the saved config. To uninstall:
+
+context-mode setup --remove
+npm rm -g context-mode
+
+Restart the agent, then run /ctx-doctor in it. Each check prints PASS or a fix command, and the Doctor guide explains each check.
+
+How we tested the install
+
+Every agent gets hooks, the MCP server and the plugin skills; the last line of each block above says how.
+Hooks reach each agent in one of three ways: in the plugin package (Claude Code, Gemini CLI, Qwen Code), in a hook file (Codex, Copilot CLI, Kiro, VS Code, ZCode), or in a plugin inside the agent (OpenCode, Pi, OMP). The Agents guide shows what each agent runs.
+We ran the real binary of each agent with the plugin hook: Claude Code, Codex, Gemini CLI, Qwen Code, Pi, OpenCode, Copilot CLI and ZCode. Each run used a clean temp home and a local test model, on 2.0.0-next.15. OMP 18.20.0 ran the same way with ADR-0026, and CI installs the real OMP on Linux, macOS and Windows.
+For VS Code and Kiro, the check covers the hook setup: VS Code runs the hook command with the documented payload, and kiro-cli 2.35.2 loads all 6 hook entries.
+CI runs setup, doctor, a hook and an MCP handshake for all 11 agents from the packed package on Linux, macOS and Windows. Record: HOOKS-FIRE.md.
+Each agent uses its own install command, and ADR-0023 says why.
+
+Your first task with the plugin, step by step: First session. Or paste a prompt from Try it right now.
+
+Try it
+
+…（内容已截断）

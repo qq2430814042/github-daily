@@ -1,0 +1,124 @@
+English · 简体中文 · 日本語
+
+🗺️ Learning map &nbsp;·&nbsp;
+📈 Strategies &nbsp;·&nbsp;
+🧪 Code &nbsp;·&nbsp;
+🤖 Claude &nbsp;·&nbsp;
+🧯 Backtesting &nbsp;·&nbsp;
+🪙 On-chain &nbsp;·&nbsp;
+🎯 Interviews
+
+⭐ If this helps you, star the repo so others can find it, and follow @RitOnchain for a new free resource almost every day.
+
+⚡ What is this?
+
+A free, open-source course + toolkit that takes you from “what is a Sharpe ratio?” to designing, testing and safely running systematic trading strategies, inside GitHub, with Claude one click away on every page.
+
+- 🗺️ A learning map with 7 stages, a 30-day plan and checkpoints so you always know what to learn next
+- 📈 44 strategies from published research, rewritten in plain English: idea → why → rules → how it fails → original paper
+- 🧪 13 runnable Python backtests with no look-ahead, real costs and a hold-out (they even run offline)
+- 🤖 Claude for trading: prompts, workflows, Claude Code setup, MCP servers, skills, agents and guardrails
+- 🧯 Honest backtesting and risk: the stuff that keeps you from fooling yourself and blowing up
+- 🪙 On-chain & crypto quant: funding, basis, AMMs, MEV, prediction markets
+- 📘 The maths in interactive 3D on hft.md, linked exactly where you need it
+
+Every Ask Claude button opens claude.ai with a ready-made prompt. Read it, tweak it, press enter. Every Open in Claude Code button opens this repo in Claude Code with the task prefilled.
+
+🧭 Start here: pick your path
+
+| I am… | Start with | Then |
+|---|---|---|
+| 🌱 Total beginner | Learning map → Stage 0 | 30-day plan |
+| 🧑‍💻 A coder new to markets | Foundations | Run your first backtest |
+| 📊 A trader new to quant | Strategy library | Backtesting pitfalls |
+| 🤖 Here for Claude + trading | Claude for trading | Claude Code setup |
+| 🎯 Preparing for quant interviews | Interview prep | hft.md question bank |
+| 🪙 Crypto / on-chain native | On-chain quant | Crypto strategies |
+
+☝️ Opens this whole repo in Claude Code with a tutor prompt. Claude can read every page and run every script.
+
+🗺️ The map
+
+flowchart LR
+    A0 · Orientation] --> B[1 · Maths
+probability & stats]
+    B --> C[2 · Markets
+& data]
+    C --> D[3 · Strategies
+44 ideas]
+    D --> E[4 · Backtesting
+without lying]
+    E --> F[5 · Risk &
+position sizing]
+    F --> G[6 · Claude Code
+research desk]
+    G --> H[7 · Paper → live
+with guardrails]
+    B -.-> I[🎯 Interview prep]
+    D -.-> J[🪙 On-chain quant]
+
+Full details, checkpoints and links: [🗺️ learning-map/README.md
+
+📚 Everything in this repo
+
+🗺️ Learn
+- Learning map: 7 stages, what to learn, where, and how to know you're done
+- 30-day plan: one focused hour a day
+- Foundations: probability · statistics · time series · machine learning · options maths
+- Glossary: 90+ terms in plain English, each linked to its formula on hft.md
+
+📈 Strategies (full library)
+| | | |
+|---|---|---|
+| 📊 Equities (20) | 🌍 Multi-asset (7) | 🛢️ Commodities (3) |
+| 💱 Currencies (4) | 🎢 Options & volatility (3) | 🪙 Crypto (3) |
+| ⚡ Microstructure & HFT (4) | 🧪 Runnable code (13) | |
+
+🧯 Don't fool yourself
+- Backtesting: the 12 pitfalls · metrics that matter · pre-flight checklist
+- Risk: position sizing · Kelly criterion · drawdowns & crashes
+
+🤖 Claude for trading
+- Overview · Getting started with Claude Code · 100 copy-paste prompts
+- Research workflows: idea → spec → backtest → walk-forward → paper → live
+- MCP servers, skills & agents · Safety guardrails · CLAUDE.md template
+- Built-in slash commands when you open this repo in Claude Code: /learn /explain /backtest /quiz /critique
+
+🪙 On-chain & crypto
+- On-chain quant overview · DeFi & AMMs · On-chain data · Prediction markets
+
+🧰 Tools & resources
+- Open-source libraries · Data sources · Brokers & APIs · Free alternatives to paid terminals
+- Books · Courses & videos · Blogs, newsletters & podcasts
+- 🎯 Quant interview prep
+
+🌐 The companion sites
+
+| | What it is | Best pages |
+|---|---|---|
+| hft.md | Quant finance in interactive 3D: probability → HFT, 21 lessons, 94 formulas, interview bank | Course · Formulas · Questions · Quant shelf (216 books) · Quant Tube · 1,569 AI trading prompts |
+| quants.md | The library of Claude Code components for traders: MCP servers, skills, agents, hooks, commands, each tagged by whether it can touch real money | MCP servers · Skills · Agents · Hooks · Starter stacks · Brokers |
+| The Claude Quant Playbook | Ebook + code: build, test and run trading systems with Claude. 118 pages, a tested Python project, 150 prompts, 3 Claude Skills, a trade journal | Get it |
+
+Enjoying this? I post a new free quant / Claude trading resource almost every day on 𝕏.
+ · maths in 3D at hft.md · Claude Code tools at quants.md
+
+🙌 Contribute
+
+Found a great paper, tool or mistake? See CONTRIBUTING.md. PRs that add a strategy page, fix a fact or add a runnable example are very welcome.
+
+⭐ Support
+
+If this helped you, star the repo (it helps others find it) and follow @RitOnchain on 𝕏 for a new free resource almost every day.
+
+⚖️ License & disclaimer
+
+Code: MIT. Written content: CC BY 4.0. Share it, remix it, just credit @RitOnchain with a link back. See LICENSE and DISCLAIMER.md. Nothing here is financial advice. Trading involves risk of loss; paper-trade first.
+
+Unofficial community project. Not affiliated with or endorsed by Anthropic. Claude and the Claude logo are trademarks of Anthropic, PBC.
+
+🗺️ Learning map · 🏠 Home · 📈 Strategies · 🤖 Claude for trading
+
+Made by @RitOnchain · learn the maths at hft.md · Claude Code trading tools at quants.md · educational only, not financial advice
+
+🌐 English · 简体中文 · 日本語

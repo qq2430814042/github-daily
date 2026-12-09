@@ -1,0 +1,96 @@
+cohere-metal
+
+Cohere Transcribe 2.0 Nano running on your Mac's GPU, on hand-written Metal kernels. There's no PyTorch, Core ML or MLX at runtime, unless you opt in to the Neural Engine encoder. It's Swift, about 1,000 lines of Metal, and one weights file.
+
+On an M5 Pro it transcribes LibriSpeech test-clean at 397x real time with a 1.77% word error rate. That's the same accuracy as Cohere's own PyTorch code, and 5.9x faster. A typical 6-second sentence comes back in about 15 ms.
+
+This is an unofficial port and isn't affiliated with Cohere. Cohere Labs made the model and released it under Apache 2.0.
+
+Results
+
+LibriSpeech test-clean: 2,620 clips, 5.4 hours of read English speech. Measured on a MacBook Pro (M5 Pro, 24 GB, macOS 27.2) that was also running other apps. Each clip is timed from samples in memory to finished text, one clip at a time, with no batching.
+
+| Engine | WER | Speed (RTFx) | Per clip (median) | Per clip (p95) |
+|---|---|---|---|---|
+| cohere-metal (this repo, 4-bit decoder) | 1.77% | 397x | 16.1 ms | 34.0 ms |
+| cohere-metal, 8-bit decoder | 1.77% | 351x | 18.1 ms | 40.2 ms |
+| Cohere's PyTorch code (transformers on the GPU via MPS, bf16) | 1.78% | 67x | 92.3 ms | 232 ms |
+| Parakeet TDT 0.6B v2 (FluidAudio's Core ML port, CPU + Neural Engine) | 2.00% | 165x | 41.7 ms | 69.0 ms |
+
+Clean mode, which drops fillers and false starts, scores 1.82% on Metal and 1.83% on PyTorch, at 399x and 62x real time.
+
+The Metal engine and Cohere's code wrote word-for-word the same text on 2,465 of the 2,620 clips (94%). The other 155 differ. The two use different number formats (fp16 and 4-bit here, bf16 there), and on a close call between two words that can tip the choice either way.
+
+Parakeet's model card reports 1.69% on this set, using NVIDIA's own code and normalizer. The 2.00% here comes from FluidAudio's Core ML port, scored with the same normalizer as every other row. A repeat run of Metal and Parakeet landed within 3% of these speeds.
+
+- WER: word error rate, where lower is better. References and transcripts both go through Whisper's English normalizer, the one the Open ASR Leaderboard uses, here without its British-to-American spelling map.
+- RTFx: seconds of audio transcribed per second of compute, where higher is better.
+- Per clip: the median and 95th-percentile time for one clip. The median clip is 5.8 s long, and the longest is 35 s (59 ms with cohere-metal bench).
+- Versions: transformers 5.27.0.dev0, torch 2.15.0, FluidAudio 0.17.7.
+
+The 4-bit decoder scores exactly the same as the 8-bit one, and runs 13% faster.
+
+Run bench/librispeech.sh --pytorch to reproduce all of this on your own Mac.
+
+Quick start
+
+You need macOS 26 or later on Apple Silicon, and Xcode 26 or later (it was built and tested with Xcode 27.1 and Swift 6.4). The one-time export also needs Python (tested with 3.12).
+
+git clone https://github.com/BradleyFarquharson/cohere-metal && cd cohere-metal
+
+1. Export the model once (downloads about 0.9 GB from Hugging Face and writes 871 MB to ~/.cache/cohere-metal/nano)
+python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
+.venv/bin/python tools/export.py
+
+2. Build and transcribe
+swift build -c release
+.build/release/cohere-metal transcribe recording.m4a
+
+The CLI reads anything macOS can decode, including wav, m4a, mp3, flac and aiff. Recordings longer than 35 s are split at their quietest points, the same way Cohere's own code does it. Use --verbatim to keep fillers and false starts, and --timing to see where the time goes.
+
+The first run after a build takes a few seconds longer while macOS compiles the kernels for your GPU. After that, loading takes well under a second.
+
+Use it from Swift
+
+// Package.swift
+.package(url: "https://github.com/BradleyFarquharson/cohere-metal", branch: "main")
+// target dependency: .product(name: "CohereMetal", package: "cohere-metal")
+
+import CohereMetal
+
+let engine = try Engine()                                   // loads ~/.cache/cohere-metal/nano
+let (text, timing) = try engine.transcribe(samples)         // 16 kHz mono Float samples in -1, 1)
+let (raw, _) = try engine.transcribe(samples, mode: .verbatim)
+
+An Engine handles one transcription at a time. Make one when your app starts and keep it.
+
+Word timestamps
+
+The model times every word itself, at 10 ms resolution, with two small heads on the encoder: a CTC head that finds each word, and a boundary head that places its start and end. They read the same encoder pass that transcribes, so there's no second model and no second pass.
+
+.build/release/cohere-metal transcribe --timestamps meeting.m4a   # JSON: {"text", "words": [{"text", "start", "end"}, ...]}
+.build/release/cohere-metal transcribe --srt meeting.m4a          # or --vtt: subtitles from the word times
+
+let result = try engine.transcribe(samples, timestamps: true)
+for word in result.words { print(word.text, word.start, word.end) }  // seconds from the start of the audio
+
+The times match Cohere's own code (transformers' align_word_timestamps), in fp32. On 52 LibriSpeech clips (2,198 words, from 2 s to 107 s, three of them long enough to be split into chunks), the engine's starts and ends differ from transformers' by 0.02 ms on average: 4,366 of 4,372 land on the very same 10 ms frame, and the other six are one or two frames away. (The comparison pairs the words both transcripts share; 45 of the 52 transcripts are word for word the same, and the rest differ by a word or so, as fp16 and fp32 can.) The engine ports transformers' alignment step by step, and each step gives the Python's answers exactly: the heads' tokenizer on 157,368 words, torchaudio's forced alignment and the boundary placement on 2,000 random cases each, ties included. Words made only of punctuation get no time, as in transformers.
+
+Timing every word costs about 5% more time (4 to 6% across five paired runs, each clip timed with and without in turn): 341x real time becomes 322x on LibriSpeech test-clean. The heads add about 2 ms of GPU time to a 35 s chunk (3%), and aligning the words takes about 0.4 ms of CPU per clip. With timestamps off the engine does no extra work, and the transcripts are identical either way (all 2,620 clips).
+
+To reproduce: bench/timestamps_ref.py writes transformers' times for the test clips, cohere-metal eval --manifest bench/data/ts-manifest.jsonl --out t.jsonl --timestamps writes the engine's, bench/timestamps_score.py compares them, and cohere-metal tsbench --manifest bench/data/manifest.jsonl measures the cost.
+
+With the [Neural Engine encoder on, a call that asks for timestamps encodes on the GPU, because the heads read two of the GPU encoder's layers.
+
+The timestamps need a bundle exported by this version of tools/export.py, which adds the heads at the end of weights.bin. Older bundles still transcribe; asking them for timestamps says to export again.
+
+How it gets its speed
+
+The model has two halves: an encoder that reads the whole clip at once, and a decoder that writes the text one token at a time.
+
+- Features on the GPU. The mel spectrogram is computed by a kernel, so audio goes to the GPU once and stays there.
+- Encoder on the matrix units. Multiplies across the whole sequence use Metal 4 tensor ops, which run on the GPU's matrix hardware. The bias, activation and residual add are done on the result while it is still in registers, so nothing makes an extra trip through memory. The encoder stays in fp16.
+- Decoder at 4 bits. Generating each token means reading every decoder weight, so the decoder is limited by memory bandwidth. Its matrices are re-packed to 4-bit groups when the model loads, which reads 37% fewer bytes per token than int8 at the same accuracy. The matrix-vector kernels keep many loads in flight.
+- The CPU never holds up the GPU. Decoder steps are queued well ahead. The next token is chosen on the GPU, and the position and end-of-text flag live there too. The CPU only checks between batches of steps whether the text has ended.
+
+…（内容已截断）
