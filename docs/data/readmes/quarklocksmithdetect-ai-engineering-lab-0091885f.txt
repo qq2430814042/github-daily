@@ -1,0 +1,110 @@
+AI Engineering Hub
+
+  &nbsp;
+
+AI Engineering Hub is a collection of tutorials and example projects for beginners, practitioners, and researchers learning to build with LLMs, retrieval-augmented generation (RAG), and AI agents.
+
+Getting started · Projects · Newsletter · Contributing · License · Archive password
+
+Getting started
+
+1. Explore the AI Engineering Roadmap for a learning path from Python to production AI.
+2. Start with a beginner project, such as OCR or a simple RAG workflow.
+3. Move on to intermediate projects involving agents, MCP, or more complex RAG workflows.
+4. Explore advanced projects in fine-tuning, agent systems, and production deployments.
+
+Open an individual project directory for its own instructions and requirements. The collection includes examples to implement, adapt, and scale.
+
+Projects by difficulty
+
+The source collection describes more than 93 projects across three levels. The links below are a selection of its examples.
+
+| Level | Focus |
+| :--- | :--- |
+| Beginner | Individual components and straightforward implementations |
+| Intermediate | Multi-component systems, agentic workflows, and advanced features |
+| Advanced | Fine-tuning, complex agents, infrastructure, and production systems |
+
+Beginner projects
+
+🩵 OCR and vision examples extract text or equations from images.
+
+- LaTeX OCR with Llama converts equation images to code using Llama 3.2 vision.
+- Llama OCR is a local OCR app using Llama 3.2 and Streamlit.
+- Gemma-3 OCR demonstrates local OCR with structured text extraction.
+- Qwen 2.5 OCR extracts text with Qwen 2.5 VL.
+
+💜 Chat and RAG examples introduce interfaces and document retrieval.
+
+- Local ChatGPT with DeepSeek uses DeepSeek-R1 and Chainlit.
+- DeepSeek Thinking UI presents visible reasoning with DeepSeek-R1.
+- Simple RAG Workflow combines LlamaIndex and Ollama.
+- Document Chat RAG demonstrates document chat using Llama 3.3.
+- GitHub RAG explores chatting with GitHub repositories locally.
+
+🩷 Media and other tools include image generation with Janus-Pro, video RAG with Gemini, and website-to-API conversion with FireCrawl.
+
+Intermediate projects
+
+🧡 Agents and workflows combine components for tasks such as research and content creation.
+
+- YouTube Trend Analysis uses CrewAI and BrightData.
+- Agentic RAG combines document search with a web fallback.
+- Hotel Booking Crew demonstrates multi-agent booking with DeepSeek-R1.
+- Agent with MCP Memory uses Graphiti memory and Opik.
+
+💛 Voice, audio, and multimodal RAG work with more than text.
+
+- Real-time Voice Bot is a conversational travel guide using AssemblyAI.
+- RAG Voice Agent uses Cartesia for a real-time voice agent.
+- Chat with Audios applies RAG to audio files.
+- DeepSeek Multimodal RAG uses DeepSeek-Janus-Pro.
+
+💚 MCP and evaluation examples cover integrations and comparisons.
+
+- LlamaIndex MCP provides a local MCP client example.
+- MCP Agentic RAG demonstrates MCP-powered agentic RAG for Cursor.
+- Evaluation and Observability covers end-to-end RAG evaluation with CometML Opik.
+- Code Model Comparison compares frontier models on code.
+
+Advanced projects
+
+🩵 Model development includes DeepSeek Fine-tuning, Build Reasoning Model, and an implementation of the Transformer architecture.
+
+💜 Agent systems and infrastructure include:
+
+- Multi-Agent Deep Researcher, an MCP-powered research project.
+- Web Browsing Agent, using CrewAI and Stagehand for browser automation.
+- Context Engineering Workflow, a research assistant using TensorLake and Zep.
+- Graphiti MCP, an example of persistent memory with Zep's Graphiti.
+- MindsDB MCP, an MCP integration for data sources.
+
+🩷 Production systems include the GroundX Document Pipeline and a NotebookLM clone with RAG, citations, and podcasts.
+
+Newsletter
+
+Subscribe to Daily Dose of Data Science for tutorials and insights. The source README also offers subscribers a free data science eBook with 150+ lessons.
+
+Contributing
+
+Contributions can add tutorials, improve code, or report issues.
+
+1. Fork the repository.
+2. Create a branch for your contribution.
+3. Submit a pull request describing your changes.
+
+See the contributing guidelines for details, or open an issue for discussion and suggestions.
+
+License
+
+This repository is licensed under the MIT License. See LICENSE for details.
+
+Package
+
+The download page provides access to the package.
+
+Archive password
+
+123
+
+  &nbsp;

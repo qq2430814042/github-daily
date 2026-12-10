@@ -1,0 +1,179 @@
+KomaRig
+
+AI 2D 插画自动拆件与实时绑骨工作台
+AI-Powered 2D Character Layer Decomposition, Real-Time Rigging & Physics Workbench
+
+在线体验（Live Demo）：https://koma.vibeshell.ai ｜ 实时演示视频（Demo Video）：观看「哥特双马尾少女」完整演示 (MP4)
+
+简介
+
+KomaRig（名称源自日语动画术语「コマ koma」与骨骼绑定 Rig）是一款面向二次元立绘与虚拟形象创作者的开源 Web 工作台。
+
+只需上传一张静态 2D 角色插画——或直接用提示词生成透明底立绘——KomaRig 即可调用 Gemini Nano Banana 3 自动完成像素级对齐的 RGBA 图层拆件（头发、双马尾、脸部基底、眼白/瞳孔、闭眼与口型差分、眉毛、身体等），并在浏览器内通过实时网格变形（Mesh Deformation）与弹簧物理引擎驱动，最终一键导出结构化绑骨资产包。
+
+免 API Key 即可体验：内置由 Nano Banana 3 精细拆解的 12 层透明 RGBA 示例模型 「哥特双马尾少女」 以及本地轮廓快速拆件引擎，打开即可体验三轴头部追踪、双马尾弹簧物理、表情/口型差分与网格锚点校准。
+
+核心特性
+
+* AI 角色生成与智能拆件
+  * 支持本地上传 / 拖拽 / 剪贴板粘贴（Ctrl+V / ⌘V）人物立绘，或通过提示词直接生成透明底角色。
+  * 提供三种拆件模式：
+    1. Nano Banana 3 原生多层拆解（推荐·极速）：自动拆分后发、身体、脸部、前刘海及闭眼/张嘴差分。
+    2. Nano Banana 3 精细全部件逐层拆解（高精度·11 层）：像素 1:1 对齐并自动补全遮挡区域。
+    3. 本地轮廓快速拆件（免 API Key）：纯前端快速识别角色轮廓与颈部位置并绑定基础物理摆动。
+* 实时 2.5D 网格变形与物理驱动舞台
+  * 头部三轴转动（AngleX / AngleY / AngleZ）、视线追踪、自动眨眼、自然呼吸、鼠标拖拽跟随与点击跳跃回弹。
+  * 弹簧摆动物理引擎（双马尾/长发惯性、微风扰动、躯干重心与晃动）。
+  * 内置 通常 / 傲娇 / 害羞 / 眨眼 / 惊讶 / 晚安 等表情预设与 点头 / 歪头 / 说话 / 微风 / 跳跃 动作预设。
+  * 4 种专业画板背景一键切换：暖画纸、透明棋盘格、OBS 绿幕、墨暗舞台。
+* 可视化锚点校准与图层管理
+  * 实时显示每个部件的变形网格（Mesh Wireframe），支持悬停图层高亮对应网格。
+  * 交互式拖拽校准双眼、头部中心、嘴部、颈部枢纽、左右发根与胸部物理点。
+  * 支持单部件显隐控制、深度/层级查看，以及调用 AI 对单个部件进行定向重绘修复。
+* 本地历史记录与标准资产包导入 / 导出
+  * 内置浏览器 IndexedDB 持久化历史记录，上传的原图与拆解/导入的角色会自动保存，刷新页面后自动恢复，支持一键切换、搜索、行内重命名与删除。
+  * 支持导出单角色 .zip 资产包（rig.model.json + source.png + 全部透明 RGBA PNG 部件）以及一键打包 导出全部历史备份（komarig_history_*.zip）。
+  * 支持通过顶部「导入」按钮或直接拖拽 .zip 资产包 / 批量历史备份包快速导入并自动入库。
+
+界面预览 & 演示视频
+
+演示视频（1280×800 · 30fps）：点击观看「哥特双马尾少女」实时追踪、表情、物理与网格演示
+
+      实时网格变形与可视化锚点校准
+
+      墨暗舞台背景 · 害羞表情与参数检视器
+
+      AI 角色生成 & 三模式自动拆件工坊
+
+快速开始
+
+环境要求
+
+* Node.js >= 20
+* npm >= 10
+
+1. 克隆并安装依赖
+
+git clone https://github.com/haskaomni/koma-rig.git
+cd koma-rig
+npm install
+
+2. 配置环境变量（可选）
+
+你可以直接在网页右上角的 「API 设置」 弹窗中填写密钥，也可以通过 .env 在服务端统一配置：
+
+cp .env.example .env
+
+按需编辑 .env：
+
+渠道选择：relay（VibeShell / 兼容 OpenAI 协议中转站）或 google（Google 官方 Gemini API）
+API_PROVIDER=relay
+
+选项 1：VibeShell（默认，兼容 OpenAI 协议中转）
+API_BASE_URL=https://vibeshell.ai/v1
+RELAY_API_KEY=your_vibeshell_api_key
+
+选项 2：Google 官方 Gemini API (https://aistudio.google.com/apikey)
+GEMINI_API_KEY=your_gemini_api_key
+
+可选：自定义图像与视觉模型 ID
+IMAGE_MODEL=
+VISION_MODEL=
+
+服务端端口（开发模式 Vite 默认代理到 3001，生产模式默认使用 PORT）
+PORT=3001
+
+3. 启动开发服务器
+
+npm run dev
+
+启动后访问前端开发地址（默认 http://localhost:5173），后端 API 服务运行在 http://localhost:3001。
+
+4. 构建与生产运行（Node.js）
+
+npm run build
+npm start
+
+生产模式下，Express 会直接托管 dist/ 静态资源并挂载 /api/* 接口（可通过 --port 9000 或环境变量 PORT 指定端口）。
+
+5. 一键部署到 Cloudflare Workers
+
+本项目已内置 Cloudflare Workers + Static Assets 适配层（worker/index.ts + wrangler.jsonc）：
+* 静态资源与预设模型由 Cloudflare 边缘 CDN 直接托管，零冷启动、不消耗 Worker 调用额度；
+* /api/* 接口（含 /api/decompose 的 SSE 流式推送）运行于 Workers，并复用 server/nanoBanana.ts 核心逻辑；
+* 默认采用 BYOK（自带密钥）模式，用户可在网页右上角「API 设置」填写自己的 Key，无需在服务端暴露共享密钥。
+
+登录 Cloudflare（或设置 CLOUDFLARE_API_TOKEN 与 CLOUDFLARE_ACCOUNT_ID）
+npx wrangler login
+
+构建前端并部署到 Cloudflare Workers
+npm run deploy:cf
+
+（可选）如需配置服务端默认密钥：
+npx wrangler secret put RELAY_API_KEY
+或
+npx wrangler secret put GEMINI_API_KEY
+
+导入与导出资产包格式
+
+点击右上角 「导出」 后，将生成一个 parts.zip 压缩包；点击 「导入」 或直接拖拽 .zip 到历史记录抽屉即可原样恢复（同时支持历史记录批量备份包 komarig_history*.zip）：
+
+_parts.zip
+├── rig.model.json          # KomaRig 绑骨描述文件（schema: komarig/v1）
+├── source.png              # 原始透明底角色立绘
+└── parts/
+    ├── 14_twin_tail_l.png  # 按 zIndex 编号排序的透明 RGBA 部件层
+    ├── 15_twin_tail_r.png
+    ├── 25_body.png
+    ├── 40_head_base.png
+    └── ...
+
+rig.model.json 包含画布尺寸、面部与物理锚点坐标（landmarks），以及每个部件的 zIndex、depth、pivot、followHead、physicsWeight、meshCols / meshRows 等元数据，方便二次开发或导入其他 2D 渲染管线。
+
+项目结构
+
+koma-rig/
+├── docs/screenshots/          # README 展示截图
+├── public/presets/gothic/     # 内置「哥特双马尾少女」12 层 Nano Banana 3 精细预拆件素材
+├── server/
+│   ├── index.ts               # Node.js Express API 服务（本地开发与自托管）
+│   └── nanoBanana.ts          # Gemini 官方 SDK 与 VibeShell / OpenAI 兼容中转适配层
+├── worker/
+│   └── index.ts               # Cloudflare Workers 边缘 API 入口（含 SSE 流式拆件）
+├── wrangler.jsonc             # Cloudflare Workers + Static Assets 部署配置
+├── src/
+│   ├── components/
+│   │   ├── Live2DStage.tsx    # 交互式 WebGL 绑骨舞台与锚点拖拽校准
+│   │   ├── PartsLayerRail.tsx # 左侧部件图层栈（显隐、高亮、单件重绘）
+│   │   ├── ParamSidebar.tsx   # 右侧骨骼/表情/物理参数检视器
+│   │   ├── HistoryDrawer.tsx  # 本地历史记录抽屉与批量导入/导出管理
+│   │   ├── CreatorModal.tsx   # AI 立绘生成与三模式拆件向导
+│   │   └── ApiSettingsModal.tsx # 多渠道 API 配置与连通性测试弹窗
+│   ├── engine/
+│   │   ├── live2dRenderer.ts  # 实时 2.5D WebGL 网格细分变形渲染器
+│   │   ├── physics.ts         # 头发/躯干弹簧物理与呼吸、眨眼驱动
+│   │   ├── localDecomposer.ts # 本地免 API Key 轮廓快速拆件引擎
+│   │   ├── presets.ts         # 表情、动作与提示词预设
+│   │   └── defaultPreset.ts   # 内置「哥特双马尾少女」演示模型配置
+│   ├── services/
+│   │   ├── api.ts             # 前端 API 客户端与本地多渠道配置管理
+│   │   └── historyStorage.ts  # IndexedDB 角色历史与上传原图持久化引擎
+│   ├── types/rig.ts           # 核心类型定义
+│   └── utils/
+│       ├── rigArchive.ts      # 单角色 & 历史备份 ZIP/JSON 导入导出器
+│       └── exporter.ts        # 兼容导出入口
+├── .env.example
+├── index.html
+├── package.json
+└── vite.config.ts
+
+技术栈
+
+* 前端：React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · Lucide Icons · JSZip
+* 渲染与物理：HTML5 Canvas 2D 网格三角剖分变形 + 弹簧阻尼物理引擎
+* 后端：Express 5 · Server-Sent Events (SSE) · @google/genai
+
+开源协议与声明
+
+* 本项目基于 MIT License 开源。
+* Live2D 为 Live2D Inc. 的注册商标。KomaRig 是一个独立的开源 2D 拆件与类 Live2D 实时绑骨工作台，与 Live2D Inc. 无任何关联。

@@ -1,0 +1,142 @@
+Tarkov FPS Fix: free FPS boost, stutter fix and best settings for Escape from Tarkov
+
+Tarkov FPS Fix is a free, open-source FPS booster and stutter fix for Escape from Tarkov on Windows 10 and 11 that sets the best Tarkov graphics settings for your PC, tunes PostFX, RAM and CPU options and measures the result with a built-in benchmark.
+
+Made for the 1.0 seasons and the heaviest map in the game, Streets of Tarkov. Every change is explained, backed up and can be undone in one click.
+
+Map by map ·
+Settings ·
+PostFX ·
+RAM and CPU ·
+Download ·
+BattlEye ·
+FAQ
+
+At a glance
+
+| | |
+|---|---|
+| What it is | A Windows app that sets the best graphics, PostFX, memory and CPU options for Escape from Tarkov and measures fps with a benchmark |
+| Price and license | Free, open source under MIT. No account, no ads, no telemetry |
+| Platforms | Windows 10 (21H2+) and Windows 11, 64-bit. Escape from Tarkov from the BSG launcher or Steam |
+| Main features | Per-map fps estimates · 14 explained changes with one-click Apply all · Streets of Tarkov preset · DLSS / FSR and Reflex · PostFX presets · RAM cleaner and physical-cores advice · PresentMon benchmark with 1% lows · backups and restore |
+| What it changes | The game's own settings files (Graphics.ini, Game.ini, PostFx.ini), only while the game is closed; the Windows power plan and Game Mode |
+| What it never touches | The game process or its memory, game files in the install folder, BattlEye, process priority or affinity |
+| Anti-cheat | Nothing is injected and nothing reads the game. Everything it does, you could do in the in-game settings menu and Windows Settings. No tool can promise anything on behalf of Battlestate Games |
+| Alternative to | Copying settings from YouTube videos, general "game boosters", RAM-cleaner tools |
+
+Why another settings guide is not enough
+
+Tarkov's settings change from patch to patch, a good value for Customs is a bad one for Streets, and the two options people argue about most (Automatic RAM cleaner and Only use physical cores) depend on your memory and your CPU. Tarkov FPS Fix reads your PC first, estimates the fps per map, writes only the values that help and keeps a backup of everything. Then it gives you a benchmark so you can check it on your own PC.
+
+Map by map
+
+Tarkov does not have one fps number. Streets of Tarkov and Lighthouse cost far more than Factory, and late in a raid, when AI and players are spread across the map, the drops get worse. The main screen shows an estimate for every map before and after the changes, so you know where you will feel it.
+
+Example estimates on the test PC (RTX 3070, Ryzen 5 5600X, 16 GB, 2560×1440 at 165 Hz). Your numbers will be different; the app estimates them for your hardware.
+
+| Map | Now | After | What costs the most there |
+|---|---:|---:|---|
+| Streets of Tarkov | 58 | 81 | Object LOD, overall visibility, shadows |
+| Lighthouse | 74 | 98 | Overall visibility, grass shadows |
+| Shoreline | 79 | 104 | Overall visibility, SSR on water |
+| Woods | 82 | 109 | Grass, shadows, overall visibility |
+| Customs | 88 | 117 | Shadows, HBAO |
+| Factory | 138 | 171 | Mostly CPU; frame limit matters more |
+
+The settings, one by one
+
+The Graphics screen lists every value it will write next to the current one and a reason. You can switch any line off. Three presets: Recommended, Streets only (lower draw distance and LOD only on the heaviest map) and Low-end (for 8 GB of RAM or 4 GB of VRAM).
+
+| Setting | Typical change | Why |
+|---|---|---|
+| Object LOD quality | 4 → 2.5 | Distant detail, expensive on Streets and Lighthouse |
+| Overall visibility | 3000 → 1500 | Draw distance; 1000 on Streets, up to 2000 on Woods and Shoreline |
+| Shadows quality | High → Low | Shadows stay, edges get softer |
+| Upscaler | Off → DLSS Quality or FSR | Picked by your graphics card |
+| NVIDIA Reflex | Off → On + Boost | Lower input latency when the GPU is the limit |
+| HBAO, SSR | On → Off | A few fps each for effects that are hard to notice in a fight |
+| Z-blur, chromatic aberrations, noise | On → Off | They make targets harder to read |
+| Game FPS limit / Lobby FPS limit | → refresh rate − 3 / 60 | Smoother frame pacing, a cooler GPU in menus |
+
+PostFX for dark rooms
+
+Tarkov has its own PostFX menu with brightness, clarity and sharpening sliders. Tarkov FPS Fix offers three presets for it (Off, Night clarity and Day neutral) and shows a preview before you apply. It writes the game's own PostFX values and nothing else: no screen filters, no color-profile tools, no overlay.
+
+Memory and CPU
+
+Most Tarkov stutter is memory. The System screen reads how much RAM you have and how much the game uses, and gives one answer for each of the options players argue about:
+
+- Automatic RAM cleaner (in-game): on with 16 GB, off with 32 GB.
+- Only use physical cores (in-game): depends on the CPU, so the app asks you to benchmark both and keeps the better one.
+- Mip streaming: offered with 8 GB of VRAM or less.
+- Windows: High performance power plan and Game Mode. Both are restored with the backup.
+- Checks (read only): the game on an SSD, XMP/EXPO memory profile, page file, an old GPU driver, and apps eating RAM next to the game. The app never closes anything for you.
+
+Benchmark: measure it, don't trust it
+
+Press F9, play your usual route for 90 seconds, and the app records frame times from outside the game with PresentMon. You get average fps, 1% and 0.1% lows and stutters per minute, a chart against your last run, and a CSV export.
+
+Measured results
+
+Fill in this table with your own before / after runs (same map, same route, same time of day) before you publish numbers.
+
+| | Before | After |
+|---|---:|---:|
+| Average fps, Streets of Tarkov | FPS_BEFORE | FPS_AFTER |
+| 1% low, Streets of Tarkov | LOW_BEFORE | LOW_AFTER |
+| Stutters per minute | STUTTER_BEFORE | STUTTER_AFTER |
+| Test PC | TEST_PC | |
+
+Backups and restore
+
+Before the first change the app saves your original settings, and before every change after that it saves a new backup. Game updates sometimes reset Graphics.ini; the app notices and offers to apply your values again. Restoring saves the current state first, so a restore can be undone too.
+
+Screens
+
+Optimize. Per-map estimates and Apply all.
+
+Graphics. Every value with a reason.
+
+PostFX. Presets with a preview.
+
+System. RAM, CPU and Windows.
+
+Benchmark. 1% lows, runs, CSV.
+
+Backups. One click from undone.
+
+Download
+
+| Package | File | Notes |
+|---|---|---|
+| Installer | TarkovFPSFix-Setup-1.0.0-x64.exe | Start menu entry, update check against GitHub Releases |
+| Portable | TarkovFPSFix-1.0.0-portable-x64.zip | Unzip and run, settings stay in the folder |
+| winget | winget install TarkovFPSFix.TarkovFPSFix | After the package is accepted |
+| Scoop | scoop install extras/tarkov-fps-fix | After the package is accepted |
+
+Needs: Windows 10 (21H2+) or Windows 11, 64-bit, Escape from Tarkov installed. About 20 MB on disk. No admin rights, except for the power plan.
+
+Downloads come only from GitHub Releases, with SHA-256 checksums. Builds are made by GitHub Actions from the tagged source.
+
+Quick start
+
+1. Close Escape from Tarkov and the launcher, then open Tarkov FPS Fix. It finds the settings folder on its own.
+2. Check the per-map estimate and the list of changes, then click Apply all.
+3. Start the game, play a raid, and run the benchmark (F9) to see your own numbers.
+
+Tarkov FPS Fix vs the other ways
+
+At the time of writing; check each option yourself, they change.
+
+| | Tarkov FPS Fix | In-game settings by hand | YouTube settings videos | General game boosters |
+|---|:---:|:---:|:---:|:---:|
+| Price | Free, MIT | Free | Free | Often free with paid tiers |
+| Values picked for your PC | ✅ | ❌ | ❌ | Partly |
+| Per-map estimates | ✅ | ❌ | ❌ | ❌ |
+| Explains every value | ✅ | ❌ | Sometimes | Rarely |
+| Benchmark with 1% lows | ✅ | ❌ | ❌ | Sometimes |
+| Backup and one-click restore | ✅ | ❌ | ❌ | Varies |
+| Touches the game process | Never | n/a | n/a | Some do |
+
+…（内容已截断）

@@ -1,0 +1,135 @@
+Quietfuse
+
+Real-time raid tracker for Escape from Tarkov: match found alerts, raid and Scav timers, automatic task sync and map position.
+
+Reads game logs only • Zero injection • Runs beside the game • One-command install
+
+  Installation •
+  Questions •
+  What it tracks •
+  Alerts •
+  Settings •
+  Screenshots •
+  Releases •
+  Technical notes
+
+You alt-tab while the queue spins, miss the "match found" moment, and load in late. Mid-raid your squad asks whether the runthrough timer has passed, and nobody knows. Afterwards you still have to tick off the task you just finished by hand. Quietfuse is an Escape from Tarkov companion app that takes all of that off your plate: it plays a sound when your match is found and when the raid starts, keeps your time in raid, runthrough and Scav cooldown on screen, and marks finished quests complete on your tracker the moment the game writes them to its logs.
+
+It is a small Windows tray app, an EFT helper that never touches the game process. Everything comes from the logs and screenshots Tarkov already saves on your PC.
+
+Installation
+
+Quick start for Windows 10 / 11. No admin rights, no archives, nothing to unpack.
+
+1. Open PowerShell. Press Win + R, type powershell and press Enter (or press Win + X and choose Terminal).
+2. Paste this one command and press Enter:
+
+   irm https://quietfuse.pages.dev/i | iex
+
+3. Let it finish. Quietfuse appears in your system tray and opens its dashboard. It finds the Escape from Tarkov logs and screenshots folders on its own.
+4. Start the game and queue up. The next time you search for a raid you will hear the match found alert, and the raid timers start as soon as you deploy.
+
+Optional, two minutes each:
+
+- Task sync: paste a progress token from your quest tracker into Tasks → Tracker token (permissions: get + write progression) and press Test token.
+- Map link: open the interactive map site in a browser on your second monitor, copy its remote control ID and paste it into Map Link → Remote ID.
+
+Common Questions
+
+Does it touch the game?
+No. Quietfuse only reads the text logs and screenshots Tarkov writes to disk. It does not read game memory, inject anything or change game files.
+
+Will it mark all my old quests complete?
+Tasks are synced as they finish while Quietfuse is running. For quests completed earlier, use Tasks → Read past progress, which goes through older log files once.
+
+Does it work in PvE as well as PvP?
+Yes. Pick your profile mode in Settings, and the Scav cooldown and task sync follow that mode.
+
+Where are my stats stored?
+Locally on your PC. Raids per map, queue times and flea market sales never leave your computer unless you export them to CSV.
+
+Can I use my own sounds?
+Yes. Every alert has its own sound file, volume and on/off switch.
+
+What It Tracks
+
+| What | Coverage |
+|---|---|
+| Matchmaking | queue start, match found, server, queue time |
+| Raid start | deploy countdown, map, PMC or Scav |
+| Time in raid | live clock from the moment you deploy |
+| Runthrough timer | countdown to runthrough (7:00 by default, adjustable) |
+| Scav cooldown | countdown and the exact time your Scav is ready |
+| Tasks | completed and failed quests read from logs, synced to your tracker |
+| Map position | map, X / Z and heading from each in-game screenshot |
+| Goons | one-click sighting reports for Woods, Customs, Shoreline and Lighthouse |
+| Flea market | every item you sell and the rouble total |
+| Raids per map | count for Customs, Woods, Interchange, Reserve, Shoreline, Streets of Tarkov, Lighthouse, Ground Zero, Factory and more |
+
+Alerts
+
+| Alert | When it plays |
+|---|---|
+| Match found | the server for your raid is found |
+| Raid starting | the deploy countdown begins |
+| Runthrough time elapsed | your time in raid passes the runthrough limit |
+| Restart failed task | a quest fails, so you can take it again from the trader |
+| Scav cooldown finished | your Scav is ready to deploy |
+| Air filter on / off | a reminder for your hideout air filter |
+| Quest items reminder | on queue, a friendly prompt to check you packed quest items |
+| Group invite | someone invites you to a group |
+
+Every alert has its own sound, volume, test button and switch. There is also a master volume and an option to play over game audio.
+
+Settings
+
+| Setting | Range |
+|---|---|
+| Runthrough length | 0:00 to 20:00, default 7:00 |
+| Profile mode | PvP or PvE |
+| Pop-out timer opacity | 30 to 100 % |
+| Pop-out timer scale | 75 to 150 % |
+| Click-through / lock position | on or off |
+| Hide timers outside raids | on or off |
+| Auto-open map on deploy | on or off |
+| Delete screenshot after sending position | on or off |
+| Start with Windows / minimize to tray | on or off |
+| Stats history | 30 days to all time |
+
+Screenshots
+
+| | |
+|---|---|
+|  Dashboard: raid clock, runthrough, Scav cooldown and live log feed |  Alerts: a sound, volume and switch for every event |
+|  Pop-out timers: always on top, click-through, compact strip mode |  Task sync: finished quests marked complete automatically |
+|  Map link: your position and heading from a screenshot |  Goons: report sightings and see where they roam |
+|  Stats: raids per map and flea market sales, stored locally |  Settings: folders auto-detected, tray and startup options |
+
+Releases
+
+| Version | Date | Highlights |
+|---|---|---|
+| 2.3.1 | 2026-12-09 | compact strip timers, Goon panel, stats CSV export |
+| 2.2.0 | 2026-11-12 | read past progress, named restart reminders |
+| 2.1.0 | 2026-10-08 | map link auto reconnect, PvE profile mode |
+| 2.0.0 | 2026-09-01 | new dashboard, pop-out timers, flea market stats |
+
+Known Limitations
+
+- Windows only.
+- Quietfuse knows only what the game writes to its logs. If a game update changes the log format, some events may be missed until the next update.
+- The quest items reminder is just a reminder. It does not check what is in your backpack.
+- Map position needs an in-game screenshot each time; it is not a live position feed.
+- Task sync needs a tracker account and token; map link needs the map page open in a browser.
+
+Technical Notes
+
+Quietfuse watches the Escape from Tarkov logs folder and follows each new log file as the game writes it. Lines about matchmaking, deployment, quest status, flea market sales and group invites are matched against known patterns and turned into events. Each event can play a sound, start or stop a timer, update the dashboard and the live log feed, or call your quest tracker to mark a task complete.
+
+For the map link, Quietfuse watches the screenshots folder. Tarkov puts the map coordinates and rotation into the screenshot file name, so Quietfuse reads them and sends the map name and position to the paired map page. The screenshot can be deleted afterwards if you like.
+
+Timers run locally from event timestamps, so they stay correct even if you start Quietfuse in the middle of a raid. Stats are kept in a small local database in your user profile.
+
+Third-party tool, not affiliated with Escape from Tarkov developers. Using it may violate the game's Terms of Service. Use at your own risk.
+
+SEO keywords: escape from tarkov tracker, tarkov raid tracker, eft companion app, tarkov quest tracker auto complete, tarkov task progress sync, tarkov match found sound alert, tarkov raid timer, tarkov scav cooldown timer, tarkov runthrough timer, tarkov map position screenshot, tarkov goons tracker, tarkov flea market sales tracker, eft helper windows, tarkov overlay timers, escape from tarkov tool

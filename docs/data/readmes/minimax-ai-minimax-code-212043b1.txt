@@ -1,0 +1,80 @@
+MiniMax Code
+
+Open-source agentic coding harness and local runtime — terminal TUI, headless CLI, TypeScript &amp; Python SDKs, ACP server, and the Bunny multi-workline coordinator.
+
+  Download MCode ·
+  Install CLI ·
+  Technical Report ·
+  Capabilities ·
+  SDKs &amp; ACP ·
+  Bunny (Preview) ·
+  Documentation ·
+  Contributing
+
+English · 简体中文
+
+MiniMax Code (mcode, v0.8.5) pairs an interactive terminal coding agent with an in-process agentic runtime. Use it with a MiniMax account / Token Plan or bring your own API key across OpenAI, Anthropic, and Google Gemini protocols—from an interactive terminal, CI pipelines, Node.js and Python applications, or Agent Client Protocol (ACP) editors.
+
+| Pillar | What ships in this repository |
+| --- | --- |
+| Bunny Coordinator (Preview) | Long-lived "AI Chief" main conversation backed by a SQLite working-state ledger, segment compaction, parallel Spaces (/space), delegated Assignments, and a deliverable browser (/library). |
+| PTC & Context Engineering | Default-on QuickJS WebAssembly tool orchestration (run_code), session store / load, reusable scripts, and cache-friendly auto-compaction that preserves working commands and dead ends. |
+| Multi-Surface Runtime | Interactive terminal TUI (mcode), headless CI runner (mcode exec & exec review), official TypeScript & Python SDKs, and ACP editor server. |
+| Open Models, MCP & Sandbox | MiniMax Token Plan or 4-protocol BYOK (OpenAI, Anthropic, Gemini), multimodal media budgeting, remote MCP OAuth + tool_search, Plugin V1 + Hooks, headless Chrome run_script, and OS sandboxing. |
+
+Read the Technical Report on arXiv → · Explore the runtime architecture → · What's new in 0.8.5 → · Watch recorded demos →
+
+Technical Report
+
+MiniMax Code: Harness Engineering for Agent Efficiency — arXiv:2612.13801 · arXiv PDF · GitHub PDF · 简体中文 PDF
+
+Agent harnesses are often dismissed as thin wrappers around a model, yet running the same M4 checkpoint across eight mainstream coding harnesses on 230 tasks shows that while top-tier scores converge, per-task token cost varies nearly threefold. Because an agent that saves compute by exhausting its user merely shifts the bill into a human attention tax, we formulate whole-system efficiency—accepted work per unit of scarce resource under a non-inferiority quality gate—across three human-centered layers: Token Efficiency (eliminating quadratic context re-reading), Attention Efficiency (freeing developers from multi-window supervision via asymmetric model coordination), and Leverage Efficiency (packaging proven workflows into reusable skills, plugins, and Mini Apps that compound across tasks). Engineered across all three layers, MiniMax Code stands on the Pareto frontier—matching Claude Code's frontier quality using 57% fewer tokens (less than half the token cost per task), with no harness scoring higher on fewer tokens—and is open-sourced under the MIT license.
+
+Core capabilities
+
+Agentic harness & Programmatic Tool Calling (PTC)
+
+- Default-on QuickJS tool orchestration (run_code): Instead of round-tripping one tool call per turn, the agent writes sandboxed JavaScript programs in an embedded QuickJS WebAssembly worker to batch parallel read, grep, glob, and web_fetch calls, filter large outputs locally, and return compact structured results into model context. Optional session-local store / load (beta.ptcStore) and reusable scripts (beta.ptcScripts) keep multi-step state out of prompt history; pass --no-ptc for direct tool calls.
+- Cache-friendly context engineering: Token-budgeted auto-compaction (compactionTriggerAt, dedicated compaction.model, and BYOK prompt-cache prefix reuse) summarizes long trajectories while retaining copy-ready commands and ruled-out dead ends. Inspect and reshape history anytime with /context, /compact, /fork, and /rewind.
+- Resilient long-horizon turns: Unified retry budgets honor Retry-After and rate-limit reset headers, recover interrupted streams, detect repetition loops, and automatically retry turns that exhaust output budgets during reasoning.
+
+Multi-agent execution, side questions & Bunny coordinator
+
+- Subagents & 24-hour background work: Delegate bounded exploration, implementation, or verification to built-in (explore, worker, verifier), custom, or Plugin-defined subagents. Run background shell commands with timeout_ms up to 24 hours (86400000 ms) and inspect live progress via /tasks.
+- Concurrent side questions (/btw): Ask a side question from the latest committed session boundary while a long turn is still running—available in both the interactive TUI (/btw) and ACP editors (mcode/session/btw) without interrupting or polluting the main conversation.
+- Plan, Review & Autonomous Goal Mode: Toggle Plan Mode (Shift+Tab / /plan, full view via Ctrl+O), audit local diffs with /review or mcode exec review, run bounded multi-turn objectives with /goal token budgets, and pair an optional second model for architectural checks in source/test builds (/advisor / --advisor).
+- Bunny coordinator (Preview): Open-sourced multi-workline AI Chief runtime (packages/local-runtime-v2/src/service/bunny) featuring a persistent SQLite working-state ledger, segment compaction, Spaces worklines (/space), delegated Assignments, and a delivered-artifact browser (/library).
+
+Open model ecosystem, multimodal inputs & extensibility
+
+- MiniMax account or 4-protocol BYOK: Sign in with a MiniMax account (cn or global), or connect third-party and self-hosted endpoints speaking anthropic-messages, openai-completions, openai-responses, or native google-generative-ai (Gemini), with multi-key rotation (options.apiKeys) and custom relay headers.
+- Multimodal & media budgeting: Process images, PDFs, audio, and video on models that declare support, backed by unified requestMedia encoding limits and automatic oversized-request (HTTP 413) fallback recovery, plus mcode-tools media and managed connectors.
+- Remote MCP OAuth & progressive tool disclosure: Authorize OAuth-protected MCP servers via /mcp or mcode mcp login  (including --project .mcp.json servers, local --plugin servers, and --no-browser URL paste-back over SSH). Catalogs exceeding 64 MCP tools load schemas on demand through tool_search.
+- Plugin V1, Hooks & OS sandboxing: Extend MCode with official Marketplace or local Plugins (Plugin V1 specification, public JSON Schemas, and pnpm check:plugin), synchronous lifecycle Hooks, controlled-tab headless Chrome automation (run_script), recoverable trash-delete guardrails, and native OS sandboxing (third_party/sandbox-runtime).
+
+Account features, updates, feedback, and bounded diagnostics are also included. Managed services require network access and account authorization; see capabilities and service boundaries.
+
+Programmatic surfaces: CLI, SDKs, and ACP
+
+Every surface drives the same local runtime and persisted session store (/.minimax by default, or /.minimax- with --profile  / MINIMAX_PROFILE).
+
+| Surface | Entry point | Best for |
+| --- | --- | --- |
+| Interactive TUI | mcode prompt] | Daily terminal coding, plan/diff review, interactive permissions, /btw, and session management. |
+| Headless CLI | mcode exec [prompt] | CI pipelines, shell automation, structured --output-schema runs, and batch evaluations. |
+| Headless Diff Review | mcode exec review | Automated code review of staged, unstaged, and untracked local changes. |
+| TypeScript SDK | [@minimax-ai/code-sdk | Embed mcode in Node.js services, CI bots, or orchestrators with zero runtime dependencies. |
+| Python SDK | minimax-code-sdk | Drive multi-turn async (MCode) or blocking (SyncMCode) threads from Python 3.10+ workflows. |
+| ACP Server | mcode acp / @minimax-ai/code-acp | Connect editors and clients supporting Agent Client Protocol (Zed, JetBrains, Neovim, and others). |
+
+TypeScript SDK example (npm install @minimax-ai/code-sdk)
+
+import { MCode } from "@minimax-ai/code-sdk";
+
+const mcode = new MCode();
+const thread = mcode.startThread({
+  cwd: "/path/to/repo",
+  permission: "smart",
+});
+
+…（内容已截断）

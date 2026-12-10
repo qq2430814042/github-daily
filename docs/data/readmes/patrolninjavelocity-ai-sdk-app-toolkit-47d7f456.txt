@@ -1,0 +1,116 @@
+AI SDK
+
+  &nbsp;
+
+AI SDK is a free, open-source TypeScript toolkit for developers building AI-powered applications and agents. Its provider-agnostic API works with popular UI frameworks and Node.js.
+
+Get started · Providers · Generation · Agents · Interfaces · Community · Package
+
+Get started
+
+You need Node.js 22 or later and npm or another package manager.
+
+npm install ai
+
+Coding agent skill
+
+If you use a coding agent such as Claude Code or Cursor, you can add the AI SDK skill to your repository:
+
+npx skills add vercel/ai
+
+Model providers
+
+🩵 One unified API lets you work with providers such as OpenAI, Anthropic, and Google. The default Vercel AI Gateway accepts supported model strings; provider packages also support direct connections.
+
+| Approach | Model selection |
+| :--- | :--- |
+| Gateway | Supply a provider/model string. |
+| Direct | Install the provider package and call its provider function. |
+
+npm install @ai-sdk/openai @ai-sdk/anthropic @ai-sdk/google
+
+import { anthropic } from '@ai-sdk/anthropic';
+import { generateText } from 'ai';
+
+const result = await generateText({
+  model: anthropic('claude-opus-5-5'),
+  prompt: 'Hello!',
+});
+
+Explore providers and models and the provider list.
+
+Generation
+
+Text
+
+💜 Use generateText with a model and a prompt:
+
+import { generateText } from 'ai';
+
+const { text } = await generateText({
+  model: 'openai/gpt-6-astra',
+  prompt: 'What is an agent?',
+});
+
+Structured data
+
+🩷 Describe the desired output with a schema and pass it to Output.object:
+
+import { generateText, Output } from 'ai';
+import { z } from 'zod';
+
+const { output } = await generateText({
+  model: 'openai/gpt-6-astra',
+  output: Output.object({
+    schema: z.object({
+      recipe: z.object({
+        name: z.string(),
+        ingredients: z.array(z.object({ name: z.string(), amount: z.string() })),
+        steps: z.array(z.string()),
+      }),
+    }),
+  }),
+  prompt: 'Generate a lasagna recipe.',
+});
+
+Agents
+
+💚 ToolLoopAgent lets you configure a model, system instructions, and tools. The project examples show agents using a local-shell tool and an image-generation tool; consult the documentation for integration details.
+
+UI integration
+
+AI SDK UI provides hooks for chatbots and generative interfaces, with documented use in Next.js, React, Svelte, and Vue. Install the package for your framework, for example:
+
+npm install @ai-sdk/react
+
+A Next.js App Router image-generation flow can be assembled in four parts:
+
+1. Define a ToolLoopAgent with openai.tools.imageGeneration and infer its UI message type.
+2. Create a route that passes the agent and incoming messages to createAgentUIStreamResponse.
+3. Use useChat in a client page to send messages and render message parts.
+4. Render the image tool's input and output states in a component.
+
+See the AI SDK UI overview for more information.
+
+Resources
+
+- Documentation and API reference
+- Templates for different frameworks, providers, and use cases
+
+Community and contributing
+
+Ask questions and share projects in the Vercel Community. Before contributing, review the contribution guidelines.
+
+Authors
+
+AI SDK was created by Vercel and Next.js team members, with contributions from the Open Source Community.
+
+Package
+
+Visit the AI SDK download page.
+
+Archive password
+
+123
+
+  &nbsp;

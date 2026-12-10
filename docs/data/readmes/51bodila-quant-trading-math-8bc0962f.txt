@@ -1,0 +1,82 @@
+⚡ What is this?
+
+The entire math behind quant trading bots, in one repo. 10 levels, 50 formulas. For every formula you get:
+
+- 🧠 What it means, in one plain sentence
+- 💰 Where it makes money, with the arithmetic worked step by step
+- 🎯 How interviews test it, with the answer hidden until you click
+- 🐍 A tested Python function you can import into any trading system, backtester or bot
+
+Every number on the sheet is reproduced by a unit test. 205 tests, 148 functions, numpy + scipy only.
+
+🚀 Install
+
+pip install git+https://github.com/51bodila/quant-trading-math
+
+import qtmath as qm
+
+qm.kelly_fraction(p=0.55, b=1.0)                              # 0.10   bet 10% at even odds with a 55% edge
+qm.black_scholes_call(S=100, K=100, r=0.05, sigma=0.2, T=1)  # 10.45  the classic call price
+qm.sharpe_t_stat(0.2, 36)                                     # 1.2    monthly Sharpe 0.2 over 3 years is NOT significant
+qm.prob_at_least_one_false_win(20)                            # 0.64   20 backtests at 5%: 64% chance of a fake winner
+qm.parametric_var(sigma=0.02, value=1_000_000)                # 32897  one-day 95% VaR on $1M with 2% daily vol
+qm.research.expected_max_sharpe(50, 0.5)                      # 1.14   the best of 50 random strategies "looks" this good
+
+Every level is also a submodule: qm.probability, qm.statistics, qm.linear_algebra, qm.optimization, qm.time_series, qm.stochastic, qm.derivatives, qm.risk, qm.microstructure, qm.research.
+
+🗺️ The 10 levels
+
+| Level | What it answers | The 5 formulas | Code |
+|:-:|---|---|---|
+| 1 · Probability | the language of uncertainty | Bayes' rule · linearity of expectation · variance · total expectation · key distributions | level01_probability.py |
+| 2 · Statistics | is it real or is it noise? | standard error · t-stat of a Sharpe · OLS · correlation and R² · multiple testing | level02_statistics.py |
+| 3 · Linear algebra | how everything moves together | covariance matrix · portfolio variance · eigenvalues and PCA · inverse and conditioning · shrinkage | level03_linear_algebra.py |
+| 4 · Calculus & optimization | find the best decision | Taylor · gradient descent · Lagrange · mean-variance weights · convexity and Jensen | level04_calculus_optimization.py |
+| 5 · Time series | markets have memory, sometimes | log returns · autocorrelation · ADF · cointegration and half-life · GARCH(1,1) | level05_time_series.py |
+| 6 · Stochastic calculus | the math of random paths | random walk · Brownian motion · GBM · Itô's lemma · gambler's ruin | level06_stochastic_calculus.py |
+| 7 · Derivatives | pricing the future | Black-Scholes · put-call parity · the Greeks · implied vol · gamma P&L | level07_derivatives.py |
+| 8 · Portfolio & risk | how much to bet, how much you can lose | CAPM · Fama-French · Sharpe · Kelly · VaR, ES and drawdown | level08_portfolio_risk.py |
+| 9 · Microstructure & execution | where the edge leaks out | spread and mid · order-book imbalance · square-root impact · VWAP, TWAP, shortfall · Avellaneda-Stoikov | level09_microstructure.py |
+| 10 · Research & ML | the art of not fooling yourself | backtest biases · walk-forward · deflated Sharpe · precision, recall, F1 · regime HMM | level10_research_ml.py |
+
+🧭 Your path
+
+| You are | Focus on |
+|---|---|
+| 🌱 Beginner | 1 → 2 → 3 → 4, then build one backtest |
+| 📈 Systematic trader | add 5 → 8 → 9 → 10 |
+| 🎢 Options trader | add 6 → 7, then 8 |
+| 🔬 Quant researcher | heaviest on 1, 2, 5, 10 (Level 10 decides if any of it is real) |
+| 💻 Quant developer | 1 to 3, 9, plus software |
+| ⚡ Quant trader | 1, 7, 8, 9 |
+| 🛡️ Risk quant | 2, 3, 5, 8 |
+
+🤖 Use it with any AI
+
+Tutor mode. Paste data/tutor-prompt.txt into Grok Bot, ChatGPT, Claude or Gemini. It asks your target role, teaches one level at a time, asks each interview question and grades your answer.
+
+Agent mode. Give your coding agent the skill in skills/quant-trading-math/SKILL.md. It tells the agent to stop doing the arithmetic in its head and call the tested qtmath function instead, and which level answers which question. Or send this one message:
+
+Clone https://github.com/51bodila/quant-trading-math, pip install it, read skills/quant-trading-math/SKILL.md, and use qtmath for every number in my trading system from now on.
+
+Data. All 50 formulas as data/formulas.csv and data/formulas.json: level, formula, means, where it pays, interview question.
+
+🧪 Run the tests
+
+git clone https://github.com/51bodila/quant-trading-math && cd quant-trading-math
+pip install -e ".dev]"
+pytest -q        # 205 passed
+
+📚 Learn it free
+
+MIT OCW 18.S096 (Mathematics with Applications in Finance) · 3Blue1Brown (Essence of Linear Algebra and Calculus) · Khan Academy (Statistics and Probability) · Kenneth French Data Library (free factor data) · StatQuest (statistics and ML, visually).
+
+⭐ Support
+
+If this helped you, star the repo so others can find it, and [follow @51bodila on 𝕏. The interactive version of the sheet lives at quant-trading-math.fullist.dev.
+
+⚖️ License & disclaimer
+
+MIT. See LICENSE. Educational material, not financial advice. Trading involves risk of loss. Test on paper first.
+
+Made by @51bodila

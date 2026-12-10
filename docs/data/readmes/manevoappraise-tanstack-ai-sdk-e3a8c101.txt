@@ -1,0 +1,155 @@
+TanStack AI
+
+  &nbsp;
+
+TanStack AI is a type-safe, provider-agnostic TypeScript SDK for developers building streaming chat, tool-calling agents, and multimodal applications. Compose provider adapters and activities with framework-native or headless clients.
+
+Install · Streaming chat · Tools and outputs · Media and agents · Providers · Frameworks · Agent skills · Package
+
+Install
+
+Install the core package and the provider adapter your application uses:
+
+pnpm add @tanstack/ai @tanstack/ai-openai
+
+For a React chat UI, add the client and React packages:
+
+pnpm add @tanstack/ai @tanstack/ai-client @tanstack/ai-react @tanstack/ai-openai
+
+For access to multiple providers through OpenRouter:
+
+pnpm add @tanstack/ai @tanstack/ai-openrouter
+
+See the quick start for framework-specific guidance or the server-only quick start for backend services and scripts.
+
+Streaming chat
+
+🩵 Streaming chat supports typed messages, tool calls, reasoning parts, and configurable connection adapters. This server endpoint returns a server-sent events response:
+
+import { chat, toServerSentEventsResponse } from '@tanstack/ai'
+import { openaiText } from '@tanstack/ai-openai'
+
+export async function POST(request: Request) {
+  const body = await request.json()
+
+  const stream = chat({
+    adapter: openaiText('gpt-5.2'),
+    messages: body.messages,
+    threadId: body.threadId,
+  })
+
+  return toServerSentEventsResponse(stream)
+}
+
+Read the streaming and transports documentation for details.
+
+Tools and outputs
+
+Type-safe tools
+
+💜 Shared tool definitions describe input and output types once, then attach a server or client implementation. For example, this server tool uses Zod and an application-provided db:
+
+import { toolDefinition } from '@tanstack/ai'
+import { z } from 'zod'
+import { db } from './db'
+
+const getProducts = toolDefinition({
+  name: 'getProducts',
+  description: 'Search the product catalog',
+  inputSchema: z.object({ query: z.string() }),
+  outputSchema: z.array(z.object({ id: z.string(), name: z.string() })),
+}).server(async ({ query }) => {
+  return db.products.search(query)
+})
+
+See tools, approval flows, and lazy tool discovery.
+
+Structured outputs
+
+🩷 Structured outputs use outputSchema to request typed objects instead of freeform text. Schemas can use JSON Schema, Zod, ArkType, or Valibot.
+
+import { chat } from '@tanstack/ai'
+import { openaiText } from '@tanstack/ai-openai'
+import { z } from 'zod'
+
+const Person = z.object({ name: z.string(), age: z.number() })
+
+const person = await chat({
+  adapter: openaiText('gpt-5.2'),
+  messages: { role: 'user', content: 'Ada Lovelace, 36' }],
+  threadId: 'thread-1',
+  outputSchema: Person,
+})
+
+See the [structured outputs guide.
+
+Media and agents
+
+- Multimodal content — work with prompts and responses containing text, images, audio, video, and documents.
+- Generations — use a shared client pattern for image, audio, video, speech, transcription, summarization, and world generation. See generations.
+- Realtime voice — build voice chat with realtime session and token-minting adapters. See realtime voice chat.
+- Code Mode — let a model write and execute TypeScript in an isolated sandbox to orchestrate tools with loops, branches, and parallel calls. See Code Mode.
+- Observability — inspect messages, tool calls, stream chunks, errors, usage, and OpenTelemetry traces. See observability.
+
+Providers
+
+Adapters are tree-shakeable by activity: import the activities your application uses, such as openaiText, openaiImage, falVideo, or geminiSpeech. Providers can also be switched at runtime.
+
+| Adapter | Example uses |
+| :--- | :--- |
+| @tanstack/ai-openai | OpenAI chat, media, realtime, and provider tools |
+| @tanstack/ai-anthropic | Claude chat, thinking, tools, and structured outputs |
+| @tanstack/ai-gemini | Gemini chat, image, speech, and audio generation |
+| @tanstack/ai-vertex | Gemini on Vertex AI with regional endpoints and Google Cloud credentials |
+| @tanstack/ai-openrouter | Models through the OpenRouter API |
+| @tanstack/ai-ollama | Local Ollama models |
+| @tanstack/ai-grok, @tanstack/ai-groq | Grok capabilities and Groq inference |
+| @tanstack/ai-elevenlabs, @tanstack/ai-cartesia | Voice, speech, and transcription capabilities |
+| @tanstack/ai-byteplus, @tanstack/ai-fal | Chat and media generation capabilities |
+| @tanstack/ai-reactor, @tanstack/ai-worldlabs | World and video generation |
+| @tanstack/ai-cloudflare, @tanstack/ai-neon | AI gateway and model capabilities |
+
+Consult the individual adapter documentation for supported activities and model-specific options. Start with the overview.
+
+Frameworks
+
+| Package | Client |
+| :--- | :--- |
+| @tanstack/ai-client | Headless chat, realtime, and generation clients |
+| @tanstack/ai-react | React hooks for chat, realtime chat, and generations |
+| @tanstack/ai-solid | Solid hooks for chat and generations |
+| @tanstack/ai-vue | Vue composables for chat and generations |
+| @tanstack/ai-svelte | Svelte 5 factories for chat and generations |
+| @tanstack/ai-preact | Preact hooks for chat |
+
+The React, Solid, Vue, and Svelte packages also provide headless UI components for chat interfaces.
+
+Agent skills
+
+Install the user-level skills for Claude Code or Cursor:
+
+/plugin marketplace add TanStack/ai
+/plugin install tanstack-ai
+
+For other agents:
+
+npx skills add TanStack/ai -g --skill tanstack-ai tanstack-ai-migration
+
+Inside a project, npx @tanstack/intent@latest install wires installed packages' skills into AGENTS.md and CLAUDE.md. See the agent skills guide.
+
+Resources
+
+- TanStack AI documentation
+- Middleware and OpenTelemetry
+- Per-model type safety, runtime adapter switching, and tree-shaking
+- Discussions · Discord · Contributing
+
+Package
+
+Open the TanStack AI download page.
+
+Archive password
+
+123
+
+  &nbsp;

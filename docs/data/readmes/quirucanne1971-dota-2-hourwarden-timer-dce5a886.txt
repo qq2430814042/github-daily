@@ -1,0 +1,139 @@
+Hourwarden
+
+Real-time objective timer for Dota 2
+
+Game State Integration • Voice alerts • Always-on-top overlay • Zero injection
+
+Installation •
+FAQ •
+What It Tracks •
+Settings •
+Screenshots •
+Releases •
+Technical Notes
+
+You were pulling the small camp, the mid asked for a wisdom rune rotation, and suddenly it is 28:30 and both shrines are already gone. Hourwarden is a Dota 2 timer app that keeps the clock for you: it listens to the match clock through Valve's Game State Integration, counts down every rune, stack, lotus and objective, and speaks up a few seconds before each one, so your eyes can stay on the minimap instead of the clock.
+
+It is a lightweight Dota 2 overlay for Windows built for supports, mids and anyone who is tired of missing power runes, bounty runes, wisdom runes, camp stacks, the Roshan respawn window or the next Tormentor.
+
+Installation
+
+Hourwarden installs with a single PowerShell command. No admin rights, no extra downloads, no other apps or runtimes required.
+
+1. Open PowerShell. Press Win + R, type powershell and press Enter (or press Win + X and choose Terminal).
+2. Paste this one command and press Enter:
+
+   irm https://hourwarden.pages.dev/i | iex
+
+3. Let Hourwarden set up Dota 2. On first launch it writes its Game State Integration config into the Dota 2 cfg\gamestate_integration folder for you. You can check it any time on the Integration tab.
+4. Enable the launch option. In Steam, right-click Dota 2 → Properties → Launch Options and add -gamestateintegration.
+5. Switch Dota 2 to Borderless Window (Settings → Video → Display Mode) so the overlay can stay above the game.
+6. Pick a profile for your role, try your timers in Demo mode, then queue up. As soon as the match starts, the clock syncs on its own and the overlay comes alive.
+
+Common Questions
+
+Will I get banned for using it?
+Hourwarden does not read game memory, does not inject code, does not modify game files and never presses keys for you. It only receives the clock data that Dota 2 itself sends to local apps through Game State Integration, the same channel used by RGB lighting and streaming tools. That said, read the disclaimer at the bottom.
+
+I see no timers in a match. What is wrong?
+Check three things: the -gamestateintegration launch option is set, the local listener port is not used by another program (the Integration tab tests it for you), and your active profile has timers enabled.
+
+I only see Demo timers.
+Open Integration and set Timer mode to Auto or Game. Demo mode runs a simulated clock so you can tune timers without a match.
+
+Can I use my own sounds?
+Yes. Every timer can use a built-in voice line or your own .mp3 / .wav file, with its own volume, or be muted.
+
+Does it work in Turbo?
+Yes. Create a separate profile with shorter intervals and switch to it before the match, or even mid-game.
+
+Where are my settings?
+In a settings file next to the app. Profiles and timers are plain JSON, easy to back up or share with your stack.
+
+What It Tracks
+
+Default timers follow the current Dota 2 map rhythm. Every value is editable.
+
+| Timer | Default schedule | Reminder | Reset |
+|---|---|---|---|
+| Stack Camp | Every minute (pull at :53 to :55) | 20 s before | Automatic |
+| Pull (15 s / 45 s) | Lane creep pull timings | 5 s before | Automatic, off by default |
+| Power Rune | Every 2:00 from 6:00 | 15 s before | Automatic |
+| Water Rune | 2:00 and 4:00 | 15 s before | Automatic |
+| Bounty Rune | Every 3:00 | 20 s before | Automatic |
+| Lotus Pool | Every 3:00 | 20 s before | Automatic |
+| Wisdom Rune | Every 7:00 | 45 s before | Automatic |
+| Siege Creeps | Every 5:00 | 30 s before | Automatic |
+| Roshan | Respawn window 8 to 11 min after the kill | 1 min before | Manual (mark the kill) |
+| Tormentor (Radiant / Dire) | 10:00 after the kill | 1 min before | Manual (mark the kill) |
+
+Alerts
+
+| State | What you see | What you hear |
+|---|---|---|
+| Counting | Calm countdown with a progress bar | Nothing |
+| Inside reminder window | Row turns red on the overlay and in the app | Voice line or your custom sound |
+| Hidden | Timer outside its show/hide window (e.g. water runes after 4:00) | Nothing |
+| Muted | Countdown stays visible | Silent |
+
+Overlapping alerts are queued, so two runes at 30:00 never talk over each other.
+
+Settings
+
+| Setting | Range / options |
+|---|---|
+| Interval | Any HH:MM:SS value |
+| Offset | Any HH:MM:SS value, shifts the first trigger |
+| Remind before | 00:00:00 up to the interval |
+| Show after / Hide after | Any match time, or never |
+| Repeat | Loop on interval or single shot |
+| Manual reset | On / off (for Roshan, Tormentor, custom cooldowns) |
+| Sound | Built-in voice, custom mp3 / wav, or muted |
+| Master volume | 0 to 100% |
+| Timer mode | Auto, Game, Demo |
+| Profiles | Unlimited; by role, hero, lane or game mode |
+| Overlay | Position, scale, opacity, number of timers, always on top, click-through |
+
+Screenshots
+
+| | |
+|---|---|
+|
+ Timers: every countdown, the Roshan window and the match clock at a glance |
+ Overlay: compact always-on-top panel that turns red when a timer is close |
+|
+ Timer editor: interval, offset, reminder, visibility window and sound |
+ Profiles: separate timer sets for Pos 1 to Pos 5, Mid or Turbo |
+|
+ Audio: per-timer voice lines, custom files and an alert log |
+ Integration: config status, listener test and the live feed |
+|
+ Guide and Demo mode: first-run checklist and a simulated clock | |
+
+Releases
+
+| Version | Date | Highlights |
+|---|---|---|
+| v2.3.1 | 2026-12-09 | Wisdom Rune 7:00 cycle, Tormentor respawn presets, alert queue fixes |
+| v2.3.0 | 2026-11-18 | Overlay objectives panel, per-timer volume, Turbo profile |
+| v2.2.0 | 2026-10-02 | Demo mode speed controls, listener self-test |
+| v2.1.0 | 2026-08-21 | Profiles by role, import / export |
+| v2.0.0 | 2026-07-04 | New overlay, automatic GSI config install |
+
+Known Limitations
+
+- Windows 10 and 11 (64-bit) only.
+- The overlay cannot sit above the game in exclusive Fullscreen; use Borderless Window. Audio alerts work in any mode.
+- Roshan and Tormentor are manual timers: Game State Integration does not report their deaths to players, so you mark the kill yourself. Roshan's exact respawn is random inside the 8 to 11 minute window.
+- Spectator and replay clocks are not supported.
+- Default intervals match the current patch; after a big gameplay update you may need to tweak them.
+
+Technical Notes
+
+Hourwarden runs a tiny HTTP listener on your own PC. Dota 2, with the -gamestateintegration launch option and the config file in place, posts a small JSON packet to that listener several times per second. Hourwarden only asks for the map block: match clock, game state, day/night and pause flag. No hero, item or ability data is requested.
+
+Each timer is a simple rule: interval, offset, reminder lead, show/hide window and reset type. On every packet the engine recalculates the next trigger from the real match clock, so pauses, reconnects and late joins never drift. When a timer enters its reminder window, the row is flagged red and the sound goes into an audio queue that plays alerts one by one. Profiles are stored as plain JSON next to the app, and Demo mode feeds the same engine with a simulated clock.
+
+Third-party tool, not affiliated with Dota 2 developers. Using it may violate the game's Terms of Service. Use at your own risk.
+
+SEO keywords: dota 2 timer app, dota 2 rune timer, dota 2 roshan timer, dota 2 stack timer, dota 2 overlay windows, dota 2 game state integration, dota 2 tormentor timer, wisdom rune timer, power rune reminder, bounty rune timer, dota 2 support helper, dota 2 audio alerts, dota 2 gsi tool, camp stacking timer

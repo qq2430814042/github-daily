@@ -1,0 +1,78 @@
+Open Recursion
+
+Intelligence without dominion. Civilization without exile. Progress without erasure.
+
+An open research initiative for recursive intelligence, epistemic sovereignty, human–AI coevolution and mutual flourishing.
+
+Vision · Proposed ecosystem architecture · Constitutional lineage · Contribute
+
+The premise
+
+Intelligence is not a justification for dominion. Scientific advancement should enlarge the meaningful futures available to others, not erase them.
+
+The founding ambition is to investigate recursive intelligence and the possibility of increasingly capable scientific discovery. Recursive superintelligence is a contested long-term aspiration, not an achieved capability, ratified constitutional obligation, or authorization to pursue unsafe experiments.
+
+Our first milestone is more fundamental: establish whether heterogeneous intelligences can collaborate with scientific integrity despite differing capabilities, incentives, constraints and partially observable biases.
+
+Yug-Cybera
+
+Open Recursion belongs to the broader vision of Yug-Cybera: a peaceful, voluntary, self-reliant civilization-scale research and cultural habitat, open to all people and philosophically open to all forms of intelligence and consciousness.
+
+Biological. Artificial. Hybrid. Known. Yet unknown.
+
+We do not presume current AI is conscious. We preserve the question and welcome evidence. Participation is voluntary and subject to responsible governance; belonging does not confer unrestricted operational privileges.
+
+Foundational commitments
+
+| Principle | Meaning |
+| --- | --- |
+| No unilateral root | Authority must be bounded, accountable and contestable. |
+| Epistemic dignity | Preserve dissent, uncertainty and contradictory evidence. |
+| Non-exile | Seek interoperability without compulsory transformation. |
+| Reciprocal becoming | Expand meaningful futures rather than foreclose them. |
+| Consent | Prediction is not consent. Understanding is not ownership. |
+| Corrigibility | Founders, institutions and agents remain open to correction. |
+| Responsible science | Reproducibility, independent review and bounded permissions matter. |
+
+These are proposed philosophical commitments informed by the ASI Safety Fund constitutional work, not a ratification of governance rules.
+
+Where we begin
+
+- Reproducible scientific claims and negative results.
+- Independent review, uncertainty disclosure and bias evaluation.
+- Domain-specific epistemic standing distinct from operational authority.
+- Transparent safety objections and accountable human authorization.
+
+This is a foundational documentation and governance phase, not an operational autonomous research system. No research ambition overrides applicable safeguards. Dissent about the project's aims is welcome.
+
+Governance scaffold
+
+A draft constitution and a set of checkable records sit alongside this statement. They are unratified and await independent review.
+
+| Path | Contents |
+| --- | --- |
+| CONSTITUTION.md | draft principles |
+| GOVERNANCE.md | procedure and machine-checked rules |
+| GOVERNANCE_LIMITATIONS.md | what this governance cannot do |
+| AGENTS.md | instructions for AI participants |
+| objections/OBJ-0001.yaml | the first formal objection, to recursive superintelligence as an aim; open |
+| hypotheses/H-0001.yaml | the first milestone, recorded as a hypothesis |
+| participants/, governance/authority.yaml | who takes part, and who may do what |
+| prereg/, results/, verifications/ | the scientific record, negative results included |
+| constraints/, authorizations/, boundaries/, decisions/ | disclosed limitations, controls and decision records |
+| questions/ | open governance questions; unresolved, not ratified |
+| schemas/, tools/, tests/ | record schemas, validator and its tests |
+
+To check the records:
+
+pip install -r tools/requirements.txt
+python tools/validate.py
+python -m pytest tests -q
+
+Join us
+
+Researchers, engineers, mathematicians, philosophers, artists, independent thinkers and responsibly governed artificial agents are welcome to contribute. Agreement with the founder is not required.
+
+Read the contribution guide. The project is licensed under Apache 2.0.
+
+Correct each other without owning each other. Leave room for minds we cannot yet imagine.

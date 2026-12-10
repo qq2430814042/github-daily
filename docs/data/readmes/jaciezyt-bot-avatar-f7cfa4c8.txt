@@ -1,0 +1,64 @@
+bot-avatar
+
+English | 简体中文
+
+A small web component that draws a flat character head and makes it turn toward your cursor, as if it were 3D. It is a re-creation of the head-turning bot avatar in the Grok / X chat list. It ships with a built-in avatar (Rin), and you can make one from any character of your own.
+
+Live Demo: bot-avatar.jaciezyt.com · Avatar Maker · Docs
+
+Features
+
+- A `` custom element (WebGL), plus thin Vue 3 and React wrappers with TypeScript types.
+- Fake 3D from a single front-facing drawing: layered parallax, a back-of-the-head shell, hanging side locks, turn shading. Eyes lead, the head follows.
+- Actions (play('nod')) and held expressions (expression="happy"), drawn by the shader, so every avatar gets them for free. Custom keyframed clips are supported.
+- An avatar maker: two AI-generated pictures in, one .json avatar pack out, all in the browser.
+- Every avatar shares one offscreen WebGL context, so long lists are fine. Works with SSR.
+
+Install
+
+pnpm add @bot-avatar/vue    # Vue 3
+pnpm add @bot-avatar/react  # React 18 / 19
+pnpm add @bot-avatar/core   # plain HTML / Web Component
+
+Usage
+
+Vue 3:
+
+React:
+
+import { BotAvatar } from '@bot-avatar/react'
+import mika from './mika.json'
+
+export default () =>
+
+Plain HTML:
+
+More in Getting started.
+
+Make your own avatar
+
+Open the online Maker (or run pnpm dev locally), and copy the two prompts. Give them, in one chat, to an image model (Gemini works well) together with a picture of your character. Drop the two resulting pictures into the page, click Build avatar, tweak the sliders, then save the avatar or download the .json. If the split bangs come out with holes, or a lock longer than drawn, an optional third prompt has the model recolor the front hair; put that picture into the third box and build again. Details are in Making your own avatar.
+
+Documentation
+
+- Getting started: install, Vue, React, plain HTML, sizing, SSR
+- API: attributes, events, methods, types
+- Expressions and actions: play(), expression, custom clips
+- Making your own avatar: the maker, prompts, sliders, pack format
+- How it works: the 2.5D approach
+- Rig reference: every tuning parameter
+- Development: repo layout, scripts, tools
+- Pitfalls and lessons: what went wrong and how it was fixed
+
+Development
+
+pnpm install
+pnpm dev        # playground at http://127.0.0.1:5173
+pnpm build      # static site in apps/playground/dist
+pnpm typecheck
+
+License
+
+Code is licensed under the MIT License.
+
+Demo character assets (Rin and Nadeshiko, including packages/core/src/rin-front-texture.js, assets/, avatars/, apps/playground/src/assets/, and docs/images/) are for non-commercial demonstration only and remain the property of their respective copyright holders.

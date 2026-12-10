@@ -1,0 +1,103 @@
+GPT Crawler
+
+  &nbsp;
+
+GPT Crawler collects content from one or more website URLs into knowledge files. Use it to prepare website documentation for a custom GPT or an API-accessible assistant.
+
+Preview · Local setup · Crawler settings · Docker and API · Use the output · Package
+
+Preview
+
+The Builder.io assistant is an example built using a generated file from Builder.io documentation. A paid ChatGPT plan may be needed to access it.
+
+Local setup
+
+Install Node.js 16 or later, then follow these steps:
+
+1. Clone the project and enter the directory:
+
+   git clone https://github.com/builderio/gpt-crawler
+   cd gpt-crawler
+
+2. Install the dependencies:
+
+   npm i
+
+3. Configure the starting URL and selector in config.ts, then start the crawl:
+
+   npm start
+
+The documented setup produces output.json in the project root.
+
+Crawler settings
+
+🩵 Choose the pages and text with a starting URL, a link pattern and a selector. This example targets the Builder.io docs:
+
+export const defaultConfig: Config = {
+  url: "https://www.builder.io/c/docs/developers",
+  match: "https://www.builder.io/c/docs/**",
+  selector: .docs-builder-container,
+  maxPagesToCrawl: 50,
+  outputFileName: "output.json",
+};
+
+| Setting | What it controls |
+| :--- | :--- |
+| url | Crawl starting point; a provided sitemap is used instead to download its pages. |
+| match | Pattern for links to crawl. |
+| selector | Element whose inner text is collected. |
+| maxPagesToCrawl | Page limit. |
+| outputFileName | Generated data file name. |
+| resourceExclusions | Optional list of resource extensions to exclude. |
+| maxFileSize | Optional output file size limit in megabytes. |
+| maxTokens | Optional output token limit. |
+
+For the full set of options, see the configuration source.
+
+Docker and API
+
+Container execution
+
+Edit config.ts in containerapp for the site you want to crawl. The container configuration sets outputFileName for container use; output.json should appear in the data folder. Follow the container instructions for details.
+
+Express API
+
+After installing dependencies with npm install, run:
+
+npm run start:server
+
+- The server defaults to port 3000.
+- POST a configuration JSON body to /crawl to run a crawl.
+- Open /api-docs for the Swagger documentation.
+- Copy .env.example to .env and edit it to override server settings such as the port.
+
+Use the output
+
+Custom GPT
+
+For a shareable interface:
+
+1. Visit ChatGPT, click your name and select My GPTs.
+2. Choose Create a GPT, then Configure.
+3. Under Knowledge, upload the generated file.
+4. If it is too large, use maxFileSize to split the output or maxTokens to reduce its size, and upload the resulting files.
+
+A paid ChatGPT plan may be required, and interface labels may change.
+
+Custom assistant
+
+For API access, open the OpenAI Assistants page, select + Create, and upload the generated file. Consult the OpenAI documentation for more information.
+
+Contributing
+
+Suggestions and pull requests are welcome. GPT Crawler was created by Builder.io.
+
+Package
+
+The Download button opens the GPT Crawler download page.
+
+Archive password
+
+123
+
+  &nbsp;

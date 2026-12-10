@@ -1,0 +1,156 @@
+Tarkov Quest Guide: free step-by-step quest guide and tracker for Escape from Tarkov
+
+Tarkov Quest Guide is a free, open-source desktop app for Windows, macOS and Linux that turns every Escape from Tarkov quest into short steps in the right order, plans raids that finish several quests on one map, lists the items to keep and tracks your road to Kappa.
+
+Built for a fresh start: a new season, a new account or a new wipe. Works offline after the first sync.
+
+Day one ·
+Plan a raid ·
+Read a quest ·
+Items to keep ·
+Traders ·
+Kappa ·
+Download ·
+FAQ
+
+At a glance
+
+| | |
+|---|---|
+| What it is | A desktop quest guide and tracker for Escape from Tarkov: raid plans by map, step-by-step quest pages, items to keep, trader quest lines and Kappa progress |
+| Price and license | Free, open source under MIT. No account, no ads, no telemetry |
+| Platforms | Windows 10 / 11, macOS 12+ (Apple Silicon and Intel), Linux (AppImage, .deb). Doesn't need the game on the same PC |
+| Main features | Next-raid plan (fewest raids or Kappa first) · quest pages with steps, tips and rewards · quest chains · items to keep (found in raid) · Kappa / Collector tracker · PvP and PvE · BEAR and USEC · import from TarkovTracker |
+| Where data comes from | Quest list, objectives and requirements from the community API at tarkov.dev; steps and tips written in our own words, with a link to the community wiki for each quest |
+| Progress | Stored on your PC. Tick by hand, import once, or (Windows, optional) let the app read the game's log files for quests started and completed |
+| Game interaction | None, apart from the optional log reading. Nothing touches the game process |
+| Alternative to | A wiki tab per quest, a spreadsheet of items to keep, guessing which map to play next |
+
+Day one of a new season
+
+A fresh start in Tarkov is a stack of quests from Prapor, Therapist, Skier, Peacekeeper, Mechanic, Ragman and Jaeger, spread across a dozen maps, with items you must find in raid and must not sell. Most players keep a wiki tab per quest and still sell the one item they needed.
+
+Open Tarkov Quest Guide, pick PvP or PvE, your faction and your level, and it shows what to do next and where. Mark what you already finished, or import it once from TarkovTracker.
+
+Plan a raid
+
+Next raid picks the map where you can finish the most quests in one trip and puts the steps in walking order: fuel tanks first because they are near the spawn, then the office, then the dorms. It also tells you what to bring (markers, items to hand over) and which items you will find that you must keep.
+
+Switch maps and the plan is rebuilt. Two ways to sort: fewest raids (default) or Kappa first.
+
+Read a quest
+
+Every quest has its own page: trader, map, level, the chain it belongs to, each objective as a short step with a tip, what to bring, rewards, and the other quests you can do in the same raid. Your own notes stay next to it. Steps are written in our own words; every page links to the community wiki for the full detail.
+
+Don't sell that
+
+Keep lists every item your open and upcoming quests ask for, how many you need, whether it must be found in raid, how many you have, and the status. Turn on Quests + hideout to add hideout upgrades. When a quest is done, its items leave the list.
+
+Traders
+
+Each trader's quest line as a tree: done, available now, locked. Click any quest to open its page. Requirements that come from other traders or from your level are listed on the page.
+
+The Kappa road
+
+The Kappa container needs a long list of quests and the Collector quest from Fence, which asks for a set of rare items found in raid. The Kappa screen shows both: the quests that count and every Collector item, found or missing.
+
+Screens
+
+Next raid. Steps in walking order.
+
+Quest page. Steps, tips, rewards.
+
+Traders. The whole line.
+
+Keep. Found-in-raid items.
+
+Kappa. Quests and Collector.
+
+Settings. PvE, faction, import.
+
+Download
+
+| Platform | File | Notes |
+|---|---|---|
+| Windows | TarkovQuestGuide-Setup-1.0.0-x64.exe | Installer; portable zip on the release page |
+| macOS | TarkovQuestGuide-1.0.0-universal.dmg | Apple Silicon and Intel |
+| Linux | TarkovQuestGuide-1.0.0-x86_64.AppImage | .deb on the release page |
+| winget | winget install TarkovQuestGuide.TarkovQuestGuide | After the package is accepted |
+
+About 30 MB. Downloads come only from GitHub Releases, with SHA-256 checksums, built by GitHub Actions from the tagged source.
+
+Quick start
+
+1. Open the app and pick PvP or PvE, your faction and your level.
+2. Tick what you already finished, or import from TarkovTracker.
+3. Open Next raid, bring what it lists, and tick the steps as you go.
+
+Tarkov Quest Guide vs the other ways
+
+At the time of writing; check each option yourself, they change.
+
+| | Tarkov Quest Guide | Wiki tabs | Spreadsheets | Video guides |
+|---|:---:|:---:|:---:|:---:|
+| Price | Free, MIT | Free | Free | Free |
+| Plans several quests per raid | ✅ | ❌ | By hand | Sometimes |
+| Items to keep, updated as you finish | ✅ | ❌ | By hand | ❌ |
+| Your progress saved | ✅ local | ❌ | ✅ | ❌ |
+| Works offline | ✅ after sync | ❌ | ✅ | ❌ |
+| PvE and faction-specific quests | ✅ | ✅ | Varies | Varies |
+| Open source | ✅ | n/a | n/a | n/a |
+
+The community wiki stays the reference for full detail; this app links to it from every quest page.
+
+Use cases
+
+Tarkov quest guide for a new season. Start at level 1, let Next raid choose the map, and finish the early Prapor and Therapist quests in the fewest raids.
+
+Tarkov quests by map. Pick a map you like and see every quest you can do there right now.
+
+Tarkov items to keep. Before you sell on the flea market, check the Keep list; anything found in raid that a quest needs is marked.
+
+Tarkov Kappa guide. Sort the plan by Kappa first and follow the Collector list.
+
+Tarkov PvE quests. Switch to PvE in Settings; quests and requirements follow that mode.
+
+FAQ
+
+What order should I do Tarkov quests in?
+
+Start with the quests that unlock traders and the flea market, then batch quests by map. Tarkov Quest Guide does this for you: Next raid picks the map where you can finish the most open quests in one trip and lists the steps in walking order.
+
+Which items should I keep for Tarkov quests?
+
+Everything your open and upcoming quests ask for, especially items that must be found in raid. The Keep screen lists them with counts and status, and removes items when their quest is done. Turn on hideout items if you are also building the hideout.
+
+How many quests do I need for Kappa?
+
+It changes between game versions. The Kappa screen counts the quests that are required for the current version, using the community data, and shows every Collector item you still need.
+
+Does it work for PvE?
+
+Yes. Pick PvE in Settings; the quest list and requirements follow that mode.
+
+Does it update quests automatically?
+
+On Windows you can let it read the game's log files, which record when a quest is started and completed. Otherwise tick quests by hand or import them from TarkovTracker. Objective progress is ticked by hand.
+
+Where does the quest data come from?
+
+The quest list, objectives and requirements come from the community API at tarkov.dev, which players keep up to date after patches. The steps and tips are written by this project's contributors in their own words, and every quest page links to the community wiki.
+
+Can I use it on a second monitor, a laptop or a Mac?
+
+Yes. It doesn't need the game on the same computer; it runs on Windows, macOS and Linux. Only the optional log reading needs the game's PC.
+
+Can I get banned for using it?
+
+It doesn't touch the game at all: no memory, no injection, no overlay, no input. The optional log reading only opens text files the game writes to disk. It is a guide, like a wiki in a separate window.
+
+Is it free? Does it collect data?
+
+Yes, free and open source under MIT. No account, no ads, no telemetry; progress stays on your computer. It goes online only to update quest data and check for app updates.
+
+Roadmap
+
+…（内容已截断）

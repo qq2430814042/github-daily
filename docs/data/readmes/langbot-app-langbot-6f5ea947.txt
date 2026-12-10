@@ -95,6 +95,7 @@ Supported LLMs & Integrations
 | Zhipu AI                                                                             | LLM          | ✅     |
 | Ollama                                                                                     | Local LLM    | ✅     |
 | LM Studio                                                                                 | Local LLM    | ✅     |
+| Rapid-MLX                                                             | Local LLM (Apple Silicon) | ✅     |
 | Dify                                                                                           | LLMOps       | ✅     |
 | MCP                                                                           | Protocol     | ✅     |
 | SiliconFlow                                                                            | Gateway      | ✅     |
@@ -126,6 +127,5 @@ LangBot is agent-friendly by design — your coding agents (Claude Code, Codex, 
 
 - MCP Server — LangBot exposes a built-in Model Context Protocol endpoint at /mcp, mirroring the HTTP API so an agent can manage bots, pipelines, plugins, and models programmatically. Authenticate with the same API key (set a global key in config.yaml or use a per-user key) — no login flow required. Configure it in the Web panel's API & MCP tab.
 - CLI (lbctl) — The standalone LangBot CLI lets agents manage a running LangBot Workspace from a terminal through the Service API. It uses an API key and supports bots, pipelines, knowledge bases, models, plugins, skills, and MCP servers. See the CLI repository for installation and commands.
-- In-repo Skills — The skills/ directory is the single source of truth for working with LangBot: plugin development, core development, end-to-end testing, deployment, and operating the LangBot / LangBot Space MCP servers. Point your agent at this directory and it knows how to build.
 
 …（内容已截断）

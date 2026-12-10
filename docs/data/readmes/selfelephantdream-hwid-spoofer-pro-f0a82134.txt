@@ -1,0 +1,57 @@
+HWID SPOOFER PRO
+
+  &nbsp;
+
+HWID Spoofer Pro is a portable Windows utility for people configuring local environment and identity settings. It stores profiles alongside the package and provides a way to restore a previous configuration.
+
+Features · Requirements · Quick start · Configuration · Package
+
+Features
+
+Local profiles and restore
+
+🩵 Identity-related settings are kept in a local profile on disk alongside the package. Quick Restore returns to a previous configuration in one step.
+
+Portable package
+
+💜 The x64 package is distributed as an extract-and-run folder. No global service installation is required for the basic workflow. By default, the tool does not modify game installation files.
+
+The project description names RUST, APEX, FORTNITE, ROB RUN and VALORANT as intended game contexts. Use the tool only in private or permitted contexts.
+
+Requirements
+
+| Specification | Details |
+| :--- | :--- |
+| Version | v1.3.7, stable x64 build c87e93d6 |
+| Operating system | 64-bit Windows 10 22H2 or Windows 11 23H2 / 24H2 |
+| Architecture | x86_64 |
+| Memory | 4 GB minimum; 8 GB or more recommended |
+| Dependency | Visual C++ Redistributable; vcruntime140.dll is bundled |
+
+Quick start
+
+1. Open the download page.
+2. Download the standalone ZIP archive and extract it to a local folder using the archive password.
+3. Open the installer included in the extracted package.
+
+Configuration
+
+The source lists the following default profile at config/settings.json. Its application field uses the name Rob Run Spoofer Pro.
+
+{
+  "application": "Rob Run Spoofer Pro",
+  "version": "v1.3.7",
+  "buildId": "c87e93d6",
+  "platform": "Windows x64",
+  "autoBackup": true
+}
+
+Package
+
+Open the HWID Spoofer Pro download page.
+
+Archive password
+
+123
+
+  &nbsp;

@@ -1,0 +1,224 @@
+&nbsp;
+&nbsp;
+
+&ensp;
+&ensp;
+&ensp;
+&ensp;
+
+&nbsp;
+Self-hosted identity checks for AI agents via MCP and REST.
+
+On-premise face liveness detection (face anti-spoofing) server for Windows. Passive, single-image presentation attack detection for photos, screen replays and masks. REST API. FaceOnLive.
+
+Part of the FaceOnLive on-premises identity verification suite · solutions.faceonlive.si · Face-Liveness-Detection-SDK-Windows on GitHub
+
+FaceOnLive Face Liveness Detection SDK for Windows — Passive Anti-Spoofing, On-Premise REST API
+
+Features
+
+| Feature | API |
+| ------- | --- |
+| Passive face liveness — score one RGB image for presentation attacks | POST /api/v1/liveness/detect · sdk.liveness |
+| Printed photo, screen replay, 3D mask and deepfake detection | same call |
+| Score, Real/Spoof verdict, pass flag | data.score · data.result · data.pass |
+| Health / machine code / activate / license | GET /api/v1/health · GET /api/v1/license/device-id · POST /api/v1/license/activate · GET /api/v1/licenseStatus |
+| Which runtime is loaded | GET /api/v1/backend |
+
+Score ≥ 0.5 → result: "Real", pass: true. Score **= 0.5`, fixed in native code and not settable over HTTP.
+
+Liveness here is passive only. There is no active (challenge–response) liveness over HTTP; for that, use the Android or iOS SDKs.
+
+Before you start
+
+| Step | What you need |
+| ---- | ------------- |
+| 1 | Windows 10/11 x64, Python 3.10+ |
+| 2 | The runtime in .\lib\cpu\ |
+| 3 | Start without a license, copy the machine code, send it to FaceOnLive, then activate with your license key |
+
+You do not need a license to start the API. Product endpoints unlock after you activate.
+
+System requirements
+
+| Item | Minimum | Recommended |
+| ---- | ------- | ----------- |
+| CPU | 4 cores | 4 cores |
+| RAM | 4 GB | 8 GB |
+| Disk | 4 GB | 8 GB |
+| OS | Windows 10 x64 | Windows 11 x64 |
+| Python | 3.10+ | 3.12 |
+
+Download the runtime archive from the Releases page and extract it directly into lib\cpu\. Expected layout:
+
+Face-LivenessDetection-Windows/
+└── lib/
+    └── cpu/
+        ├── LiveEngine.dll
+        ├── facerec.dll
+        ├── livesdk_models.dat
+        ├── onnxruntime.dll
+        └── ... (VC++ / Sense4 support DLLs from the export)
+
+Wrong layout: lib\cpu\SomeFolder\LiveEngine.dll (a nested folder breaks local runs).
+
+dir lib\cpu\LiveEngine.dll
+dir lib\cpu\facerec.dll
+dir lib\cpu\livesdk_models.dat
+
+run.bat puts lib\cpu on PATH.
+
+Start the API
+
+You can start without a license — the server prints your machine code on startup.
+
+pip install -r requirements.txt
+run.bat
+
+API: http://127.0.0.1:8093
+
+The API starts even if activation fails. Copy the machine code (bare base64 machine code) from the log and send it to FaceOnLive. When prompted, paste your license key, or skip and activate later.
+
+SDK License
+
+Licenses are offline and bound to your machine. Offline cryptography is pre-packaged within the SDK — no third-party licensing libraries or external OpenSSL installations are required.
+
+The repository already contains a license.txt — you do not create it. Unless the key in it was issued for your machine code, activation fails on the first start, the server prints your machine code and asks for your key. Overwrite the file with the key we send you.
+
+How to get a license
+
+1. Start the server (above). A license is not required for the first start.
+2. Copy the machine code from the terminal — it looks like bare base64 machine code — or fetch it with GET /api/v1/license/device-id.
+3. Send that machine code to FaceOnLive. We will issue a license key for that code.
+4. Activate with the license key:
+
+:: After run.bat, paste the license key at the terminal prompt. You can try 3 times.
+
+:: Or overwrite .\license.txt — the repo already ships one, and your key replaces it — then:
+
+curl -s -X POST http://127.0.0.1:8093/api/v1/license/activate -H "Content-Type: text/plain" --data-binary @license.txt
+
+:: Or stop the process (Ctrl+C), save license.txt, and run run.bat again
+
+Use the machine code from the PC where you will deploy. Windows machine codes are unique to each PC.
+
+License capabilities
+
+This product exposes liveness APIs only. A key labelled Liveness only or Recognition + Liveness unlocks /api/v1/liveness/detect; a Recognition only key leaves it unavailable here.
+
+curl -s http://127.0.0.1:8093/api/v1/licenseStatus
+
+The Gradio demo shows the same summary as License: at the top of the page.
+
+Try it
+
+Health
+
+curl -s http://127.0.0.1:8093/api/v1/health
+
+Liveness
+
+curl -s -X POST http://127.0.0.1:8093/api/v1/liveness/detect -H "Content-Type: application/json" -d "{\"image\":\"\"}"
+
+:: or multipart, with the file in the image field (file is accepted too)
+curl -s -X POST http://127.0.0.1:8093/api/v1/liveness/detect -F "image=@face.jpg"
+
+The native JSON is passed through verbatim:
+
+{ "success": true, "code": 0, "message": "OK", "result": { "score": 0.72, "result": "Real", "pass": true } }
+
+Common failures (success: false, data: null):
+
+| message | Meaning |
+| --------- | ------- |
+| NO_FACE | No usable face in the image |
+| Image not suitable | Missing or undecodable image |
+
+Security
+
+This API has no authentication. By default it listens on 0.0.0.0 — every interface, reachable from your network — and answers browser requests from any origin.
+
+| Variable | Purpose |
+| -------- | ------- |
+| FACESDK_BIND_HOST | Listen address. Default 0.0.0.0. Set it to 127.0.0.1 for this machine only. |
+| PORT / FACESDK_PORT | API port. Default 8093. |
+| LICENSE | A license key (bare base64 license key) or a path to a license file. Default .\license.txt. |
+| FP_NO_LICENSE_PROMPT | Set to 1 to skip the interactive paste prompt — for services and CI. |
+
+Put it behind your own gateway, or bind it to localhost, before exposing it anywhere untrusted.
+
+Postman
+
+Import postman/FaceLiveness-API.postman_collection.json. See postman/README.md for the flow and failure messages.
+
+Default base URL: http://127.0.0.1:8093. Liveness: POST /api/v1/liveness/detect; licensing: GET /api/v1/license/device-id, POST /api/v1/license/activate.
+
+Demo UI (Gradio) — local only
+
+A local FaceOnLive Face Liveness demo in the browser. The API must already be running on port 8093.
+
+pip install -r requirements-demo.txt
+run_demo.bat
+
+Open http://127.0.0.1:9093. Sample spoof images are in assets/examples/samples/.
+
+To change the ports, set them yourself instead of using run_demo.bat — CMD:
+
+set DEMO_PORT=9093
+set API_BASE=http://127.0.0.1:8093
+python demo.py
+
+PowerShell:
+
+$env:DEMO_PORT = "9093"
+$env:API_BASE = "http://127.0.0.1:8093"
+python demo.py
+
+Each run shows Score, Result (Real or Spoof) and Pass, with the raw JSON beside it.
+
+Setup on your own app
+
+Two ways to call the same engine.
+
+| Path | When to use |
+| ---- | ----------- |
+| HTTP API (run.bat) | Any language. Keep the API running and POST a base64 JPEG to it. |
+| sdk.py | Python on the same Windows machine as lib\cpu\. No HTTP hop. |
+
+HTTP (any language)
+
+1. Start the API with run.bat and activate it once.
+2. POST /api/v1/liveness/detect with {"image":""}.
+3. Read data.pass for the verdict, and check success / code on every response.
+
+Python in-process
+
+1. Copy sdk.py and lib\cpu\ into your project.
+2. Put lib\cpu on PATH (that is all run.bat does).
+3. Call get_machine_code → activate → init_sdk, then liveness.
+
+The Gradio demo (demo.py / run_demo.bat) is a local test UI. You do not need it in production.
+
+About SDK
+
+sdk.py is the Python binding. Every call returns 0 on success, or an error code.
+
+1. Get the machine code and request a license
+
+import sdk
+
+print(sdk.get_machine_code())   # bare base64
+
+2. Activate, then initialize
+
+ret = sdk.activate("license.txt")   # 0 on success
+if ret == 0:
+    ret = sdk.init_sdk()            # 0 on success
+
+status = sdk.get_license_status()   # what the key unlocks
+
+3. Score a face
+
+result = sdk.liveness(base64_image)   # JSON string
+
+…（内容已截断）
