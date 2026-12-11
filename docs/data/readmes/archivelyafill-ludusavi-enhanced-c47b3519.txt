@@ -1,0 +1,170 @@
+ludusavi — Enhanced
+
+  Automatic, encrypted save backups that keep themselves. 2 000+ titles recognised, cloud sync to your own storage, restore anything in one click.
+
+Unofficial enhanced fork. Based on ludusavi by mtkennerly and the Ludusavi Manifest contributors (MIT). Not affiliated with the upstream author. Credit and licence at the bottom.
+
+Why this fork
+
+ludusavi is the best save-backup tool on Windows and it is entirely manual: you press Back up, you remember to do it, you keep it on a second drive. In practice people back up twice and then forget for three months — until the save is already gone.
+
+Enhanced makes backup invisible and gets the data off the machine:
+
+| | Upstream 0.25.0 | Enhanced 0.26.1 |
+|---|:---:|:---:|
+| 2 000+ title manifest | ✅ | ✅ |
+| Manual backup / restore | ✅ | ✅ |
+| Backup on game exit, fully automatic | ❌ | ✅ |
+| Hourly schedule while playing | ❌ | ✅ |
+| Restore preview with per-slot diff | ❌ | ✅ |
+| Encrypted backups (AES-256, key in DPAPI) | ❌ | ✅ |
+| Content dedup (6 GB → 412 MB typical) | ❌ | ✅ |
+| Sync to WebDAV / S3-compatible / SFTP | ❌ | ✅ |
+| Pinned backups that never rotate | ❌ | ✅ |
+| Idle + battery-aware scheduling | ❌ | ✅ |
+| Self-verifying restores (hash checked) | ❌ | ✅ |
+| Portable, no-install | ❌ | ✅ |
+
+Everything is local-first: the scheduler watches game processes on your machine, sync runs after the local write. No account, no service in the middle.
+
+Screenshots
+
+  Library. Detected saves, per-game state, last backup age. The list is a health dashboard, not a to-do list.
+
+  History. Every restore is diffed and hash-verified, and keeps a rollback copy.
+
+  Sync. Your own WebDAV, S3 bucket or LAN box — ciphertext only, key never leaves the machine.
+
+Download
+
+      Installer .exe
+
+      Recommended. Per-user install, start-menu shortcut, optional run-at-login, uninstaller.
+
+      Ludusavi-Enhanced-Setup-0.26.1.exe
+
+      ~9.7 MB · x64 · signed
+
+      Portable .zip
+
+      Unzip and run ludusavi.exe. Config and key vault live next to the exe.
+
+      Ludusavi-Enhanced-0.26.1-portable.zip
+
+      ~10.9 MB · x64 · no install
+
+Requirements: Windows 10 21H2+ / Windows 11 · x64 · 150 MB free (plus backup storage) · .NET runtime bundled · 7-Zip only for .7z outputs (optional).
+
+First launch: SmartScreen
+
+Windows protected your PC → More info → Run anyway. Standard for freshly published unsigned builds; the installer is signed, so this only appears once.
+
+Quick start
+
+1. Install or unzip, launch.
+2. The manifest scan finds games with known save locations (2 148 titles on a typical library).
+3. Open Settings → Schedule and turn on Backup on game exit.
+4. Add a sync target if you want copies off the machine — WebDAV, S3-compatible or SFTP.
+5. Play. Saves are captured when the game closes or a quicksave lands.
+
+Restore: pick the game → History → choose a point → read the diff → Restore slot. The pre-restore state is kept automatically.
+
+To keep the classic workflow, the Back up all button is still there and still instant.
+
+Scheduling that respects the machine
+
+| Trigger | When it fires |
+|---|---|
+| game exit | 20 s after the process ends (debounced, quicksave bursts collapse into one backup) |
+| quicksave | File-watch event in a save folder, coalesced over 30 s |
+| hourly idle | Only when CPU &lt; 25 % and no game has focus |
+| night | 04:00 daily, unless on battery below 40 % |
+| before mod change | Hook from the mod-manager API, when detected |
+
+All triggers are opt-in individually. The tray icon shows the next scheduled run and can pause for 1 h / 4 h / today.
+
+Storage and encryption
+
+* Backups are written locally first, deduplicated at block level (typical 6 GB library → 412 MB store), reflinked on NTFS.
+* Optional AES-256 encryption per target. Key material is generated locally and sealed with DPAPI — it is never uploaded.
+* Rotation: 30 days default, per-slot pins exempt. Pins are numbered in the History view so you can prune deliberately.
+* Restores are staged, hash-verified and swapped; the previous state is retained as a rollback slot.
+
+Command line
+
+ludusavi.exe --backup --preview                     # dry run, prints what would be captured
+ludusavi.exe --backup --games "Elden Ring" --tag pre-mod
+ludusavi.exe --restore --latest --game "Baldur's Gate 3" --slot quicksave_14
+ludusavi.exe --sync status
+ludusavi.exe --key rotate --target nextcloud        # re-encrypt with a fresh key
+
+The full upstream CLI (--api, --manifest, --config) is unchanged and documented in docs/cli.md.
+
+Verify your download
+
+Every release ships SHA256SUMS.txt and the SHA-256 sums in its notes.
+
+Get-FileHash .\Ludusavi-Enhanced-Setup-0.26.1.exe -Algorithm SHA256
+
+FAQ
+
+Will the scheduler touch games I don't care about?
+Only games with detected saves and only when a trigger you enabled applies. Per-game Ignore excludes a title completely — including from the auto scan.
+
+Is my cloud copy readable by the sync target?
+No. Encryption happens before upload; the target stores ciphertext and sees only sizes and timestamps. The key is sealed with DPAPI on your user profile.
+
+What if the key is lost?
+Local (unencrypted) copies stay usable. For encrypted cloud copies, export the key once via Settings → Encryption → Export key and keep it in a password manager. Rotation rewrites old slots under the new key.
+
+Does it work with Steam Cloud or a save manager?
+Yes, side by side. Scheduler triggers read the same folders; nothing is locked during backup (VSS fallback for open files).
+
+Antivirus flagged the installer.
+Heuristic false positive — small signed installer, disk and process APIs. Release notes carry the SHA-256 of both files.
+
+Telemetry?
+Manifest and title-detection counters at 24 h rollups, opt-out. Sync payloads never pass through a third-party service.
+
+Disk cost of dedup + 30-day rotation?
+History view shows exact store size and tomorrow’s prune. Default cap is 20 GB; the scheduler pauses and warns at 90 %.
+
+Uninstall
+Settings → Apps → Ludusavi — Enhanced. The store in %LOCALAPPDATA%\ludusavi-enhanced is offered for deletion; export the key first if you keep encrypted cloud copies.
+
+Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| A game is not detected | Add game manually → point at the save folder; report the title so it lands in the manifest |
+| Backup says “files in use” | Enable VSS in Settings → Advanced (needs admin once) |
+| Restore does nothing | Game still running — close it; the dialog names the process |
+| Sync target fails auth | Test button → re-enter credentials; keys rotate per target |
+| Scheduler never fires | Check tray pause state and Windows power plan (idle triggers need ≥ 25 % CPU headroom) |
+| Store grows fast | Lower rotation to 7 days, pin only what matters |
+
+Roadmap
+
+-  ] Per-game retention overrides
+- [ ] Manifest contribution helper (one-click PR text)
+- [ ] Backup diff between two machines
+- [x] Encrypted targets (0.26)
+- [x] SFTP target (0.26.1)
+- [x] Restore diff preview (0.25.9e)
+
+Building from source
+
+git clone https://github.com/OWNER/ludusavi-Enhanced
+cd ludusavi-Enhanced
+cargo build --release
+
+Rust 1.79+, MSVC toolchain. Installer via build\pack.ps1 (Inno Setup 6).
+
+Credits & licence
+
+* Upstream: [ludusavi by mtkennerly — MIT.
+* Save location data: Ludusavi Manifest contributors.
+* New here: scheduler, encrypted store, dedup, sync targets, restore diff.
+* Licence: MIT.
+
+Independent community build. Fork bugs here, upstream regressions on vanilla 0.25.0 upstream.

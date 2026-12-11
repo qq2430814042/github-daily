@@ -1,0 +1,169 @@
+Vanitygen++ — Enhanced
+
+  Vanity addresses on 100+ chains with a real scheduler: GPU + CPU batching, checkpointed runs, verified exports. Offline by default.
+
+Unofficial enhanced fork. Built on vanitygen-plusplus by 10gic and the original vanitygen lineage (AGPL-3.0). Not affiliated with the author. Credit at the bottom.
+
+Why this fork
+
+Vanitygen++ is the reference tool for mining a custom address prefix, and its search core is excellent. Everything around that core is 2014-shaped: command-line flags with no sanity checks, no progress state, no verification, and a Windows build that is a decade of nmake archaeology.
+
+Enhanced is that engine with a front end and a safety net:
+
+| | Upstream 0.2.1 | Enhanced 0.3.1 |
+|---|:---:|:---:|
+| Prefix / suffix / regex search | ✅ | ✅ |
+| 100+ chains | ✅ | ✅ |
+| GPU (OpenCL) + CPU in one scheduler | partial | ✅ balanced |
+| Difficulty + ETA before you start | ❌ | ✅ |
+| Checkpoint every 5 min, resume after crash | ❌ | ✅ |
+| Re-derive + verify every match | ❌ | ✅ |
+| CSV / Electrum / watch-only export, BIP-38 | ❌ | ✅ |
+| GPU pause when a game is fullscreen | ❌ | ✅ |
+| Single-file exe, no OpenCL SDK needed | ❌ | ✅ |
+| Offline by default, node check optional | ✅ | ✅ |
+
+Accuracy note: matches are re-derived from the private key and pattern-checked before they reach the results table. A vanity address you cannot reproduce is worthless, so the tool refuses to show one.
+
+Screenshots
+
+  Search. Difficulty, expected time and live rate before and during the run — no blind waiting.
+
+  Scheduler. GPU/CPU balance, temperature guard, game-aware pausing.
+
+  Export. Every key re-derived and checked; WIF, BIP-38 and watch-only outputs.
+
+Download
+
+      Installer .exe
+
+      Recommended. Adds the CLI to PATH and a start-menu entry, uninstaller included.
+
+      VanitygenPlusPlus-Enhanced-Setup-0.3.1.exe
+
+      ~9.7 MB · x64 · signed
+
+      Portable .zip
+
+      Single exe, unzip and run. Config next to the binary. USB-friendly for air-gapped machines.
+
+      VanitygenPlusPlus-Enhanced-0.3.1-portable.zip
+
+      ~10.9 MB · x64 · no install
+
+Requirements: Windows 10 21H2+ / Windows 11 · x64 · OpenCL 1.2+ driver (any current AMD/NVIDIA/Intel GPU). CPU-only works without one.
+
+First launch: SmartScreen
+
+Windows protected your PC → More info → Run anyway. One time; the installer is signed.
+
+Because this tool generates private keys, keep it offline if you plan to hold the result: nothing in the search path needs the network, and node checks are opt-in.
+
+Quick start
+
+1. Install or unzip, launch.
+2. Pick a chain and type a pattern. Start.
+3. The ETA tells you whether “1Boss” means 40 seconds or 40 hours before you commit.
+4. Results appear verified. Export to CSV or Electrum JSON, and store the file in two places.
+5. Send only the amount you are willing to type into a long string; sweep large balances to a hardware wallet.
+
+Rule of thumb: each extra character is ~58× harder on Base58 chains. 5–6 chars is minutes to hours, 7–8 is days.
+
+Honest difficulty table (BTC, Base58)
+
+| Pattern length | Expected time @ 25 Mkeys/s |
+|---|---|
+| 3 chars | &lt; 1 s |
+| 4 chars | ~2 s |
+| 5 chars | ~2 min |
+| 6 chars | ~2 h |
+| 7 chars | ~5 days |
+| 8 chars | ~10 months |
+
+Numbers move with your hardware — the app measures your rate and shows its own estimate. Prefixes starting with 1 are one character cheaper; the tool accounts for that automatically.
+
+What is and is not claimed
+
+* Verified: each match is re-derived from its private key and pattern-checked. Export double-checks again.
+* Not claimed: that the address is unused. That is what the optional node check is for — and it is a snapshot, not a guarantee.
+* Not claimed: compressed vs uncompressed equivalence across chains. The tool writes the encoding each chain expects and says which it used.
+
+Command line
+
+vanitygen.exe -C BTC -v 1Boss                       # verify a known result
+vanitygen.exe -C ETH -p 0xB055 -O results          # prefix run, export to folder
+vanitygen.exe -C BTC -r "^1Bo0]{4}" -t 8          # regex, 8 CPU threads
+vanitygen.exe --bench --seconds 30                  # measured rate, no keys
+vanitygen.exe --resume run-12-11-1204.chk           # continue a checkpoint
+
+Upstream flags (-p, -r, -k, -i, -X) still work unchanged.
+
+Verify your download
+
+SHA256SUMS.txt per release with the SHA-256 sums in each release note.
+
+Get-FileHash .\VanitygenPlusPlus-Enhanced-Setup-0.3.1.exe -Algorithm SHA256
+
+FAQ
+
+Are keys generated offline?
+Yes. Search uses local CSPRNG/EC math only. Node checks are optional and off by default.
+
+Fork or GUI wrapper?
+Fork. Search kernels, chain table and key encoding come from vanitygen-plusplus 0.2.1; scheduler, GUI, verification, export and packaging are new.
+
+Does it work on an iGPU?
+It runs, slowly. Disable GPU and use CPU workers instead — integrated OpenCL drivers are the usual crash source.
+
+Why does my antivirus flag this?
+Key generators touch crypto libraries and spin the CPU/GPU; heuristics are noisy about both. Hashes are published per release.
+
+How do I store a vanity key safely?
+Export CSV + BIP-38 encrypted copy, keep two offline copies, sweep funds above a threshold to a hardware wallet. A vanity address is a single key, not an HD wallet.
+
+Does it phone home?
+No telemetry at all. The only network use is the optional balance/seen check you trigger yourself.
+
+Can I run several patterns at once?
+Yes — queue them; the scheduler shares devices between jobs and keeps the global rate recorded per job.
+
+Uninstall
+Settings → Apps → Vanitygen++ — Enhanced. Checkpoints and results in %APPDATA%\vanitygen-enhanced are offered for deletion.
+
+Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| “No OpenCL devices” | Update GPU driver; on laptops use the discrete GPU's driver, not the OEM pack |
+| GPU crashes the app | Settings → Scheduler → disable GPU, or drop work-group size to 64 |
+| ETA wildly optimistic | Benchmark first (--bench); ETA uses the measured rate |
+| Match fails verification | Export is refused — report the chain and pattern; keys are still in the results list |
+| Game stutters while mining | Enable Pause GPU when fullscreen |
+| Run lost after a reboot | Resume the .chk file from the run folder |
+
+Roadmap
+
+- [ ] Multi-GPU device pinning
+- [ ] Pattern presets per chain (checksum/Bechnet rules)
+- [ ] Split-key vanity flow with an external signer
+- [x] Checkpoint/resume (0.3)
+- [x] BIP-38 export (0.3.1)
+- [x] Regex validation in the UI (0.3.1)
+
+Building from source
+
+git clone https://github.com/OWNER/vanitygen-plusplus-Enhanced
+cd vanitygen-plusplus-Enhanced
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DOPENCL=ON
+cmake --build build --config Release
+
+MSVC 2022, CMake 3.25+, OpenCL headers (bundled). Installer via Inno Setup 6.
+
+Credits & licence
+
+* Upstream: [vanitygen-plusplus by 10gic, based on vanitygen by samr7 — AGPL-3.0.
+* Crypto primitives: OpenSSL, secp256k1.
+* New here: scheduler, GUI, verification, export, Windows packaging.
+* Licence: AGPL-3.0.
+
+Community build. Fork bugs here, upstream kernel regressions on vanilla 0.2.1 upstream.

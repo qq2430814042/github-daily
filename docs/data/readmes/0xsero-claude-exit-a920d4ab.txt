@@ -1,0 +1,77 @@
+claude-exit
+
+Salvage every Claude Code session and config from a machine, verify the
+backup, then remove every trace of Claude software — safely, in that order.
+
+Why this exists
+
+Claude Code silently deletes your local session transcripts after 30 days
+(cleanupPeriodDays defaults to 30 in ~/.claude/settings.json). Most people
+find this out after the history they wanted is already gone. If you're leaving
+Claude, or just want your data out of its silo, you need to grab everything
+before uninstalling — ~/.claude.json in particular lives outside the
+~/.claude directory and is easy to miss.
+
+Three scripts, run in order:
+
+./salvage.sh                        # 1. freeze the 30-day reaper, archive everything
+./purge.sh --dry-run                # 2. preview the removal
+./purge.sh --backup  --sha256 .sha256 --yes   # 3. remove it all
+./restore.sh               # (optional) put it all back later
+
+salvage.sh
+
+* Sets cleanupPeriodDays: 9999 first, so nothing ages out mid-backup.
+* Collects everything worth keeping from ~/.claude/:
+  projects/ (all session transcripts), history.jsonl, settings.json,
+  CLAUDE.md, file-history/, paste-cache/, session-env/,
+  shell-snapshots/, todos/, skills/, plugins/, config backups —
+  plus ~/.claude.json and its .backup.* snapshots (account, trust and
+  per-project state) which live outside the directory.
+* Skips regenerable junk (caches, telemetry, daemon logs).
+* Produces a timestamped tar.gz and a .sha256 sidecar, then verifies
+  the file count inside the archive matches disk before calling it done.
+* -d user@host:/path copies the archive to a second machine (a backup on the
+  same disk is not a backup).
+* -g you@example.com additionally GPG-encrypts the archive.
+
+purge.sh
+
+Refuses to run until you show it a checksum-verified salvage archive (or
+explicitly accept the risk with --i-have-a-backup). --dry-run previews.
+It then:
+
+1. Stops running claude processes.
+2. Uninstalls every known install vector:
+   npm (@anthropic-ai/claude-code), Homebrew (formula + Claude Desktop
+   cask), pacman/AUR (claude-code), apt, and the native installer
+   (/.local/bin/claude, /.local/share/claude), Claude Desktop on macOS
+   and Windows (via WSL paths).
+3. Deletes data and config: /.claude/, /.claude.json, its backups,
+   /.cache/claude*, /.config/anthropic.
+
+The backup archive itself is explicitly never touched.
+
+restore.sh
+
+Verifies the checksum, optionally decrypts (*.gpg), and extracts everything
+back into $HOME. After installing Claude Code and signing in again,
+claude --resume lists your restored sessions.
+
+Security notes
+
+* The archive is your complete conversation history and may contain
+  credentials embedded in settings or environment snapshots. Encrypt it
+  (-g) before copying it anywhere you don't fully control, and keep it
+  chmod 600.
+* Scripts are plain bash, no telemetry, no network calls except the scp
+  you explicitly ask for. Read them — they're short.
+
+Requirements
+
+bash, tar, sha256sum; python3 (only for the settings freeze); gpg and scp
+only if you use those options.
+
+License
+
+MIT

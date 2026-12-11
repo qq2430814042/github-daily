@@ -1,0 +1,32 @@
+Brain Perception Decoder: Reconstructing Long-Form Videos, Sounds and Language from fMRI
+
+Interactive Demo
+
+Figure 1 from the paper. The panels compare original video, audio and language with reconstructions from 30 seconds of fMRI.
+
+Abstract
+
+How the brain encodes the flow of sensory information through high-dimensional patterns of neural activity remains largely undeciphered. Here, we introduce Brain Perception Decoder, a multimodal architecture that reconstructs continuous videos, sounds and language from up to 30 s of functional magnetic resonance imaging (fMRI) recorded while participants watch full-length movies. Although imperfect at the level of pixels, waveforms or words, our model often reconstructs the gist of movie scenes for individual participants. It outperforms existing decoders on almost all metrics and enables the automatic discovery of decodable features, such as the number of people on screen, the gender of voices and the topics of dialogue. Although visual, auditory and language representations are best decoded from their expected brain areas, this information is distributed over time and carried by both fine-grained, participant-specific patterns and large-scale patterns that are partly shared across participants. These findings establish generative decoding as a way to decipher what the brain represents of natural scenes, and how this information is organized in neural activity.
+
+The decoder builds on Universal Brain Model.
+
+Code
+
+Code will be released upon acceptance. Stay tuned!
+
+License
+
+Project code is licensed under the MIT License.
+
+Citation
+
+@unpublished{careil2026brainperceptiondecoder,
+  title  = {{Brain Perception Decoder}: Reconstructing Long-Form Videos, Sounds and Language from {fMRI}},
+  author = {Careil, Marl{\`e}ne and Raugel, Jos{\'e}phine and Banville, Hubert and
+            Dahan, Simon and d'Ascoli, St{\'e}phane and Gadonneix, Julien and
+            Khanna, Shubh and L{\'e}vy, Jarod and Rapin, J{\'e}r{\'e}my and
+            Cascardi, Elisa and Wyart, Valentin and Benchetrit, Yohann and
+            King, Jean-R{\'e}mi},
+  year   = {2026},
+  note   = {Manuscript}
+}

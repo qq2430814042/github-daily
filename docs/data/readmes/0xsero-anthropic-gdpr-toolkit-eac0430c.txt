@@ -1,0 +1,61 @@
+Anthropic / Claude Privacy Rights & GDPR Toolkit
+
+A public, reusable, zero-PII legal template collection and client-side generator for exercising statutory data protection rights with Anthropic (Claude.ai, Claude Code, Anthropic Console/API, Claude for Work/Enterprise, and Non-User / Training Data).
+
+Disclaimer: These templates are provided for general informational purposes only and do not constitute legal advice. Review and adapt them to your specific circumstances or consult a qualified lawyer if you have a complex legal dispute.
+
+Why This Toolkit Exists
+
+Anthropic's Privacy Policy (updated December 10, 2026) splits data governance across specific legal entities, product tiers, and retention rules that generic GDPR templates often miss:
+
+1. Export BEFORE Erasure Sequencing: If you request deletion and access in the same email without explicit sequencing, a controller may delete your data before exporting it. Every combined template here enforces a strict sequence: halt non-essential processing immediately -> preserve & deliver full export -> permanently erase upon confirmed delivery.
+2. Pseudonymised / Re-identifiable Data (GDPR Art. 4(5)): Anthropic's Privacy Policy (Section 6) states that flagged Trust & Safety content or Feedback may be "disassociated from your user ID" while retaining the ability to "re-identify the Inputs or Outputs to enforce our Terms of Service or Usage Policy." Under Article 4(5) and Recital 26 of the EU/UK GDPR, data that can be re-identified is pseudonymised personal data, not anonymous data, and remains fully within scope of Access (Art. 15), Erasure (Art. 17), and Objection (Art. 21).
+3. Feedback Conversations (Section 1): Clicking thumbs-up/thumbs-down on an output can store the entire associated conversation as Feedback. These templates explicitly cover Feedback-linked conversations, Study Participation Data (e.g., Anthropic Interviewer), dictation/audio recordings, connected health apps, and indirect user IDs (e.g., USER12345).
+4. Two Separate Privacy Policies: These templates invoke both Anthropic's Privacy Policy (for account holders) and Anthropic's Non-User Privacy Policy (for personal data collected from third-party/public sources in training datasets or reproduced inaccurately in model outputs).
+5. Consumer vs. Commercial / Enterprise / API Distinction: For consumer products (Claude Free, Pro, Max), Anthropic acts as Data Controller. For Commercial/Enterprise/API customer content governed by the Anthropic Data Processing Addendum (DPA), your Organization is typically the Data Controller while Anthropic acts as Data Processor (though Anthropic remains Controller for account, billing, console, and administrative metadata). These templates address both roles explicitly, including Article 28(3)(e) processor assistance obligations.
+
+Official Anthropic Contacts & Controllers
+
+Verified directly against Anthropic's Privacy Policy (Section 9 & Section 11):
+
+| Region | Data Controller | Registered Address | Official Contact |
+|---|---|---|---|
+| EEA, UK & Switzerland ("European Region") | Anthropic Ireland, Limited | 6th Floor, South Bank House, Barrow Street, Dublin 4, D04 TR29, Ireland | privacy@anthropic.com · DPO: dpo@anthropic.com |
+| United States & Rest of World | Anthropic, PBC | 548 Market Street, PMB 90375, San Francisco, CA 94104, United States | privacy@anthropic.com · DPO: dpo@anthropic.com |
+| Republic of Korea (Domestic Rep. under PIPA Art. 31-2) | Anthropic Korea, Limited | 41F, 152 Teheran-ro, Gangnam-gu, Seoul, South Korea | anthropic_privacy@kimchang.com (CC privacy@anthropic.com) |
+
+- Privacy Center: https://privacy.claude.com
+- Appeals of Denied Requests: Email privacy@anthropic.com (explicitly provided in Section 4 of Anthropic's Privacy Policy)
+- Named Identity Verification Sub-processor: Persona (privacy@withpersona.com) — referenced in Anthropic's Privacy Policy for Article 19 third-party erasure notification.
+
+Supported Laws & Statutory Deadlines
+
+| Jurisdiction | Primary Statutes | Statutory Response Deadline | Supervisory / Enforcement Authority |
+|---|---|---|---|
+| European Union / EEA | EU GDPR (Regulation (EU) 2016/679) — Arts. 5, 6, 7(3), 12, 15, 16, 17, 18, 19, 20, 21, 22, 28, 44–49, 77, 79 | 1 calendar month (Art. 12(3); max +2 months only with reasoned notice for complex requests) | Irish Data Protection Commission (DPC) (Lead Authority for Anthropic Ireland, Limited) or your local EU DPA |
+| United Kingdom | UK GDPR & Data Protection Act 2018 (DPA 2018) | 1 calendar month (Art. 12(3)) | Information Commissioner's Office (ICO) — https://ico.org.uk/make-a-complaint/ |
+| Switzerland | revFADP / DSG (2023) — Arts. 25, 28, 30–32 | 30 days (Art. 25(7)) | FDPIC (Federal Data Protection and Information Commissioner) |
+| United States | California CCPA/CPRA (Cal. Civ. Code §§ 1798.100–1798.199.100), VCDPA, CPA, CTDPA, TDPSA, OCPA, UCPA, Washington MHMDA | 45 calendar days (extendable once by 45 days with notice; 10 business days to confirm receipt under CCPA Regs § 7021) | California Privacy Protection Agency (CPPA) / State Attorney General |
+| Brazil | LGPD (Lei nº 13.709/2018) — Art. 18 & Art. 19 | 15 days for full access declaration (Art. 19(II)) | ANPD (Autoridade Nacional de Proteção de Dados) |
+| South Korea | PIPA — Arts. 35, 36, 37, 28-8 | 10 days (PIPA Enforcement Decree) | PIPC (Personal Information Protection Commission) |
+| Australia | Privacy Act 1988 (Cth) — Australian Privacy Principles APP 12 & APP 13 | 30 days (reasonable period, OAIC guidance) | OAIC (Office of the Australian Information Commissioner) |
+| Canada | PIPEDA — Schedule 1, Principle 4.9 (Individual Access) & Québec Law 25 | 30 days (PIPEDA s. 8(3)) | OPC (Office of the Privacy Commissioner of Canada) |
+
+Templates Included
+
+| File | Use Case |
+|---|---|
+| index.html | Interactive, offline-capable generator (runs 100% locally in your browser—no tracking, no network calls). Pick jurisdiction, request type, and account scope, fill your placeholders locally, and copy or download. |
+| templates/eu-uk-gdpr-full-dsar-and-erasure.md | Combined EU/UK GDPR Notice: Full DSAR (Art. 15) + Data Portability (Art. 20) + Immediate Objection/Restriction (Arts. 18 & 21) + Sequenced Right to be Forgotten (Art. 17) + Third-Party Notification (Art. 19). |
+| templates/eu-uk-gdpr-dsar-only.md | EU/UK GDPR Access & Portability Only: Request a complete copy of all data Anthropic holds on you without deleting your account. |
+| templates/eu-uk-gdpr-erasure-only.md | EU/UK GDPR Right to be Forgotten / Takedown Only: Immediate permanent erasure, training objection, and sub-processor notification. |
+| templates/us-ccpa-cpra-request.md | US CCPA/CPRA & Multi-State Privacy Request: Right to Know, Right to Delete, Right to Correct, Opt-Out of Sharing/Targeted Ads, Sensitive Personal Information & Consumer Health Data (MHMDA), addressed to Anthropic, PBC. |
+| templates/global-lgpd-pipa-fadp-app.md | Global Regional Template: Tailored legal citations for Switzerland (revFADP), Brazil (LGPD), South Korea (PIPA), Australia (APPs), and Canada (PIPEDA). |
+| templates/escalation-supervisory-authority.md | Non-Compliance Escalation & Regulatory Complaint: Follow-up notice and complaint draft for the UK ICO, Irish DPC, or CPPA if Anthropic fails to respond within the statutory deadline or improperly refuses. |
+
+How to Submit Properly (Following Anthropic's Verification Standards)
+
+1. Send directly from the email address(es) linked to your Anthropic/Claude account(s). Section 4 of Anthropic's Privacy Policy states they must verify your identity (e.g., via account email or billing details) before fulfilling a request. Sending from each linked address establishes ownership immediately.
+2. If you have multiple accounts: Send a copy from each email address (or cross-reference all of them in a single primary email and CC your secondary addresses). If one account's incoming email is unavailable, explicitly designate a verified primary reply address.
+
+…（内容已截断）

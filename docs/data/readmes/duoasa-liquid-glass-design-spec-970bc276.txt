@@ -1,0 +1,67 @@
+English · 简体中文
+
+Liquid Glass Design Spec
+
+An open specification for native Liquid Glass on macOS 26+.
+
+This specification is extracted from the production UI of QuotaView. It converges approximate values into one set of tokens, and is written for designers, engineers, and AI coding agents.
+
+Implementation follows the macOS native path: SwiftUI Liquid Glass, with AppKit for transparent windows. The web reference in the appendix of liquid-glass.md is for optional exploration, not an implementation path.
+
+Contents
+
+| File | Role | What it covers |
+| --- | --- | --- |
+| tokens.json | Machine-readable source of truth | Colors, type scale, radii, control heights, spacing, opacity, motion, and aurora presets |
+| tokens.md | Human-readable token handbook | The documented definition of those values, concentric corners, and multilingual overflow rules |
+| liquid-glass.md | Liquid Glass | Optical layers, WindowServer shape rules, dark micro-aurora, four fallbacks, macOS implementation guide, and a web appendix |
+| components.md | Components | Glass buttons, status pills, inset cards, hairline dividers, inputs, and floating shells |
+| surfaces.md | Surfaces | Dynamic Island, aurora windows, onboarding, settings, DMG window, and web portal layouts |
+| AGENTS.md | AI agent entry | How an agent should cite and read this specification |
+| skills/liquid-glass-design-spec/SKILL.md | AI agent skill | A skill agents can install, which points back to this repository |
+
+Principles
+
+1. Concentric hardware geometry. Nested corners satisfy \( R_{\text{inner}} = \max(0,\ R_{\text{outer}} - \text{inset}) \). Rectangular corners use Apple continuous curvature (style: .continuous).
+2. Restrained glass. Liquid Glass is for shells, navigation capsules, primary and secondary buttons, and small semantic badges. Long reading areas use a single-layer dark inset card. Do not stack glass on glass.
+3. Single-layer cards. One container per group. Separate items with a 0.5pt hairline. Do not nest borders.
+4. Three surface types. Floating marketing and onboarding windows use the dark micro-aurora shell (22pt). The always-on island uses a high-contrast dark shell with native refractive glass (26pt). Settings follow the native macOS sidebar (24pt).
+5. Three-phase motion. Large shape changes, such as notch to pill, hide content first, morph, then reveal content. Respect reduceMotion.
+6. Multilingual layout. Check zh-Hans, zh-Hant, en, ja, ko, and es. Use monospaced digits for numbers and countdowns. Do not hard-truncate a single-line status.
+
+For AI agents
+
+Point the agent at this repository, or copy AGENTS.md into the project.
+
+Agents that support skills can install skills/liquid-glass-design-spec. The skill lists the reading order and the hard constraints, and points at this repository instead of copying the specification.
+
+Add this to the project's system prompt, .cursorrules, or AGENTS.md:
+
+Follow the Liquid Glass Design Spec:
+https://github.com/Duoasa/Liquid-Glass-Design-Spec
+
+Before writing macOS UI, read in this order:
+1. tokens.json — source of truth for values
+2. liquid-glass.md — native Liquid Glass and the macOS implementation guide
+3. components.md
+4. surfaces.md
+
+- Use only converged tokens from tokens.json.
+- Implementation is macOS native SwiftUI Liquid Glass (.glassEffect), with AppKit for transparent windows.
+- Do not treat the web appendix as an implementation path.
+- Pass only native continuous rounded rectangles, capsules, or circles into .glassEffect.
+- Wrap adjacent glass controls in GlassEffectContainer.
+- Do not stack glass on glass.
+
+Review checklist
+
+-  ] Corners use radius.* from tokens.json and style: .continuous. Nested corners are concentric.
+- [ ] Buttons and inputs use only the 20 / 28 / 36 / 44 pt control heights.
+- [ ] .glassEffect receives only an analytic native shape. Adjacent glass controls are inside GlassEffectContainer. Glass is not stacked.
+- [ ] Reduced transparency, reduced motion, and increased contrast still leave the UI readable.
+- [ ] Longer languages do not clip buttons, sidebars, or footers.
+- [ ] Cards use one 0.5pt hairline, not a border inside a border.
+
+License
+
+[MIT © 2026 Duoasa

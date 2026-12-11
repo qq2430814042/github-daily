@@ -1,0 +1,90 @@
+HoloDisc
+
+Burn real 3D rainbow holograms onto blank 25 GB Blu-ray discs (and 4.7 GB DVD-R discs) using an off-the-shelf USB optical writer.
+
+Every bright pixel on a HoloDisc is a physical diffraction grating etched directly into the disc's spiral data track (0.32 µm ISO/IEC 30190 1-7PP on BD-R, or 0.74 µm ECMA-267 EFMPlus on DVD-R), splitting white LED light into full-spectrum optical patterns and 3D stereo depth—no lasers or optical tables required.
+
+Website: holodisc.app · Recommended Hardware Kit · Architecture
+
+Repository Layout
+
+holodisc/
+├── core/
+│   ├── optical/          # Shared TypeScript optical physics, spiral geometry, BD-R & DVD-R encoders, ISO-9660/Joliet writer
+│   └── schema/           # Canonical .holodisc project schema shared across macOS, Windows, iOS, CLI, and MCP
+├── cli/                  # Cross-platform Node.js CLI (holodisc)
+├── apps/
+│   ├── macos/            # Native macOS Studio (Swift 6, SwiftUI, Metal, IOKit SCSI, Live Activities, holodisc-mcp)
+│   ├── windows/          # Native Windows Studio (Tauri v2, WebGL2 preview, Rust Win32 SCSI SPTI burner)
+│   └── ios/              # Planned iOS companion sharing HoloDiscCore from apps/macos/
+└── docs/                 # Multi-platform architecture and optical physics docs
+
+Download
+
+- macOS (Apple Silicon, macOS 14.0+): HoloDisc-macOS.dmg
+- All releases: GitHub Releases
+
+Build from Source
+
+macOS Studio (apps/macos/)
+
+Requires macOS 14.0+ and Xcode / Swift 6 toolchain:
+
+cd apps/macos
+
+Build, sign, and launch HoloDisc.app
+./script/build_and_run.sh
+
+Install Release build into /Applications/HoloDisc.app
+./script/build_and_run.sh --install --release
+
+Run full E2E verification (hygiene checks, Swift tests, and GUI smoke test)
+./script/e2e.sh
+
+See apps/macos/README.md for architecture details, .holodisc project bundles, holodisc-mcp, and optional Bring-Your-Own-Key (BYOK) AI configuration.
+
+Core Optical Engine & CLI (core/optical/, cli/)
+
+Requires Node.js 22+:
+
+npm install
+npm test
+npm run typecheck
+npm run holodisc -- --help
+
+Windows Studio (apps/windows/)
+
+Requires Windows 10/11 (x64), Rust stable toolchain, WebView2, and Node.js 22+:
+
+cd apps/windows
+npm ci
+npm run tauri dev
+
+Build .msi and .exe (NSIS) installers with npm run tauri build. See apps/windows/README.md and docs/DVD_VS_BLURAY.md.
+
+Hardware You Need
+
+Recommended setup: Browse the full HoloDisc Hardware Kit (USB Blu-ray writer, 25 GB HTL discs, 5000K point LED, acrylic stands, EVA storage binder, slim jewel cases, desk LED spotlight, and USB-C display turntable).
+
+1. USB Blu-ray or DVD writer (e.g., Buffalo BRXL-PUS6U3-BK/N, LG BU40N / BP71N)
+2. 25 GB single-layer BD-R HTL discs for sharpest jet-black dark field and full 3D stereo depth (never LTH organic-dye, dual-layer BD-R DL, or BD-RE), or 4.7 GB DVD-R / DVD+R for lower-cost contrast-modulated optical patterns
+3. Single-LED point light (white penlight or phone LED — never use lasers)
+
+Viewing & Lighting Guide
+
+- Handheld 3D stereo: Hold a phone LED or 5000K penlight ~40° off-axis for crisp 12:00 / 6:00 horizontal-track binocular parallax, or bring the LED closer to your head and the disc's rotation axis (small off-axis angle) to widen the bright viewing sweet spot across more of the disc.
+- Full-disc 360° turntable display: Place a disc on a slow motorized USB-C turntable beneath a near-axis overhead pin LED. A small angle between the light and rotation axis lets the bright diffraction window sweep around the full 360° disc (planned dedicated 360° motorized display mode; binocular 3D stereo still peaks where tracks run horizontally at 12:00 and 6:00).
+
+How the Physics Works
+
+1. Track pitch & grating equation: Blank BD-R tracks sit 0.32 µm apart. Varying mark lengths encoded as 1-7PP channel runs (2T–8T+) tunes the tangential period Λ_t along each track, steering escaping first-order wavelengths into calibrated rainbow hues across the CIE 1931 spectrum.
+2. Total internal reflection dark field: High-frequency 2T/3T carrier runs diffract light above the polycarbonate/air critical angle (n = 1.62), trapping stray reflections inside the disc cover so dark areas stay ink-black.
+3. 3D binocular stereo parallax: Azimuthal projection maps multi-view depth fields onto sectors around the spiral so your left and right eyes intercept slightly shifted parallax perspectives as you tilt the disc.
+
+| Physical CIE 1931 Diffraction Simulation | 0.32 µm BD-R Optical Bench |
+| :---: | :---: |
+|  |  |
+
+License
+
+Licensed under the Apache License, Version 2.0 — see LICENSE and THIRD_PARTY_NOTICES.md.

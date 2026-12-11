@@ -1,0 +1,168 @@
+Sparrow Wallet — Enhanced
+
+  Self-custody with less friction: portable vault, batched PSBT payouts, hardware devices that just appear, coin control that is readable.
+
+Unofficial enhanced fork. Built on Sparrow Wallet by Craig Raw and contributors (Apache-2.0). Not affiliated with the project. Credit and licence at the bottom.
+
+Why this fork
+
+Sparrow is the best desktop wallet for people who actually want to hold their own keys — clean PSBT flow, honest coin control, real multisig. It is also Java, writes to %APPDATA%, and expects you to sign one transaction at a time on a hardware device.
+
+Enhanced is a Windows build of the same wallet with the parts power users keep scripting around:
+
+| | Upstream 2.3.0 | Enhanced 2.4.1 |
+|---|:---:|:---:|
+| Full PSBT / multisig / coin control | ✅ | ✅ |
+| Hardware wallet support | ✅ | ✅ auto-detect + fingerprint pinning |
+| Portable vault (no AppData, no registry) | ❌ | ✅ |
+| Batch payouts — 1 PSBT, 1 signature round | ❌ | ✅ |
+| Coin-control presets with policy labels | ❌ | ✅ |
+| UTXO health view (dust, stale, KYC-free) | ❌ | ✅ |
+| Change output verified on device by default | ❌ | ✅ |
+| Bundled JRE — nothing to install | ❌ | ✅ |
+| Multi-wallet dashboard | ❌ | ✅ |
+
+The wallet logic, cryptography and PSBT handling are upstream. This fork does not invent transaction rules — it removes the ceremony around them.
+
+Screenshots
+
+  Wallet. Balance, keystore state and UTXO health on one screen. Dust is flagged, not buried.
+
+  Batch. 14 recipients, one fee, one on-device confirmation, one change verification.
+
+  Devices. Auto-detected, fingerprints pinned, journal of every signing step.
+
+Download
+
+      Installer .exe
+
+      Recommended. Bundled JRE, start-menu entry, optional file associations for .psbt.
+
+      Sparrow-Wallet-Enhanced-Setup-2.4.1.exe
+
+      ~9.7 MB · x64 · signed
+
+      Portable .zip
+
+      Unzip to a stick and run Sparrow.exe. Vault, config and logs stay in the folder, DPAPI-wrapped.
+
+      Sparrow-Wallet-Enhanced-2.4.1-portable.zip
+
+      ~10.9 MB · x64 · no install
+
+Requirements: Windows 10 21H2+ / Windows 11 · x64 · 300 MB free · Java is bundled (no separate install) · Bitcoin Core or a public server for chain data.
+
+First launch: SmartScreen
+
+Windows protected your PC → More info → Run anyway. One time; the installer is signed.
+
+Sparrow verifies its own release hashes on startup, and this fork keeps that check enabled — if the build is tampered with, it says so before you touch a key.
+
+Quick start
+
+1. Install or unzip, launch.
+2. File → New Wallet. Choose a keystore (hardware, air-gapped, multisig, or a watch-only xpub).
+3. Connect to a server: your own Bitcoin Core (recommended), or a public server from the built-in list.
+4. Receive. Coin control shows every UTXO with maturity, origin and label.
+5. Send with a preset (Privacy first / Fee saver / Consolidate dust) instead of hand-picking inputs.
+
+Batch payouts: Send → Batch PSBT, paste address,amount lines or import CSV, check the flagged rows, export one PSBT.
+
+Batch PSBT — rules
+
+* One fee for the whole set, one signature round, one change verification.
+* Each row is validated: checksum, script type, dust threshold, duplicates.
+* Rows added from your own labels are marked known; anything else gets an amber verify out of band flag.
+* Rejected rows land in a side panel with the reason — nothing is silently dropped.
+* Hardware limits are respected: SeedSigner batches are capped at 6 outputs per round with a note.
+
+Portable mode
+
+Settings → Storage → Portable moves the vault into Sparrow\vault and disables every registry and AppData write. The vault key is sealed with DPAPI per Windows account; Lock vault clears the in-memory key, Eject safely waits for open locks and flushes.
+
+Bring a stick, plug into a clean machine, sign, unplug. No traces left behind.
+
+Verification habits the app pushes
+
+* Hardware fingerprints are pinned on first use; a changed fingerprint refuses the signing step until you confirm it.
+* Change output must be verified on the device screen — the checkbox is pre-ticked and the transaction is not finalised otherwise.
+* UTXO health marks inputs you may not want to merge (KYC-exposed, dust, long-unconfirmed).
+* Server checksums: connecting to a public server compares getblockhash results against two others; a mismatch is a full-width warning.
+
+Command line
+
+Sparrow.exe --vault "E:\vault" --wallet Vault --portable
+Sparrow.exe --import-psbt payout.psbt --wallet Vault
+Sparrow.exe --export-batch batch.csv --wallet Vault --preset privacy
+Sparrow.exe --server self --rpc 127.0.0.1:8332
+
+Upstream arguments are unchanged; --vault and --portable are new.
+
+Verify your download
+
+SHA256SUMS.txt per release, SHA-256 sums in every release note. Keep the habit — a wallet build is worth checking.
+
+Get-FileHash .\Sparrow-Wallet-Enhanced-Setup-2.4.1.exe -Algorithm SHA256
+
+FAQ
+
+Is this the same wallet with a new skin?
+No. Upstream wallet core with a new Windows shell: portable vault, batching, presets, device journaling. Wallet files remain upstream-format and open in vanilla Sparrow.
+
+Do you hold any keys?
+No. Everything is local; the only network traffic goes to the server you configure (or none, if you stay watch-only offline).
+
+Why portable if the vault is DPAPI-wrapped?
+DPAPI binds the vault key to your Windows account and the stick stays with you. On a different machine you re-unlock with the password — DPAPI is convenience, the password is the real boundary.
+
+Does batching weaken privacy?
+It links recipients into one transaction, which is a visibility trade-off you choose. Sources are picked per preset; Privacy first avoids merging unrelated UTXO origins where the fee allows.
+
+Antivirus flags the installer?
+A bundled-runtime installer is a heuristic magnet. Hashes are published per release; allow and continue.
+
+Can I open a wallet created in vanilla Sparrow?
+Yes, same format. Close vanilla first — two wallets on the same vault file corrupt the server height cache.
+
+Telemetry?
+None. Update checks are the only automatic request and can be disabled.
+
+Uninstall
+Settings → Apps → Sparrow Wallet — Enhanced. The vault in %APPDATA%\Sparrow\vault is offered for deletion — export the keystore first.
+
+Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Device not detected | Try another USB port (HID needs a direct port on some hubs); check the journal for attach events |
+| “Fingerprint changed” | Confirm against the device screen; re-pin if you genuinely re-flashed it |
+| Slow server sync | Use your own node; public servers throttle height scans |
+| Batch import rejects rows | Check for , vs ; CSV separators and trailing spaces |
+| Portable vault won't unlock on another PC | Expected — enter the vault password; DPAPI does not travel |
+| App update blocked | Portable mode never self-updates by design; replace the folder by hand |
+
+Roadmap
+
+-  ] Batch templates per label group
+- [ ] Docker/node one-click pairing screen
+- [ ] On-device change verification for Trezor (vendor API pending)
+- [x] Portable vault (2.4)
+- [x] Device journal + fingerprint pin (2.4.1)
+- [x] Batch presets (2.4.1)
+
+Building from source
+
+git clone https://github.com/OWNER/Sparrow-Wallet-Enhanced
+cd Sparrow-Wallet-Enhanced
+.\gradlew.bat jpackage -Pportable
+
+JDK 21 (Temurin), Gradle wrapper included. Installer via Inno Setup 6 in build\pack.ps1.
+
+Credits & licence
+
+* Upstream: [Sparrow Wallet by Craig Raw and contributors — Apache-2.0.
+* JavaFX runtime packaging: OpenJFX, Temurin JDK.
+* New here: portable vault, batch PSBT, presets, device journaling, Windows packaging.
+* Licence: Apache-2.0.
+
+Community build with real Bitcoin in mind: keep your own backups, test on small amounts first.

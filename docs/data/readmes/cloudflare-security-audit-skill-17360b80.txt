@@ -1,96 +1,102 @@
 security-audit
 
-A coding-agent skill that turns your agent into a security auditor. It orchestrates isolated agents through reconnaissance, coverage-led hunting, candidate validation, structured output, independent record verification, and target-neutral reporting.
+A coding-agent skill that turns your agent into a security auditor. It audits a whole codebase, reviews each change in CI against the result of that audit, and can go deeper with a six-phase workflow of isolated agents that reproduces findings in a sandbox.
 
 This is the skill that seeded Cloudflare's vulnerability discovery harness, described in Build your own vulnerability harness. The harness grew into a multi-stage, fleet-wide system; this skill is the single-repo starting point it evolved from.
 
-What it does
+The first part is for the people who use the skill. The second part is for the agent that installs and runs it, and for anyone who wants the details.
 
-The skill runs a structured audit in six phases:
+For humans
 
-1. Reconnaissance -- map architecture, trust boundaries, input surfaces, prior evidence, and deterministic coverage in architecture.md and coverage-ledger.json.
-2. Coverage-led hunting -- assign isolated hunters from ledger units, record their checks, and use coverage critics to find gaps.
-3. Candidate validation -- give every unique candidate to a fresh verifier that tries to disprove it.
-4. Structured output -- write confirmed, needs_validation, and rejected records to findings.json and validate them against report-schema.json.
-5. Independent record verification -- fresh agents verify final source claims. Material replacements receive another independent verifier.
-6. Target-neutral reporting -- derive REPORT.md, FINDINGS-DETAIL.md, and NEEDS-VALIDATION.md from the verified records and coverage ledger.
-
-The parent runs validate-coverage-ledger.cjs after creating the ledger and after each later ledger update. It runs validate-findings.cjs in Phase 4 and again after every Phase 5 replacement.
-
-The verdicts are distinct: confirmed has a complete source trace and bounded observed result, needs_validation has an exact unresolved fact and no severity, and rejected records a disproved candidate.
-
-Multiple runs against the same repo are additive. The skill uses prior ledgers and findings to target gaps, revalidate changed source, and carry forward current-source evidence without treating stale or unresolved work as covered.
-
-Files
-
-| File | Purpose |
-|------|---------|
-| SKILL.md | Setup, core principles, platform terminology, workflow overview, and audit anti-patterns |
-| RECONNAISSANCE.md | Phase 1 reconnaissance prompts and synthesis instructions |
-| HUNTING.md | Phase 2 orchestration, hunting methodology, and validation rules |
-| ATTACK-CLASSES.md | Core, wildcard, and obvious-things attack prompts |
-| MEMORY-SAFETY-AND-BINARY.md | Memory-safety, binary, and kernel hunting classes for native targets |
-| AI-AND-LLM.md | Prompt-injection, agent/tool, and output-handling hunting classes for LLM-backed targets |
-| WEB-PROTOCOL-AND-AUTH.md | HTTP request-framing, cache, and authentication-protocol hunting classes for HTTP-protocol and auth targets |
-| CLIENT-SIDE.md | DOM-injection, messaging-trust, UI-redress, and prototype-pollution hunting classes for client-side/browser targets |
-| SUPPLY-CHAIN-AND-RELEASE.md | Dependency, CI, release, signing, update, plugin, and extension hunting classes |
-| CLOUD-AND-DEPLOYMENT.md | IAM, infrastructure-as-code, container, serverless, ingress, and runtime-configuration hunting classes |
-| PROTOCOLS-RPC-AND-MESSAGING.md | RPC, serialization, queue, broker, webhook, and streaming-protocol hunting classes |
-| RESOURCE-EXHAUSTION-AND-AVAILABILITY.md | Shared resource, quota, queue, worker, and operator-spend hunting classes |
-| DATA-ISOLATION-AND-LIFECYCLE.md | Tenant isolation, cache, search, export, backup, migration, deletion, and restore hunting classes |
-| DESKTOP-MOBILE-AND-LOCAL-IPC.md | Native app, deep-link, webview, exported-component, helper, daemon, and local-IPC hunting classes |
-| VALIDATION-AND-REPORTING.md | Phases 3–6 candidate validation, structured output, record verification, and reporting |
-| report-schema.json | JSON schema for all three findings.json verdicts |
-| validate-findings.cjs | Zero-dependency validator for findings.json in Phases 4 and 5 |
-| validate-findings.test.cjs | Findings-validator tests and producer-compatible fixture checks |
-| validate-coverage-ledger.cjs | Zero-dependency validator for coverage-ledger.json in Phases 1–5 |
-| validate-coverage-ledger.test.cjs | Coverage-ledger validator tests |
-
-Installation
-
-Install the skill with the Skills CLI:
-
-npx skills add https://github.com/cloudflare/security-audit-skill \
-  --skill security-audit
-
-Use --global for a user-level installation:
-
-npx skills add https://github.com/cloudflare/security-audit-skill \
-  --skill security-audit \
-  --global
-
-Run npx skills --help for agent-selection and non-interactive options.
-
-Usage
-
-Start your coding agent in (or pointed at) the codebase you want to audit, then ask it to do a security audit:
+Ask your coding agent, in the repository you want to check:
 
 security audit this codebase
+security review of this branch against main
+write a threat model file for this repository
 
-find security vulnerabilities in ./src
+The agent picks the workflow, reads the repository, and tells you what it plans to run, how many agents, how long, and what it will cost. It asks before it starts agents, before it sends public package names to an advisory database, and before it fetches dependency source. Your code goes only to the model provider of your harness.
 
-do a security review, output to ~/audits/my-project
+What you get: a report of security defects, each with the attack path through the code, the impact, a fix, and the verdict of a second, independent check. Questions that only code outside the repository can answer are listed for the owners.
 
-The skill activates automatically when the request matches its trigger (security audit, find vulnerabilities, pen-test the code, etc.). A direct codebase audit or pen-test request uses full audit mode. Security questions and focused vulnerability work use guidance mode unless you request report artifacts. In full audit mode, an unspecified output directory defaults to ~/security-audit-skill//run-. The workflow writes inside the target repository only when you explicitly select a directory that version control ignores.
+What to expect:
 
-Requirements
+- A full audit of a medium repository takes about 1-2.5 hours and $17-51 at effort medium; a small one 20-40 minutes.
+- Findings are strong leads from reading the code, not proof: the default audit runs no code. Confirm them before you act.
+- Two runs find different defects. For important code, let the agent run it twice; it merges both runs into one report.
 
-- A coding agent with a model that supports tool use and parallel sub-agents
-- Node.js for the zero-dependency findings and coverage-ledger validators
-- An OS-enforced sandbox for target-controlled builds, tests, processes, browsers, emulators, fuzzers, and fixtures. It must disable external networking, use a sanitized allowlisted environment, enforce resource limits, and allow writes only to assigned scratch paths. Without these controls, the workflow keeps the lead as needs_validation instead of executing target code.
+Needs: a coding agent with sub-agents (OpenCode, Claude Code, Codex, or Pi / oh-my-pi; see the table under Install), Node.js 18 or later, and git.
 
-Design principles
+To install it, give your agent this README and ask it to install the skill (For agents, Install).
 
-- Only confirm established boundary failures. Keep a source-grounded blocked lead as needs_validation with its exact unresolved fact.
-- Adversarial validation. The agent that checks a finding is never the agent that found it.
-- Severity requires impact. Likelihood x impact, not deviation from a checklist.
-- Defense-in-depth gaps are not vulnerabilities. If Layer A prevents the attack, the absence of Layer B is a hardening note.
-- Multiple runs improve coverage. In our test runs, a single run found roughly half of the vulnerabilities that repeated runs found in total.
+Questions and feedback: security-ai-research@cloudflare.com
 
-Contact
+For agents
 
-Questions, feedback, or comparing notes on AI-driven security tooling: security-ai-research@cloudflare.com
+Install
 
-License
+Clone the repository:
 
-MIT -- see LICENSE.
+git clone https://github.com/cloudflare/security-audit-skill.git ~/src/security-audit-skill
+
+Copy the skill directory into the skills directory of your harness. Copy it, with links resolved, rather than linking to the clone: a skill that changes during an audit mixes two versions (plan-units.cjs warns about a symlink or uncommitted changes).
+
+| Harness | Skills directory |
+|---------|------------------|
+| OpenCode | ~/.config/opencode/skills/ |
+| Claude Code | ~/.claude/skills/ |
+| Codex | ~/.codex/skills/ |
+| Pi / oh-my-pi (omp) | ~/.omp/agent/skills/ |
+
+SKILLS=~/.config/opencode/skills   # the directory of your harness, from the table
+mkdir -p "$SKILLS"
+rm -rf "${SKILLS:?}/security-audit" && cp -rL ~/src/security-audit-skill/skills/security-audit "$SKILLS/security-audit"
+ls "$SKILLS/security-audit/SKILL.md"   # check: the harness reads this file
+
+If your harness version uses another directory, check its documentation; then start a new session and ask the agent which skills it has: security-audit must be in the list. To update, pull and copy again. The scripts need Node 18 or later and git; they have no other dependencies.
+
+Tested on one small repository (5 units), with gpt-6.1-sol and claude-opus-5-5 at effort medium, every step from the unit review to the final report, reviewers started by delegate/run-agents.cjs:
+
+| Harness | Version | gpt-6.1-sol | claude-opus-5-5 | Setup |
+|---------|---------|-------------|-----------------|-------|
+| OpenCode | 1.18.34 | done, 40 min | done, 36 min | none |
+| Claude Code | 2.1.318 | done, 19 min | done, 18 min | none |
+| Codex | 0.166.0 | done, 26 min | not tested yet | driver with --sandbox danger-full-access; see DELEGATION.md |
+| Pi / oh-my-pi (omp) | 18.16.0 | done, 37 min | not tested yet | this run started the reviewers with run-agents.cjs --harness opencode; use the native OMP reviewers of DELEGATION.md instead |
+
+All finished runs found the same core defects. Run time and findings vary between runs.
+
+Settings: any capable model. Reasoning effort high gives the most depth; medium cuts the cost and the time. Use the same model and effort for the driver and every agent. DELEGATION.md (Notes for each harness) lists what to check in each harness before a large audit.
+
+What it does
+
+The agent chooses the mode from the request (SKILL.md, Choose a workflow). A security question or a focused review uses guidance mode: the agent reads the parts of the skill that fit and writes no audit files. A request for a threat model file gets one draft (THREAT-MODEL.md). The other three are workflows. The first two are one design: they share the reviewer rules, the finding contract, and the repository's threat model, and each uses the output of the other.
+
+| Workflow | Use | Agents | Output |
+|----------|-----|--------|--------|
+| Full audit: unit review (UNIT-REVIEW.md) | The default audit of a codebase or a part of one. A pipeline: the review of each unit, the second check of every finding, the cross-unit pass, and the passes that advise.cjs lists for the repository (dependency check, lifecycle, entry points, history, variants, chains) | One read-only reviewer for each unit of files, in parallel, then a few agents for each later step | FINAL-REPORT.md, final.json, findings.json, SARIF, and baseline.json |
+| Diff review (DIFF-REVIEW.md) | One change, in CI or in a session | One read-only reviewer, one pass | A merge request comment, SARIF or Code Quality reports, and the pipeline status |
+| Six-phase audit (SKILL.md) | A deeper audit of a scope: sandboxed reproduction, coverage ledger, independent verification | A parent with isolated hunters, critics, and verifiers | REPORT.md, FINDINGS-DETAIL.md, NEEDS-VALIDATION.md, findings.json, coverage-ledger.json |
+
+How the first two work together:
+
+1. The unit review reads the code that exists and writes a baseline: the content id of each reviewed file and the findings.
+2. The diff review reads each change. With the baseline, it does not report again a defect that the audit already listed in the files of the change, and it never blocks a merge on one.
+3. The next unit review reads only the units whose files changed. A finding that is still present keeps its id.
+
+Which workflow finds what
+
+| Workflow | Finds | Cost (measured) |
+|----------|-------|-----------------|
+| Diff review | defects that one change brings | 1 agent |
+| Unit review | defects inside a few files | one agent per unit (about 12 files each) |
+| + second unit pass | what one pass missed (one third of the units, ranked by advise.cjs --second-pass, or all) | one agent per unit again |
+| + second check | false positives, a severity that is off, and primitives, for the findings of every step | 1 agent per 10 findings |
+| + cross-unit pass | answers to the questions of the units; defects that need another repository or a dependency (round 2) | 7-9 agents |
+| + lifecycle pass | ended, expired, or rebound states that are still accepted; other paths that skip a check | about 20 agents |
+| + dependency check | known defects of locked dependency versions that this code reaches (OSV advisories, then a reachability decision) | 1 network step, a few agents |
+| + entry-point pass | a route that lacks the check of its peers, in any unit | about 1 + 10-25 agents |
+| + variant search | other places with the root cause of each confirmed finding of severity medium or above | one agent per finding, up to 10 |
+| + history lens, stated invariants | the root cause of a past security fix in other places; a path where a property that the docs state does not hold | up to 3 agents; none without git history |
+| Six-phase audit | broad coverage by attack class, reproduction when the code can run | 120-150 agents, 6-9 h |
+
+…（内容已截断）

@@ -1,0 +1,114 @@
+Family Locator for Home Assistant
+
+A private family locator that runs on your own Home Assistant. See where everyone is, follow a drive live, look back at trips, get alerts when someone arrives or leaves, and get an "Are you OK?" check after a sudden stop. Your family's locations are end-to-end encrypted and stored only in your home. There's no Family Locator company, account or subscription.
+
+Free and open source. Works with iPhone and Android through the free OwnTracks app.
+
+The family, town and map in every screenshot are made up for the demo.
+
+What it does
+
+| | |
+|---|---|
+| 📍 Live family map | Everyone on one map (street, satellite or 3D) with their place, speed and phone battery. Each pin shows their status, like "Driving · 45 mph" or "School · 20 min". |
+| 🚗 Driving and walking | Shows "Driving" or "Walking" while someone is moving, then the place name when they arrive. |
+| 🛣️ Real drive time home | Distance and time home by road, never a straight line. |
+| 🧭 Trips | Every trip is logged with start, end, miles, time, average and top speed. Trip lines follow the real roads. |
+| 🌲 Off-road aware | Leave the road on an ATV or a trail and the line follows exactly where you went instead of jumping to the nearest road. |
+| 📶 No-signal gaps filled in | The phone saves its path while it has no signal and sends it later. The map draws that stretch as a dotted line. |
+| 🪫 "No signal" vs "Phone dead" | If a phone goes quiet, Family Locator checks on it. It tells you whether the phone lost signal or the battery died, using the last battery reading. |
+| 🔔 Smart alerts | "Tell me when Mia gets home", "when Grandma leaves her house", or "if Leo isn't at school by 8:00 on weekdays". Alerts skip weeks when that person is somewhere else. |
+| 🆘 Crash check | After a sudden stop from driving speed, the phone sounds an alarm and asks "Are you OK?". If nobody answers in 60 seconds, the family is alerted with the location. |
+| 👶 Kid accounts | Kids are tracked but can't change settings or receive the parents' safety alerts. |
+| 🔐 Permissions per login | Choose who each login can see, whether they see trip history, and whether they can follow someone live. |
+| 🔗 2-minute setup | Send a one-time link. They install OwnTracks and tap Connect. |
+| 🔒 End-to-end encrypted | Each location is encrypted on the phone and can only be unlocked by your Home Assistant. |
+
+How private is it?
+
+- Your location history is stored only on your own Home Assistant, in a small database in your config folder. It's deleted automatically after 90 days (you can change that).
+- End-to-end encryption. Each location is encrypted on the phone (libsodium secretbox, XSalsa20-Poly1305) before it leaves. The relay in the middle (Home Assistant Cloud or Cloudflare) only passes along scrambled data it can't read.
+- The key never goes through a server. It travels in the part of the setup link after #, which browsers never send anywhere. Every new setup link gets a new key.
+- No downgrades. Once a phone sends encrypted data, unencrypted messages in its name are refused.
+- Each phone has its own secret address. Setup links work once and expire after 24 hours. "New phone" cuts off the old phone instantly.
+- No router ports to open. Phones reach your home over HTTPS through Home Assistant Cloud or a Cloudflare Tunnel.
+- No ads, no tracking and nothing sold. The code is open for anyone to check.
+
+The full details, including which free map services see which coordinates, are in SECURITY.md.
+
+How accurate is it?
+
+- While driving: the phone sends a GPS fix every few seconds (OwnTracks "Move" mode). Speed, heading and the trip line update live.
+- While parked: it switches to a battery-saving mode and only reports when the phone moves.
+- Switching modes is automatic. Leaving a saved place or picking up speed turns live tracking on. Stopping for a few minutes turns it off. When you follow someone on the map, their phone goes live for 15 minutes.
+- Trips are matched to real roads, except where nobody drives on a road (off-road, trails, shortcuts across a field).
+- iPhone and Android use the same accuracy settings.
+
+GPS is only as good as the phone's view of the sky. Inside buildings, a location can be off by 20–100 m.
+
+What you need
+
+1. Home Assistant 2025.1 or newer.
+2. A way for phones to reach your Home Assistant from outside your home. You need one of these:
+   - Home Assistant Cloud (Nabu Casa). This is the easiest: Family Locator uses it automatically. Phones talk to it through private, random cloud addresses.
+   - A Cloudflare Tunnel (free) with your own domain.
+   - Tailscale (free VPN) using its secure ts.net address.
+
+   Step-by-step guides for all three: docs/remote-access.md.
+
+   Family Locator refuses to install without one of these, because phones couldn't send locations otherwise.
+3. The free OwnTracks app on every phone you want to track (iPhone, Android).
+4. Recommended: the Home Assistant app on each parent's phone, for alerts and the crash check. On every tracked phone, it also lets Family Locator check whether a quiet phone is still on.
+
+Install
+
+With HACS (recommended)
+
+1. In HACS, open the ⋮ menu → Custom repositories.
+2. Add https://github.com/hurrell87/family-locator with type Integration.
+3. Search for Family Locator, install it, then restart Home Assistant.
+4. Go to Settings → Devices & services → Add integration → Family Locator.
+
+By hand
+
+1. Download this repository, then copy the custom_components/family_locator folder into your Home Assistant config/custom_components/ folder.
+2. Restart Home Assistant.
+3. Go to Settings → Devices & services → Add integration → Family Locator.
+
+Add the map to a dashboard
+
+The map card is included and loads by itself. Edit a dashboard, then Add card → Manual, and paste:
+
+type: custom:people-map-card
+
+For a phone-sized full-screen map, put it on its own dashboard view with the Panel layout. You can also set these options:
+
+type: custom:people-map-card
+title: Family Locator   # header text
+hours: 24               # how much trip history to show at first (24, 72 or 168)
+map_mode: sat           # map, sat or 3d (the app remembers the last choice)
+on_person_tap: follow   # follow (default): jump to them and follow live; trail: show all their trips at once
+map_only: false         # true: just the map, full screen (great on a phone); admins keep a full card elsewhere
+units: auto             # auto (follows Home Assistant), metric (km/h, km) or imperial (mph, miles)
+exclude:                # people never shown on this card
+  - person.mqtt
+trackers:               # other trackers to show on the map, e.g. Traccar or a car tracker
+  - device_tracker.car
+
+Tapping a person (or their pin) zooms to where they are right now and follows them live. Their trips are listed beside
+the map; tap one to see it on the map, and close it to go back to following them.
+
+Only people with a phone are shown. Home Assistant makes a person for every login, including wall displays and
+logins for MQTT or other apps. Anyone without a phone (no device tracker) is left off automatically. To hide someone
+else, tap them as an admin and choose Hide from map. They're hidden for everyone; you can bring them back
+from Hidden from the map at the bottom of the People list.
+
+Other trackers (Traccar, a car tracker, the Home Assistant app): anyone with a Home Assistant person shows on the map using whatever trackers are assigned to that person under Settings → People, so a Traccar tracker works if you add it there. To show a tracker that isn't a person, like a car, list it under trackers:. Family Locator's own features (live mode, encryption, crash check, "No signal" vs "Phone dead") need a phone set up with a Family Locator link.
+
+Add your family
+
+Full walkthrough with screenshots: docs/adding-family.md.
+
+1. On the map, scroll to Phones and tap Add person. Type their name, pick their Home Assistant person (optional), and tick Kid if it's a child.
+
+…（内容已截断）

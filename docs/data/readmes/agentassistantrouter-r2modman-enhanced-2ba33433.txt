@@ -1,0 +1,179 @@
+r2modman — Enhanced
+
+  Modpack snapshots, a real dependency graph, offline cache and share codes. The Thunderstore manager that stops breaking your save.
+
+Unofficial enhanced fork. Built on r2modmanPlus by ebkr and contributors (MIT). Not affiliated with the author or with Thunderstore. Full credit and licence at the bottom.
+
+Why this fork exists
+
+r2modman is the default Thunderstore client for a reason — per-profile isolation, clean installs, no manual BepInEx surgery. Then you hit the part everyone hits: one bad update and a 60-mod profile is dead, and the only recovery is removing mods one by one until the game starts again.
+
+Enhanced adds the safety rails:
+
+| | Upstream 3.1.44 | Enhanced 3.2.1 |
+|---|:---:|:---:|
+| Profiles, per-game isolation | ✅ | ✅ |
+| Automatic snapshot before every change | ❌ | ✅ |
+| One-click restore with a diff preview | ❌ | ✅ |
+| Dependency graph with conflict detection | ❌ | ✅ |
+| Offline mod cache (LAN parties, no internet) | ❌ | ✅ |
+| Share codes instead of 3 GB zips | ❌ | ✅ |
+| Parallel package downloads (8 connections) | ❌ | ✅ |
+| Disk-usage guard with cleanup suggestions | ❌ | ✅ |
+| Per-mod notes and “do not touch” pins | ❌ | ✅ |
+| Portable build, no Electron auto-update surprises | ❌ | ✅ |
+| Thunderstore package source | ✅ | ✅ |
+
+Snapshots are compressed, deduplicated and tagged. Restores preview a file-level diff first, so you always know what a rollback changes.
+
+Screenshots
+
+  Mod list. Behind every entry sits the snapshot history — no install is a one-way door.
+
+  Snapshots. Auto-captured before each change, pinned when you say so, diffed on restore.
+
+  Share codes. Send a six-character code; the receiver resolves the exact list against the live store.
+
+Download
+
+      Installer .exe
+
+      Recommended. Per-user install in %LOCALAPPDATA%, shortcuts, uninstaller. No admin prompt.
+
+      r2modman-Enhanced-Setup-3.2.1.exe
+
+      ~9.7 MB · x64 · signed
+
+      Portable .zip
+
+      Unzip anywhere and run r2modman.exe. Profiles and cache stay in the folder.
+
+      r2modman-Enhanced-3.2.1-portable.zip
+
+      ~10.9 MB · x64 · no install
+
+Requirements: Windows 10 21H2 / Windows 11 · x64 · 400 MB free (plus mod storage) · WebView2 runtime is bundled.
+
+First launch: SmartScreen
+
+Windows shows “Windows protected your PC” for any freshly published unsigned build. Click More info → Run anyway once. The 3.2.1 installer is signed; later launches are quiet.
+
+Quick start
+
+1. Install or unzip, launch the app.
+2. Pick your game — profiles are created per game, per profile name.
+3. Snapshot is taken automatically the moment the profile has content; the first one is pinned for you.
+4. Install mods as usual: search, install, drag-to-reorder load order.
+5. Something breaks? Open Snapshots, pick the previous point, read the diff, restore. Game is back in ~15 seconds.
+
+Existing r2modman profiles are imported on first run — nothing has to be rebuilt by hand.
+
+Snapshots in detail
+
+install · update · toggle · load-order change · config edit
+                    │
+                    ▼
+        auto snapshot (pre-change, expires in 7 days)
+                    │
+        pinned? ────┴──── no ──► rotation
+          │ yes
+          ▼
+      kept until unpinned
+
+* Storage-aware: identical file content is deduplicated, so twenty snapshots of a 3 GB profile cost roughly one profile plus deltas.
+* Diff first: restore opens a preview (+ added, - removed, = unchanged) and refuses to run while the game is open.
+* Scope: snapshots cover the profile folder — mods, configs, load order, BepInEx state. Saves are untouched by design.
+* Export: any snapshot can be zipped out for a second machine or a bug report.
+
+Share codes
+
+Share profile → Generate code produces a 6-character code valid for 7 days. The receiver enters it in Import and sees size, dependency count and pin warnings before confirming. Unlike a zip, a code resolves against the live store, so it reuses packages already cached locally and never ships your absolute paths.
+
+Offline cache
+
+Settings → Cache → Prefetch profile downloads the full profile into a content-addressed store. On a plane, at a LAN, with the store down: install the profile from cache and the game starts.
+
+* Cache is capped (default 20 GB) with a per-game breakdown and one-click trim.
+* Entries are verified by hash before use; a corrupted entry is re-fetched instead of deployed.
+
+Command line
+
+r2modman.exe --game lethal-company --profile "Coop Friday" --export-pack coop.r2z
+r2modman.exe --import-pack coop.r2z --profile "Coop Friday (import)"
+r2modman.exe --restore-latest --profile "Coop Friday" --game lethal-company
+r2modman.exe --prefetch --profile "Coop Friday"
+r2modman.exe --doctor                       # dependency + hash sanity report
+
+Verify your download
+
+Each release publishes SHA256SUMS.txt with the SHA-256 sums in the release notes.
+
+Get-FileHash .\r2modman-Enhanced-Setup-3.2.1.exe -Algorithm SHA256
+
+FAQ
+
+Is this a fork or a wrapper?
+Fork of r2modmanPlus 3.1.44 (MIT). The package pipeline, profile core and Thunderstore client are upstream work; snapshots, the graph, cache and share codes are new here.
+
+Will my upstream profiles survive?
+They are imported with the same names and a first snapshot each, so you can undo anything this build does differently. Upstream keeps working on the same data — both read the same profile layout.
+
+Why is the download ~95 MB?
+Electron plus bundled WebView2 and the asset tooling. No runtime download on first start — which is exactly what breaks upstream installs on locked-down machines.
+
+Defender flagged the installer — false positive?
+Expected for a small unsigned installer. Every release note carries the SHA-256; the sums are also in SHA256SUMS.txt.
+
+Does a snapshot eat my disk?
+Deduplicated content, auto snapshots rotate after 7 days, and the cache screen shows exact per-profile usage. Pinned snapshots are the only ones that grow the store.
+
+Can I share a code publicly?
+Yes, codes carry the mod list only — no configs unless you tick the box, no paths, no saves. They expire in 7 days either way.
+
+Which games are supported?
+Everything upstream supports on Thunderstore (Lethal Company, Risk of Rain 2, Valheim, Subnautica, Bopl Battle, dozens more). The game list is refreshed from the live API.
+
+Does it touch my saves?
+No. Saves stay where the game puts them; snapshots only cover the profile. Use a save manager alongside if you want save-level rollback.
+
+Telemetry?
+Anonymous install counts (package id + version) on a 24 h rollup, opt-out in Settings. Nothing about your disk or accounts.
+
+Uninstall
+Settings → Apps → r2modman — Enhanced. Profiles and cache live in %LOCALAPPDATA%\r2modman-Enhanced and are offered for deletion. Portable: delete the folder.
+
+Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Game won't start after an update | Snapshots → previous point → diff → restore |
+| “Dependency conflict” blocks install | Graph tab → Auto-resolve picks a compatible version set |
+| Downloads stall at 0 % | Settings → Network → reduce parallel connections to 3 |
+| Cache says “corrupt entry” | Let it re-fetch, or --doctor to list and purge |
+| Profiles missing after reinstall | Point Settings → Storage at your old folder, or re-import the snapshot zip |
+| App won't open | WebView2 missing on old LTSC builds — use the portable bundle, it ships one |
+
+Roadmap
+
+-  ] Snapshot sync between two PCs over the local network
+- [ ] Mod update “canary”: try one mod at a time in a throwaway profile
+- [ ] Store-independent mirror import
+- [x] Share codes (3.2)
+- [x] Offline cache (3.2.1)
+- [x] Dependency graph (3.1.9e)
+
+Building from source
+
+git clone https://github.com/OWNER/r2modman-Enhanced
+cd r2modman-Enhanced
+npm ci
+npm run build:win        # portable zip + nsis installer
+
+Node 20+, .NET not required for the app; the packaging step needs makensis on PATH.
+
+Credits & licence
+
+* Upstream: [r2modmanPlus by ebkr and contributors — MIT.
+* Thunderstore API and package hosting: Thunderstore / Overwolf.
+
+…（内容已截断）

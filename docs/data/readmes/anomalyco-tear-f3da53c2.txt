@@ -1,0 +1,112 @@
+Tear
+
+Paste this into your agent:
+
+Read https://raw.githubusercontent.com/anomalyco/tear/dev/skills/tear/SKILL.md and follow it. Look for bugs in this repo by writing Tear models. Only track state in a model when necessary; focus on writing quick models to find likely bugs.
+
+tear is a toolkit for finding concurrency, state, and protocol bugs in real software—combining deterministic tests that drive real apps (one process, a whole system of apps, or a browser component) with native multi-language property-based testing.
+
+What you get
+
+- Tests that drive your real app. You describe the actions a user or client can take, and tear runs them in thousands of orders against the real code, checking your invariants after every step. No mocks, except for outside services like an LLM or a payment API, which tear stands in for.
+- Concurrency on purpose. tear can run actions at the same time and choose the order of async tasks, so check-then-act races, lost updates and double claims show up in a test instead of in production.
+- Whole systems, deterministically. Run a client and a server, a browser and its backend, or Workers and Durable Objects together, with tear as their network, clock and scheduler. You can also let tear choose the order of statements against a real MySQL server.
+- Property tests in TypeScript, Rust and Swift. Generate inputs, check a rule, and run it all inside the test runner you already use (Bun, Vitest, Jest, node:test, cargo test, Swift Testing, XCTest). All three share one engine.
+- Shrinking. When something fails, tear cuts it down to the smallest input or the shortest sequence of steps that still fails, so you start debugging from something you can read.
+- Exact replay. Every failure comes with a tpbt1_… token. Paste it back in and you get the same failure on any machine, every time, until you fix it.
+- A replay viewer. Record a run and step through it with tear view: each action, reply and snapshot along the way. tear view --explore shows which paths were tried and which weren't.
+- Built for agents. tear ships an agent skill, so a coding agent can add a first test to your project, prove it catches a planted bug, and hand you the replay command.
+
+Quickstart
+
+TypeScript
+
+Install. @anomaly/tear ships the tear CLI (the native binary for your OS and CPU is picked automatically) and the packages your tests import.
+
+npm install --save-dev @anomaly/tear     # or: bun add -d / pnpm add -D / yarn add -D @anomaly/tear
+npm install --global @anomaly/tear       # optional: a global tear command
+
+Write a test. Tests import from @anomaly/tear/mbt:
+
+import { test, choice, expect, assert } from "@anomaly/tear/mbt";
+
+Use it.
+
+npx tear init shop && (cd shop && npm install)    # scaffold a test with a planted bug
+npx tear test shop/shop.tear.ts --plant-bug       # find the bug: shrunk failure + replay command
+npx tear test shop/shop.tear.ts --replay   # reproduce it exactly
+npx tear test shop/shop.tear.ts --fixed --runs 200
+npx tear test shop/shop.tear.ts --record rec && npx tear view rec   # step through a recording
+npx tear view --explore shop/shop.tear.ts         # explore branches live
+
+Rust
+
+Install.
+
+cargo install --locked --git https://github.com/anomalyco/tear tear-cli   # the tear CLI
+
+A Rust test is a binary using the tear-host crate (its Test trait and serve_tests):
+
+dependencies]
+tear-host = { git = "https://github.com/anomalyco/tear" }
+
+Use it.
+
+tear init my-test --kind host --lang rust     # scaffold a crate serving a test
+tear test my-test --plant-bug                 # tear builds the crate and runs it
+tear test my-test --replay
+tear test my-test --fixed --runs 200
+
+Swift
+
+Install. Add the package and depend on the TearHost product (and TearPBT for property tests). Releases are tagged v; SwiftPM reads those as ordinary semantic versions, and a URL dependency's identity is the repository name, tear:
+
+// Package.swift
+.package(url: "https://github.com/anomalyco/tear", from: "0.3.1"),
+
+Then name that package in each product: .product(name: "TearHost", package: "tear").
+
+Install the tear CLI from npm or cargo:
+
+npm install --global @anomaly/tear
+or: cargo install --locked --git https://github.com/anomalyco/tear tear-cli
+
+Use it.
+
+tear init my-test --kind host --lang swift    # scaffold a SwiftPM package serving a test
+(cd my-test && swift build)
+tear test --host my-test/.build/debug/my-test --plant-bug
+tear test --host my-test/.build/debug/my-test --replay
+
+All commands print concise human-readable output on terminals and accept --json (plus --out ) for scripts. Exit codes are uniform: 0 pass, 1 fail/counterexample, 2 bounded/inconclusive, 3 usage or infrastructure error.
+
+Agent skill
+
+tear ships an agent skill, [skills/tear, that teaches coding agents (OpenCode, Claude Code, Codex, Cursor and others) how to write tear tests, run them, and read and replay failures.
+
+With the skills CLI (works with most agents):
+
+npx skills add anomalyco/tear --skill tear -g
+
+From the npm package or the CLI, with no checkout: npx -y @anomaly/tear skill prints the skill; save it where your agent loads skills, for example .agents/skills/tear/SKILL.md, .claude/skills/tear/SKILL.md or .opencode/skills/tear/SKILL.md:
+
+npx -y @anomaly/tear skill > .agents/skills/tear/SKILL.md
+
+After bun add -d @anomaly/tear (or npm install -D @anomaly/tear), the same file is at node_modules/@anomaly/tear/skills/tear/SKILL.md.
+
+OpenCode can load it straight from this repository, with no install: add the skills catalog to opencode.json (project or global):
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": "https://raw.githubusercontent.com/anomalyco/tear/dev/skills/"]
+}
+
+Documentation
+
+- [The tear book (not hosted yet; read it on GitHub) is the user documentation: choosing a layer, writing tests, deterministic systems, components, hosts, fake services, concurrency, failures, runs and replay, the viewer, property-based testing in TypeScript, Rust and Swift, guides, and the CLI, host-protocol and Rust API references.
+- Internal docs for working on tear: the architecture overview, design history and research in docs/architecture/, and plans in docs/plans/ (what's being built next, what's done, and what's deliberately not planned).
+- Principles, the determinism boundary framework (deciding native Rings 0–2 vs. in-host Ring 3), and the contributor and agent guide.
+
+License
+
+MIT.

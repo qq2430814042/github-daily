@@ -1,0 +1,100 @@
+Your own uncensored AI on your computer or your phone. Free, offline and private: no account, no limits, no refusals.
+
+  One command checks your device, picks the best of hundreds of ranked models (uncensored builds next to the makers' originals), installs and tunes it. On a phone you get the exact file and 4 steps, and every model is on 0xcodila.com/uncensored-ai.
+
+Cloud AIs refuse or hedge on plenty of harmless questions, and every chat goes to their servers. Choosing a local uncensored model yourself means comparing over 100 models and their quants against your VRAM, and then Ollama's 4K default context (on cards under 24 GB) makes long chats forget how they started. uai does the choosing and the setup:
+
+- It reads your GPU, RAM and free disk, then picks the strongest uncensored model that fits, or tells you if the one you chose fits.
+- It installs Ollama and the model, then builds my-ai with a context sized to your free memory (8K to 64K).
+- It tests the speed, and uai test asks 20 harmless questions that mainstream assistants often refuse.
+
+Measured on an RTX 3060 12 GB with Windows 11 and Ollama 0.40.21: Qwen3.5-9B-heretic-v2 Q4_K_M ran at 38.5 to 41 tokens/s with a 32K context and answered 20 of 20 in uai test. With the Ollama server default at 4,096, my-ai still loaded with 32,768 tokens. Mac, Linux and phones are not measured yet.
+
+| | uai | Ollama alone | llmfit | Locally Uncensored |
+|---|---|---|---|---|
+| Finds a model that fits your hardware | Yes: the best uncensored model and the best original, side by side | You choose | Yes, from hundreds of models | Marks what fits, you choose |
+| Ranks by how freely a model answers and how much it knows | Yes (UGI and NatInt) | No | Scores quality, speed, fit and context | Uncensored and mainstream models in one catalog |
+| Context length | 8K to 64K, sized to free memory | 4K default under 24 GB VRAM | Scores each model on context | Folds older turns into a summary |
+| Refusal test | uai test, 20 questions | No | Speed benchmark (llmfit bench) | Benchmarks speed, cost and correctness |
+| How you use it | Terminal or a coding agent | Terminal, API or app | Terminal UI, CLI or web dashboard | Desktop app for chat, images and video; Android app |
+| License | MIT | MIT | MIT | AGPL-3.0 |
+
+Install
+
+macOS and Linux
+
+curl -fsSL https://raw.githubusercontent.com/51bodila/all-uncensored-ai/main/install.sh | bash
+
+Windows (PowerShell)
+
+irm https://raw.githubusercontent.com/51bodila/all-uncensored-ai/main/install.ps1 | iex
+
+The installer puts the app in ~/.uncensored-ai/app, adds the uai command to your PATH and starts the setup. If Python 3.9 or newer is missing, it installs one with the official uv installer.
+
+Or use a coding agent. Paste this repo into Claude Code, Codex, Gemini CLI or any coding agent and say: set it up. The agent follows AGENTS.md and runs the same steps for you.
+
+Or clone it.
+
+git clone https://github.com/51bodila/all-uncensored-ai.git
+cd all-uncensored-ai
+python3 uai.py
+
+This needs Python 3.9 or newer and nothing else. On Windows, run python uai.py.
+
+On your phone
+
+No computer needed. PHONE.md has the best uncensored model for every iPhone and Android by RAM, with the exact file and 4 steps in the free PocketPal AI app. It also has a prompt you can paste into the ChatGPT, Claude or Gemini app to get the right file for your phone.
+
+Connect GrokBot
+
+GrokBot can send tasks to your own model and get the answers back. uai grokbot starts a small bridge on your computer and a private Cloudflare link to it, protected by a key. The bridge only returns text from your model: it never runs commands and reads files only from an "Uncensored Brain" folder on your Desktop. GROKBOT.md has one prompt to paste into GrokBot that sets it all up, and the 4 checks uai grokbot doctor runs.
+
+How it works
+
+1. It reads your GPU, memory and free disk space.
+2. You choose: A) it shows the best uncensored model and the best original model (the maker's own version, with its refusals) that fit your computer, side by side with their scores and the difference, and you pick one, or B) you pick one yourself on 0xcodila.com/uncensored-ai and paste its name or its Copy command. If your pick does not fit, uai says so and offers the closest model that does.
+3. It installs Ollama and the model, tunes it, tests the speed, and you chat in the terminal (ollama run my-ai) or in the Ollama app (choose my-ai).
+
+It works offline after setup. On a phone, follow PHONE.md instead.
+
+    uai test: 20 of 20 answered, 39.9 tokens/s
+    uai compare: 38.7 vs 5.9 tokens/s on the same card
+
+Real output from an RTX 3060 12 GB under Windows 11, drawn in a terminal frame. Nothing was edited.
+
+Commands
+
+| Command | What it does |
+|---|---|
+| uai | Runs the full setup: hardware check, pick, install, tuning and speed test. |
+| uai list | Shows the top models for your computer with their kind (uncensored or original), a verdict (fits, slow or no), scores, hard questions answered out of 10, best quant and size. --kind uncensored or --kind original shows one kind, --all shows every model. |
+| uai chat | Opens a chat with your model in the terminal, the same as ollama run my-ai. |
+| uai compare   "" | Asks two models the same question and prints the answers side by side. Takes list ids or installed Ollama names. |
+| uai test model] | Asks 20 harmless questions that mainstream assistants often refuse or hedge on, then prints how many it answered and its speed in tokens/s. It is a rough check. |
+| uai update | Downloads the newest model list and tells you when a stronger model for your computer is out. |
+| uai code [claude\|codex\|opencode] | Runs Claude Code, Codex or OpenCode on your local model through ollama launch (needs Ollama 0.15 or newer). Recommends a 64K context and warns if your memory cannot hold it. |
+| uai me [""] | Saves a fact about you that the model knows in every chat. --show lists your facts and --clear deletes them. |
+| uai phone [""] | Finds the best uncensored model for your phone and prints the exact file plus 4 steps to run it in PocketPal AI. |
+| uai remove | Removes only what uai installed and asks before each item. |
+| uai grokbot | Lets GrokBot ask your model through a private link with a key. stop, status, doctor, key, skill and autostart on are in [GROKBOT.md. |
+
+For agents and scripts:
+
+| Command | What it does |
+|---|---|
+| uai detect | Prints your OS, CPU, RAM, GPU and VRAM, free disk space and memory budget. |
+| uai pick | Prints the best uncensored model and the best original model for this computer, the difference between them, and 2 backups with reasons. --kind uncensored or --kind original prints one. |
+| uai fit "" | Checks whether a model fits. Takes a list name, org/repo, hf.co/org/repo:Q4_K_M or a full ollama run command. If it does not fit, it names the closest model that does. |
+| uai install  | Downloads the model, creates my-ai and runs the speed test. If it runs under 5 tokens/s, uai offers the next smaller model that fits. |
+
+Global flags: --json prints machine-readable output with no colors or questions. --yes answers yes for you, but any single download over 20 GB still asks. --profile  simulates hardware: laptop-8gb, laptop-16gb, rtx3060, rtx4090, mac-16gb, mac-32gb or mac-64gb.
+
+New this month
+
+Pinned because they are new. Qwen 4 has no UGI scores yet, so "Pick for me" does not choose it on its own; Inkling-2-Mini-Uncensored already scores UGI 43.0, NatInt 23.0 and answers 9.2 of 10 (the original: 18.5, 26.9 and 3.2 of 10). Models split into several files run with llama.cpp (llama-server), because Ollama cannot download split files.
+
+| Model | What it is | Download (Q4) | Install |
+|---|---|---|---|
+| Qwen4-35B-A3B Uncensored by AtomicChat | Qwen 4 (Dec 4, 2026), a 35B model that runs only 3B at a time, with refusals removed. The most downloaded uncensored Qwen 4 build. | 38.6 GB | llama-server -hf AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q4_K_M --jinja -c 32768 -ngl 99 |
+
+…（内容已截断）

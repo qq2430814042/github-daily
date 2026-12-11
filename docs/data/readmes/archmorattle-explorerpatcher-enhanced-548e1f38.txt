@@ -1,0 +1,165 @@
+ExplorerPatcher — Enhanced
+
+  A configuration UI instead of an INI maze, presets that survive reinstalls, a crash guard and a one-command way back to stock Windows.
+
+Unofficial enhanced fork. Built on ExplorerPatcher by valinet and contributors (GPL-2.0). Not affiliated with the author. Credit at the bottom.
+
+Why this fork
+
+ExplorerPatcher restores the Windows 10 taskbar, Start menu and Alt+Tab on Windows 11, and it does that job better than any shell replacement. The price has always been the same: settings live in an INI file, a bad combination can take Explorer down, and a feature update leaves you at a black desktop hunting for a command.
+
+Enhanced keeps the shell patches and fixes the operating experience:
+
+| | Upstream 26100.6 | Enhanced 26100.7 |
+|---|:---:|:---:|
+| Win10 taskbar / Start / Alt+Tab on Win11 | ✅ | ✅ |
+| INI configuration | ✅ | ✅ still works |
+| Settings GUI, applied live | ❌ | ✅ |
+| Whole-config presets (taskbar + tray + Alt+Tab) | ❌ | ✅ |
+| Crash guard: 3 Explorer crashes → auto revert | ❌ | ✅ |
+| One-command rollback to stock shell | ❌ | ✅ |
+| Boot-once safe mode (/safe) | ❌ | ✅ |
+| Per-monitor taskbar policies | partial | ✅ |
+| Update channels (stable / preview / pinned) | ❌ | ✅ |
+| Live preview before applying | ❌ | ✅ |
+
+You can ignore the GUI entirely and keep editing the INI — hand edits are detected and reloaded while the patcher is running.
+
+Screenshots
+
+  Settings. Every switch is live, with a preview strip and the backing INI path on screen.
+
+  Presets. Whole configurations in one file — the right thing to attach to a bug report.
+
+  Updates. Channels, build compatibility signal, and both recovery commands in one place.
+
+Download
+
+      Installer .exe
+
+      Recommended. Registers the shell hooks with a logon task, installs the settings app, uninstaller included.
+
+      ExplorerPatcher-Enhanced-Setup-26100.7.exe
+
+      ~9.7 MB · x64 · signed
+
+      Portable .zip
+
+      Unzip and run ep_setup.exe. Settings and presets in the folder; nothing is registered for logon.
+
+      ExplorerPatcher-Enhanced-26100.7-portable.zip
+
+      ~10.9 MB · x64 · no install
+
+Requirements: Windows 11 22H2 (22621) or newer, x64 · 40 MB free · needs admin once for the logon task · works on 24H2/25H2 builds.
+
+First launch: SmartScreen
+
+Windows protected your PC → More info → Run anyway. One time; the installer is signed.
+
+Explorer restarts once after install. Save open documents first — Explorer restart does not close apps, but it does close Explorer windows.
+
+Quick start
+
+1. Install or unzip, run ep_setup.exe, approve the admin prompt.
+2. Explorer restarts into the stock state; the tray icon appears.
+3. Open Settings from the tray (or ExplorerPatcher.exe --settings) and pick a preset.
+4. Apply. Every option can be reverted individually; Rollback returns to the untouched shell.
+
+If Explorer ever fails to start after a change: Ctrl + Shift + Esc → File → Run → ep_setup.exe /restore.
+
+Recovery commands
+
+| Situation | Command |
+|---|---|
+| Explorer broken, need stock shell now | ep_setup.exe /restore |
+| Explorer broken, want to keep the patch but boot once clean | ep_setup.exe /safe |
+| Patch installed but logon task missing | ep_setup.exe /register |
+| Full removal | Settings → Apps → ExplorerPatcher — Enhanced → Uninstall |
+
+All four also exist as shortcuts in the tray menu, and they keep working when the shell itself is dead.
+
+Crash guard
+
+The patcher counts Explorer restarts. Three within ten minutes after applying a preset triggers an automatic revert to the last known-good snapshot and a tray notification — with the preset attached, ready to report. Two consecutive bad presets on the same build pin the patcher to stock until you clear the flag.
+
+INI compatibility
+
+Settings still live in %APPDATA%\ExplorerPatcher\ep_settings.ini, same keys as upstream. The GUI writes there, hand edits reload within a second. Existing upstream INI files import on first start and are backed up as ep_settings.ini.bak-.
+
+Command line
+
+ep_setup.exe /register                       # register logon task
+ep_setup.exe /restore                        # unload patches, restore stock shell
+ep_setup.exe /safe                           # next boot unpatched, patch stays installed
+ExplorerPatcher.exe --settings               # open the settings app
+ExplorerPatcher.exe --preset studio.json      # apply a preset file
+ExplorerPatcher.exe --export current.json
+
+Verify your download
+
+SHA256SUMS.txt per release, SHA-256 sums in every note.
+
+Get-FileHash .\ExplorerPatcher-Enhanced-Setup-26100.7.exe -Algorithm SHA256
+
+FAQ
+
+Does this survive Windows updates?
+Often not — feature updates replace shell binaries the hooks sit on. The compatibility signal warns before updates and the installer re-applies hooks on next launch. Keep the update channel on Stable unless you enjoy re-testing.
+
+Will my upstream INI work?
+Yes, imported and backed up on first start. Unknown keys are preserved even if the GUI does not show them.
+
+Fork or rewrite?
+Fork of ExplorerPatcher 26100.6. The hook DLL and shell patches are upstream; settings app, presets, crash guard, channels and installer are new.
+
+Is 24H2 supported?
+Yes, on builds up to 26100.2314 as of this release. Newer cumulative updates are handled through the Preview channel until they roll into Stable.
+
+Antivirus flags the installer?
+A shell-hook installer that restarts Explorer is a classic false-positive shape. Hashes are published; allow and continue.
+
+Telemetry?
+Build number and patch result only, opt-out. Presets never leave the machine.
+
+Can I pin a build for a fleet?
+Yes — Pinned build channel stops updates entirely; deploy a preset file with --preset for identical layouts.
+
+Uninstall
+Settings → Apps → ExplorerPatcher — Enhanced → Uninstall, or ep_setup.exe /uninstall. Presets in %APPDATA%\ExplorerPatcher\presets are kept.
+
+Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Black desktop after applying a preset | Ctrl+Shift+Esc → Run → ep_setup.exe /restore |
+| Taskbar flickers | Turn off Live preview, apply once |
+| Secondary monitor bar missing | Check the per-monitor policy for that display id |
+| Start menu refuses to open | ep_setup.exe /safe, then report with the preset attached |
+| Settings app will not launch | Tray → Open config file, edit by hand |
+| Patch lost after an update | Re-run the installer; the logon task registers again |
+
+Roadmap
+
+-  ] Preset diff view before apply
+- [ ] Per-build hook profiles (auto-selected by winver build)
+- [ ] Start menu layout import from Win10 backups
+- [x] Crash guard (26100.7)
+- [x] Update channels (26100.7)
+- [x] Safe mode command (26100.7)
+
+Building from source
+
+git clone https://github.com/OWNER/ExplorerPatcher-Enhanced
+cd ExplorerPatcher-Enhanced
+msbuild ExplorerPatcher.sln /p:Configuration=Release /p:Platform=x64
+
+Visual Studio 2022 + Windows 11 SDK (26100), WPF for the settings app.
+
+Credits & licence
+
+* Upstream: [ExplorerPatcher by valinet and contributors — GPL-2.0.
+* New here: settings app, presets, crash guard, channels, installer hardening.
+* Licence: GPL-2.0.
+
+Community build for tinkerers. Have a recovery command ready before you change anything.

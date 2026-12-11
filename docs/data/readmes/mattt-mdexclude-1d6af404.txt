@@ -1,0 +1,161 @@
+mdexclude
+
+Coding agents write a lot of files.
+Each worktree holds another copy of a repository and its dependencies,
+and each session leaves transcripts, logs, and caches
+in a folder such as /.claude or /.codex.
+
+Spotlight indexes these files, and in a visible folder that work is expensive.
+On a Mac with an M4 Max,
+Spotlight used 134 to 177 seconds of processor time
+when a 34,000-file node_modules folder was copied into a visible folder.
+With the folder excluded, it used 7 to 11 seconds.
+
+macOS lets you exclude a folder from Spotlight,
+but only by hand, in System Settings > Spotlight > Search Privacy.
+The mdutil command turns indexing on or off for a whole volume, not for a folder.
+
+mdexclude lists, adds, and removes folders in the Search Privacy list
+from the command line, so you or your agent can script it.
+
+Install
+
+With Homebrew:
+
+brew install mattt/tap/mdexclude
+
+Or build from source with Swift 6.0 or later:
+
+git clone https://github.com/mattt/mdexclude.git
+cd mdexclude
+xcrun swift build -c release
+
+The executable is .build/release/mdexclude.
+Copy it to a folder on your PATH.
+
+Exclude the folders where agents work
+
+The largest saving is in a visible folder where agents install dependencies and build,
+such as the folder that holds your repositories:
+
+mdexclude add ~/Code
+
+The Search Privacy list holds paths, not patterns,
+so one entry can't exclude every node_modules folder.
+Exclude the folder that contains them.
+That entry also covers worktrees inside a repository,
+such as the ones that Claude Code creates in .claude/worktrees/.
+
+Spotlight, Finder search, and mdfind find nothing in an excluded folder,
+so exclude only the folders that you don't search.
+
+Exclude agent data folders
+
+Each of these agents keeps its data in one hidden folder:
+
+| Agent | Folder | Contents |
+| ----- | ------ | -------- |
+| Claude Code | ~/.claude | Transcripts, prompt history, file snapshots, caches, and logs |
+| Codex | ~/.codex | Sessions and worktrees |
+| Gemini CLI | ~/.gemini | Checkpoints and their Git snapshots |
+| GitHub Copilot CLI | ~/.copilot | Session history and logs |
+| opencode | ~/.local/share/opencode | Database and logs |
+| Paseo | ~/.paseo | Worktrees and agent records |
+
+Spotlight indexes hidden folders too, but it does much less work there,
+and excluding one saved no processor time in the measurements below.
+What the exclusion removes is the entries.
+On one Mac, Spotlight held about 400,000 entries under ~/.paseo,
+and more than 300,000 of them were in node_modules folders.
+
+Exclude the folder of each agent that you use:
+
+mdexclude add ~/.claude
+mdexclude add ~/.codex
+mdexclude add ~/.gemini
+mdexclude add ~/.copilot
+mdexclude add ~/.local/share/opencode
+mdexclude add ~/.paseo
+
+add fails for a folder that does not exist.
+To add only the folders that your Mac has, use a loop:
+
+for folder in /.claude /.codex /.gemini /.copilot /.local/share/opencode /.paseo; do
+  if [ -d "$folder" ]; then mdexclude add "$folder"; fi
+done
+
+The Claude and Codex desktop apps also keep browser caches and local storage
+in ~/Library/Application Support:
+
+mdexclude add ~/Library/Application\ Support/Claude
+mdexclude add ~/Library/Application\ Support/Codex
+
+Measurements
+
+Each run copied a node_modules folder with about 34,000 files (850 MB)
+into a folder in the home folder with cp -R.
+The table gives the processor time that the Spotlight processes
+mds, mds_stores, and mdworker_shared used,
+from the start of the copy until 75 seconds after it ended.
+
+| Folder | Indexed | Excluded |
+| ------ | ------- | -------- |
+| Visible, ~/mdexclude-benchmark | 134 s, 177 s | 11 s, 7 s |
+| Hidden, ~/.mdexclude-benchmark | 5 s, 5 s, 7 s | 6 s, 6 s, 6 s |
+
+In the visible folder, mdworker_shared, which scans the files,
+used 109 and 146 of the indexed seconds.
+Four 8 MB .jsonl transcripts that grew for 90 seconds in the hidden folder
+cost no more than an idle Mac, about 1 second a minute, indexed or excluded.
+
+The Mac has an M4 Max and macOS 27.0.1.
+Other Macs and other versions of macOS can give different numbers.
+
+Manage the list
+
+mdexclude list
+mdexclude add ~/Projects/scratch
+mdexclude remove ~/Projects/scratch
+
+list prints each excluded path on its own line.
+add and remove take one path to an existing directory.
+The path can be relative or start with ~.
+mdexclude stores the absolute path with symbolic links resolved,
+so /tmp/example becomes /private/tmp/example.
+It refuses a path whose last component is a symbolic link.
+
+add prints added: or already excluded:,
+and remove prints removed: or not in the exclusion list:.
+Errors go to standard error.
+
+| Exit status | Meaning |
+| ----------- | ------- |
+| 0 | Success, including no change |
+| 1 | Invalid path, failed call, or failed readback |
+| 3 | The CoreServices functions are not available |
+| 64 | Invalid command-line arguments |
+
+How it works
+
+mdexclude calls the private CoreServices functions
+_MDCopyExclusionList and _MDSetExclusion,
+which System Settings uses.
+Apple does not document these functions,
+so mdexclude looks them up at run time
+and exits with status 3 if this version of macOS does not provide them.
+
+After each change, mdexclude reads the list back.
+It fails if the change is not in the list
+or if an unrelated entry disappeared.
+
+Development
+
+xcrun swift test
+
+The tests use an in-memory store and temporary directories.
+They do not read or change the live Search Privacy list.
+
+License
+
+This project is available under the MIT license.
+See the LICENSE file for more info.

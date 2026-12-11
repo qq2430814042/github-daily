@@ -1,0 +1,93 @@
+🔑 Providers &nbsp;·&nbsp;
+🧠 Models &nbsp;·&nbsp;
+🤖 Claude Code &nbsp;·&nbsp;
+🚀 Quickstart &nbsp;·&nbsp;
+🔁 Failover &nbsp;·&nbsp;
+💻 Local &nbsp;·&nbsp;
+🪦 Graveyard
+
+⭐ If this saves you money, star the repo so others can find it, and follow @RitOnchain for new free AI APIs almost every day.
+
+⚡ What is this?
+
+The most complete, hand-verified list of AI APIs you can use for free, plus everything you need to actually use them: base URLs, model IDs, real limits, copy-paste code, and setups for Claude Code, Cursor, Codex and every major framework.
+
+- 🔑 89 providers: 32 permanent free tiers, 29 with renewing credits, 28 one-time trials. 82 need no credit card.
+- 🧠 458 free model routes (263 distinct models): chat, reasoning, coding, vision, embeddings, speech, image and video
+- 🤖 10 providers speak the Anthropic API, so they plug straight into Claude Code
+- 📄 A page for every provider: what's free, limits, sign-up friction, base URL, every model ID, curl + Python + Claude Code snippets
+- 🔁 Failover-ready: the same model free on up to 15 hosts, plus a runnable router that rotates when you hit a 429
+- 🪦 Honest about change: 259 logged changes and a graveyard of 26 free tiers that ended
+- 🚫 No resellers of closed models. Nothing here hands out "free GPT/Claude" from a stolen or shared key.
+
+Fastest path: grab a free key from Google AI Studio, Groq or OpenRouter (no card, 2 minutes), then run examples/python/basic.py. Want zero sign-up? BlockRun and Kilo AI Gateway work with no account at all.
+
+🧭 Pick your path
+
+| I want… | Start with | Then |
+|---|---|---|
+| 🚀 A free key in 2 minutes | Quickstart | Choosing a provider |
+| 🤖 Free models inside Claude Code | Claude Code with free models | Anthropic-compatible providers |
+| 🛠️ Cursor / Codex / OpenCode / Cline | Coding tools setup | Failover & rate limits |
+| 🧱 To build an app or agent | Frameworks | Python examples |
+| 💳 No card, no phone, no hassle | No-card providers | Permanent free tiers |
+| 🔢 Embeddings / RAG for free | Embedding models | Privacy & commercial use |
+| 🔒 Unlimited & private | Local & self-hosted | Claude Code offline |
+| 🇪🇺 EU hosting / GDPR | OVH AI Endpoints · Munito · Regolo | Privacy guide |
+
+☝️ Opens this repo in Claude Code. Claude reads every provider and builds you a personal free-API stack with working code.
+
+🏆 Best picks by need
+
+| If you want… | Use | Sign-up | Free models |
+|---|---|---|---|
+| Best all-rounder (long context, images) | Google AI Studio | No card | Gemini 3.8 Flash, Gemini 3 Flash Preview, Gemini 3.1 Flash-Lite |
+| Fastest responses | Groq | No card | GPT-OSS 120B, Qwen3.8 27B, GPT-OSS 20B |
+| Many free models behind one key | OpenRouter | No card | Gemma 4 31B IT, Gemma 4 26B A4B IT, Nemotron 3.5 Super VL |
+| Large open models (GLM, Mistral Large, Nemotron) | NVIDIA NIM | Phone check | GLM-5.3 Flash, Gemma 4 31B IT, MiniMax M3.1 Flash |
+| Try it with no account at all | Kilo AI Gateway | No card | Nemotron 3.5 Super VL, Nemotron 3 Ultra 550B A55B, Nemotron 3.5… |
+| Claude Code (native Anthropic endpoint) | Z.AI (GLM) | Email sign-up | GLM-4.6V-Flash (vision), GLM-4.5-Flash, GLM-4.7-Flash |
+| Text, image and speech models in one free plan | Cloudflare Workers AI | No card | GPT OSS 120B, Qwen3.8 27B, GLM 4.7 Flash |
+| Hosted in the EU | OVH AI Endpoints | Email sign-up | GPT OSS 120B, Qwen3.8 27B, Gemma 4 26B A4B |
+| Unlimited and private (runs on your computer) | Ollama | No card | GPT-OSS 120B, Qwen3.8 27B, GPT-OSS 20B |
+
+🟢 Permanent free tiers (32)
+
+Ongoing free access with rate limits that reset. These are the ones to build on.
+
+Sign-up: 🔓 no account · ✉️ email/OAuth only · 📱 phone verification · 💳 card on file (usually not charged). Anthropic API = works with Claude Code directly. 🆕 = added this month.
+
+| Provider | What's free | Limits | Sign-up | OpenAI API | Anthropic API | Free models |
+|---|---|---|---|---|---|---|
+| OVH AI Endpoints | 26 free models, no card | 2 RPM per IP per model (anonymous, free); 400 RPM with a key (pay-as-you-go) | ✉️ Email | ✅ | — | 26 |
+| Cloudflare Workers AI | 16 free models, no card | Varies by model · 10,000 neurons/day | ✉️ Email | ✅ | — | 16 |
+| Kilo AI Gateway | 11 free models, no card | 200 requests/hour per IP on free models (anonymous use allowed) · Default free… | ✉️ Email | ✅ | — | 11 |
+| Cohere | 10 free models, no card | 20 requests/minute · 1,000 API calls/month (trial key) | ✉️ Email | ✅ | — | 10 |
+| BlockRun 🆕 | 9 open models free with no key, no sign-up and no wallet | No published cap | 🔓 No account | ✅ | — | 9 |
+| Google AI Studio | 8 free models, no card | Varies by model (per-model limits are now shown only inside AI Studio) ·… | ✉️ Email | ✅ | — | 8 |
+| Merkium 🆕 | All of Merkium's own models are available through the API at no charge | 30 requests/minute per API key (HTTP 429 with Retry-After) | ✉️ Email | ✅ | — | 7 |
+| Groq | 6 free models, no card | 30 RPM; 8K TPM on most chat models (varies by model) · 1,000 requests/day and… | ✉️ Email | ✅ | — | 6 |
+| LLM.kiwi | 5 free models, no card | Baseline rate limits (figures not published) | ✉️ Email | ✅ | — | 5 |
+| NovAI 🆕 | 5 free models (text, vision, image, video) with a daily call cap | 5 requests/minute · 10 free-model calls/day (5 free video generations/day),… | ✉️ Email | ✅ | — | 5 |
+| Pollinations.ai | 5 free models, no card | API key required (anonymous access removed); no card · Free usage paid from… | ✉️ Email | ✅ | — | 5 |
+| AI Horde (OpenAI-compatible front) | 4 free models, no card | Queue-based; anonymous requests have the lowest priority, registered users… | ✉️ Email | ✅ | — | 4 |
+| SEA-LION API | 4 free models, no card | 10 requests/minute per user (increase on request: sealion@aisingapore.org) | ✉️ Email | ✅ | — | 4 |
+| Agnes AI | 3 free models, no card | About 30 RPM per account (video 2 RPM), per third-party listings | ✉️ Email | ✅ | — | 3 |
+| Aion Labs | 3 free models, no card | Daily free credit allowance (amount not published by Aion Labs) | ✉️ Email | ✅ | — | 3 |
+| FreeInference | 3 free models, no card | No published daily cap | ✉️ Email | ✅ | ✅ | 3 |
+| Logfare 🆕 | Free standard-tier models with fair-use limits | Fair-use limits (figures not published) | ✉️ Email | ✅ | ✅ | 3 |
+| NLP Cloud | Free plan with limited throughput, no card | Variable, very limited throughput; 2 parallel requests | ✉️ Email | ✅ | — | 3 |
+| Z.AI (GLM) | 3 free models, no card | 1 request/second (Flash models) · 1,000 requests/day (Flash tier) | ✉️ Email | ✅ | ✅ | 3 |
+| Kado | 2 free models, no card | 60 requests/min and 5 concurrent requests per end user · 1,000 requests per… | ✉️ Email | ✅ | — | 2 |
+| OpenTyphoon (Typhoon API) | 2 free models, no card | 5 requests/second, 200 RPM (text models); 20 RPM for OCR · No daily cap… | ✉️ Email | ✅ | — | 2 |
+| Plugsky | 2 free models, no card | 30 RPM · 500 requests/day (about 100/day for accounts created from 2 Nov 2026) | ✉️ Email | ✅ | — | 2 |
+| KRAFTON Raon 🆕 | Raon-1 mini API is free for a limited time | Not published | ✉️ Email | ✅ | — | 1 |
+| Mixlayer | 1 free model, no card | Per-organization, per-model RPM/TPM (values shown in console only) | ✉️ Email | ✅ | — | 1 |
+| Routeway | 1 free model, no card | 5 RPM on :free models · 200 requests/day | ✉️ Email | ✅ | — | 1 |
+| ModelScope | 21 free models, no card | Concurrency limited dynamically according to platform load · Counted in… | 📱 Phone | ✅ | — | 21 |
+| NVIDIA NIM | No published credit amount: free, rate-limited trial endpoints for… | ~40 RPM (varies per model, not published) | 📱 Phone | ✅ | — | 16 |
+| SiliconFlow | $1; Duration: One-time (starter credit for all accounts) | Fixed limits on free models, shown in the console after login | 📱 Phone | ✅ | — | 7 |
+| Zhipu BigModel (China) | 6 free models, no card | Low concurrency on free Flash models (GLM-4.7-Flash reported at 1 concurrent… | 📱 Phone | ✅ | — | 6 |
+| iFlytek Spark Lite | 1 free model, no card | Not published | 📱 Phone | ✅ | — | 1 |
+
+…（内容已截断）

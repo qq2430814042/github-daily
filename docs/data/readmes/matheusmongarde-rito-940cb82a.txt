@@ -1,0 +1,135 @@
+Repositório novo (10/12/2026). O histórico do sprint de 48 horas foi arquivado e este repositório começou limpo, com os
+mesmos autores. Se você participou do sprint e o git pull der erro, rode uma vez dentro da pasta:
+> git fetch origin
+git reset --hard origin/main
+Atenção: isso descarta alterações locais. Mande antes num PR o que ainda quiser aproveitar.
+
+Rito
+
+O sistema aberto para escritórios de advocacia. Grátis, aberto e no seu servidor.
+
+Prazos, processos, clientes, WhatsApp, agenda e financeiro num lugar só, com o site do escritório junto.
+
+&nbsp;
+
+🚧 Pedágio
+
+O Rito é grátis. O pedágio não custa nada: é seguir quem fez. Dentro do painel, a página Pedágio tem os mesmos botões.
+
+-  (https://x.com/mongarde_)
+-  (https://x.com/ulyssesvercosa)
+-  (https://x.com/_Anderson_kl)
+-  (https://x.com/FelipeMolenda)
+-  (https://x.com/euyuriadriel)
+-  (https://x.com/lucashfelix47)
+-  (https://x.com/Rakiidan)
+-  (https://x.com/cavalcareadv)
+-  (https://x.com/luizhfr9)
+-  (https://x.com/alcymarjunior)
+-  ] ⭐ Dar uma estrela aqui no Rito
+
+Instalação rápida
+
+Para testar no seu computador. Precisa só do Node.js 24+: não precisa de PostgreSQL nem Docker.
+
+git clone https://github.com/matheusmongarde/rito.git
+cd rito/api && npm ci && cp .env.example .env
+npm run banco-local        # terminal 1: banco local em arquivo
+npm start                  # terminal 2: API em http://127.0.0.1:3000
+cd ../painel && npm ci && npm run dev   # terminal 3: painel em http://127.0.0.1:5173
+
+Antes do npm start, preencha no api/.env as duas linhas do banco local:
+
+DATABASE_URL=postgres://postgres@127.0.0.1:5433/postgres?sslmode=disable
+DB_PAPEL=rito_app
+
+Abra  e siga o passo a passo para criar o escritório. Para pôr no ar num servidor, com domínio e
+HTTPS, siga o [INSTALAR.md.
+
+Atualizações
+
+- 11/12/2026 · Teste no computador sem "Erro interno". No banco local (npm run banco-local), o Rito agora usa uma conexão só, sozinho, e as telas deixam de dar "Erro interno" quando abrem várias consultas juntas. A instalação rápida também mostra as duas linhas do .env para o banco local. Feito por @mongarde_.
+- 11/12/2026 · Instalação no servidor sobe de primeira e aviso claro no WhatsApp não oficial. O INSTALAR.md agora cria o usuário do banco com BYPASSRLS (sem ele a API recusava as migrações na primeira subida), protege o .env, liga o modo produção com RITO_URL_PUBLICA e põe cabeçalhos de segurança no Caddy. No painel, os provedores de WhatsApp não oficiais avisam que o número pode ser bloqueado, recomendam a API oficial da Meta e deixam claro que o Rito não se responsabiliza pelo uso indevido do WhatsApp. Feito por @mongarde_, a partir do relato de marceloceccon.
+- 10/12/2026 · Melhorias de leitura, celular e site do escritório. Corrige contraste da bolha de resposta do WhatsApp no modo noturno, sobreposição do cartão de audiências do Radar no celular, acessibilidade do modal da Agenda e preservação de ?conta= na política de privacidade da landing. Feito por @lucashfelix47.
+- 10/12/2026 · Assistente Virtual no WhatsApp. Atende quem ainda não é cliente: lê e entende cada mensagem antes de
+  responder, nunca pergunta o que a pessoa já contou, pede os documentos do caso, classifica o contato e marca a reunião
+  inicial. Não fala de preço nem opina sobre o caso, e passa para a equipe na hora em caso de urgência (agressão, prisão,
+  audiência marcada). Vem desligado: ligue no botão Ligar assistente, na tela do WhatsApp. Feito pelo
+  @mastof. Saiu também o guia de instalação no servidor (INSTALAR.md) e o
+  Rito passou para o Node.js 24.
+- 09/12/2026 · Rito v1. Painel novo com o Radar na entrada, WhatsApp por setores com vários números, cargos com
+  permissão por módulo, chat da equipe, notificações, site do escritório editado pelo painel, entrada com passo a passo
+  para criar o escritório, página Pedágio e licença MIT.
+- 08/12/2026 · A galera entrou. Backup cifrado do banco e dos documentos, com restauração testada
+  (@euyuriadriel). Faturamento: casos, cobrança, horas e fatura
+  (@luizhfr9). Clientes com CPF/CNPJ validados, ficha completa, filtros e correções no painel
+  (@lucashfelix47).
+- 07/12/2026 · Painel e site. Painel em React ligado à API, telas de honorários, documentos, auditoria e LGPD, e o site
+  do escritório com formulário e política de privacidade.
+- 06/12/2026 · O desafio. Às 8h51 saiu o post no X: um sistema inteiro para advogados, de graça, feito pela comunidade.
+  No mesmo dia chegou a API com Radar, processos pelo DataJud, intimações do DJEN, WhatsApp e equipe
+  (@mastof), e a landing de advocacia.
+
+Sobre
+
+O Rito organiza o dia de um escritório de advocacia: o que vence hoje, o que chegou do tribunal, quem mandou mensagem e
+quanto falta receber. Nasceu de um desafio lançado no X, feito em grupo e em público em 48 horas, e é de graça para
+sempre.
+
+Feito para o escritório pequeno e médio, do advogado sozinho à banca com equipe. Cada escritório fica isolado no banco,
+e cada pessoa da equipe vê só o que o cargo dela permite.
+
+O que o sistema reúne
+
+- Radar: o dia do escritório numa tela: prazos, audiências, intimações a ler, andamentos novos e o que está atrasado.
+- Processos: acompanhamento pelo DataJud (CNJ), intimações do DJEN, prazos contados com o calendário forense de cada
+  tribunal, cronograma do processo e acesso ao PJe pelo MNI.
+- Peças e petições: editor de peças, modelos, legislação e jurisprudência, conferência de citações.
+- Clientes: ficha completa, CPF/CNPJ validados (inclusive o CNPJ alfanumérico), leads e campanhas.
+- WhatsApp: caixa de atendimento por setores, vários números, fila, notas internas, respostas rápidas e o Assistente
+  Virtual (opcional).
+- Agenda: semana em grade de horas, audiências, perícias e lembretes ao cliente.
+- Financeiro: contratos e recebimentos, horas, despesas, faturas e relatórios.
+- Equipe: cargos com permissão por módulo, chat da equipe e notificações.
+- Site do escritório: landing pronta dentro das regras da OAB (Provimento 205/2021), editada pelo painel.
+
+WhatsApp
+
+O jeito de conectar fica no .env da API, em WHATSAPP_PROVEDOR:
+
+| Modo | Como funciona | Quando usar |
+| --- | --- | --- |
+| simulador (padrão) | Nada sai do servidor: um painel de teste faz o papel do celular do cliente. | Conhecer o Rito e testar o atendimento. |
+| painel | O número fica conectado num painel de WhatsApp (WAHA) e o Rito recebe e envia por ele, com uma chave de integração. | Operação com um gateway que você já usa. |
+| qr — não oficial | Login por QR Code, como o WhatsApp Web (npm install baileys qrcode). | Teste com número secundário. |
+
+⚠️ O modo qr não é a API oficial da Meta. Os termos do WhatsApp não permitem e o número pode ser bloqueado. Use um
+número de teste.
+
+Assistente Virtual. Atende sozinho o contato novo, com ou sem IA: sem IA, entende pelas regras; com IA, entende e
+escreve melhor. A IA de cada escritório se escolhe em Configurações › WhatsApp › IA: Ollama no próprio servidor
+(grátis), Claude, ChatGPT, Gemini ou nenhuma. A equipe pode assumir qualquer conversa e o assistente para na hora.
+
+Tecnologias
+
+- API: Node.js 24, sem framework, módulos ES.
+- Banco: PostgreSQL 15+ com Row Level Security. Para desenvolver, um banco local em arquivo (PGlite), sem instalar nada.
+- Painel: React 19, TypeScript, Vite e Tailwind CSS v4.
+- Site: HTML e CSS estáticos, ligados à API.
+- Integrações: DataJud (CNJ), DJEN, MNI do PJe, WhatsApp, Meta (Instagram e Lead Ads) e provedores de IA.
+
+Requisitos
+
+- Node.js 24 ou superior (o .nvmrc já aponta).
+- Para produção: PostgreSQL 15+ (no servidor ou gerenciado, como Supabase e Neon) e um domínio com HTTPS.
+- Chave pública do DataJud, gratuita, para acompanhar os processos.
+
+Instalação no servidor
+
+O passo a passo completo está no INSTALAR.md:
+
+1. Servidor: uma VPS com Node.js 24+ e PostgreSQL 15+.
+2. Banco: um usuário dono do banco e o papel rito_app, que separa os escritórios.
+3. API: git clone, npm ci e o .env preenchido. As tabelas são criadas sozinhas ao subir.
+
+…（内容已截断）

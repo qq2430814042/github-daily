@@ -1,0 +1,44 @@
+SpurDB: An open-source database on object storage for AI agents
+
+SpurDB stores AI agent traces as open tables on object storage. Agents send traces with any OpenTelemetry exporter. SpurDB writes them as Apache Parquet files in Apache Iceberg tables on your cloud storage buckets and serves them through DuckDB SQL and a web UI. One four-vCPU writer handles about 1 GB/s of traces, and Spark, Ray or an Iceberg engine/pipeline can read the same tables.
+
+Quickstart · Why SpurDB · Connect your agents · Query with SQL · Benchmarks · Docs
+
+What is SpurDB
+
+SpurDB is an open-source database for the data AI agents produce and consume. It stores agent traces: the LLM calls, retrievals, embeddings, agent actions and tool calls an agent makes while it handles a request. It ships as one binary, spurdb, which runs three services:
+
+- The writer accepts OpenTelemetry traces over OTLP/HTTP. It validates and transforms incoming spans, preserving inputs and outputs, model and tool calls, token usage, cost, and metadata supplied by supported instrumentation. It batches spans into Parquet files and commits them to an Iceberg table on local disk or in an object-storage bucket. It can be configured to write standalone Parquet files when the Iceberg format is not wanted.
+- The query service answers SQL over an Arrow Flight SQL endpoint, for ADBC and JDBC clients. Query backends are pluggable, and embedded DuckDB 2.0 is the one supported today. The service caches Parquet data in memory and on local disk by default and does not cache query results. For Iceberg, it caches snapshot scan metadata and refreshes the catalog in the background every second by default.
+- The UI is a trace explorer in the browser. It lists traces and individual spans, shows their inputs and outputs, and shows token usage and cost when available.
+
+Other engines and tools read the same tables directly from storage. The components SpurDB implements are orange in this diagram:
+
+Why SpurDB
+
+Improving an agent is data science on its traces. Engineers read traces to debug a failed run, replay production traces to evaluate a change to a prompt, a model or a workflow, and curate them into datasets for post-training. Observability tools serve the first of these: they show recent runs and commonly bound storage with short retention windows. Evals and post-training read months of history in bulk, from engines such as Spark and from training pipelines, so traces have to be kept long term in a form those tools can read.
+
+| Problem                                                                                                                          | How SpurDB solves it                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A trace store that keeps data on its query nodes has to expire history with TTLs to make it fit.                                 | Traces are Parquet files in an Iceberg table on object storage such as Amazon S3. Storage is low-cost and scales with trace volume, so you can retain large execution histories without relying on aggressive TTLs.                                                                                                                                                                |
+| Debugging, evals and training each read traces with a different tool, so teams keep one export per use and the copies can drift. | The query service answers SQL for ADBC and JDBC clients. Apache Spark, Apache Flink, Trino and Presto, as well as Databricks, Snowflake and BigQuery through their supported format integrations, read the same tables directly, given compatible catalog and storage access.                                                                                                      |
+| Spans carry full prompts, outputs and tool results, so trace volume is large.                                                    | One four-vCPU writer averaged 1.078 GB/s and 343,145 spans/sec writing Iceberg to S3 in the writer benchmarks, measured as uncompressed OTLP/protobuf bytes of acknowledged writes. The writer scales with the number of cores.                                                                                                      |
+| Acknowledging a write before it is durable risks losing it, and a separate write-ahead log writes every byte twice.              | By default the writer acknowledges a request after its data files and recovery markers are written to storage. Object storage is the write-ahead log, and the Iceberg snapshot commit that follows references the same files in place.                                                                                                                                             |
+| Bulk reads for evals and training compete with writes when both run on the same nodes.                                           | The writer and the query service can run on separate nodes that share only storage and the catalog, so you add query replicas, or use Spark and Trino, without touching the writer. In the query benchmarks, a four-vCPU query node returned one trace from a 250 GB table in a warm median of 565 ms.                                |
+| Instrumentation written against one store's SDK has to be redone to move to another store.                                       | Any OpenTelemetry exporter that sends OTLP/HTTP, as protobuf or JSON, can write to SpurDB. The writer fills model, token usage, user and session columns from the OpenTelemetry semantic conventions and the attributes of other supported SDKs, and it keeps the remaining span attributes in a map you can query.                                                                                            |
+| Trying a store on a laptop and running it in production often need two different setups.                                         | On a laptop, spurdb start-server runs the writer, the query service and the UI in one process, with tables on local disk and without Docker. For production, the repository's Dockerfile builds an image of the same binary that you deploy on a Linux server or on Kubernetes, with the writer and the query service together or as separate services. |
+
+We built SpurDB after hitting these problems with our own agents at Onehouse. We maintained three copies of the traces, for debugging, evals and training data, each with its own access path and cleanup job, and the copies drifted. SpurDB keeps one copy, in open table formats on object storage, where a SQL client, a Spark job and a training pipeline can all read it. Benchmarks has the full numbers, and current limits lists what this release does not do.
+
+Quickstart
+
+1. Install on macOS or Linux with pip, in a virtual environment. The install needs pip 20.3 or newer: check with pip --version after activating the environment, and upgrade an older pip with pip install --upgrade pip. The last three packages are the Python SQL client used in step 4:
+
+python3 -m venv spurdb-env && . spurdb-env/bin/activate
+pip install spurdb adbc-driver-flightsql pyarrow pandas
+
+With cargo-binstall installed, download the prebuilt SpurDB binary with one command (see Build from source to compile it yourself):
+
+cargo binstall spurdb
+
+…（内容已截断）

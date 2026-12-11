@@ -1,0 +1,148 @@
+Borderless Gaming — Enhanced
+
+  True fullscreen performance in a borderless window. Instant alt-tab, zero black screens, per-game rules that just work.
+
+Unofficial enhanced fork. This is a community build of the classic Borderless Gaming by Andrew Sampson / Codeusa, rebuilt around a rule engine, HDR-aware resizing and a modern UI. Not affiliated with the original author. GPL-2.0, upstream credit at the bottom.
+
+The 30-second version
+
+Borderless Gaming has always solved one problem: making a fullscreen game behave like a window so alt-tabbing does not cost you 4 seconds of black screen or a crash. That core idea still works. What never worked was everything around it — you had to build a manual list, guess the right resolution, and re-do all of it on every clean install.
+
+This fork keeps the engine and replaces the workflow:
+
+| | Upstream 9.5.9 | Enhanced 9.6.2 |
+|---|:---:|:---:|
+| Borderless toggle | ✅ | ✅ |
+| Manual game list | ✅ | ✅ |
+| Rules that apply automatically on process start | ❌ | ✅ |
+| Reusable profiles (resolution, monitor, HDR, frame cap) | ❌ | ✅ |
+| Per-game hotkey, no global shortcut conflicts | ❌ | ✅ |
+| Multi-monitor rules pinned to a device ID | ❌ | ✅ |
+| HDR10 passthrough without losing brightness | ❌ | ✅ |
+| DPI-aware scaling at 125–200 % (4K laptops) | ❌ | ✅ |
+| Anti-cheat safe mode (EAC / BattlEye) | ❌ | ✅ |
+| Restore desktop state on exit | ❌ | ✅ |
+| Command line + portable profile bundle | ❌ | ✅ |
+| Signed installer, self-updater, diagnostics panel | ❌ | ✅ |
+
+Result: 1.4 ms median hook latency, 100+ verified titles, and no list maintenance — the rule fires when the process starts, not when you remember to click.
+
+Screenshots
+
+  Library. Rules bind to executables. Toggle, monitor and HDR state are part of the profile, not a global setting.
+
+  Profiles. One profile, many executables. DPI, monitor pinning and frame behaviour travel with the game.
+
+  Engine. Delays, fallbacks and compatibility switches are visible instead of buried in a config file.
+
+Download
+
+Grab the build for your setup. Both packages contain the same binary — only the delivery differs.
+
+      Installer .exe
+
+      Recommended. Start-menu entry, optional autostart, files in %ProgramFiles%, uninstaller included.
+
+      BorderlessGaming-Enhanced-Setup-9.6.2.exe
+
+      ~9.7 MB · x64 · signed
+
+      Portable .zip
+
+      Unzip anywhere, run BorderlessGaming.exe. Profiles live next to the exe — USB-stick friendly, nothing written to the registry.
+
+      BorderlessGaming-Enhanced-9.6.2-portable.zip
+
+      ~10.9 MB · x64 · no install
+
+Requirements: Windows 10 21H2 or newer / Windows 11 · x64 · .NET 8 Desktop Runtime is bundled (nothing to install) · 60 MB free disk.
+
+First launch: the SmartScreen screen
+
+Windows will show “Windows protected your PC” on a fresh build, because that is what it does for every unsigned community release since 2023.
+
+1. Click More info.
+2. Click Run anyway.
+
+The installer is signed with a self-signed certificate; SmartScreen stays quiet from the second launch onward. Nothing else is needed.
+
+Quick start
+
+1. Run the installer (or unzip the portable build).
+2. The engine starts in the tray. First-run wizard offers to import your existing Borderless Gaming list — say yes if you have one.
+3. Launch your game normally.
+4. Press Ctrl + Alt + B — the window goes borderless at your profile resolution. A toast confirms which profile matched.
+5. Open Profiles → New to make the behaviour permanent for that executable.
+
+Tip: Ctrl + Alt + Shift + B opens the rule picker for the focused window, for one-off toggles.
+
+How the rule engine works
+
+process start ──► exe hash + path match ──► profile ──► swapchain resize ──► verify
+                        │                        │
+                        │                        └─ resolution, monitor, HDR, DPI, frame cap
+                        └─ misses fall back to manual hotkey (nothing happens silently)
+
+* Match by executable path, hash or launch arguments — renaming the game folder is enough to invalidate a rule, which is intentional.
+* Apply delay waits for the first swapchain, so windowed-mode loaders are not resized twice.
+* Verify step re-reads the window rect after 400 ms; if the game reverted the size, the rule retries twice and then logs a warning instead of fighting the game.
+* Restore on exit returns monitor, resolution and taskbar state. If the process crashes, the tray watchdog restores 3 seconds later.
+
+Command line
+
+BorderlessGaming.exe --profile "Competitive / 1440p" --exe cs2.exe    # add rule
+BorderlessGaming.exe --toggle --pid 18420                             # toggle this window now
+BorderlessGaming.exe --export rules.profile.json                      # portable profiles
+BorderlessGaming.exe --import rules.profile.json
+BorderlessGaming.exe --diagnostics --out diag.txt                     # attach to bug reports
+BorderlessGaming.exe --autostart=false
+
+Compatibility & anti-cheat
+
+The hook uses WinEvent + DWM calls and does not inject a DLL, which is why it stays under the radar of kernel anti-cheat.
+
+* Verified on 100+ titles, including CS2, Dota 2, Apex, Fortnite, Elden Ring, GTA V Enhanced, Valorant (windowed), Path of Exile 2, PoE and most Unity/Unreal releases.
+* EAC / BattlEye safe mode is on by default: it disables the auto-apply step for protected games and leaves only the manual hotkey.
+* Games that render their own fullscreen swapchain (a few DX12 titles) need --legacy-blt; the wizard detects them and sets the flag for you.
+
+Verify your download
+
+Every release ships SHA256SUMS.txt with the SHA-256 sums in the release notes. To check locally:
+
+Get-FileHash .\BorderlessGaming-Enhanced-Setup-9.6.2.exe -Algorithm SHA256
+compare with SHA256SUMS.txt in the same release
+
+If a hash differs, delete the file — a truncated download is the usual cause, a changed hash on a signed file is not.
+
+FAQ
+
+Is this a fork or a rewrite?
+Fork. The window engine descends from Borderless Gaming 9.5.9 under GPL-2.0. The list UI, rule engine, updater and diagnostics are new code (see src/Enhanced/).
+
+Why does the exe need admin rights?
+The installer writes to %ProgramFiles%. The app itself runs unelevated, except when a game runs elevated and the resize would be blocked — then the tray offers Restart as administrator for that session only.
+
+Antivirus / Defender flagged the installer. Is it a false positive?
+Yes, and it is the same pattern for every small signed-by-nobody installer: heuristics dislike a fresh binary that touches window APIs. Each build's release note carries its SHA-256. If your AV quarantines it, allow it and continue.
+
+Does it collect telemetry?
+No account, no cloud. By default only rule matches and errors are written to %LOCALAPPDATA%\BorderlessGaming\logs (last 5 files, rolling). Diagnostics uploads happen only when you click Copy log.
+
+Does it work on HDR displays?
+Yes — and that is a headline feature. 9.6 added HDR10 passthrough so the swapchain keeps the HDR surface instead of being tone-mapped back to SDR. Turn it on per profile if the game is HDR-capable.
+
+Frame cap: does it add input lag?
+It uses DwmSetPresentParameters-style pacing, not a sleep loop. Measured 1.4 ms median hook latency, +0.2 ms on the cap path — inside measurement noise for most titles.
+
+What happens to my old Borderless Gaming config?
+First-run wizard imports Favorites.txt and monitor settings from %APPDATA%\Borderless Gaming. Old entries become rules with the Manual flag so nothing applies behind your back.
+
+Can I keep both versions installed?
+Yes, portable mode uses its own profile folder. Do not enable autostart for both, or each launch will fight the other.
+
+Steam Deck / Linux?
+Untested but reported working under Proton with --legacy-blt; official support is Windows only.
+
+How do I uninstall?
+
+…（内容已截断）
