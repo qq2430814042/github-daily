@@ -1,0 +1,124 @@
+A Link Between Screens
+
+The Legend of Zelda: A Link Between Worlds (Nintendo 3DS) on PC, made to play on a single
+screen, without an emulator: the game's own code, recompiled from your copy into a native
+program. The 3DS's top screen fills your display at its shape (16:9, 16:10, 21:9 or 32:9), and
+the touch screen is never shown as such: its menus are drawn over the game when they open, the
+rupees sit in a corner of the view, and the map comes up over the view on a button.
+
+A Link Between Screens holds nothing from the game. You supply your own decrypted dump of
+A Link Between Worlds; the launcher builds the native code from it once.
+
+Status: early. The game plays from the title to Lorule Castle, on one screen, at up to
+144 FPS and 4K, in 16:9, 16:10, 21:9 and 32:9.
+
+3DNewLand
+
+3DNewLand is the same kind of port for *Super Mario 3D
+Land* (Nintendo 3DS): the game's own code as a native program on one screen, in widescreen and
+ultrawide, at up to 144 FPS and 4K, with HDR, texture packs and save states.
+Download the newest release.
+
+msr2ds
+
+msr2ds is the same kind of port for Metroid: Samus Returns
+(Nintendo 3DS): one screen in the style of Metroid Dread, with the map in the corner, at up to
+144 FPS and 4K, with texture packs, game mods and Randovania.
+Download the newest release.
+
+Features
+
+- One screen: the title's "Press A" sits below the logo on a small card, and the touch
+  screen's menus (its dialogs, the file select's screens) are drawn in the middle of the view
+  while they're open; Items and Gear sit beside their descriptions (Gear's
+  panel at the left with the description beside it, Items the other way round), with the Close
+  bar in the middle; the game behind play's menus is left as it is (no darkening, no change of the camera's zoom); the file select's three files over the game's picture, above the panel of
+  the chosen file. In play the energy gauge and the hearts run along the view's top at its left
+  (70% size), the items on X and Y at the upper right, the rupees at the lower left, the game's
+  counters (its own rupee count left out) at the top's middle (each can go to any corner, the
+  middle of the top or bottom edge, or be hidden: the HUD tab), and its prompts keep the lower
+  right. A cutscene's Skip (Start brings it up) shows over the picture, and A or Start
+  takes it. Back pulls the touch screen up over the view (the map, its pins and zoom; Irene's
+  bell in a ring beside it, the row of buttons under the map left out) and Back or B puts it
+  away (on the weathervanes' map Irene's bell opens, B cancels it); RT opens Items and LT Gear (RB and LB with the map up). A pointer moved by the right stick touches
+  anything there (L3 to touch; with the map up, either stick and A), and so does the mouse: nothing the
+  touch screen does is out of reach.
+  A new file's Rename opens a name box over the game (the 3DS's keyboard, typed on yours).
+  3DS mode shows the game as the 3DS does instead: both screens, the mouse as the stylus.
+- 60 FPS as the game runs it, and 90, 120 or 144 FPS (experimental) by frame interpolation
+  (pictures between the game's frames).
+- Up to 4K internal resolution (9x, 2160 lines) and beyond, FSR 1 upscaling, FXAA,
+  anisotropic filtering, video presets; Vulkan or OpenGL.
+- HDR (HDR10 or scRGB), with highlight and paper-white levels and a reset.
+- Texture packs in Azahar's format, and Henriko Magnifico's ALBW 4K pack a click away:
+  the TEXTURES tab downloads its 4K or its 1080p version and puts it in place.
+- Widescreen, 16:10 and ultrawide views, the whole view drawn (the game culls for it: no
+  pop-in at the sides), the HUD kept at its shape in the corners or hidden; a camera zoom (pulled
+  back to show more of the world, 0.7 by default and down to 0.5, or closer); past the edge of
+  the overworld area you're in, the land of the areas around it is drawn (their terrain: no
+  people or enemies), where the 3DS would never show it; a 4:3 mode;
+  stereoscopic 3D (side by side), V-Sync, an FPS counter. The new game's opening nightmare is shown
+  at 16:9 at most: its backdrop doesn't reach further.
+- A launcher, a settings menu in the game's colors (F1, or Back + Start on a controller),
+  controller rebinding, save states (Back + RB to save, Back + LB to load), fast-forward (held),
+  cheats (invincible, infinite energy, max rupees), a log of every play session, in-game updates,
+  save sync with your own save server.
+
+Play
+
+1. Download the newest release for your system from
+   Releases: the Windows
+   zip, the Linux AppImage (Steam Deck too), the macOS zip (Apple Silicon) or the Android APK.
+2. Unpack it anywhere you can write to. Your saves, settings and logs go in a user folder
+   beside the program (beside the AppImage on Linux; on a Mac in
+   ~/Library/Application Support/alinkbetweenscreens, or in a user folder you make beside
+   alinkbetweenscreens.app). The Mac app is not notarized: the first time, choose **Open
+   Anyway** in System Settings, Privacy & Security.
+3. Start albs.exe (or the AppImage). In the launcher's GAME tab, choose your
+   decrypted dump of The Legend of Zelda: A Link Between Worlds, the USA or the European
+   release: a .3ds, .cci, .cxi or .zcci file. The launcher checks it and builds the
+   native code (a few minutes, once).
+4. Press Play. albs-direct.exe, which the launcher writes beside the
+   program, starts the game without the launcher; so does Skip the launcher.
+
+The European release plays in English, French, German, Italian or Spanish, the USA release in
+English, French or Spanish: the launcher's Language (GAME tab). Both read the same saves, so
+a file from one continues in the other; save states load only into the release that made them.
+The Japanese release is not supported yet: the launcher says so when it sees it.
+
+Controls
+
+| Action | Controller | Keyboard |
+|---|---|---|
+| Move | Left stick (or the D-pad) | W A S D (or the arrows) |
+| Action (talk, lift, merge into walls) | A (Cross) | F |
+| Sword | B (Circle) | Space |
+| Items (the game's X, Y) | Y, X (Triangle, Square) | R, V |
+| L, R (as the game uses them) | LB, RB | Q, E |
+| Items screen | RT | Backspace |
+| Gear screen | LT | N |
+| Pause | Start | Tab |
+| The touch screen over the view (the map, its pins): show, put away | Back (View, Share, -); Back or B | M; M or Space |
+| Its pointer; touch | Right stick (with the map up, either stick); L3 (with the map up, A) | the mouse |
+| With the touch screen up: Gear, Items | LB, RB | Q, E |
+| Settings | Back + Start | F1 |
+| Save state / load state | Back + RB / Back + LB | F5 / F8 |
+| Fast-forward (held, up to 3x) | Right stick click | G |
+| Fullscreen | | F11 |
+
+The face buttons are yours to arrange on the CONTROLS tab: a diamond of the controller's four
+buttons (its own symbols or letters), each set to the game's A (action; choosing in menus), B
+(sword; going back), X or Y (items). The game's menus follow the same layout as play, so the
+button that picks things up is the one that chooses. By default A is the bottom button (A, Cross)
+and B the right one (B, Circle); As on the 3DS puts A on the right. The settings menu itself
+always chooses with the bottom button (a Nintendo controller's right one). The game's own button
+symbols follow the device and the bindings, in its text, on the action prompt and on the X and Y
+badges of the map and Items screens, and the file delete prompt names its X, L and R the same way
+(L1 and R1, LB and RB, or the keys): an Xbox controller's letters, a PlayStation controller's
+symbols, or the keyboard's keys. With a texture pack the pack's font stays (the symbols are drawn
+into it). Rebinding every control, the trigger press point, the stick's dead zone (5% by default)
+and rumble are on the same tab. The controller rumbles (High by
+default; Off, Low or Medium there) when Link is hit, falls or dies, with the camera's shakes,
+hammer landings, spin attacks, dashes into walls, wall merging, portals, doors and item gets,
+
+…（内容已截断）

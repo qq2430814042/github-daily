@@ -1,0 +1,53 @@
+cs2.c
+
+A standalone, clean-room C/C++/CUDA Counter-Strike 2 engine and raytraced renderer for NVIDIA GPUs (Ampere, Ada, Hopper, Blackwell). It runs all 7 Active Duty maps (de_dust2, de_mirage, de_inferno, de_nuke, de_ancient, de_anubis, de_train), 492 packed 3D models, 64 Hz movement/combat/grenade physics, continuous GPU bone skinning, Valve .vpost lighting and post-processing, a pure-CUDA wavefront path, and an OptiX 9 hardware RT-Core path.
+
+Codebase Layout
+
+cs2.c/
+├── config.yaml                  # All simulation, render, and loadout knobs
+├── Makefile                     # Auto-detects GPU arch, zero-warning build
+├── src/
+│   ├── engine/                  # Core types, YAML config, map loader, C API (cs2.h -> libcs2.so)
+│   ├── game/                    # math, weapons, movement, combat, grenades, bots, tick, sim
+│   ├── renderer/                # raytracer (native), wavefront (CUDA fast), optix (RT cores), skinning
+│   ├── server/                  # play_server.cu (live 64 Hz interactive server)
+│   ├── tools/                   # map_compiler, model_compiler, bench (CLI + synthetic smoke)
+│   └── tests/                   # test_game, test_renderer, test_assets (zero-VPK test suite)
+├── third_party/                 # miniz, stb_image, tinyexr (+ optional NVIDIA/optix-dev headers)
+├── scripts/                     # Offline asset export helpers (skeleton, lighting, Vulkan reference)
+└── docs/                        # SETUP.md, CLI.md, BENCHMARKS.md
+
+Quick Start (Zero-VPK Smoke Test)
+
+make -j16
+make test GPU=0
+
+Makefile auto-detects your GPU's compute capability via nvidia-smi (override with make CUDA_ARCH=sm_89). Set CS2_DATA_DIR=/path/to/data (default ./data) to point all binaries and config.yaml at your compiled maps.
+
+Clean-Room & Asset Provenance
+
+- Zero copyrighted assets bundled: This repository contains only clean-room C/C++/CUDA code under the MIT License (LICENSE). No Valve .vpk files, maps, models, textures, or Valve source code are included.
+- User-supplied game files: To compile real CS2 maps and models, supply your own legal Steam installation of Counter-Strike 2 and follow docs/SETUP.md.
+- Zero-VPK verification: make && make test runs the full gameplay physics suite (test_game), native renderer suite (test_renderer), and config.yaml + CUDA Fast + OptiX RT synthetic arena parity test with no Steam installation required.
+- External SDK headers: NVIDIA OptiX 9 headers are fetched separately from NVIDIA/optix-dev (BSD-3-Clause) and are excluded from git via .gitignore.
+
+Headline Numbers (1x RTX PRO 6000 Blackwell)
+
+| Backend / Workload | Dust2 (FPS) | Inferno (FPS) | Fidelity |
+| --- | --- | --- | --- |
+| 64x64 OptiX Fast (1 SPP) | 944606 | 743471 | 48.5 / 56.3 dB vs native |
+| 64x64 CUDA Fast (1 SPP) | 333810 | 234093 | Bit-exact vs native |
+| 64x64 Native Low (1 SPP) | 106956 | 88672 | Reference |
+| 128x128 OptiX Fast (1 SPP) | 305424 | 250572 | 49.2 / 56.3 dB vs native |
+| 256x256 OptiX Fast (1 SPP) | 90899 | 76474 | 48.9 / 56.1 dB vs native |
+| 720p Native Full (2xAA+Skel) | 441.4 | 389.4 | 18.2 to 20.6 dB vs CS1K |
+
+Note on fidelity metrics: 48.5 / 56.3 dB PSNR measures our fast OptiX backend's pixel parity against our own native CUDA renderer at 64x64 Low (baked shadows, 1 SPP, no postFX). 18.2 to 20.6 dB PSNR (21.15 dB world, depth p90 7.1 in) measures our full 720p 2xAA native renderer against real recorded Counter-Strike 2 gameplay frames from Arnie Ramesh's CS2 dataset (where HUD overlays, dynamic lighting, and demo-to-frame sync bound pixel PSNR).
+
+Documentation
+
+- config.yaml — All simulation, rendering, loadout, and asset knobs exposed directly.
+- docs/SETUP.md — End-to-end offline asset compilation recipe (.vpk to .cs2map, .cs2mdl, skeleton, lighting, OptiX headers).
+- docs/CLI.md — Binaries, config.yaml reference, and zero-copy C API (src/engine/cs2.h, out/bin/libcs2.so).
+- docs/BENCHMARKS.md — Multi-resolution throughput, parity, live-CS2 visual audit, and ncu hardware roofline.

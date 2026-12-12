@@ -1,0 +1,152 @@
+DawnUI
+
+  180 个网页微交互，纯 HTML、CSS 与 JavaScript，无需构建、零依赖。
+
+  180 interface micro-interactions in plain HTML, CSS and JavaScript.
+
+  Live site ·
+  Components ·
+  Works ·
+  Author
+
+中文 · English
+
+中文
+
+DawnUI 是一套 180 个网页微交互，分成 5 组、每组 36 个，全部用纯 HTML、CSS 和 JavaScript 写成。没有框架、没有打包工具、不需要安装任何东西。点开一个组件、玩一玩，然后把精确的文件——或者一个完整的单文件 HTML——带回你自己的页面。
+
+在线地址
+
+- 首页：
+- 全部 180 个组件：
+- 作品：
+- 作者：
+
+内容
+
+| | |
+|---|---|
+| 180 | 个组件，5 组 × 36 |
+| 9 | 种类型：按钮、开关、滑块、输入、菜单、列表、加载、状态、文字 |
+| 106 / 74 | 可上手 / 自动播放 |
+| 0 | 依赖与构建步骤 |
+
+五组分别是 弹性 Elastic（04）、瞬间 Instant（05）、机制 Mechanisms（06）、仪器 Instruments（07）和 精简 Essentials（08），站点上显示为 01–05。04/05/06/08 每组一个 JS 文件；07 组是一个组件一个文件，共用一套 kit。
+
+截图
+
+| 组件页 | 作品页 |
+|---|---|
+|  |  |
+
+使用单个组件
+
+1. 点开想要的组件。
+2. 在详情面板里点 复制完整文件。
+3. 把复制出来的内容保存成 .html 直接打开，或者贴进任何页面。里面已经包含这个组件、它的 CSS 和最小公共运行时；不依赖外部文件、不需要构建、不联网。
+
+07 组本来就是一个组件一个文件；其他组复制出来时只带当前组件的 def(...)、共享前置代码和这个组件的 CSS，不会把同组另外 35 个组件一起带上。
+
+本地运行
+
+git clone https://github.com/csuyincs-creator/dawnui.git
+cd dawnui
+python3 -m http.server 5178
+打开 http://localhost:5178
+
+任何静态文件服务器都可以。没有构建，也没有包管理步骤。
+
+目录
+
+index.html          首页
+components/         全部 180 个组件，实时运行，可按类型/合集/交互方式/关键词筛选
+works/              视频与文章，可按平台筛选（?p=douyin|wechat）
+author/             作者页
+lib/                组件库：core.js、每组一个文件，set-07/ 一组件一文件
+site/               站点脚本、样式、目录数据与作品数据
+docs/readme/        本 README 使用的截图
+
+许可
+
+DawnUI 遵循 PolyForm Noncommercial License 1.0.0，非商业用途免费：个人项目、学习、研究、教学和非营利工作。分享副本时，请保留协议和其中的 Required Notice: 行。
+
+商业用途——客户项目、产品、公司网站——需要先获得作者许可。请联系 清晨方白晓：csuyincs@gmail.com。
+
+English
+
+DawnUI is a collection of 180 interface micro-interactions in five sets of 36, written in plain HTML, CSS and JavaScript. There is no framework, no bundler and nothing to install. Open a component, play with it, then take the exact files — or one self-contained HTML file — into your own page.
+
+Live
+
+- Home:
+- All 180 components:
+- Works:
+- Author:
+
+What is inside
+
+| | |
+|---|---|
+| 180 | components, five sets of 36 |
+| 9 | types: buttons, toggles, sliders, inputs, menus, lists, loaders, status, text |
+| 106 / 74 | hands-on / auto-playing pieces |
+| 0 | dependencies and build steps |
+
+The five sets are Elastic (04), Instant (05), Mechanisms (06), Instruments (07) and Essentials (08); the site shows them as 01–05. Sets 04/05/06/08 ship as one JavaScript file per set; set 07 is one file per component on a shared kit.
+
+Screenshots
+
+| Components | Works |
+|---|---|
+|  |  |
+
+Use one component
+
+1. Open the component you want.
+2. In the detail panel, press Copy full file.
+3. Save the copied text as a .html file and open it, or paste it into any page. It contains that component, its CSS and the minimal shared runtime; there are no external files, no build step and no network requests.
+
+Set 07 is already one file per component. For the other sets the copied file carries just the selected component's def(...) code, the shared prelude and that component's CSS — not the other 35 components.
+
+Run locally
+
+git clone https://github.com/csuyincs-creator/dawnui.git
+cd dawnui
+python3 -m http.server 5178
+open http://localhost:5178
+
+Any static file server works. There is no build and no package manager step.
+
+Layout
+
+index.html          the homepage
+components/         all 180, live and filterable (?type=…&set=…&mode=…&q=…)
+works/              videos and articles, filterable by platform (?p=douyin|wechat)
+author/             the author page
+lib/                the component library: core.js, one file per set, set-07/ one file per component
+site/               the site's scripts, styles, catalogue and Works data
+docs/readme/        the screenshots in this README
+
+License
+
+DawnUI is free for non-commercial use under the PolyForm Noncommercial License 1.0.0: personal projects, study, research, teaching and non-profit work. When you share a copy, keep the license and its Required Notice: line.
+
+Commercial use — client work, a product, a company website — needs the author's permission first. Contact 清晨方白晓 at csuyincs@gmail.com.
+
+  Made by 清晨方白晓 · Fang Baixiao in the morning
+
+  GitHub ·
+  Live ·
+  License
+
+微信支付 · WeChat Pay
+
+请我喝杯咖啡 · Buy me a coffee
+
+如果 DawnUI 帮你省了点时间，可以请我喝杯咖啡。完全随意，都很感谢。
+
+If DawnUI saved you some time, you can treat me to a coffee. Entirely optional, always appreciated.
+
+用微信扫一扫。在手机微信里，长按二维码即可识别。
+
+Scan with WeChat. In WeChat on your phone, long-press the code.

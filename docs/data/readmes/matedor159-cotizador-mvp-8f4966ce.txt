@@ -1,0 +1,145 @@
+🧾 Cotizador MVP
+
+Cotizaciones con IGV en PDF · Gratis y de código abierto · Funciona en tu PC o en tu servidor
+
+¿Cuánto le cotizaste a ese cliente? ¿Qué propuestas siguen esperando respuesta? ¿Cuánto vendiste este mes? Cotizador MVP reúne tus clientes, tu catálogo y tus cotizaciones en un solo panel. Calcula el IGV por ti, numera cada cotización automáticamente y genera un PDF listo para enviar por correo o WhatsApp.
+
+Instalación · Tu primer recorrido · Preguntas frecuentes · Versiones · Licencia
+
+✨ Qué puedes hacer
+
+| | |
+| --- | --- |
+| 👥 Clientes | Guarda razón social, RUC o DNI, contacto, teléfono y correo. |
+| 📦 Catálogo | Registra productos y servicios con su precio sin IGV. Al cotizar, el precio se completa solo. |
+| 🧾 Cotizaciones | Mezcla productos del catálogo con líneas libres, aplica descuento y marca si es afecta a IGV (18%). |
+| 🔢 Numeración automática | Cada cotización recibe su número con tu propia serie: COT-000001, COT-000002… |
+| 📄 PDF profesional | Con los datos de tu empresa, el detalle, los totales y tus condiciones comerciales. |
+| ✅ Seguimiento | Borrador → Enviada → Aceptada o Rechazada. Duplicar crea una nueva versión en un clic. |
+| 📊 Resumen | Monto cotizado, monto aceptado y tasa de aceptación por período (7 días a 1 año). |
+| 🌙 Modo oscuro | Cambia de tema con un botón. Tu elección se recuerda en el navegador. |
+
+🚀 Instalación
+
+Cotizador MVP corre con Docker Desktop, un programa gratuito que instala todo lo necesario (base de datos, servidor y página web) sin configurar nada a mano.
+
+1. Instala Docker Desktop
+
+1. Descarga Docker Desktop para Windows, macOS o Linux e instálalo.
+2. Ábrelo y espera a que abajo a la izquierda diga Engine running (motor en marcha).
+
+💡 En Windows, si el instalador pide activar WSL 2, acepta y reinicia la PC.
+
+2. Descarga Cotizador MVP
+
+- Sin Git: entra a Releases, descarga Source code (zip) de la última versión y extráelo (clic derecho → Extraer todo).
+- Con Git:
+  git clone https://github.com/matedor159/cotizador-mvp.git
+
+3. Crea tu archivo de configuración
+
+Dentro de la carpeta cotizador-mvp, copia el archivo .env.example y renombra la copia como .env. Ábrelo con el Bloc de notas y completa:
+
+POSTGRES_PASSWORD=escribe-aqui-una-contraseña-larga
+COOKIE_SEGURA=false
+
+Opcional: cuenta de prueba con clientes, productos y cotizaciones de ejemplo
+DEMO_CORREO=demo@ejemplo.pe
+DEMO_CLAVE=elige-una-clave-de-8-o-mas
+
+⚠️ El archivo .env guarda tus contraseñas. No lo compartas ni lo subas a GitHub (ya está excluido en .gitignore).
+
+4. Enciende la aplicación
+
+Abre una terminal en la carpeta (en Windows: clic derecho dentro de la carpeta → Abrir en Terminal) y ejecuta:
+
+docker compose up -d --build
+
+La primera vez tarda unos minutos porque descarga y prepara todo. Las siguientes veces arranca en segundos.
+
+5. Entra al sistema
+
+Abre http://localhost:3000 en tu navegador.
+
+- Si configuraste la cuenta de prueba, ingresa con ese correo y esa clave.
+- Si no, pulsa Crea una cuenta gratis.
+
+Para apagarla: docker compose down. Tus datos se conservan para la próxima vez.
+
+🧭 Tu primer recorrido
+
+| Objetivo | Dónde hacerlo |
+| --- | --- |
+| 🏢 Poner tus datos en el PDF | Mi empresa. Razón social, RUC, dirección, serie (por ejemplo COT) y condiciones por defecto. |
+| 👥 Registrar a quién cotizas | Clientes → Nuevo cliente. Acepta RUC de 11 dígitos o DNI de 8. |
+| 📦 Armar tu catálogo | Productos y servicios → Nuevo producto. Escribe los precios sin IGV. |
+| 🧾 Cotizar | Nueva cotización. Elige el cliente, agrega ítems del catálogo o líneas libres y pulsa Crear cotización. |
+| 📄 Enviar al cliente | Abre la cotización y pulsa Descargar PDF. |
+| ✅ Registrar la respuesta | En la cotización, cambia el estado a Enviada, Aceptada o Rechazada. |
+| 📊 Revisar tus ventas | Resumen muestra lo cotizado, lo aceptado y la evolución del período. |
+
+Prueba rápida · Crea un producto de S/ 100.00, cotiza 10 unidades con 10% de descuento y afecto a IGV. Deberías ver: subtotal S/ 1,000.00, descuento S/ 100.00, IGV S/ 162.00 y total S/ 1,062.00.
+
+🔐 Tus datos y la seguridad
+
+- Cada cuenta ve solo sus propios clientes, productos y cotizaciones.
+- Las contraseñas se guardan cifradas con hash. Tras 5 intentos fallidos la cuenta se bloquea 15 minutos.
+- Los precios y totales siempre se calculan en el servidor: no se pueden alterar desde el navegador.
+- La información vive en tu propia base de datos (PostgreSQL), no en servicios de terceros.
+- 💾 Respaldo: ejecuta scripts/respaldo.sh para generar una copia de la base de datos y guárdala fuera del equipo.
+
+Puedes comprobarlo tú mismo con el script de pruebas incluido (pruebas/Seguridad.ps1). Si encuentras un problema de seguridad, escríbenos por mvplabs.pe en lugar de abrir un issue público.
+
+❓ Preguntas frecuentes
+
+¿Tiene algún costo? No. Es gratis para uso personal y comercial, bajo licencia MIT.
+
+¿Emite facturas o boletas electrónicas? No. Cotizador MVP genera cotizaciones (proformas). La facturación electrónica SUNAT está disponible en nuestro sistema a medida; consúltanos.
+
+¿Puedo usarlo desde el celular? Sí, la interfaz se adapta a pantallas pequeñas. Para usarlo fuera de tu PC necesitas publicarlo en un servidor (ver la sección para desarrolladores).
+
+¿Puedo usarlo con varias personas? Cada persona crea su propia cuenta y ve solo su información.
+
+El navegador vuelve a la pantalla de inicio de sesión. Revisa que .env tenga COOKIE_SEGURA=false cuando usas http://localhost, y ejecuta otra vez docker compose up -d.
+
+Aparece "Demasiados intentos". Es una protección contra ataques. Espera un minuto y vuelve a intentarlo.
+
+🛠️ Para desarrolladores
+
+navegador ──► web (SvelteKit · :3000) ──/api──► api (ASP.NET Core 8) ──► PostgreSQL 16
+
+- api/ · Minimal API en C#, EF Core + Npgsql, sesión por cookie, rate limiting nativo y PDF con QuestPDF.
+- web/ · SvelteKit 2 + Svelte 5 + TypeScript. El servidor de Node reenvía /api, por eso todo es del mismo origen y la API no queda expuesta.
+- Pruebas · dotnet test CotizadorMvp.sln, y con la app en marcha powershell -ExecutionPolicy Bypass -File .\pruebas\Seguridad.ps1.
+
+Ejecutar sin Docker
+
+API en http://localhost:5080
+cd api/src/Cotizador.Api
+dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:Postgres" "Host=localhost;Database=cotizador;Username=cotizador;Password=..."
+dotnet run --urls http://localhost:5080 --environment Development
+
+Web en http://localhost:3000
+cd web
+npm install
+npm run dev
+
+Publicar en un servidor
+
+Sirve cualquier servicio que ejecute contenedores Docker (un VPS, Azure, Render, Railway…).
+
+- Usa HTTPS y deja COOKIE_SEGURA=true. Ajusta ORIGIN a tu dominio.
+- Si hay un proxy delante de la web, define ADDRESS_HEADER=X-Forwarded-For en el servicio web.
+- Para una demo pública, REGISTRO_HABILITADO=false deja activa solo la cuenta demo.
+- Opcional: CAPTCHA con Cloudflare Turnstile (TURNSTILE_CLAVE_SITIO y TURNSTILE_CLAVE_SECRETA).
+
+🏢 Sobre MVP Labs
+
+En MVP Labs desarrollamos software a medida para empresas en Perú: sistemas de gestión con cotizaciones, inventario, ventas y facturación electrónica SUNAT, páginas web y tiendas en línea, y automatizaciones con inteligencia artificial para WhatsApp y documentos.
+
+Cotizador MVP es una demostración gratuita de lo que hacemos. Es una versión abierta del módulo de cotizaciones de nuestro CRM. Si necesitas conectar tus cotizaciones con facturación electrónica, compras, almacén o cobranzas, conversemos.
+
+También puedes ver Almacén MVP, nuestro control de inventario gratuito para Windows.
+
+© 2026 MVP Labs · Licencia MIT

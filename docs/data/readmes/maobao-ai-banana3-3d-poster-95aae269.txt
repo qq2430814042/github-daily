@@ -1,0 +1,65 @@
+banana3-3d-poster
+
+简体中文 | English
+
+一张静态照片/商品图 → 原生 RGBA 拆层 + 智能商业排版 → 60fps 杂志 / 电商级 3D 空间文字动态海报（零 AI 变形）
+Turn ONE flat portrait or product photo into a 60fps Vogue / luxury e-commerce 3D spatial typography motion poster using Nano Banana 3 native RGBA layers + HyperFrames.
+
+🔥 姊妹开源项目：如果你想把风景 / 二次元插画做成纯 60fps 2.5D 视差短视频，请看 banana3-25d-parallax
+
+核心功能
+
+* 动态 N 层原生真透明拆层（最多 3 路分批防风控）：不写死层数，按画面自然景深从远到近动态拆分（支持任意 L1..LN 层）；按最多 3 路并发调用 Antigravity 内置 Nano Banana 3（image-generator），无需绿幕抠图，直接输出 4 通道原生 RGBA PNG 并自动补全被遮挡背景。
+* 卖点驱动 5 维商业文案与排版引擎：
+  * 卖点提炼文案：围绕商品核心材质、功能与气质生成高阶商业文案（默认中英混排，亦可按需切换）；
+  * 内置 50 款开源商业字体库：涵盖高奢杂志衬线、潮牌先锋宽体、运动球鞋压缩体、3C 科技宽体、苹果极简几何体、轻奢美妆、工业参数等宽与国潮中文等 10 大品类（见 font-catalog-50.md）；
+  * 按画面实情决策空间层级：结合空间关系、主体剪影与卖点灵活分配背景文案层与前景文案层，让主体被立体文字前后夹心穿插且一眼清晰可读；
+  * 多画幅 / 多棚拍底色 / 多动效风格：支持 16:9 横屏展示、9:16 竖屏短视频与原图满画幅直出，支持暗黑棚拍与苹果高级灰主题，以及 showcase（多层玻璃爆开）与 subtle（轻奢柔和呼吸）动效风格。
+* 三档 3D 立体感强度（低 / 中 / 高，默认中）：内置 low（轻奢微动）/ medium（默认 · 稳重高级商业景深）/ high（强烈视觉冲击）三档预设，支持反向推拉（Dolly-Zoom）、主体实时投影与真 3D 多层玻璃物理展开。
+* 强制留存提示词 & 独立时间戳归档：每次任务自动按 YYYYMMDD_HHMMSS 建目录并保存 prompts.md / prompts.json，服务端高峰 503 时可无缝去网页端补拆续跑。
+
+环境要求
+
+1. Agent 环境：Google Antigravity（内置 Nano Banana 3 图像编辑能力）
+2. Python 3.10+ 及依赖：
+   pip install -r requirements.txt
+   (依赖：pillow、numpy)
+3. Node.js 18+ & HyperFrames（用于 60fps 矢量排版 3D 视频渲染）
+4. FFmpeg：需安装并加入系统 PATH
+
+安装方式
+
+方式 1：Antigravity 全局安装（推荐）
+
+Windows (PowerShell):
+git clone https://github.com/maobao-ai/banana3-3d-poster.git "$env:USERPROFILE\.gemini\config\skills\banana3-3d-poster"
+pip install -r "$env:USERPROFILE\.gemini\config\skills\banana3-3d-poster\requirements.txt"
+
+macOS / Linux:
+git clone https://github.com/maobao-ai/banana3-3d-poster.git ~/.gemini/config/skills/banana3-3d-poster
+pip install -r ~/.gemini/config/skills/banana3-3d-poster/requirements.txt
+
+方式 2：单项目工作区安装
+git clone https://github.com/maobao-ai/banana3-3d-poster.git .agents/skills/banana3-3d-poster
+
+使用方法
+
+在 Antigravity 对话框中拖入一张照片或商品图，一句话即可（可选指定卖点/品类/立体感档次）：
+
+用 banana3-3d-poster 把这张图做成 VOGUE 中英混排 3D 动态杂志封面
+
+或电商商品图：
+
+用 banana3-3d-poster 把这张太阳镜图做成中英混排 3D 商业大片（可选指定 3D 强度：低 / 中 / 高，默认中）
+
+Agent 将自动执行：
+1. 创建 ./3d-poster-tasks/YYYYMMDD_HHMMSS/，动态分析景深层数，并围绕产品卖点完成 5 维文案、字体、排版、样式与前后层级规划；
+2. 保存 prompts.md 并以最多 3 路并发拆出原生真透明 RGBA 图层；
+3. 自动校验 Alpha 通道并生成回叠对比图 qa/qa_layers_composite.png；
+4. 生成 poster_config.json 与真 3D 多层玻璃 HyperFrames 工程，渲染 60fps 成片 output/poster_3d_60fps.mp4 及 6 帧质检图。
+
+Author
+
+* X (Twitter): @maobao_ai
+* Sister Skill: banana3-25d-parallax
+* License: MIT

@@ -2,7 +2,7 @@ Context Mode
 
 A free, local plugin for 11 coding agents. It keeps tool output out of your agent's context window and keeps all usage data on your machine. The plugin is free forever.
 
-36K GitHub stars · 1.1M npm downloads (read 2026-12-11, stats.json) · on the Hacker News front page and GitHub Trending: charts and sources
+37K GitHub stars · 1.1M npm downloads (read 2026-12-12, stats.json) · on the Hacker News front page and GitHub Trending: charts and sources
 
 The Context Mode plugin is free and local, with its source open on GitHub. Context Mode Gateway is a separate hosted service with its own account and subscription. It takes the same idea from tool output to the whole conversation: Gateway Recall keeps long sessions searchable, and Gateway Memory shares what your agents learn across sessions and tools. See how the Gateway works
 
@@ -36,9 +36,7 @@ Pick your agent: Claude Code · Codex · Gemini CLI · Qwen Code · Pi · OMP ·
 
 Open its block and copy its own install command. Each block also holds the update, check and remove steps, and the Install guide walks through them.
 
-The plugin needs Node 24.15.0 or later, from the engines field in package.json. On Windows, add Git for Windows: the shell tools run in Git Bash, and doctor checks for it.
-contextmode installs as the npm package and command context-mode.
-Claude Code, Codex, Gemini CLI and Qwen Code install from GitHub, and each of their commands names the release branch.
+The plugin needs Node 24.15.0 or later, from the engines field in package.json. On Windows, add Git for Windows: the shell tools run in Git Bash, and doctor checks for it. contextmode installs as the npm package and command context-mode. Claude Code, Codex, Gemini CLI and Qwen Code install from GitHub, and each of their commands names the release branch.
 
 Claude Code
 
@@ -58,7 +56,7 @@ Codex
 
 codex plugin marketplace add mksglu/context-mode
 codex plugin add context-mode@context-mode
-one-time step: trust the plugin hooks
+trust the plugin hooks (Codex asks again after each plugin update)
 npm i -g context-mode
 context-mode setup --agents codex
 
@@ -126,14 +124,17 @@ Hooks ✓ (the plugin's own event handlers) · MCP ✓ (ctx tools built into the
 OpenCode
 
 opencode plugin add context-mode
+opencode plugin context-mode --global    # OpenCode 1.19
 
 update
-opencode plugin update
+opencode plugin update                           # OpenCode 2
+opencode plugin context-mode --global --force    # OpenCode 1.19
 check
 opencode mcp list --pure          # OpenCode 1.19
 opencode mcp list --standalone    # OpenCode 2
 remove
-opencode plugin remove context-mode
+opencode plugin remove context-mode              # OpenCode 2
+context-mode setup --remove --agents opencode    # OpenCode 1.19, then drop it from "plugin"
 
 Hooks ✓ (the plugin's own event handlers) · MCP ✓ · Skills ✓
 
@@ -212,11 +213,5 @@ Every agent gets hooks, the MCP server and the plugin skills; the last line of e
 Hooks reach each agent in one of three ways: in the plugin package (Claude Code, Gemini CLI, Qwen Code), in a hook file (Codex, Copilot CLI, Kiro, VS Code, ZCode), or in a plugin inside the agent (OpenCode, Pi, OMP). The Agents guide shows what each agent runs.
 We ran the real binary of each agent with the plugin hook: Claude Code, Codex, Gemini CLI, Qwen Code, Pi, OpenCode, Copilot CLI and ZCode. Each run used a clean temp home and a local test model, on 2.0.0-next.15. OMP 18.20.0 ran the same way with ADR-0026, and CI installs the real OMP on Linux, macOS and Windows.
 For VS Code and Kiro, the check covers the hook setup: VS Code runs the hook command with the documented payload, and kiro-cli 2.35.2 loads all 6 hook entries.
-CI runs setup, doctor, a hook and an MCP handshake for all 11 agents from the packed package on Linux, macOS and Windows. Record: HOOKS-FIRE.md.
-Each agent uses its own install command, and ADR-0023 says why.
-
-Your first task with the plugin, step by step: First session. Or paste a prompt from Try it right now.
-
-Try it
 
 …（内容已截断）

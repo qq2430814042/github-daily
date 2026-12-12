@@ -1,0 +1,143 @@
+Awesome ChatGPT Trading
+
+Two paths in one repo: learn quant trading from zero, or trade now with a team of trading agents and GPT-6.3 Astra as the brain. Works with ChatGPT and Codex.
+
+🗺️ Learning map &nbsp;·&nbsp;
+📈 Strategies &nbsp;·&nbsp;
+🧪 Code &nbsp;·&nbsp;
+🤖 ChatGPT & Codex &nbsp;·&nbsp;
+🏦 AI hedge fund &nbsp;·&nbsp;
+🧯 Backtesting &nbsp;·&nbsp;
+🪙 On-chain &nbsp;·&nbsp;
+🎯 Interviews
+
+⭐ If this helps you, star the repo so others can find it, and follow @51bodila for new free resources.
+
+Pick one: learn trading, or trade now
+
+| | Path | What you get | Start |
+|---|---|---|---|
+| A | Learn quant trading from zero | The course: a learning map, a 30-day plan, 44 strategies, 13 runnable backtests and 100 ChatGPT prompts. ChatGPT or Codex is your tutor, coder and risk manager. | Learning map · 30-day plan |
+| B | Trade now with trading agents | The desk: GPT-6.3 Astra as the brain on top of three proven open-source trading repos (Vibe-Trading, TradingAgents, ai-hedge-fund). You get GO, GO SMALLER or NO-GO with entry, stop, two targets and size, then paper orders on Alpaca. Live trading stays off until you switch it on. | Desk guide · Live trading |
+
+Not sure? Let the repo ask you. Open it in Codex:
+
+git clone https://github.com/51bodila/awesome-chatgpt-trading.git
+cd awesome-chatgpt-trading
+codex
+
+Say hi. Codex reads AGENTS.md and first asks whether you want to learn trading (A) or trade now with the agents (B), then sets up the path you pick. In plain ChatGPT, paste this:
+
+Open github.com/51bodila/awesome-chatgpt-trading and read its README and AGENTS.md. Ask me one question first: do I want to learn quant trading from zero, or trade now with the repo's trading agents? Then guide me step by step through the path I pick.
+
+B. Trade now: the desk in 3 commands
+
+GPT-6.3 Astra writes the trade idea, Vibe-Trading backtests it, a committee argues bull against bear, and an Astra judge sets GO, GO SMALLER or NO-GO with entry, stop, two targets and size. Hard risk rules and 19 Jane Street-inspired rules in plain Python can only cut a trade, never loosen it.
+
+From the awesome-chatgpt-trading folder you cloned above, on macOS or Linux:
+
+cd desk
+./install.sh
+.venv/bin/openai-tradingagents AAPL --dry-run       # shows every step, calls nothing
+
+On Windows (PowerShell):
+
+cd desk
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+.venv\Scripts\openai-tradingagents.exe AAPL --dry-run   # shows every step, calls nothing
+
+It runs with an OPENAI_API_KEY (GPT-6.3 Astra through the API) or with no key on your ChatGPT plan through codex login plus openai-tradingagents vibe-login once for the Vibe-Trading backtests (Codex falls back to gpt-6.2-sol there, and the report names the model that ran). In Codex you can just say "Run the desk on AAPL" (how to run the desk from ChatGPT or Codex). Research and paper trading by default; live trading is off until you enable it, behind every gate in desk/LIVE.md. Not financial advice.
+
+A. Learn: three ways in
+
+| | Way | What you do | Go |
+|---|---|---|---|
+| 1 | 💬 Learn in ChatGPT | No install. Follow the learning map, press an Ask ChatGPT button on any page and learn with a patient tutor. | Learning map · 30-day plan |
+| 2 | 🧑‍💻 Build in Codex | Clone the repo and run codex in the folder. Codex reads AGENTS.md and becomes your quant tutor and research assistant, with built-in skills: learn, explain, backtest, quiz, critique and desk. | ChatGPT & Codex for trading · Setup |
+| 3 | 🏦 One prompt, one AI hedge fund (paper trading) | One prompt sets up a team of AI agents that runs a hedge fund on paper only. No real money. | AI hedge fund |
+
+In Codex: ask for what you want ("teach me from zero", "backtest this idea", "quiz me on risk"), or type $ to mention a skill, for example $backtest. Run /skills to see them all. The full list is in chatgpt/README.md.
+
+The AI hedge fund in one picture:
+
+For long jobs like way 3 (the AI hedge fund), choose GPT-6.3 Astra in Codex (in the ChatGPT desktop app), then select the infinity button (∞) next to the reasoning slider. In this persistent mode (beta) the model keeps working on one request for hours (up to 24 h). It can use substantially more tokens, so start small. GPT-6.3 Astra scores 67.3% on Terminal-Bench 4.1 at $4.40 per task.
+
+⚡ What is this?
+
+A free, open-source course + toolkit that takes you from “what is a Sharpe ratio?” to designing, testing and safely running systematic trading strategies, inside GitHub, with ChatGPT one click away on every page and Codex one command away.
+
+- 🗺️ A learning map with 7 stages, a 30-day plan and checkpoints so you always know what to learn next
+- 📈 44 strategies from published research, rewritten in plain English: idea → why → rules → how it fails → original paper
+- 🧪 13 runnable Python backtests with no look-ahead, real costs and a hold-out (they even run offline)
+- 🤖 ChatGPT and Codex for trading: prompts, workflows, Codex setup, MCP servers, skills, agents and guardrails
+- 🏦 An AI hedge fund on paper: one prompt, a team of agents, no real money
+- 🧯 Honest backtesting and risk: the stuff that keeps you from fooling yourself and blowing up
+- 🪙 On-chain & crypto quant: funding, basis, AMMs, MEV, prediction markets
+- 📘 The maths in interactive 3D on hft.md, linked exactly where you need it
+
+Every Ask ChatGPT button opens ChatGPT with a ready-made prompt. Read it, tweak it, press enter. Every codex "..." block is a command you paste into your terminal, inside the repo folder, to start Codex with the task already written.
+
+🧭 Pick your path by background
+
+| I am… | Start with | Then |
+|---|---|---|
+| 🌱 Total beginner | Learning map → Stage 0 | 30-day plan |
+| 🧑‍💻 A coder new to markets | Foundations | Run your first backtest |
+| 📊 A trader new to quant | Strategy library | Backtesting pitfalls |
+| 🤖 Here for AI + trading | ChatGPT & Codex for trading | Codex setup |
+| 🎯 Preparing for quant interviews | Interview prep | hft.md question bank |
+| 🪙 Crypto / on-chain native | On-chain quant | Crypto strategies |
+
+▶ Run it in Codex (in the repo folder, after git clone):
+
+codex "Read README.md and learning-map/README.md. Then run python code/strategies/time_series_momentum.py --synthetic and walk me through what the code does line by line, as my personal quant tutor. Keep explanations short and ask me a question after each step."
+
+☝️ Starts Codex in this repo with a tutor prompt. Codex can read every page and run every script.
+
+🗺️ The map
+
+flowchart LR
+    A0 · Orientation] --> B[1 · Maths
+probability & stats]
+    B --> C[2 · Markets
+& data]
+    C --> D[3 · Strategies
+44 ideas]
+    D --> E[4 · Backtesting
+without lying]
+    E --> F[5 · Risk &
+position sizing]
+    F --> G[6 · Codex
+research desk]
+    G --> H[7 · Paper → live
+with guardrails]
+    B -.-> I[🎯 Interview prep]
+    D -.-> J[🪙 On-chain quant]
+
+Full details, checkpoints and links: [🗺️ learning-map/README.md
+
+📚 Everything in this repo
+
+🗺️ Learn
+- Learning map: 7 stages, what to learn, where, and how to know you're done
+- 30-day plan: one focused hour a day
+- Foundations: probability · statistics · time series · machine learning · options maths
+- Glossary: 90+ terms in plain English, each linked to its formula on hft.md
+
+📈 Strategies (full library)
+| | | |
+|---|---|---|
+| 📊 Equities (20) | 🌍 Multi-asset (7) | 🛢️ Commodities (3) |
+| 💱 Currencies (4) | 🎢 Options & volatility (3) | 🪙 Crypto (3) |
+| ⚡ Microstructure & HFT (4) | 🧪 Runnable code (13) | |
+
+🧯 Don't fool yourself
+- Backtesting: the 12 pitfalls · metrics that matter · pre-flight checklist
+- Risk: position sizing · Kelly criterion · drawdowns & crashes
+
+🤖 ChatGPT and Codex for trading
+- Overview · Getting started with Codex · 100 copy-paste prompts
+- Research workflows: idea → spec → backtest → walk-forward → paper → live
+- MCP servers, skills & agents · Safety guardrails · AGENTS.md template
+
+…（内容已截断）

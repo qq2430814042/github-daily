@@ -1,0 +1,125 @@
+TreeGen Studio
+
+  Procedural vegetation, fungi, reef scenery and rocks with editable PBR materials, game LODs and relightable impostors for Three.js.
+
+    Open the editor &nbsp; · &nbsp;
+    Download offline ZIP &nbsp; · &nbsp;
+    v2.4.0 release &nbsp; · &nbsp;
+    Editor guide &nbsp; · &nbsp;
+    Three.js integration
+
+TreeGen Studio runs in a WebGL2 browser. Choose from 561 plant presets, 54 scenery assets and 25 rocks and formations. Change the seed for a new shape and edit its material. The editor generates the geometry and textures locally. For offline use, extract the ZIP and open TreeGen.html.
+
+ThreeJSTreeGen is the module behind the editor. Load a saved recipe into your own scene, use a full mesh near the camera and switch to a two-triangle impostor in the distance.
+
+Set Shape → Mesh detail to Mobile · low poly, Game, Balanced or Close-up. Choose the texture size directly below it. Compare the first 101 leaf profiles and their botanical references.
+
+Use Projects to recover a recent design, copy a shareable link or save a recipe. For game physics, choose LODs → Collision to export capsules fitted to the trunk and main limbs.
+
+Skeletal meshes and GPU instancing
+
+Open the skeletal preview and drag a branch. Change the instance count to see one tree react while its neighbours keep swaying. Choose Export → Skeletal mesh on any of 531 flexible models to download a rig with an optional wind loop.
+
+Use the exported GLB for wind and player contact in Three.js →
+
+New in 2.2.0
+
+Browse the 72 new models or open a collection directly. Try Australian Boab, Cooktown Orchid or Brain Coral. Every model now belongs to a named collection. Search can combine words from names and tags.
+
+New in 2.1.0
+
+Try Effects beside Compare in the model viewport. Combine a season, environment and damage, then drag the Split view divider to compare with the untouched original. The effects are temporary. Your model, recipes, atlases and exports stay unchanged.
+
+New in 2.0.1
+
+Impostor previews stay visible as you change settings. Capture edits bake in the background and replace the preview when ready. Select Mesh to cancel.
+
+New in 2.0.0
+
+Select Asset library → All categories → All nature collections to browse 140 new models. Switch Shape → Growth form on a tree to inspect a winter crown, storm damage, moss, snow or exposed roots. The original 428 preset IDs remain stable.
+
+Open LODs and expand Advanced impostors for full-sphere capture, live parallax and lighting, tile inspection and channel export. Choose a camera layout and estimate GPU cost.
+
+Compare assets and arrange the editor
+
+Open one model, click Compare beside the scale menu, then select a second model. Orbit and zoom both views together. Fit each compares shape and True scale compares size. Use Pin B to keep the current model as the new reference.
+
+Open Details to sort 640 models by creation time, last update, category, region, height, foliage or triangle counts. On desktop, Workspace → Compare statistics expands the table. Drag a panel by its title bar to move it, or drag its edge to resize it. On mobile, tap the tree or sliders icon to open a resizable drawer. Workspace controls and preset measurements
+
+Grow a tree over time
+
+Start with a ten-year-old oak and press Grow under Shape → Tree growth. Change the soil, weekly water, sunlight, terrain, fertility and wind exposure. The same seed develops from a sapling into an older tree with thicker limbs, weathered bark and a changing canopy. Compare sites and use the Three.js API.
+
+Generate a forest
+
+Open Forest and combine library tags to choose a species pool. Similar keeps the same groves and trail while changing individual trees. New layout changes the distribution. Use the sun or moon in the toolbar to switch themes.
+
+import { createForest, getForestBuffers } from 'threejs-tree-gen'
+
+const forest = createForest('boreal', { seed: 734, count: 96, grouping: 0.8 })
+scene.add(forest)
+const { models, batches } = getForestBuffers(forest)
+
+Fly through the forest with WASD, drag to look, use Q/E to descend or climb and hold Shift to boost. Switch to Orbit at the top left of the viewport.
+
+Type a tree count or choose a preset up to 100,000 trees. Above 240 trees, the editor automatically uses impostors for distant trees. The export keeps the complete layout, renderer-neutral meshlet buffers, PBR textures and transforms. Forest controls, custom terrain and WebGPU buffer layouts
+
+Find species for a scene
+
+Combine tags in the editor or query them from Three.js. Try European conifers, North American autumn trees or tropical coastal trees.
+
+import { createSpeciesPicker, createTree, findSpecies } from 'threejs-tree-gen'
+
+const tags = 'north-america', 'conifer']
+const candidates = findSpecies({ tags, sort: 'height-desc' })
+const next = createSpeciesPicker(tags, 42)
+const tree = createTree(next())
+scene.add(tree)
+
+Each call to next() returns a species name and a tree seed. [See the query API and guidance for large forests.
+
+Path-traced preview
+
+Open Path trace and choose a skybox and ground in Scene. Try snow under a clear sky, sand at golden hour or earth at blue hour. The ground casts reflected light onto the trunk and leaves. Use a built-in sky or drop in an equirectangular panorama with Load panorama.
+
+Path tracing opens at native viewport resolution with 128 samples per pixel and four bounces. Adjust Indirect light to see colour transfer, or Leaf transmission to control how much sunlight passes through foliage. The regular mesh preview has separate rim light and ground bounce sliders.
+
+Compare early leaf detail. Orbit the tree, then hold still as the image refines. Click the sample counter to pause and use Export → Viewport to save a PNG. Lighting and quality controls
+
+25 rocks, stones and formations
+
+Open the rock collection · Try a rocky riverbank · Material controls and Three.js API
+
+Compare the new rock surfaces. The original 20 rocks open at a fixed 4 m scale. Formations start framed to fit. Use the scale menu for smaller specimens or press F to frame one.
+
+Choose a finish, cut fractures into the surface, adjust the mineral colours and inspect the normal and height maps. Each rock uses one visible mesh and one draw call. The original 20 stones use 588 triangles at the first Mobile level. Formations have individual mesh budgets.
+
+561 plant presets
+
+Browse 16 ferns · Inspect a frond · Fern guide and photo references
+
+Browse 32 crops · Filter by Edible · Crop guide and code
+
+Browse 100 field plants · Full list and botanical references · Inspect a Wild Daffodil
+
+Select Field collections to explore the Great Lakes, Himalayan slopes, Eastern Australia and seven other regions. For a narrower mix, combine Eastern Australia and woodland.
+
+Browse 50 regional plants · Gallery and species list · Open a box–gum woodland
+
+Select Regional palettes to load one of ten mixes. Each includes two trees, a shrub, a grass and a wildflower.
+
+Browse 24 landscape plants · Gallery and botanical references · Try an Australian dune scene
+
+Under All categories → Landscape palettes, choose prairie, heathland, dunes, savanna, montane woodland or floodplain. Each palette pairs a tree and shrub with a grass and a wildflower. Switch to Forest to scatter the filtered mix.
+
+Explore Understorey · 15 shrubs, grasses and wildflowers by region
+
+Open the 15 woodland trees · Compare their crowns and foliage
+
+Inspect a 3D iris · View 17 close-ups and photo checks for 35 species
+
+The editor opens all 58 wildflowers as full 3D patches with petals, leaves and stems. Shape → Inspect bloom moves the camera to one bloom. Distant levels use cards that share the material. The editor preserves more of the thin foliage as the plant gets smaller on screen.
+
+Explore the 25 habitat additions · Gallery and quality review
+
+…（内容已截断）

@@ -1,0 +1,98 @@
+vodka-rdna
+
+English · 简体中文
+
+VODKA made to run on AMD Radeon cards. VODKA is skuza's fast fork of larp, the Xbox Series compatibility layer, and it supports NVIDIA only: on AMD it crashes while compiling shaders. This fork fixes that. It runs the Xbox Series version of the game on a Windows PC from your own copy.
+
+This repository contains no game files, game code, game assets, saves, caches, or proprietary SDK binaries. You need your own copy of the game. The project is independent of the game's developer and publisher, and of VODKA's author.
+
+Status
+
+Early, and tested on one card. On an RX 7900 XTX (RDNA 3) the game starts, compiles all of its shaders, loads into the world and renders correctly, and ran for seven minutes without a fault.
+
+- Not tested on any other card. RX 6000 and RX 9000 cards may need more work.
+- The very first start, while pipelines were still being made as the world appeared, once ended with the driver resetting the card (0x887A0006). Starts after that ran clean. If it happens to you, start it again.
+- The release has VODKA's launcher (vodka-launcher.exe), set to update only from this fork's releases, and play.ps1 for starting from the command line: see Quick start.
+- Based on VODKA v0.6.1.
+
+Quick start
+
+1. Download vodka-rdna-win64.zip from the newest release and extract it to a folder of its own, outside your game folder. To check the download, compare Get-FileHash -Algorithm SHA256 .\vodka-rdna-win64.zip with SHA256SUMS.txt from the same release.
+2. Update your AMD driver (Adrenalin) if it is old.
+3. Start vodka-launcher.exe, point it to your game folder, let it fetch the runtimes, and press Play. Use FSR, not the DLSS options. Or, from the command line instead: open PowerShell in the extracted folder (Shift + right-click the folder, "Open PowerShell window here") and run, with your own game folder:
+
+   powershell -ExecutionPolicy Bypass -File .\play.ps1 -Game 'D:\Games\YourGameFolder'
+
+   The game folder is the one that holds game_scarlett_master.exe. It is remembered, so later starts need only .\play.ps1.
+4. The first start
+   - It downloads VODKA's replacement shaders from VODKA's own v0.6.1 release, and Microsoft's Direct3D 12 runtime and AMD FidelityFX from their publishers (get-runtimes.ps1, which checks each file against a pinned SHA-256; the launcher does the same on its Runtimes page). This repository and its releases hold no shaders.
+   - The release's play.ps1 and the launcher keep the shaders in shader-replace beside vodka.exe.
+   - Then the game window opens and compiles shaders and pipelines at the start screen. That took about 10 minutes on a Ryzen 7 9800X3D; expect up to 25. Press A (or Enter) at the start screen; the game goes on when the compiling is done.
+   - If the game closes during this first start, run play.ps1 again. What was compiled is kept, and later starts take under a minute.
+
+Options of play.ps1:
+
+| Option | Meaning |
+| --- | --- |
+| -Console series-s | The Series S profile: less card memory, for cards with 8 GB. Default series-x. |
+| -Resolution 2560x1440 | The output size. Default: the game's own (4K on Series X). |
+| -FrameRate 60 | The frame rate cap. Default 60. |
+
+Upscaling, frame generation and the other settings are in the in-game F10 menu and in settings.ini (see the guide below). On AMD use FSR; the DLSS options need an NVIDIA card. The launcher and play.ps1 share one place for saves and settings, %APPDATA%\app.vglalala.vodka-rdna\data (or a data folder beside the game's exe, if there is one), and for caches, %APPDATA%\app.vglalala.vodka-rdna\cache.
+
+If something goes wrong, open an issue with your card, driver version and crashes.log from the title's folder in that data folder.
+
+Community
+
+- Discord: discord.gg/UbvZsSkxz
+- QQ group: 1137057759
+
+Performance on AMD
+
+RX 7900 XTX, Ryzen 7 9800X3D, 32 GB. Series X, 1920×1080 output, no upscaler set, ray tracing on, 60 fps cap, frame generation off, warm caches. Each round is 120 s in the opening scene with the camera turning, after a 30 s settle, with every frame time recorded (LARP_FRAMETIMES). Measured on 2026-12-11.
+
+| Round | Avg fps | 1% low | 0.1% low | Longest frame |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 41.1 | 36.5 | 34.9 | 29.0 ms |
+| 2 | 41.1 | 36.3 | 34.2 | 29.8 ms |
+| 3 | 42.5 | 37.7 | 36.1 | 28.8 ms |
+| Mean | 41.6 | 36.9 | 35.1 | |
+
+No frame took longer than 30 ms in any round. These figures are not comparable with VODKA's own NVIDIA figures below, or with other forks' published ones: the card, scene and settings differ.
+
+What was wrong on AMD, and what changed
+
+VODKA never checked for an AMD card, so none of the workarounds larp's AMD builds carry were in it, and one of its own changes crashed AMD's driver.
+
+- The shader-compile crash (amdxc64.dll+0xe8f875, every start). VODKA v0.4.7 gave every loaded view's size query a handle of its own. AMD's compiler crashed on three ray tracing resolve shaders built that way. Now only a buffer's size query gets one, as larp has it.
+- AMD workarounds, on when the card is AMD's (from larp's AMD builds and ReVictory-RDNA3):
+  - fences before the ray tracing structure builder's atomics (LARP_BVH_FENCES);
+  - uniform descriptor indices read from the first lane in pixel shaders (LARP_HEAP_FIRST_LANE);
+  - coherent UAVs across group barriers (LARP_COHERENT_VIEWS);
+  - killed pixels leave at the kill (LARP_NO_LIVE_QUADS);
+  - of those, every pixel goes on past the kill and the killed ones are discarded at the end, so foliage has no stepped outlines against the sky (LARP_KILLS_GO_ON, larp #3535; off by default on RX 6000 cards, where all turns it on; it also takes a list of shader hashes);
+  - plain integer forms in place of bit-field and wide-multiply operations (LARP_PLAIN_INTS);
+  - 32-lane forms for programs that do not translate for 64 lanes;
+  - at most 8 pipeline workers, and the breakable-glass prepass left out (LARP_AMD_GLASS_PREPASS=1 makes it).
+  Each switch takes 0 or 1; none changes anything on an NVIDIA card.
+- View heaps of 1,000,000 views (LARP_UNCAPPED_VIEWS=1 for the larger heap). The replacement shaders have that heap's slots built in; with the larger heap on AMD, larp's AMD builds found the world black.
+- Tools: LARP_FRAMETIMES= writes every time between presents; LARP_PIPELINE_TRACE, LARP_PREPARE_ONLY and LARP_PREPARE_SAVE find a shader the driver's compiler crashes on.
+
+Testing indirect lighting dispatches
+
+For GPU hangs around indirect lighting work, set $env:LARP_GUARD_RT_DISPATCH = '1' before launch. This routes 21 selected compute programs through the existing GPU argument clamp. It adds a compute pass and can drop invalid or over-budget work. Check the log for RT lighting dispatch guard recorded and compare the same save with the variable unset. This diagnostic option is off by default and does not address invalid memory references.
+
+Requirements
+
+- An AMD Radeon card with Direct3D 12, Shader Model 6.6 and hardware ray tracing. Tested on an RX 7900 XTX only. On NVIDIA, use VODKA itself.
+- Windows 10 or 11 x64 and an x86-64-v3 CPU with AVX2.
+- Microsoft Direct3D 12 Agility SDK 1.620.2 beside the executable, and AMD FidelityFX for FSR.
+- Your own copy of the Xbox Series version of the game.
+
+Using it (from vodka's guide)
+
+For starting the game, see Quick start above. The guide below is VODKA's own: file names such as vodka-win64.zip are VODKA's release's (here vodka-rdna-win64.zip), and the launcher updates from vodka-rdna's releases, not VODKA's. The NVIDIA parts (DLSS, Streamline, MFG-Unlocker, Reflex) do nothing on an AMD card; use FSR.
+
+For a per-user Windows installation, download VODKA-Setup.exe and SHA256SUMS.txt from the same release. Compare the installer hash using Get-FileHash -Algorithm SHA256 .\VODKA-Setup.exe before running it. Choose a dedicated VODKA folder.
+
+…（内容已截断）

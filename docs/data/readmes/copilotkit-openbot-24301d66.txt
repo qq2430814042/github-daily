@@ -8,7 +8,7 @@ Choose your models. Bring your agents. Own your infrastructure.
 
 open.bot · Docs · Deploy on Kubernetes · Run from source
 
-Notarized .dmg for Apple silicon and Intel Macs · signed installer for Windows x64 · no terminal or developer tools needed · Release notes
+Notarized .dmg for Apple silicon and Intel Macs · signed installer for Windows x64 · OpenBot Mobile for iPhone and Android · no terminal or developer tools needed · Release notes
 
 From CopilotKit, creators of AG-UI.
 
@@ -56,12 +56,12 @@ Your execution platform. Keep your agents on Amazon Bedrock AgentCore, Claude Ma
 
 Architecture
 
-OpenBot has three parts. On your laptop, setup runs the backend and Intelligence for you. For a team, the Helm chart deploys both on Kubernetes in your own infrastructure.
+OpenBot has three parts. On your laptop, setup runs the backend and Intelligence for you. For a team, the Helm charts deploy both on Kubernetes in your own infrastructure: openbot-bundle installs the two together, and openbot installs OpenBot beside an Intelligence that already runs.
 
 | Part | What it does |
 | --- | --- |
 | OpenBot frontends | Mac, Windows, web, iOS, Android, Slack, and Teams connect people to the same workspace. Conversations, interactive results, computer view, and approvals adapt to each surface. Choose a frontend. |
-| OpenBot backend | Runs the workspace API and built-in Bots, connects external agents and tools, manages Bot computers, and enforces identity, permissions, action policies, and audit. Deploys on Kubernetes with PostgreSQL and persistent storage. |
+| OpenBot backend | Runs the workspace API and built-in Bots, connects external agents and tools, manages Bot computers, and enforces identity, permissions, action policies, and audit. Published as signed images and Helm charts, and reached through one API. Deploys on Kubernetes with PostgreSQL and persistent storage. |
 | CopilotKit Intelligence | Durable conversations, memory, Automatic Learning, and enterprise governance services. Separately licensed; runs on Kubernetes alongside OpenBot. |
 
 OpenBot enforces sign-in, tool permissions, action policies, and audit at its API, alongside Intelligence's platform services. Built-in Bots run in the OpenBot server; your own agents can run alongside OpenBot or on any agent execution platform. Both use AG-UI and can share the same workspace.
@@ -84,52 +84,26 @@ Fully local is an option. Run OpenBot, Intelligence, and a compatible model loca
 
 Deploy on Kubernetes
 
-Deploy OpenBot and CopilotKit Intelligence together on AWS EKS, Azure AKS, Google GKE, or your own Kubernetes cluster. The chart installs Intelligence by default; no separate hosted project is required.
+Deploy OpenBot on AWS EKS, Azure AKS, Google GKE, or your own Kubernetes cluster. Each release publishes two Helm charts, versioned with the release (openbot-bundle-1.2.13.tgz and openbot-1.2.13.tgz in v1.2.13):
 
-For a first evaluation, you need a cluster with amd64 nodes, a default StorageClass, kubectl, Helm, a trial or production license, and a model key. The commands below use an OpenAI key. For Anthropic, a model router, cluster sizing, or an existing Intelligence deployment, use the full Helm guide.
+| Chart | What it installs |
+| --- | --- |
+| openbot-bundle | OpenBot and CopilotKit Intelligence together, on one PostgreSQL server. Nobody signs in to Intelligence: the chart makes OpenBot's organization, project and key in it. The quickest way to try OpenBot on a cluster, and the evaluation below. |
+| openbot | OpenBot alone, pointed at an Intelligence that already runs, managed or self-hosted: its two addresses in config.intelligence.apiUrl and config.intelligence.gatewayWsUrl, and a project key. |
 
-Setting up with an AI assistant? Give it this README and the Helm guide. The guide covers cloud-specific values, storage, secrets, sign-in, networking, upgrades, and troubleshooting. Use the evaluation below only through a local port-forward; configure sign-in and TLS before sharing a deployment.
+For a first evaluation, you need a cluster with a default StorageClass, kubectl, Helm, a trial or production license, and a model key. The install requests about 3.15 vCPU while it runs, plus about 0.4 vCPU while its install Jobs run; on EKS that is three t3.large nodes, not two. The commands below use an OpenAI key. For Anthropic, a model router, your own database, or OpenBot against an Intelligence you already run, use the Helm guide that comes with each chart (helm show readme on the chart).
 
-1. Get the source. Skip this if you already have a checkout.
+Setting up with an AI assistant? Give it this README and the Helm guide (helm show readme on the chart below). The guide covers cloud-specific values, storage, secrets, sign-in, networking, upgrades, and troubleshooting. Use the evaluation below only through a local port-forward; configure sign-in and TLS before sharing a deployment.
 
-   git clone https://github.com/CopilotKit/OpenBot.git
-   cd OpenBot
+1. Create openbot-values.yaml locally. Replace the placeholders with your license and model key. Keep this file out of source control.
 
-2. Create openbot-secrets.yaml locally. Replace the placeholders with your license and model key. Keep this file out of source control.
+   openbot:
+     config:
+       singleUser: true
+     secrets:
+       licenseToken: ""
+       modelApiKey: ""
 
-   secrets:
-     licenseToken: ""
-     modelApiKey: ""
-
-3. Install.
-
-   helm dependency build charts/openbot
-   helm install openbot charts/openbot \
-     --namespace openbot --create-namespace \
-     --values charts/openbot/ci/vanilla-values.yaml \
-     --values openbot-secrets.yaml \
-     --timeout 15m
-
-4. Open your evaluation.
-
-   kubectl -n openbot get pods,jobs
-   kubectl -n openbot port-forward svc/openbot-server 3001:3001
-
-   Open . This configuration is single-user: anyone who can reach it is an administrator. Keep the port-forward local.
-
-The chart creates the runtime credentials, installs the databases, bootstraps Intelligence, and sets up the Learning container and scheduled jobs. Automatic Learning uses your model key too.
-
-For a team deployment, follow the Helm guide to configure authentication, TLS, your database, secrets, persistent storage, and network policies. For a single-container alternative, see Deploy it.
-
-Run from source
-
-Use the template to customize the workspace, branding, Bots, and skills. The source setup below uses managed Intelligence by default; local Intelligence is also available.
-
-git clone https://github.com/CopilotKit/OpenBot.git
-cd OpenBot
-
-Requirements
-
-To run the open-source template locally, you’ll need the following.
+2. Install the openbot-bundle chart published with the release.
 
 …（内容已截断）

@@ -1,0 +1,73 @@
+pmd-rs
+
+The reference implementation of Portable Markdown (PMD) in Rust: a parser and checker, the layout rules, export to PDF and SVG, and a compiler from Markdown.
+
+Crates
+
+| Crate | What it does |
+|:--|:--|
+| pmd-parser | Reads a PMD file, checks that it is valid, and reads and writes the layout section. It has no dependencies. |
+| pmd-style | Reads the style section and works out the style of each element. |
+| pmd-layout | Lays a document out on pages, records and confirms the layout section, and writes the pages as PDF or SVG. |
+| pmd-compile | Compiles a Markdown file to a PMD file. |
+| pmd-cli | The pmd command. |
+| pmd-web | The same code as a WebAssembly module, for viewers on the web. |
+
+The specification
+
+The specification and the sample documents are in the spec directory, which is the spec repository as a submodule. The tests read the samples from there, so clone with it:
+
+git clone --recurse-submodules git@github.com:portable-markdown/pmd-rs.git
+
+In a clone without it, run git submodule update --init.
+
+Use
+
+cargo run --release -p pmd-cli --
+
+| Command | What it does |
+|:--|:--|
+| check | Reports whether the file is valid PMD. If it has a layout section, also whether that is the layout of the document. |
+| json | Prints the document's structure as JSON. |
+| layout | Prints the layout section that the document's layout gives. |
+| record | Writes the file to `` with its layout in the layout section. |
+| pdf | Writes the pages as the PDF file ``. |
+| svg | Writes each page as an SVG file into the directory ``. |
+| recalc | Writes the file to `` with every cell that a formula is about holding what the formula gives. |
+| fill | Writes the file to ` with each form field  holding : pmd fill form.pmd filled.pmd email=ada@example.org day-1=yes. =` empties a field. |
+
+| compile | Writes a Markdown file as the PMD file `: pmd compile notes.md notes.pmd`. A third argument is a style sheet to use in place of the built-in one. |
+
+pdf and svg paint from the layout section if the file has one. recalc and fill record the layout again if the file has a layout section, and write nothing if the file they would write is not valid.
+
+From Markdown
+
+pmd compile notes.md notes.pmd reads CommonMark with pipe tables and footnotes, and writes the same document in the stricter syntax of PMD: # headings, * emphasis, - bullets, links with their targets in place, exact indentation.
+
+- Meta: the front matter, between two --- lines at the top, gives the meta entries. With no title there, the first heading of level 1 is the title.
+- Images: an image named by a path is embedded. An image at a URL is left as a link.
+- Links: a link to a heading by the name GitHub gives it, such as #getting-started, gives that heading its id. A link to another file is left as its text.
+- Fonts: the built-in style embeds the faces the text needs of Noto Serif and Noto Sans Mono, cut down to Latin text. A style sheet given as the third argument takes its place, and the font files it names with url() are embedded.
+- What PMD has no syntax for: HTML is kept as the text it is, apart from comments and `
+`. So are strikethrough, task lists and math.
+
+What the compiler leaves out or changes is printed as a note with its line. A file that would not be valid PMD, or whose fonts lack a character of its text, is not written, and the error names the line of the Markdown.
+
+On the web
+
+The pmd-web crate compiles to a WebAssembly module that imports nothing:
+
+rustup target add wasm32-unknown-unknown
+cargo build -p pmd-web --target wasm32-unknown-unknown --release
+
+The repository of the same name, pmd-web, builds on it: JavaScript that opens a file with the module, and the ` element, which shows a file on a web page. The site at portablemarkdown.com is the site` repository.
+
+Tests
+
+cargo test
+
+The layout of each sample is recorded in crates/pmd-layout/tests/recorded. After a deliberate change to the layout rules, record them again with PMD_BLESS=1 cargo test -p pmd-layout recorded_layout.
+
+Licence
+
+MIT. See LICENSE.

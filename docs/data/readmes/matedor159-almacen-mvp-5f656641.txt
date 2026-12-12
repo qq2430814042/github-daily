@@ -1,0 +1,50 @@
+📦 Almacén MVP
+
+Control de inventario para Windows · Uso local gratuito · Funciona sin internet
+
+¿Cuántas unidades quedan? ¿Qué falta reponer? ¿Quién recibió el último pedido? Almacén MVP reúne el catálogo, los movimientos y los vales de entrega en tu PC. Puedes empezar con una hoja de Excel o registrar tu primer producto a mano.
+
+Instalación · Guía ilustrada · Plantilla Excel · Versiones · Licencia
+
+Instalación
+
+1. Descarga Almacen-MVP-1.2.0-Windows.zip desde Releases. Si ya tienes el ZIP de Windows, comienza en el siguiente paso.
+2. En Windows 10 u 11 de 64 bits, haz clic derecho sobre el ZIP y elige Extraer todo. La aplicación utiliza .NET Framework 4.x.
+3. Abre Instalar-Almacen-MVP.exe, revisa la carpeta de destino y sigue el asistente. Al terminar, abre Almacén MVP desde Inicio.
+4. En una instalación nueva, crea una contraseña de al menos ocho caracteres para admin. Guárdala en un lugar seguro. Si ya tenías datos, usa tu contraseña anterior.
+
+⚠️ Esta compilación carece de firma digital de confianza. Si Windows la bloquea, mantén las protecciones activas y consulta con el administrador de tu equipo. La licencia de uso y la firma de Windows cumplen funciones distintas.
+
+Novedades de la versión 1.2
+Desde Productos puedes contar existencias por categoría y guardar un borrador. Abre una ficha y pulsa Kardex para seguir el saldo inicial, las entradas, las salidas y los ajustes con su responsable.
+
+Tu primer recorrido
+
+| Objetivo | Dónde hacerlo |
+| --- | --- |
+| 📥 Cargar un catálogo | Productos → Importar Excel. Usa la plantilla para evitar errores de formato. |
+| 📦 Consultar una ficha | Busca el nombre o código interno y pulsa la fila del producto. |
+| 📈 Recibir mercadería | Registrar entrada. Agrega las cantidades y el costo de cada producto. |
+| 🧾 Entregar y documentar | Registrar salida. Consulta el vale en Historial de salidas y vales. |
+| 📊 Revisar existencias | Resumen muestra el stock, los movimientos del período y los productos por reponer. |
+| 💾 Guardar una copia | Configuración incluye los respaldos. La exportación de Excel sirve para analizar los datos. |
+
+Prueba rápida · Registra 12 cuadernos, recibe 8 y entrega 3. Al volver a Productos deberías ver 17 unidades. Sigue el ejemplo paso a paso →
+
+🔐 Tus datos
+
+La información queda en el perfil de Windows de este equipo, en %LOCALAPPDATA%\MVPLabs\Almacen\Datos. No necesitas una cuenta en la nube. Los archivos de inventario se guardan sin cifrar. Protege tu sesión de Windows, guarda una copia externa y evita compartir respaldos o reportes con datos reales en GitHub.
+
+🛠️ Para quienes quieran compilar
+
+Desde la raíz del repositorio, en Windows PowerShell con el compilador de .NET Framework de 64 bits disponible, ejecuta
+
+.\src\Compilar.ps1
+
+Encontrarás la aplicación y el instalador en src\bin. El código se organiza por función en src. Para entender cómo se valida el catálogo, empieza por src/Productos/Importacion.cs.
+
+Sobre MVP Labs
+
+En MVP Labs desarrollamos software a medida para empresas. Esta demostración gratuita muestra cómo conectamos tareas cotidianas de almacén, desde recibir mercadería hasta documentar una entrega y revisar el saldo.
+
+© 2026 MVP Labs · Licencia gratuita de uso local. Permite el uso personal y empresarial interno. La redistribución tiene condiciones específicas.

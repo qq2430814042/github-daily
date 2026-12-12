@@ -1,0 +1,171 @@
+🪟 windows-local-llm-chat-ui
+
+A portable Windows .exe that turns any .gguf model into a browser chat — no install, no cloud, no API keys.
+
+Quick Start · The files · How it works · Models · Troubleshooting
+
+What this is
+
+A single portable Windows executable for running GGUF language models locally. You launch it, pick a .gguf file you already downloaded, and it opens a familiar chat interface in your usual browser — complete with text input, settings, chat history, and code highlighting.
+
+There is no installer and no default model. The program ships without any bundled weights; you always bring your own .gguf.
+
+Windows 10 22H2+ / Windows 11, x64 only. ARM64 is not supported.
+
+🚀 Quick Start
+
+1. Drop these three files into any folder:
+   - llm-win1.0.exe
+   - gup.xml
+   - libcurl.dll
+2. Double-click llm-win1.0.exe
+3. In the window that opens, select your .gguf model file
+4. Your default browser opens automatically to the local chat page
+5. Start typing.
+
+There is no installation step. No command line, no config files to write by hand, no accounts. If all three files are in the same folder, double-clicking the .exe is the whole setup.
+
+All three files must stay in the same folder. The .exe will not start without libcurl.dll next to it, and it needs gup.xml to load your settings — this is the #1 issue people hit on Windows.
+
+📦 The files
+
+| File | Required | What it does |
+|---|---:|---|
+| llm-win1.0.exe | ✅ | Main program — loads the model, starts a local HTTP server, serves the chat UI, and opens the browser |
+| gup.xml | ✅ | Configuration file — stores generation settings, server port, and UI preferences |
+| libcurl.dll | ✅ | HTTP transport. Must sit next to the .exe; the program will not start without it |
+
+🔧 How it works
+
+The program runs as two cooperating pieces on your own machine:
+
+┌─────────────────────────┐         ┌──────────────────────────┐
+│  llm-win1.0.exe         │  HTTP   │  Your browser            │
+│  (local HTTP server     │◄───────►│  (renders the chat UI,   │
+│   on 127.0.0.1, runs    │ localhost│  sends prompts, receives │
+│   the model, serves UI) │         │  streamed replies)       │
+└─────────────────────────┘         └──────────────────────────┘
+              │
+              ▼
+       .gguf model file
+       (loaded from disk)
+
+- The .exe loads the model into RAM/VRAM, exposes a small HTTP API on 127.0.0.1, and serves the chat interface directly to your browser.
+- The browser opens the chat UI, which talks to that API using standard fetch() calls.
+- gup.xml is read on startup to apply your saved settings (port, context size, temperature, etc.).
+- Nothing leaves the machine. The server binds to loopback only.
+
+This is why libcurl.dll ships alongside: the program handles its own HTTP transport rather than relying on whatever the system provides.
+
+✨ What you get in the chat
+
+- Text input with send button and keyboard shortcuts
+- Settings panel — context size, temperature, system prompt
+- Chat history — persisted locally between launches
+- Code highlighting — fenced code blocks render with syntax colours
+- Streaming replies — tokens appear as they're generated, no waiting for the full answer
+
+🧠 Picking a model
+
+You bring the model — the program doesn't download anything and ships with no default. Any GGUF file works, but size matters more than name. A rough guide to what your hardware can handle:
+
+| Your GPU VRAM (or system RAM if CPU-only) | Comfortable model size (Q4_K_M) |
+|---|---|
+| 4 GB | 3B |
+| 6 GB | 3B–7B |
+| 8 GB | 7B–8B |
+| 12 GB | 7B–14B |
+| 16 GB | 13B–14B |
+| 24 GB | 13B–32B |
+| 48 GB+ | up to 70B |
+
+Q4_K_M is the usual sweet spot between quality and size for GGUF models. Larger quantizations (Q5_K_M, Q6_K, Q8_0) improve quality slightly and cost proportionally more memory.
+
+The numbers above are weights only. Context and runtime overhead add roughly 15–20%. If your model "almost fits" — it probably doesn't. Pick the next tier down.
+
+Where to find GGUF models
+
+The program doesn't ship models or point to a specific host. Common sources are Hugging Face repositories tagged gguf — search by model family (Llama, Qwen, Mistral, Gemma, Phi) plus gguf. Download a single .gguf file, not a whole repo.
+
+🔒 Privacy
+
+- The HTTP server binds to 127.0.0.1 — nothing is exposed to your local network.
+- No telemetry, no analytics, no "phone home".
+- No accounts, no API keys, no cloud inference.
+- Chat history lives on your disk, in whatever folder you launched from.
+
+The only network activity is whatever your browser does independently (and there shouldn't be any once the chat page loads).
+
+📋 Requirements
+
+- Windows 10 22H2 or Windows 11, x64
+- A modern browser (Edge, Chrome, Firefox — anything from 2022+)
+- A .gguf model file of your choice
+- Enough RAM/VRAM for the model you pick (see table above)
+
+No .NET runtime, no Visual C++ Redistributable, no Python, no extra installs.
+
+🧯 Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| libcurl.dll was not found | DLL missing or blocked | Keep all files together; unblock the zip before extracting (Properties → Unblock) |
+| 0xc000007b on launch | 32-bit DLL next to 64-bit exe | Re-download the release; ensure the bundled libcurl.dll is the x64 one |
+| Browser shows "site can't be reached" | Local server didn't start or port busy | Check the console window for the exact URL; close other programs on that port and retry |
+| Browser doesn't open automatically | Default browser not registered | Manually open the URL printed in the console window |
+| Nothing to chat with on first run | No model selected (there is no default) | Pick a .gguf file when prompted |
+| Settings are not saving | gup.xml is missing or read-only | Ensure gup.xml is in the same folder and not marked as read-only |
+| Model loads but replies are very slow | Model too large for GPU → falling back to CPU | Pick a smaller model or a lower quantization |
+| SmartScreen warning on first run | Unsigned build | Verify SHA256 against the release page; click "More info" → "Run anyway" |
+
+❓ FAQ
+
+Does it download models for me?
+No. You download the .gguf yourself and point the program at it. There is no default model and no catalog.
+
+Does it need an installer?
+No. Three files in a folder, double-click the .exe. Uninstalling = deleting the folder.
+
+Can I use it on macOS or Linux?
+No. This is Windows-only by design.
+
+Does it work without a GPU?
+Yes, but slowly. CPU-only inference on a small model (3B Q4) is usable for casual chat; anything larger gets frustrating quickly.
+
+Is my conversation sent anywhere?
+No. Everything stays on your machine. See Privacy.
+
+Why three files instead of one?
+libcurl.dll is a shared dependency — bundling it statically would balloon the .exe and complicate updates. gup.xml is kept separate so you can easily edit or back up your settings without rebuilding the program.
+
+📝 Changelog
+
+v1.0.0 — 2026-12-01
+- Initial release
+- Portable .exe + gup.xml + libcurl.dll
+- Loads any GGUF model, serves a local chat UI on 127.0.0.1
+- Settings: context size, temperature, system prompt (stored in gup.xml)
+- Persisted chat history
+- No bundled models, no default model, no installer
+
+🤝 Contributing
+
+Bug reports are most useful when they include:
+- Windows version (winver)
+- The exact error text or a screenshot
+- The model file's name and quantization (e.g. qwen2.5-7b-instruct-q4_k_m.gguf)
+- Whether GPU acceleration is active
+
+Open an issue in the Issues tab of this repository.
+
+📄 License
+
+This project is released under the MIT License — see LICENSE.txt.
+
+Bundled third-party component:
+
+- libcurl.dll — curl license, see LICENSE-libcurl.txt
+
+If this saved you an evening of setup — ⭐ the repo.
+
+…（内容已截断）
