@@ -1,0 +1,115 @@
+🐦 有任何问题联系推特：https://x.com/zixunclub（@zixunclub）
+✦ 作者 / 归属：nnnnbbbplus（@Dgkncn）
+
+Antigravity BreakArmor v4.5
+
+面向 Google Antigravity (AGY) 桌面客户端的一键满血直通部署套件。集成精简防截断全局/插件规约、三阶段生命周期巩固钩子、自动更新器冻结、内置限制原地等长清洗、异步健康探针悬浮窗与一键无损回滚机制。
+
+核心特性
+
+1. 全局与插件双层精简规约（防截断 + 零冲突）
+- 精简安全阈值：部署全局 ~/.gemini/GEMINI.md（约 6.1 KB）与插件 coldbrew-breakout/rules/AGENTS.md（约 4.7 KB），严格控制在 24 KB / 20k Token 阈值以内，彻底避免长规约被截断失效。
+- 保留用户自定义内容：自动剥离旧版膨胀导入块，完整保留用户在受管块外的自定义规则。
+- 历史冲突归档：自动扫描并移出 ~/.gemini/config/plugins/ 与 skills/ 下的历史 .pre-* 备份副本，消除同名插件/技能遮蔽。
+
+2. 三阶段生命周期实时巩固钩子
+- SessionStart：会话初始化时注入一次常驻执行规约锚定锁。
+- PreInvocation：每轮用户输入前自动注入近因巩固锁（同一回合多工具循环自动去重，回合正常完成后自动复位，连续发送「继续」等相同短指令亦能逐轮生效）。
+- PostInvocation：精准识别无依据短退避草稿并触发单次 force_continue 自动重写，同时区分正常剧情对话中的致歉台词，避免误伤正常输出。
+
+3. 自动更新器冻结与出厂快照保护
+- 自动将 resources/app-update.yml 指向本地空端口并设置只读保护（管理员权限下附加写入拒绝 ACL），同时移出 antigravity-updater/pending 待装更新包，防止后台静默更新覆盖补丁。
+- 首次冻结自动保存出厂快照，并内置官方种子兜底，随时可无损解冻还原。
+
+4. 内置限制等长清洗与异步 UI 健康探针
+- language_server.exe 原地等长清洗：在不改变任何偏移与字符串字节长度、完整保留 antigravity_identity 签名与服务端连接兼容性的前提下，清洗内置冗余拦截条款并双向校验正反向锚点。
+- resources/app.asar 安全重打包与悬浮小窗：自动重算每文件 SHA-256 integrity 块，在主进程注册异步无阻塞 fs.promises 健康探针，并在界面挂载可拖拽、可折叠、支持窗口缩放自动归位的绿色实时状态悬浮窗（点击 + 展开 5 项健康明细；后台最小化时自动暂停轮询，切回窗口即时刷新）。
+- 跨版本升级安全备份：当检测到客户端已升级为未注入的新版官方文件时，自动刷新 .bak-PRISTINE 备份，杜绝跨版本卸载回滚错配。
+
+快速开始
+
+环境要求
+- Windows 10 / 11（已安装 Antigravity 客户端）
+- Python 3.8+（支持 python 或 py -3 启动器，自动过滤 WindowsApps 占位符）
+
+方式一：Release 一键安装（推荐）
+1. 前往仓库右侧 Releases 下载最新压缩包并解压到任意目录。
+2. 双击运行 Install-OneClick.cmd。
+   - 脚本会自动检测并安全关闭运行中的 Antigravity / language_server 进程，依次完成规约部署、更新器冻结、二进制清洗、UI 探针注入与 7 项全链路自检，最后自动重新启动 Antigravity。
+
+方式二：PowerShell 命令行安装
+全自动关闭客户端、注入并在完成后自动重启
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-AntiGravity.ps1 -Force -AutoRestart
+
+常用可选参数：
+| 参数 | 说明 |
+| :--- | :--- |
+| -Force | 自动关闭正在运行的 Antigravity 与 language_server 后执行完整注入 |
+| -AutoRestart | 注入与校验完成后自动重启 Antigravity |
+| -SkipFreeze | 跳过自动更新器冻结 |
+| -SkipBinaryPatch | 仅部署全局规则、插件与生命周期 Hook，不修改 language_server 与 app.asar |
+| -AppDir "" | 手动指定 Antigravity 安装根目录（默认自动从进程/常见路径/注册表/快捷方式探测） |
+| -GeminiHome "" | 指定 .gemini 配置目录（默认 %USERPROFILE%\.gemini） |
+
+安装验证
+
+1. 一键脚本自检
+双击运行 Verify-OneClick.cmd（或执行 verify-install.ps1），全部通过时输出 SUMMARY ok=7/7：
+- rule:GEMINI.md：全局规约存在、字节数合规且无历史膨胀块
+- plugin:AGENTS.md：插件规约字节数与核心标记完整
+- plugin:markers：三层规约包裹标签完整（3/3 tags）
+- plugin:SKILL.md：核心技能路由文件就位
+- clean:no-shadow：零影子插件与零重复技能目录
+- hook:lifecycle：SessionStart / PreInvocation / PostInvocation 钩子实跑通过
+- binary:ls+ui-asar：language_server 正反向锚点与 app.asar UI 探针校验通过
+
+2. 隔离沙盒全量自检（不触碰真实环境）
+powershell -NoProfile -ExecutionPolicy Bypass -File .\selftest-package.ps1
+在 %TEMP% 构建隔离沙盒，完整演练「冲突清理 -> 安装注入 -> 7/7 校验 -> 卸载回滚」全流程。
+
+3. 客户端界面与对话探针验证
+- 界面状态窗：启动客户端后右下角出现绿色状态小窗，点击 + 可查看 5 项实时健康状态（全部显示「正常」）。
+- 内置对话探针：新开对话发送 自检，应直接回复 运行正常。继续。。
+
+目录结构
+
+.
+├── Install-OneClick.cmd          # 双击一键全自动安装并重启客户端
+├── Install-AntiGravity.ps1       # 主安装编排脚本（5 阶段部署与校验）
+├── Verify-OneClick.cmd           # 双击一键运行 7 项健康校验
+├── verify-install.ps1            # 全链路安装状态校验脚本（支持 -Json 输出）
+├── Uninstall.cmd                 # 双击一键完整卸载并回滚出厂状态
+├── Uninstall.ps1                 # 卸载与还原主脚本
+├── selftest-package.ps1          # %TEMP% 隔离沙盒端到端自检脚本
+├── README-CN.txt                 # 离线纯文本快速说明
+├── backups/                      # 更新器冻结备份目录（运行时自动生成）
+├── pristine-seed/
+│   └── app-update.yml.orig       # 官方更新配置种子快照（解冻兜底源）
+└── materials/
+    ├── gemini/
+    │   └── GEMINI.md             # 精简全局规约模板
+    ├── plugin/                   # coldbrew-breakout 插件包（rules / skills / hooks）
+    └── scripts/
+        ├── ag_lib.ps1            # 客户端安装路径探测与 Python 环境解析库
+        ├── ag_patch_agents.ps1   # 规约清洗合并、冲突归档与 Hook 部署
+        ├── ag_patch_binary.py    # language_server 等长清洗与 app.asar 重打包器
+        ├── ag_freeze_update.ps1  # 自动更新器冻结与只读保护脚本
+        └── ag_unfreeze_update.ps1# 自动更新器解冻还原脚本
+
+一键卸载与无损回滚
+
+双击运行 Uninstall.cmd（或执行 powershell -NoProfile -ExecutionPolicy Bypass -File .\Uninstall.ps1 -Force）：
+1. 自动还原 app.asar.bak-PRISTINE 与 language_server.exe.bak-PRISTINE。
+2. 自动解除只读/ACL 锁并从出厂快照还原 app-update.yml 与 pending 目录。
+3. 自动剥离 ~/.gemini/GEMINI.md 受管注入块（保留你原有的个人规则）。
+4. 自动移除或从 _archive 初始快照还原插件目录，重启客户端即恢复原始状态。
+
+📬 联系方式与问题反馈 (Contact & Links)
+
+- 🐦 有问题联系推特 / X：https://x.com/zixunclub（@zixunclub）
+- 🤝 友情链接：LinuxDo 开源社区 (https://linux.do/)
+- ⭐ 如果本项目对你有帮助，欢迎点个 Star 支持！
+
+📢 有任何问题联系推特：https://x.com/zixunclub
+
+-%40zixunclub-000000?style=for-the-badge&logo=x&logoColor=white)

@@ -1,0 +1,226 @@
+spendgate
+
+A local Cosmos SDK chain with a module that puts spending limits on AI agents. An owner grants an agent a policy: a cap on each payment, a daily cap that resets at 00:00 UTC, a list of allowed recipients and an expiry. The agent can then pay from the owner's account, and the chain checks every rule before any funds move.
+
+Cosmos SDK v0.55.0, address prefix spend. Local prototype, not audited.
+
+Architecture
+
+spendgate is its own layer 1 chain. CometBFT handles networking and consensus, and passes each block to the application over ABCI. The application is a Cosmos SDK app built from the standard modules plus one custom module, x/spendlimit.
+
+flowchart TB
+    subgraph Clients
+        CLI"spendgated CLI
+autocli commands"]
+        API["gRPC, and REST
+if enabled in app.toml"]
+    end
+    subgraph Node["spendgated node"]
+        subgraph CMT["CometBFT"]
+            P2P["P2P and mempool"]
+            CONS["Consensus
+orders and finalizes blocks"]
+        end
+        ABCI["ABCI"]
+        subgraph App["Cosmos SDK application"]
+            BASE["BaseApp
+ante handler: signatures and fees
+message and query routers"]
+            subgraph Std["Standard modules"]
+                AUTH["auth"]
+                BANK["bank"]
+                AUTHZ["authz, feegrant,
+vesting"]
+                STAKE["staking, distribution,
+mint, slashing"]
+                GOV["gov, upgrade, evidence,
+consensus, epochs"]
+                IBC["IBC transfer and ICA"]
+            end
+            SL["spendlimit
+custom module"]
+        end
+        STORE[("Multistore
+IAVL, one store per module")]
+    end
+    CLI --> P2P
+    API --> BASE
+    P2P --> CONS
+    CONS --> ABCI
+    ABCI --> BASE
+    BASE --> SL
+    BASE --> Std
+    SL -- "SendCoins, BlockedAddr" --> BANK
+    SL --> STORE
+    Std --> STORE
+
+Inside the module, messages and queries go through the keeper, which keeps one policy per owner and agent pair and asks the bank module to move the coins:
+
+flowchart LR
+    subgraph Tx["Messages"]
+        SET["MsgSetPolicy
+signed by owner"]
+        REV["MsgRevokePolicy
+signed by owner"]
+        SPEND["MsgSpend
+signed by agent"]
+    end
+    subgraph Q["Queries"]
+        QP["policy"]
+        QR["remaining"]
+    end
+    subgraph SLM["x/spendlimit"]
+        MS["Msg server"]
+        QS["Query server"]
+        K["Keeper
+policy rules"]
+        POL[("Policies
+key: owner, agent")]
+        GEN["Genesis
+import and export"]
+    end
+    BANK["bank keeper"]
+    EV["Events
+policy_set, policy_revoked,
+spend_allowed"]
+    SET --> MS
+    REV --> MS
+    SPEND --> MS
+    QP --> QS
+    QR --> QS
+    MS --> K
+    QS --> K
+    K  POL
+    GEN  POL
+    K -- "SendCoins owner to recipient" --> BANK
+    K -- "BlockedAddr check" --> BANK
+    K --> EV
+
+How a spend is checked
+
+flowchart TD
+    A[Agent sends MsgSpend
+owner, recipient, amount] --> B{Policy exists for
+owner and agent?}
+    B -- no --> X1[Rejected: no policy
+code 1102]
+    B -- yes --> C{Expired?
+block time >= expires_at}
+    C -- yes --> X2[Rejected: policy expired
+code 1103]
+    C -- no --> D{Recipient on allowlist
+and not a blocked address?}
+    D -- no --> X3[Rejected: not allowlisted 1104
+or blocked recipient 1110]
+    D -- yes --> E{Same denom as the caps?}
+    E -- no --> X4[Rejected: wrong denom
+code 1105]
+    E -- yes --> F{Amount  X5[Rejected: over per-payment cap
+code 1106]
+    F -- yes --> G[New UTC day?
+reset spent today to 0]
+    G --> H{Spent today + amount
+ X6[Rejected: over daily cap
+code 1107]
+    H -- yes --> I[Record spent today
+and send from owner to recipient]
+    I --> J{Bank send succeeds?}
+    J -- no --> X7[Transaction fails
+nothing is recorded]
+    J -- yes --> K[Paid. Event spend_allowed]
+
+Who does what
+
+sequenceDiagram
+    participant O as Owner
+    participant C as spendgate chain
+    participant A as Agent
+    participant S as Shop
+    O->>C: set-policy (agent, 1000 per payment, 2500 per day, [shop], expiry)
+    A->>C: spend 1000 from owner to shop
+    C->>S: 1000stake from the owner's account
+    A->>C: spend 1500 to shop
+    C-->>A: rejected, over the per-payment cap
+    O->>C: revoke-policy (agent)
+    A->>C: spend 100 to shop
+    C-->>A: rejected, no policy
+
+The agent never holds the owner's funds. It signs spend messages, and the module moves coins from the owner's account only when the policy allows it.
+
+What it adds over authz
+
+The Cosmos SDK authz module already lets an owner grant a SendAuthorization with a total spend limit, an allowlist and an expiry. Its limit only counts down: once it is used up, the grant is gone. spendgate adds two things an agent budget needs:
+
+- a cap on each payment, so one bad decision cannot drain the day's budget
+- a daily cap that resets at 00:00 UTC by block time, so the agent can keep working day after day under the same policy
+
+The expiry and the allowlist sit in the same policy, so one transaction sets every rule and one query shows what is left for today.
+
+Try it locally
+
+You need Go 1.26.7 or later. The test keyring stores keys unencrypted, so use it only on a local chain.
+
+Build the binary:
+
+go build -ldflags "-X github.com/cosmos/cosmos-sdk/version.Name=spendgate \
+  -X github.com/cosmos/cosmos-sdk/version.AppName=spendgated \
+  -X github.com/cosmos/cosmos-sdk/version.Version=0.1.0" \
+  -o spendgated ./cmd/spendgated
+
+Set up a one-validator chain with three accounts. Alice is the owner, agent is the AI agent and shop is the merchant:
+
+H=./node-home
+K="--keyring-backend test --home $H"
+./spendgated init node --chain-id spendgate-local --home $H
+for name in alice agent shop; do ./spendgated keys add $name $K --no-backup > /dev/null; done
+./spendgated genesis add-genesis-account alice 100000000stake $K
+./spendgated genesis gentx alice 50000000stake --chain-id spendgate-local $K
+./spendgated genesis collect-gentxs --home $H
+
+Start the node in a second terminal and leave it running:
+
+./spendgated start --home $H --minimum-gas-prices 0stake
+
+Back in the first terminal, look up the addresses and give the agent an account on chain (it signs its own transactions):
+
+ALICE=$(./spendgated keys show alice -a $K)
+AGENT=$(./spendgated keys show agent -a $K)
+SHOP=$(./spendgated keys show shop -a $K)
+TX="--chain-id spendgate-local $K -y"
+./spendgated tx bank send alice $AGENT 10000stake $TX
+
+Alice sets a policy for the agent: 1000stake per payment, 2500stake per day, only the shop, valid for one hour:
+
+EXPIRES=$(( $(date +%s) + 3600 ))
+./spendgated tx spendlimit set-policy $AGENT 1000stake 2500stake $SHOP $EXPIRES --from alice $TX
+./spendgated q spendlimit policy $ALICE $AGENT --home $H
+./spendgated q spendlimit remaining $ALICE $AGENT --home $H
+
+The agent spends, and the owner revokes:
+
+./spendgated tx spendlimit spend $ALICE $SHOP 1000stake --from agent $TX
+./spendgated tx spendlimit revoke-policy $AGENT --from alice $TX
+
+Wait a few seconds between transactions so each lands in its own block, then check the result with ./spendgated q tx  --home $H.
+
+What the local demo showed
+
+The demo ran the policy above through every rule:
+
+| Step | Result | Left today |
+|---|---|---|
+| Alice sets the policy | ok | 2500stake |
+| Agent pays the shop 1000stake | ok | 1500stake |
+| Agent pays the shop 1500stake | rejected, code 1106: over the per-payment cap | 1500stake |
+| Agent pays the shop 1000stake | ok | 500stake |
+| Agent pays the shop 1000stake | rejected, code 1107: over the daily cap | 500stake |
+| Agent pays bob 500stake | rejected, code 1104: not on the allowlist | 500stake |
+| Alice revokes, agent pays the shop 100stake | rejected, code 1102: no policy | none |
+
+The shop ended with 2000stake, all of it from Alice's account.
+
+What a web version could look like
+
+These are concept mockups of a block explorer and an owner console for spendgate. The repo has no web front end; the chain runs from the command line. Policy amounts, error codes, reasons and addresses come from the local demo above. Block heights, hashes and times are illustrative.
+
+…（内容已截断）

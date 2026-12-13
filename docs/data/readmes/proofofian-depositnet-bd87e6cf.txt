@@ -1,0 +1,159 @@
+depositnet
+
+A permissioned Avalanche L1 for tokenized bank deposits. It is a Subnet-EVM chain (chain id 77001, gas token DEP, proof of authority) whose genesis switches on two of Avalanche's built-in permission controls: a transaction allowlist and a contract-deployer allowlist. The treasury-deposit-tokens contracts and their demo run on it unchanged, and an address that is not on the list is refused by the chain itself.
+
+Local prototype, local network only. Not audited.
+
+Why a permissioned chain
+
+treasury-deposit-tokens already enforces its rules inside the contracts: a KYC registry for every holder, maker-checker approval for large payments, and per-day limits. On a public chain, anyone can still send transactions and deploy contracts next to them, so the contracts have to defend themselves against everyone.
+
+depositnet adds a second boundary below the contracts. Only onboarded institutions can send a transaction at all, and only named institutions can deploy contracts. An outsider's transaction is turned away by the node before any contract code runs.
+
+Architecture
+
+flowchart TB
+    subgraph Scripts"scripts/"]
+        UP["up.sh
+create, deploy, run demo"]
+        PROVE["prove.sh
+permission checks"]
+        DOWN["down.sh
+stop and clean up"]
+    end
+    subgraph Local["Local Avalanche network"]
+        PRIM["Primary Network
+2 avalanchego nodes, P-Chain"]
+        subgraph L1["depositnet L1 node: Subnet-EVM v0.8.0, chain id 77001"]
+            subgraph Pre["Precompiles, enabled in genesis"]
+                TXA["Tx allowlist
+0x0200...0002"]
+                DPA["Contract deployer allowlist
+0x0200...0000"]
+            end
+            VMGR["PoA validator manager
+predeployed by avalanche-cli"]
+            subgraph Apps["treasury-deposit-tokens, unchanged"]
+                DT["DepositToken
+WRSV, USDA, USDB"]
+                KYC["KycRegistry"]
+                SE["SettlementEngine"]
+                TA["TreasuryAccount"]
+            end
+        end
+    end
+    UP -- "avalanche blockchain create and deploy" --> L1
+    UP -- "forge script Demo.s.sol" --> Apps
+    PROVE -- "cast send and cast call" --> Pre
+    PRIM -- "registers the L1 and its validator" --> L1
+    TXA -. "checks every sender" .-> Apps
+    DPA -. "checks every contract creation" .-> Apps
+
+The contracts are a git submodule pinned to a fixed treasury-deposit-tokens commit, so the code that runs here is exactly the code that is tested there.
+
+How a transaction gets in
+
+flowchart TD
+    T["Signed transaction"] --> A{"Sender on the
+tx allowlist?"}
+    A -- no --> R1["Refused by the node
+cannot issue transaction from
+non-allow listed address"]
+    A -- yes --> B{"Creates a contract?"}
+    B -- no --> E["EVM runs it"]
+    B -- yes --> C{"tx.origin on the
+deployer allowlist?"}
+    C -- no --> R2["Refused
+not authorized to deploy a contract"]
+    C -- yes --> E
+    E --> K["Contract rules apply
+KYC, maker-checker, limits"]
+
+Both checks happen in the chain, not in a wallet or an API in front of it. When a non-deployer's contract creation is forced through with a fixed gas limit, it is mined with status 0 and no code is left at the address.
+
+Who can do what
+
+The roles are the treasury demo's accounts, Anvil's default test accounts 0 to 9, plus an outsider at index 10, two onboarding officers at 11 and 12, Bank C (a bank waiting to join) at 13, and the onboarding contract. Roles: 0 none, 1 enabled, 2 admin, 3 manager.
+
+| Account | Address | Tx allowlist | Deployer allowlist |
+|---|---|:---:|:---:|
+| Central bank (chain admin) | 0xf39F...2266 | 2 | 2 |
+| Bank A | 0x7099...79C8 | 1 | 1 |
+| Bank B | 0x3C44...93BC | 1 | 1 |
+| Settlement operator | 0x90F7...b906 | 1 | 1 |
+| Acme admin | 0x15d3...6A65 | 1 | 1 |
+| Acme treasurer (maker) | 0x9965...A4dc | 1 | 0 |
+| Acme controller (checker) | 0x976E...0aa9 | 1 | 0 |
+| Supplier A | 0x14dC...9955 | 1 | 0 |
+| Supplier B | 0x2361...1E8f | 1 | 0 |
+| Acme reserve | 0xa0Ee...9720 | 1 | 0 |
+| Outsider | 0xBcd4...4096 | 0 | 0 |
+| Validator manager owner | 0x8db9...52FC | 1 | 0 |
+| Onboarding officer 1 | 0x71bE...5788 | 1 | 0 |
+| Onboarding officer 2 | 0xFABB...694a | 1 | 0 |
+| Bank C (waiting to join) | 0x1CBd...C9Ec | 0 | 0 |
+| MemberOnboarding contract | 0x8A79...C318 | 3 | 0 |
+
+The central bank is the only admin of both lists, and it alone can change admins, managers and deployers. Ordinary members of the tx allowlist can also be added and suspended through the [two-officer onboarding contract. The four deployers are the accounts the unchanged demo deploys contracts from.
+
+Try it locally
+
+You need Linux or WSL, git, Avalanche-CLI and Foundry. Tested with Avalanche-CLI 1.9.7 (which installs avalanchego v1.14.0 and Subnet-EVM v0.8.0) and Foundry 1.10.1.
+
+    git clone --recurse-submodules https://github.com/proofofian/depositnet
+    cd depositnet
+    ./scripts/up.sh
+    ./scripts/prove.sh
+    ./scripts/down.sh
+
+up.sh creates the L1 from genesis/depositnet.json, deploys it to a local network, runs the treasury demo on it, then deploys the onboarding contract and gives it the Manager role. prove.sh runs the permission checks below and exits non-zero if any result differs from the expected one. down.sh stops everything and confirms that no node process, port or leftover node folder remains. One full cycle takes three to four minutes.
+
+The demo signs with Anvil's default test mnemonic, which is public and only for local chains. On its first run up.sh copies it from Anvil's startup output into /.config/depositnet/anvil-default.mnemonic (mode 600, outside the repo) and never prints it. Command output goes to log files under /scratch/depositnet/, and what the scripts show is filtered to hide keys.
+
+CI builds and tests the treasury contracts and the onboarding contract, checks every script with bash -n and validates the permissions in genesis/depositnet.json; it does not start an Avalanche network, and the chain itself runs locally only.
+
+What prove.sh showed
+
+| Check | Result |
+|---|---|
+| Outsider sends 1 DEP to the central bank | Refused: cannot issue transaction from non-allow listed address |
+| Acme treasurer (enabled, not a deployer) deploys a contract | Refused: not authorized to deploy a contract |
+| Same deploy, forced through with a fixed gas limit | Mined with status 0, no code at the address |
+| Settlement operator (a deployer) deploys the same contract | Succeeds |
+| Central bank adds the outsider to the tx allowlist | Succeeds, and the outsider's transfer then succeeds |
+| Central bank removes the outsider again | Succeeds, and the outsider's next transfer is refused |
+| Read every account's role from both precompiles | Matches the table above |
+
+Every rebuild from scratch with these scripts has given the same results.
+
+Two-officer onboarding
+
+The central bank can change the tx allowlist directly, but banks want two people to sign off before a new institution gets in. MemberOnboarding does that. up.sh deploys it with two officers and a threshold of 2, and the central bank gives it the tx allowlist's Manager role.
+
+Subnet-EVM limits a manager to moving an address between none and enabled (CanModify in precompile/allowlist/role.go, v0.8.0). So the contract can let ordinary members in and out, but it can never create, change or remove an admin or another manager. The central bank keeps final control.
+
+sequenceDiagram
+    participant O1 as Officer 1
+    participant O2 as Officer 2
+    participant MO as MemberOnboarding (manager)
+    participant TX as Tx allowlist
+    participant BC as Bank C
+    BC->>TX: send 1 DEP
+    TX-->>BC: refused, not on the list
+    O1->>MO: propose(Bank C)
+    MO->>TX: readAllowList(Bank C)
+    TX-->>MO: 0, so Bank C may be proposed
+    Note over MO: 1 of 2 approvals, nothing changes yet
+    O2->>MO: approve(id)
+    MO->>TX: setEnabled(Bank C)
+    BC->>TX: send 1 DEP
+    TX-->>BC: accepted
+    O2->>MO: suspend(Bank C)
+    MO->>TX: setNone(Bank C)
+    Note over BC: refused again
+
+What prove.sh showed on the running chain:
+
+| Check | Result |
+
+…（内容已截断）

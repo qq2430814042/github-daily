@@ -1,0 +1,42 @@
+Blood
+
+A safe systems programming language with zero unsafe, typed effects, ownership & value semantics, and a self-hosting compiler.
+
+The full Blood compiler and standard library source drops next week.
+★ Star or Watch → Releases to get notified when the compiler lands.
+Website, docs & benchmarks: blood-lang.org
+
+Try Blood today — live native CLI tools
+
+While we finish the final compiler cleanup for open source, five pure-Blood, zero-unsafe CLI replacements are live today for macOS and Linux (and Windows on blood-lang.org):
+
+| Tool | Drop-in for | Headline benchmark | Install |
+|---|---|---|---|
+| bgrep | rg / grep | Faster than ripgrep on multi-core search, with pure-Blood -z decompression | curl -fsSL https://blood-lang.org/install-bgrep.sh \| sh |
+| bfd | fd | 1.88× faster than fd, 3.58× less RAM | curl -fsSL https://blood-lang.org/install-bfd.sh \| sh |
+| bdu | du / dua / dust | 1.12× faster than dua, 12.6× less RAM than dust | curl -fsSL https://blood-lang.org/install-bdu.sh \| sh |
+| bjq | jq / jaq | 7.28× faster than jaq (14.96× on NDJSON) | curl -fsSL https://blood-lang.org/install-bjq.sh \| sh |
+| bawk | gawk / mawk | 3.04× faster than the fastest rival | curl -fsSL https://blood-lang.org/install-bawk.sh \| sh |
+
+Install all five with Homebrew (macOS arm64 & Linux)
+
+brew install anomalyco/tap/blood-tools
+
+Or install any tool individually:
+
+brew install anomalyco/tap/bgrep anomalyco/tap/bfd anomalyco/tap/bdu anomalyco/tap/bjq anomalyco/tap/bawk
+
+Why Blood?
+
+- Zero unsafe: The compiler, standard library, and every tool above are written in safe Blood with zero unsafe blocks.
+- Typed effects & capabilities (needs / fails): Functions declare the services they require (Fs, Net, Tasks, Arena) and the errors they can fail with.
+- Value semantics & lexical ownership: Fast native binaries with predictable memory usage and no garbage collector.
+- Incremental, definition-addressed compiler: One store holds the program by definition so type-checking, ownership verification, and affected tests rerun in milliseconds.
+
+Feedback & Bug Reports
+
+Hit a bug, missing flag, or edge case in bgrep, bfd, bdu, bjq, or bawk? Open an issue with your OS, --version output, and a minimal reproduction.
+
+License
+
+MIT

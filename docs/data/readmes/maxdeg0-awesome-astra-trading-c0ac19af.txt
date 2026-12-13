@@ -1,0 +1,132 @@
+English · 简体中文 · 日本語
+
+🗺️ Learning map &nbsp;·&nbsp;
+📈 Strategies &nbsp;·&nbsp;
+🧪 Code &nbsp;·&nbsp;
+🤖 GPT-6.3 Astra &nbsp;·&nbsp;
+🧯 Backtesting &nbsp;·&nbsp;
+🪙 On-chain &nbsp;·&nbsp;
+🎯 Interviews
+
+⭐ If this helps you, star the repo so others can find it, and follow @MAXdeg0 for a new free resource almost every day.
+
+⚡ What is this?
+
+A free, open-source course + toolkit that takes you from “what is a Sharpe ratio?” to designing, testing and safely running systematic trading strategies, inside GitHub, with GPT-6.3 Astra one click away on every page.
+
+- 🗺️ A learning map with 7 stages, a 30-day plan and checkpoints so you always know what to learn next
+- 📈 44 strategies from published research, rewritten in plain English: idea → why → rules → how it fails → original paper
+- 🧪 13 runnable Python backtests with no look-ahead, real costs and a hold-out (they even run offline)
+- 🤖 GPT-6.3 Astra for trading: prompts, workflows, Codex setup, MCP servers and guardrails
+- 🧯 Honest backtesting and risk: the stuff that keeps you from fooling yourself and blowing up
+- 🪙 On-chain & crypto quant: funding, basis, AMMs, MEV, prediction markets
+- 📘 The maths in interactive 3D on hft.md, linked exactly where you need it
+
+Built for the article How to Turn GPT-6.3 Astra Into a 24/7 Autonomous Trader by @RohOnChain. Its idea: GPT-6.3 Astra researches overnight and kills what it can't prove, plain code trades the survivors, and a risk wall no AI can cross sits in front of every order. This repo is the free, runnable companion that gives that desk its syllabus. It is an independent community project, not affiliated with the author or OpenAI.
+| Step in the article | Where it lives here |
+|---|---|
+| Learn how markets actually pay you (spread, liquidity, the four edge families) | Foundations · 44 strategies |
+| Desk rules: an AGENTS.md the agent reads first | AGENTS.md · template |
+| The overnight research loop: honest backtest, trial count, a verifier that says no | Backtesting · 13 runnable scripts · Workflows |
+| Sizing and the risk wall | Risk · Guardrails |
+| Weekly deep hunt in Persistent mode | Getting started |
+| Paper first, tiny size later, full size last | Learning map · Guardrails |
+
+Every Ask GPT-6.3 Astra button opens chatgpt.com with a ready-made prompt. Read it, tweak it, press enter. Every Open in Astra button opens ChatGPT with a task that points GPT-6.3 Astra at this repo.
+
+🧭 Start here: pick your path
+
+| I am… | Start with | Then |
+|---|---|---|
+| 🌱 Total beginner | Learning map → Stage 0 | 30-day plan |
+| 🧑‍💻 A coder new to markets | Foundations | Run your first backtest |
+| 📊 A trader new to quant | Strategy library | Backtesting pitfalls |
+| 🤖 Here for GPT-6.3 Astra + trading | GPT-6.3 Astra for trading | GPT-6.3 Astra setup |
+| 🎯 Preparing for quant interviews | Interview prep | hft.md question bank |
+| 🪙 Crypto / on-chain native | On-chain quant | Crypto strategies |
+
+☝️ Opens this whole repo in GPT-6.3 Astra with a tutor prompt. GPT-6.3 Astra can read every page and run every script.
+
+🗺️ The map
+
+flowchart LR
+    A0 · Orientation] --> B[1 · Maths
+probability & stats]
+    B --> C[2 · Markets
+& data]
+    C --> D[3 · Strategies
+44 ideas]
+    D --> E[4 · Backtesting
+without lying]
+    E --> F[5 · Risk &
+position sizing]
+    F --> G[6 · GPT-6.3 Astra
+research desk]
+    G --> H[7 · Paper → live
+with guardrails]
+    B -.-> I[🎯 Interview prep]
+    D -.-> J[🪙 On-chain quant]
+
+Full details, checkpoints and links: [🗺️ learning-map/README.md
+
+📚 Everything in this repo
+
+🗺️ Learn
+- Learning map: 7 stages, what to learn, where, and how to know you're done
+- 30-day plan: one focused hour a day
+- Foundations: probability · statistics · time series · machine learning · options maths
+- Glossary: 90+ terms in plain English, each linked to its formula on hft.md
+
+📈 Strategies (full library)
+| | | |
+|---|---|---|
+| 📊 Equities (20) | 🌍 Multi-asset (7) | 🛢️ Commodities (3) |
+| 💱 Currencies (4) | 🎢 Options & volatility (3) | 🪙 Crypto (3) |
+| ⚡ Microstructure & HFT (4) | 🧪 Runnable code (13) | |
+
+🧯 Don't fool yourself
+- Backtesting: the 12 pitfalls · metrics that matter · pre-flight checklist
+- Risk: position sizing · Kelly criterion · drawdowns & crashes
+
+🤖 GPT-6.3 Astra for trading
+- Overview · Getting started with GPT-6.3 Astra · 100 copy-paste prompts
+- Research workflows: idea → spec → backtest → walk-forward → paper → live
+- MCP servers · Safety guardrails · AGENTS.md template
+- Ready-made prompt files for Codex in .astra/commands/: learn explain backtest quiz critique
+
+🪙 On-chain & crypto
+- On-chain quant overview · DeFi & AMMs · On-chain data · Prediction markets
+
+🧰 Tools & resources
+- Open-source libraries · Data sources · Brokers & APIs · Free alternatives to paid terminals
+- Books · Courses & videos · Blogs, newsletters & podcasts
+- 🎯 Quant interview prep
+
+🌐 The companion sites
+
+| | What it is | Best pages |
+|---|---|---|
+| hft.md | Quant finance in interactive 3D: probability → HFT, 21 lessons, 94 formulas, interview bank | Course · Formulas · Questions · Quant shelf (216 books) · Quant Tube · 1,569 AI trading prompts |
+
+Enjoying this? I post a new free quant / GPT-6.3 Astra trading resource almost every day on 𝕏.
+ · maths in 3D at hft.md
+
+🙌 Contribute
+
+Found a great paper, tool or mistake? See CONTRIBUTING.md. PRs that add a strategy page, fix a fact or add a runnable example are very welcome.
+
+⭐ Support
+
+If this helped you, star the repo (it helps others find it) and follow @MAXdeg0 on 𝕏 for a new free resource almost every day.
+
+⚖️ License & disclaimer
+
+Code: MIT. Written content: CC BY 4.0. Share it, remix it, just credit @MAXdeg0 with a link back. See LICENSE and DISCLAIMER.md. Nothing here is financial advice. Trading involves risk of loss; paper-trade first.
+
+Unofficial community project. Not affiliated with or endorsed by OpenAI. GPT-6.3 Astra, ChatGPT and Codex are trademarks of OpenAI.
+
+🗺️ Learning map · 🏠 Home · 📈 Strategies · 🤖 GPT-6.3 Astra for trading
+
+Made by @MAXdeg0 · learn the maths at hft.md · educational only, not financial advice
+
+🌐 English · 简体中文 · 日本語

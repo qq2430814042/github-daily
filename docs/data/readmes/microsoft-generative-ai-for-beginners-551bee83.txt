@@ -26,7 +26,7 @@ Learn the fundamentals of building Generative AI applications with our 21-lesson
 
 This course has 21 lessons. Each lesson covers its own topic so start wherever you like!
 
-Lessons are labeled either "Learn" lessons explaining a Generative AI concept or "Build" lessons that explain a concept and code examples in both Python and TypeScript when possible.
+Lessons are labeled either "Learn" lessons explaining a Generative AI concept or "Build" lessons that explain a concept with code examples in Python and TypeScript where applicable. Lesson 17 includes Python and .NET agent examples.
 
 For .NET Developers checkout Generative AI for Beginners (.NET Edition)!
 
@@ -35,7 +35,7 @@ Each lesson also includes a "Keep Learning" section with additional learning too
 What You Need
 To run the code of this course, you can use either:
  - Azure OpenAI Service - Lessons: "aoai-assignment"
- - Microsoft Foundry Models - Lessons: "githubmodels" (GitHub Models is retiring at the end of July 2026 - use Microsoft Foundry Models instead)
+ - Microsoft Foundry Models - Includes samples with the legacy githubmodels filename prefix
  - OpenAI API - Lessons: "oai-assignment"
  - Foundry Local - Run models fully offline on your own device, no cloud subscription required
 
@@ -43,6 +43,8 @@ To run the code of this course, you can use either:
 - A GitHub account to fork this entire repo to your own GitHub account
 
 We have created a Course Setup lesson to help you with setting up your development environment.
+
+The course recommends Python 3.14.11, with Python 3.12 as the minimum. Lesson 17 also needs its own dependencies, a Microsoft Foundry project and Microsoft Entra ID sign-in; its alternative is the .NET 8 SDK or later. Follow its lesson-local dependency and environment instructions rather than the root setup alone.
 
 Don't forget to star (🌟) this repo to find it easier later.
 
@@ -68,7 +70,7 @@ Do you have suggestions or found spelling or code errors? Raise an issue or Crea
 
 - A short video introduction to the topic
 - A written lesson located in the README
-- Python and TypeScript code samples supporting Azure OpenAI and OpenAI API
+- Code samples where applicable: Python and TypeScript using the lesson's model provider, or Python and .NET for Lesson 17
 - Links to extra resources to continue your learning
 
 🗃️ Lessons
@@ -90,7 +92,5 @@ Do you have suggestions or found spelling or code errors? Raise an issue or Crea
 | 12  | Designing UX for AI Applications                         | Learn: How to apply UX design principles when developing Generative AI Applications         | Video | Learn More |
 | 13  | Securing Your Generative AI Applications                         | Learn: The threats and risks to AI systems and methods to secure these systems.             | Video | Learn More |
 | 14  | The Generative AI Application Lifecycle           | Learn: The tools and metrics to manage the LLM Lifecycle and LLMOps                         | Video | Learn More |
-| 15  | Retrieval Augmented Generation (RAG) and Vector Databases        | Build: An application using a RAG Framework to retrieve embeddings from a Vector Databases  | Video | Learn More |
-| 16  | Open Source Models and Hugging Face                                    | Build: An application using open source models available on Hugging Face                    | Video | Learn More |
 
 …（内容已截断）

@@ -38,11 +38,17 @@ The audit, rebuilt
 
 /ponytail-audit runs the same checks on the whole repo. It maps the code first: entry points, how data moves, what load the project expects. Then it ranks what it finds and tells you what to fix first. The old audit only listed what to delete.
 
+New in 5.4: task to PR
+
+/ponytail-task-to-pr takes a task (a ticket, an issue, or requirements you discussed with the agent) and brings back a reviewed PR. It restates the plan and waits for your go. Then it works in its own worktree and branch, so you can run several tasks in the same project at once, writes the code and the tests, and opens the PR. In every round a fresh reviewer reads the whole PR and posts inline comments, and the agent fixes, answers and resolves each one. Rejected findings go to the next reviewer with the reason, so they don't come back. The loop stops when a reviewer finds nothing, and after round 10 it asks you. It never merges, that part is yours.
+
 New in 5.3: the band
 
 In Claude Code, ponytail now shows a band above the prompt: what the current task costs, how many tokens and how much agent time it used, how often it reused existing code instead of writing new code, and whether the tests passed after the last change. Its buttons switch the level, run /ponytail-review or /ponytail-audit, copy the task as Markdown, and fold the band into one line. Don't want it? /ponytail band hides it, the same command brings it back. Needs Claude Code 2.1.290 or later, in the terminal or the desktop app. It does not show in the VS Code chat panel, cloud sessions or claude -p.
 
-Board opens a local page with every task across your projects: cost, agent time and tokens over time, every session with its tests, and the days you worked. By default, everything stays on your machine, in ~/.config/ponytail/band/. /ponytail band import adds your past Claude Code sessions to it, with their cost, agent time and tokens.
+Board opens a local dashboard. Expand a project in the sidebar, then expand a chat to see its side chats, subagents and linked benchmark series. Select a name to show its numbers and chart. The thread total includes subagent usage once. Subagents have no separate bill. When a project move left several snapshots, the board counts the one with the most turns, then the most tokens.
+
+Ponytail uses the first turn's origin and Claude Desktop's session links to identify chats. Recorded benchmark series and standalone automated runs have their own sections. Sessions without enough information stay under Unassigned. All activity includes every recorded session. The board keeps a local index alongside the CSVs in ~/.config/ponytail/band/. /ponytail band import adds past Claude Code sessions.
 
 The local board uses full session IDs for new entries. When local recording is on, resuming an older entry matches its eight-character prefix and start time and claims it under the full ID before restoring its totals. During history import, an old prefix can still hide another session with the same prefix. Older plugin versions can display full-ID entries but need the old key to resume them.
 
@@ -93,20 +99,5 @@ Commands
 | /ponytail-gain | Show the measured impact scoreboard (less code, less cost, more speed) from the benchmark. |
 | /ponytail-task-to-pr | Turn a task (a ticket, an issue or plain text) into a GitHub PR, then review it in rounds: each round a fresh reviewer posts inline comments, which get fixed, answered and resolved, until a round finds nothing. Never merges. Runs only when you call it. |
 | /ponytail-help | Quick reference for the commands above. |
-
-Commands need a skill-capable host (Claude Code, Codex, Devin CLI, OpenCode, Gemini, Antigravity CLI, pi, Hermes Agent, Qoder, Grok Build). In Codex CLI and the IDE extension they're skills under the plugin's namespace; invoke with $ponytail:ponytail-review. Cursor with the [hooks gets /ponytail level switching only, typed as a plain message. The instruction-only adapters (Cursor's rule file, Windsurf, Cline, Copilot, Kiro, Antigravity's AGENTS.md fallback) load the always-on ruleset without the commands.
-
-FAQ
-
-Does it need a config file?
-No. An optional ~/.config/ponytail/config.json or PONYTAIL_DEFAULT_MODE env var can set the default level, but nothing is required.
-
-Why does it write shortcut: comments?
-They mark a deliberate shortcut and when to revisit it, and /ponytail-debt collects them into a ledger. Want another word, or none? Say so in your project's CLAUDE.md or AGENTS.md, then run /ponytail-debt .
-
-What if I really need the 120-line cache class?
-You don't. Insist anyway and he'll build it. Slowly. Correctly. While looking at you.
-
-Does it scale?
 
 …（内容已截断）

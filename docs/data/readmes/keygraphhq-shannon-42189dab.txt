@@ -1,0 +1,126 @@
+Git worktrees, run limits and OpenAI cyber access checks: scan a worktree directly, tune scans for slow model endpoints, and catch missing OpenAI access before a scan starts.
+
+Shannon is an autonomous, AI pentester for web applications and APIs.
+
+It analyzes your source code, identifies attack paths, and executes real exploits to prove vulnerabilities before they reach production. No exploit, no report.
+
+This repository is Shannon: the full open-source agent, run locally from your command line.
+
+Launch Shannon
+
+npx @keygraph/shannon@latest
+
+The interactive launcher will guide you through setup and your first pentest.
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+AI agents and LLMs: start with llms.txt for a concise map of this repository, or use llms-full.txt for the README and docs combined into one file.
+
+Table of Contents
+
+- Table of Contents
+- What is Shannon?
+  - Why Shannon Exists
+  - Why "Shannon"?
+  - Not a replacement for human pentesters
+- Shannon in Action
+- Quick Start
+  - Prerequisites
+  - Run Shannon
+- Key Capabilities
+- CI/CD Integrations
+  - GitHub Actions
+- Editions
+- Architecture
+- Documentation
+- Safety, Scope, and Limitations
+- License
+- Acknowledgements
+- About Keygraph
+- Community and Support
+- Common Questions
+  - Can I self-host Shannon?
+  - Does Shannon support bring your own key (BYOK)?
+  - Does Shannon output SARIF?
+  - Which AI providers does Shannon support?
+  - Can I run Shannon on a local or self-hosted model?
+  - Does Shannon actually exploit vulnerabilities, or just scan?
+
+What is Shannon?
+
+Shannon is an autonomous AI pentester developed by Keygraph. It performs security testing of web applications and their underlying APIs by combining source-code analysis with live exploitation.
+
+Shannon analyzes your web application's source code to identify potential attack vectors, then uses browser automation and command-line tools to execute real exploits against the running application and its APIs. Only vulnerabilities with a working proof-of-concept are included in the final report.
+
+Shannon is the agent. This repository is Shannon, the open-source pentester you run yourself. The same Shannon also powers Keygraph's commercial editions, Pro and Enterprise. See Editions for how Shannon compares with Pro, Enterprise, and the Community Program.
+
+Why Shannon Exists
+
+Thanks to tools like Claude Code and Cursor, your team ships code non-stop. But your penetration test? That happens once a year. This creates a massive security gap. For the other 364 days, you could be unknowingly shipping vulnerabilities to production.
+
+Shannon closes that gap by providing on-demand, automated penetration testing that can run against every build or release.
+
+Why "Shannon"?
+
+It's named after Claude Shannon, the father of information theory. At its core, pentesting is an information problem: every probe reduces uncertainty about a system's state. The best tools maximize the signal gained from every request, turning those bits of knowledge into an exploit path.
+
+Also, we wanted you to be able to say, "Hey Claude, run Shannon" to find all the security flaws in your vibe-coded app.
+
+Not a replacement for human pentesters
+
+Shannon is built to work alongside expert pentesters and red teamers, not replace them. Great pentesters understand the business, chain attacks in ways nobody anticipated, and bring years of judgment that current models can't match.
+
+Shannon solves a different problem: there is far more software to test than security teams have time to cover. Critical systems get periodic expert assessments, while the long tail of internal apps, APIs, and fast-moving services rarely gets tested at all.
+
+Shannon shifts pentesting left into the software development lifecycle (SDLC). Use it to run exploitation-backed tests against staging environments and releases at the cadence they actually ship, and save expert human time for the risks that need someone who knows the organization.
+
+Shannon in Action
+
+These reports are from Shannon OSS scans of Photoview 2.4.0, one of the applications in Doyensec's comparison of Aikido and XBOW. We ran Shannon against the same application version and evaluated its results separately. Read the Doyensec study and our Shannon follow-up comparison for the methodology, limitations, costs, and results.
+
+| Model             | Report                                                                       | SARIF                                                            |
+| ----------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| DeepSeek v4 Flash | View report | SARIF |
+| Grok 4.6          | View report          | SARIF          |
+| Claude Opus 5     | View report            | SARIF            |
+
+Quick Start
+
+Prerequisites
+
+- Docker: required for the worker container.
+- Node.js 22+: required for the recommended npx workflow.
+- AI provider credentials: Shannon runs on Anthropic, OpenAI, xAI, AWS Bedrock, and any other provider in the harness catalogue — each of which you can point at a proxy or LLM gateway through a custom base URL, and a model the catalogue does not carry can be described with a custom model configuration. You bring your own key, and Keygraph never proxies your model traffic. Shannon is provider-agnostic. See AI providers for suggested model IDs.
+- Cyber safeguards cleared with your provider: Anthropic and OpenAI apply real-time safeguards to cyber-security workloads, which can interrupt a scan mid-run. Complete their guidance for legitimate security testers before your first run - see AI providers and the cyber verification announcement. xAI models have recently started refusing cyber-security workloads and xAI offers no verification program, so using xAI models is unsupported for now.
+
+Run Shannon
+
+Shannon actively executes exploits. Run it only against applications and environments you own or have explicit written authorization to test. Do not run Shannon against production systems.
+
+Configure credentials with the interactive wizard.
+npx @keygraph/shannon@latest setup
+
+Run a pentest against a source-available target.
+npx @keygraph/shannon@latest start \
+  -u https://your-app.com \
+  -r /path/to/your/repo
+
+Shannon pulls the worker image from Docker Hub, starts the required local infrastructure, mounts the target repository read-only inside an ephemeral worker container, and writes results to a local workspace.
+
+For source builds, authenticated scans, provider-specific setup, and platform notes, see Documentation.
+
+Prefer to use a subscription instead of API credits?
+- OpenAI Codex: The latest version of Shannon supports ChatGPT Plus and Pro subscriptions. Follow the OpenAI Codex subscription setup guide to get started.
+- xAI (Grok): xAI models have recently started refusing cyber-security workloads, so xAI subscriptions are unsupported for now. See the xAI subscription guide for details.
+- Claude Code: The latest version of Shannon supports Claude Pro and Max subscriptions, through a claude setup-token OAuth token or a Pi login. Follow the Claude Code subscription setup guide to get started.
+
+Key Capabilities
+
+- No exploit, no report: Reports only vulnerabilities confirmed with a reproducible proof of concept, reducing speculative scanner noise.
+- Advanced code analysis: Maps architecture, trust boundaries, interfaces, data flows, and critical assets before sending credible attack paths to live pentesting agents.
+- Autonomous execution: Runs reconnaissance, analysis, exploitation, and reporting from a single command.
+- Live terminal experience: Simplifies scan setup and shows agent progress and results without exposing orchestration logs.
+- Authenticated testing: Supports credentials, login flows, TOTP, email authentication, focus areas, and rules of engagement through configuration.
+- OWASP-focused coverage: Tests for exploitable injection, XSS, SSRF, broken authentication, and broken authorization.
+
+…（内容已截断）

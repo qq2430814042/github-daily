@@ -1,0 +1,88 @@
+11Charts
+
+11Charts is a free order flow terminal for crypto, available for Windows
+10/11 (64-bit) and macOS 13+ (Apple Silicon). It streams the full order flow —
+footprint charts, delta clusters, CVD, TPO profiles, big trades, liquidations,
+DOM and tick replay — from Bybit, Hyperliquid, Binance spot and Coinbase spot,
+and archives every tick to a local tape archive on the trader's own disk.
+
+This is our public repository. The terminal's source code is proprietary; this
+repository hosts product information, documentation links and release notes.
+
+Download
+
+11Charts is free. Download the current build at
+11charts.xyz/download.
+The runtime is bundled — no installer, no Java installation required.
+
+Markets and data sources
+
+| Exchange | Markets | Data |
+| --- | --- | --- |
+| Bybit | Perpetuals, spot | Real-time public WebSocket and REST |
+| Hyperliquid | Perpetuals | Real-time public WebSocket |
+| Binance | Spot | Real-time public WebSocket and REST |
+| Coinbase | Spot | Real-time public WebSocket and REST |
+
+Order flow and charts
+
+- Footprint (FPBS) — bid and ask volume at every price level inside the bar, stacked imbalances, unfinished auctions. Docs
+- Delta clusters — the buy-versus-sell at every price, with imbalance highlighting. Docs
+- Delta bars — bars built from delta instead of time; noise filtered by construction. Docs
+- CVD — cumulative volume delta as a pane or overlay, with a per-bar split strip. Docs
+- Volume profile (CPL & CPR) — composite volume profile panes beside the chart, multi-day structure. Docs
+- TPO profiles & TPO Flow — session letters, POC and value area, split profile. Docs
+- Big Trades — the market's big prints as bubbles, sized by notional, with months of history. Docs
+- Liquidations (Rekt) — forced closures drawn on the chart where they fire. Docs
+- Open Interest — live positioning beside the tape. Docs
+- Auto markers — daily open/high/low/close, VWAP, POC, VAH/VAL, weekly and previous-day levels, drawn and synced across every view. Docs
+- DOM ladder — live depth of market, resting size on both sides. Docs
+- Candle types & periods — classic candles, bid-ask bars, range and tick candles, every period family. Docs
+- VWAP — volume-weighted average price with the full drawing suite. Docs
+- Drawings — Fibonacci, regression, profiles, text; magnet mode and full undo. Docs
+- Trade-size ladder — trades bucketed into size tiers; pick which tiers count as big. Docs
+
+Replay and research
+
+- Tick Replay — re-run any archived session tick by tick, at any speed. Docs
+- Replay from here — right-click any candle and rebuild, then replay the recorded tape from that point.
+- Local tape archive — every tick of every session on your own disk, back to the first recorded day. Docs
+
+Trading
+
+- Trading panel — paper and live orders against the live tape, brackets, SL/TP. Docs
+- Trading execution — order types, chart trading, Bybit global and EU (MiCA) spot. Docs
+- Connection Manager — Bybit, dxFeed and Rithmic (CME futures) in one place. Docs
+
+Platform
+
+- Workspaces, groups & panes — multi-chart layouts, split panes, per-tab engines. Docs
+- Sessions & time zones — session profiles, per-chart display time zones. Docs
+- Templates (.etp) — save and export the whole desk: layout, settings, accounts. Docs
+
+Documentation
+
+The full knowledge base lives at
+11charts.xyz/helpcenter:
+getting started,
+every indicator, the tape archive,
+trading execution
+and troubleshooting.
+
+Support
+
+Built-in chat on the website (read by the developer) ·
+support@11charts.xyz ·
+@11chart
+
+Roadmap
+
+- CME futures through the built-in Rithmic connection — in development.
+- Stocks through dxFeed — planned on the same cycle.
+- Follow 11charts.xyz/whats-new for what ships.
+
+© 2026 11Charts. All rights reserved. The terminal is proprietary software;
+this repository hosts documentation and product information only.
+
+Trading involves substantial risk of loss and is not suitable for every
+investor. Nothing in this repository constitutes financial advice.

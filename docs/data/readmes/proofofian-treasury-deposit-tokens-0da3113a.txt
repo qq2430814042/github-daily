@@ -1,0 +1,148 @@
+Tokenized Deposits for Treasury Management
+
+Solidity contracts for EVM chains that model tokenized bank deposits in a corporate treasury setting. There are permissioned deposit tokens issued by banks, a company treasury account with the payment controls a treasury team would expect, and an interbank settlement contract that moves both banks' deposits and the wholesale reserve leg in one transaction.
+
+Prototype for learning and discussion. Not audited, not legal or regulatory advice, and not for use with real money. Everything here runs on a local chain.
+
+Author: Ian Staley
+
+Architecture
+
+TreasuryAccount holds the company's Bank A deposit tokens and applies its payment rules. A payee at the same bank gets a plain token transfer, and a payee at another bank is paid through SettlementEngine, which burns at Bank A, moves wholesale reserves from Bank A's reserve account to Bank B's, and mints at Bank B in one transaction. Each DepositToken checks its bank's KycRegistry on every transfer. In the diagram, solid arrows are the payment path and dashed arrows are setup and checks.
+
+flowchart LR
+    TR("Treasurer
+MAKER_ROLE"])
+    AP(["Approver
+CHECKER_ROLE"])
+    BK(["Bank A and Bank B
+registrar, minter, compliance"])
+    OP(["Settlement operator
+OPERATOR_ROLE"])
+    CB(["Central bank"])
+
+    TA["TreasuryAccount
+approved payees, per-payment cap,
+daily limit, maker-checker, sweep"]
+    SE["SettlementEngine
+pay: three legs, all or nothing"]
+
+    subgraph BankA["Bank A"]
+        KA["KycRegistry A"]
+        DA["DepositToken USDA"]
+    end
+    subgraph BankB["Bank B"]
+        KB["KycRegistry B"]
+        DB["DepositToken USDB"]
+    end
+    W["Wholesale reserve token WRSV
+a DepositToken issued by the central bank
+holds each bank's reserve account"]
+
+    PA(["Payee at Bank A"])
+    PB(["Payee at Bank B"])
+    SR(["Sweep reserve account"])
+
+    TR -- "requestPayment" --> TA
+    AP -- "approvePayment above threshold" --> TA
+    TA -- "same bank: transfer" --> DA
+    DA -- "USDA" --> PA
+    TA -- "sweep balance above target" --> SR
+    TA -- "other bank: pay" --> SE
+    SE -- "leg 1: burnFrom payer" --> DA
+    SE -- "leg 2: reserves Bank A to Bank B" --> W
+    SE -- "leg 3: mint to payee" --> DB
+    DB -- "USDB" --> PB
+    CB -- "mint reserves" --> W
+
+    BK -. "register customers" .-> KA & KB
+    BK -. "mint against core-ledger refs, freeze, pause;
+grant the engine BURNER_ROLE and a mint allowance" .-> DA & DB
+    BK -. "acceptBank as reserve account,
+approve engine on WRSV" .-> SE
+    OP -. "proposeBank" .-> SE
+    DA -. "isAllowed on every transfer" .-> KA
+    DB -. "isAllowed on every transfer" .-> KB
+
+What a tokenized deposit is
+
+A tokenized deposit is a bank deposit recorded on a blockchain. It differs from a stablecoin in who owes the money: the token is a liability of the issuing bank, just like a balance in a checking account. It sits inside the bank's existing regulation, deposit insurance and capital rules. So each bank issues its own token, holders must be the bank's onboarded customers, and moving money between banks still settles through reserves at the central bank.
+
+The contracts
+
+| Contract | Role |
+|---|---|
+| KycRegistry | Each bank's list of onboarded customers, with an onboarding expiry date and a jurisdiction code. |
+| DepositToken | A bank's deposit token. Two decimals (cents). Minting carries a core-ledger reference that can be used once, and each minter has a capped allowance. Every transfer checks the KYC registry. The bank can freeze an account or pause the token. A customer whose onboarding has lapsed can still redeem back to the bank, but a frozen one cannot. |
+| TreasuryAccount | A company's operating account at one bank. Approved payees, each recorded with their bank. A per-payment cap and a daily limit that renews at 00:00 UTC. Maker-checker approval above a threshold with a one-day window. A sweep of any balance above a target to a reserve account. |
+| SettlementEngine | Pays a customer of one bank from a customer of another in one transaction with three legs: burn at the sending bank, move wholesale reserves between the banks, mint at the receiving bank. If any leg fails, nothing moves. |
+
+Concept screens
+
+These are concept mockups of a front end for a treasury team. This repo has only the contracts and tests, and no app is built yet. Each screen maps to a contract function, and the figures match the Anvil demo run in script/Demo.s.sol.
+
+Overview. The balance held as Bank A deposit tokens, what is left of today's limit, payments waiting for a second approver, the sweep, and recent activity.
+
+Pay a supplier. Only approved payees appear. The panel on the right shows which route the payment takes and which controls it passes before anything moves.
+
+Approvals. The controller's view. Limits are checked again at approval, and the person who requested a payment cannot approve it.
+
+Cross-bank receipt. One transaction with three steps, showing each bank's balances before and after.
+
+How a payment flows
+
+flowchart TD
+    M[Treasurer requests payment] --> P{Approved payee?
+Under per-payment cap?
+Reference unused?}
+    P -- no --> X[Refused]
+    P -- yes --> T{Above approval
+threshold?}
+    T -- no --> E[Execute]
+    T -- yes --> W[Pending for up to 1 day]
+    W --> C{Controller approves?
+Not the requester?
+Not expired?}
+    C -- no --> X
+    C -- yes --> E
+    E --> L{Payee still approved?
+Still under cap?
+Within today's limit?}
+    L -- no --> X
+    L -- yes --> B{Payee's bank}
+    B -- same bank --> S[Transfer deposit tokens]
+    B -- other bank --> I[Settlement engine]
+
+Interbank settlement in one transaction
+
+sequenceDiagram
+    participant Acme as Acme treasury (Bank A)
+    participant Eng as Settlement engine
+    participant A as Bank A deposit token
+    participant R as Wholesale reserves
+    participant B as Bank B deposit token
+    participant Sup as Supplier (Bank B)
+    Acme->>Eng: pay(Bank A, Bank B, supplier, $7,500, "INV-1002")
+    Eng->>A: burn $7,500 from Acme
+    Eng->>R: move $7,500 from Bank A reserve to Bank B reserve
+    Eng->>B: mint $7,500 to supplier
+    B-->>Sup: balance +$7,500
+    Note over Eng,B: Any failure (payer short, reserves short,
+payee not onboarded, Bank B paused or at its cap)
+reverts all three legs.
+
+Each bank decides how much it trusts the engine. It grants the engine a burner role and a capped mint allowance on its token, and its reserve account approves the engine on the wholesale token. Listing a bank takes two steps: the operator proposes a token and reserve account, and that reserve account accepts. Without the second step, a dishonest operator could point a fake token at another bank's reserves.
+
+Design choices
+
+- The daily limit uses fixed UTC calendar days, not a rolling 24 hours. That matches how most banks reset limits and is cheaper on chain. It also means a treasurer could spend the full limit at 23:59 UTC and again at 00:00. A rolling window would stop that, at the cost of more storage and gas.
+- Limits are checked again when a payment executes. If the admin lowers the cap, removes a payee, or other payments use up the day while a large payment waits, approving it fails.
+- Payment references are unique per payer, both in the treasury and in the settlement engine. Two companies can each use "INV-1" without blocking each other, and the receiving bank's mint reference is derived from the engine, the payer and the reference, so it cannot collide with the bank's own core-ledger references.
+- Redemption is exempt from KYC but not from a freeze. A customer whose onboarding lapsed should still be able to take their money back to the bank. An account under a legal freeze should not.
+- The sweep can be triggered by anyone because the funds only ever go to the reserve account the admin set. Sweeps are internal moves and do not count against the payment limit.
+
+Limits of this prototype
+
+- Single-chain only. Cross-chain transfers (for example over a messaging layer) are not modelled.
+
+…（内容已截断）

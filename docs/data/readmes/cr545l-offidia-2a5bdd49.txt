@@ -1,0 +1,21 @@
+A complete note-taking app in a single HTML file.
+
+Your notes, the viewer and the editor travel together. Open the file in a browser and start writing:
+no server, no install, no account.
+
+Try Offidia in your browser
+
+The interface comes in English and Korean. It follows your browser's language; to switch, click the notebook
+name at the bottom of the sidebar and choose Language.
+
+Why offidia
+
+- One file is the whole app. offidia.html holds the editor and your document. Copy it, mail it,
+  keep it on a USB stick or in git. Whoever opens it gets both the notes and the app that edits them.
+- It saves into itself. In Chrome or Edge, press ✏️ Edit and pick the same file once.
+  From then on every change is written back into the file as you type. Only the document block is
+  rewritten; the app code stays byte-for-byte the same.
+- The document is plain JSON. It sits in a `
+`
+
+- Every `
