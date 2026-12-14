@@ -1,0 +1,148 @@
+NEOs Home Assistant Dashboard Kit
+
+Build your own native apps for Home Assistant: 100% custom dashboards on every screen you own. An iPhone and
+Android app, an Android wall tablet, a macOS menu-bar app, an Apple TV app, an Apple Watch app and widgets — each one a
+real app, written for your house, looking exactly the way you want.
+
+⭐ If this helps you, please hit the Star at the top of this page. It's free, and it helps other people find the project.
+
+☕ If this helps you, please feel free to donate: buymeacoffee.com/distinctperspective
+
+What this is, and what it is not
+
+This is not a Home Assistant plugin. It isn't an add-on, an integration, a HACS card, a theme or a Lovelace
+layout, and it doesn't set up or restyle dashboards inside Home Assistant. Nothing here goes into Home Assistant's
+dashboard editor.
+
+This builds separate, native apps that you own completely:
+
+| | Home Assistant's dashboards and card packs | What this kit builds |
+|---|---|---|
+| What you get | Pages inside Home Assistant's web interface | Your own apps: iOS, Android, macOS, tvOS, watchOS |
+| How far you can customize | Cards, themes and layouts within the dashboard system | Everything: every screen, control, animation and gesture is your code |
+| Where it runs | In a browser or the Home Assistant app | Installed natively on each device, with widgets, a watch app, background location, push alerts, Siri Remote control |
+| Who writes it | You arrange cards | Claude Code writes the apps with you, step by step, for your house |
+| Home Assistant's role | Hosts the pages | Stays the brain: every fact, rule and sign-in lives there; the apps display and control |
+
+So the kit is a set of Claude Code skills, not software you run. It's what Claude Code needs to know to build
+your apps against your Home Assistant: the architecture, the order of operations, and above all the gotchas.
+Every rule in it carries the failure that taught it, because those are what save you a week. You bring a running Home
+Assistant, the developer accounts and a Mac; you end up with apps that exist nowhere else.
+
+Use at your own risk. This kit helps an AI agent read and change a live smart home, including locks, garage
+doors and alarms. Read Safety and liability before you start.
+
+Why I made this
+
+I love Home Assistant. Nothing else lets you connect this much of a house and make it your own.
+
+But year after year, the part I looked at every day got worse. The dashboards and the companion app felt more
+bloated, slower and less reliable with every release. The customization I loved never went quite far enough, and the
+further I pushed it, the more fragile it got: one more add-on, one more custom card, one more update that broke
+something I had finished months ago. It got out of hand.
+
+So I reined it all in. I stopped decorating someone else's interface and made my own apps. Home Assistant went back to
+what it does best, being the brain of the house. My apps became its face: on my phone, the tablet on the wall, my Mac,
+the TV and my watch. They're fast, they look and work exactly the way I want, and they only change when I change them.
+
+When I showed people what I had been building, they asked me to help with theirs, or to write apps for their homes.
+I've done that. But I don't want to give you a fish. I want to teach you how to fish.
+
+Every house is different, so an app written for mine won't fit yours. What does carry over is everything I learned
+getting there: what works, what breaks, and why. This kit is all of it, written down so that your Claude Code can
+build for your house what I built for mine and for my customers'.
+
+You can do this now.
+
+— NEO
+
+Contents
+
+- What this is, and what it is not
+- Why I made this
+- Screenshots
+- How it works
+- Principles
+- What you can build
+- What you need
+- Getting started
+- Mockups before anything is built
+- Back up first
+- Keep your work in git and GitHub (recommended)
+- The last step: trim the bloat
+- The skills
+- What it was built and tested on
+- Limitations
+- Security
+- Privacy
+- Costs
+- Safety and liability
+- Troubleshooting
+- Updating the kit
+- Contributing
+- Support this project
+- License and acknowledgments
+
+Screenshots
+
+From the setup this kit came from, in demo mode (names, places, routes, calendars, providers and device names are stand-ins). All 36 →
+
+How it works
+
+┌──────────────────────────────────────────────┐
+                 │               Home Assistant                 │
+                 │  decides: rules, schedules, who's home,      │
+                 │  alerts, computed values published as        │
+                 │  entities (template sensors, scripts)        │
+                 └───────▲───────────────▲──────────────▲───────┘
+           websocket +   │               │ mobile_app   │ MCP (ha-mcp)
+           services      │               │ webhooks     │
+   ┌──────────────┬──────┴───────┬───────┴──────┐   ┌───┴──────────────┐
+   │ Phone/tablet │  Mac app     │  Apple TV    │   │   Claude Code    │
+   │ (Expo)       │  (SwiftUI)   │  (SwiftUI)   │   │  + these skills  │
+   │ watch/widgets│              │              │   │  builds & changes│
+   └──────────────┴──────────────┴──────────────┘   │  all of the left │
+        apps display and control; formatting only    └──────────────────┘
+                 ▲
+   go2rtc relay, face/package service on a home server (optional)
+
+1. Home Assistant decides, the apps display. Every fact and rule lives in Home Assistant once, published as an
+   entity. The apps only format states and call services, so five front ends never disagree and most changes need no
+   app update. This one rule shapes everything else in the kit.
+2. Claude Code connects to Home Assistant through MCP (ha-mcp), so
+   it can read the house and make careful changes directly.
+3. The start-here skill inventories your house and tells you which features you can build now, what the others
+   need, and where to begin.
+4. Each surface has its own skill with the conventions and pitfalls for that platform. They share code where the
+   platforms allow (the Mac and Apple TV apps compile the same Swift files).
+
+Principles
+
+The kit is opinionated about three things, because they're what kept five apps working as one:
+
+1. Home Assistant is the source of truth. Every fact and rule lives in HA (template sensors, helpers, scripts,
+   automations), described with its why. The apps only display and control. A rule written in an app is a rule
+   written five times.
+2. Home Assistant is the identity and role provider. People sign in to the apps with their own HA accounts
+   (HA's OAuth login); admin, member and kiosk come from HA's users and people. No separate user database, no app
+   passwords. Kiosk screens get a local-only, non-admin HA user.
+3. Drift stays near zero. Drift is any difference between surfaces you didn't choose: a feature on the phone
+   but not the Mac, a different colour or threshold, an entity id that changed in one app. A feature may be missing
+   from a surface only on purpose (the TV has no keyboard) or by role (admin-only, from HA's user roles), and
+   the reason is written in a feature matrix (templates/FEATURES.md). Shared code where platforms allow (Mac and
+   Apple TV compile the same Swift; phone and tablet are one Expo app), one entity list per codebase, every change
+   rolled to every surface, and a drift check that lists unexplained gaps and stale or out-of-step entity ids. A
+   feature that's on several surfaces also looks the same on all of them: same colours, icons, words, order and
+   states. Only the layout adapts to the screen (stacked on a small phone, a single item on a watch, larger on a TV),
+   checked by comparing screenshots side by side.
+
+And one way of working: every house is different, so the kit researches yours and builds with you one confirmed
+step at a time, instead of handing you a fixed app.
+
+What you can build
+
+Depending on what your house has (the inventory tells you):
+
+| Feature | Surfaces | Needs in Home Assistant |
+
+…（内容已截断）

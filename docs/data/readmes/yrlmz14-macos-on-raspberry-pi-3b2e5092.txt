@@ -1,0 +1,72 @@
+macOS 27 on Raspberry Pi 5 (4 GB RAM)
+
+Booting unmodified macOS 27.2.1 (26B131, MacBookAir10,1) natively on a 4 GB Raspberry Pi 5 (Broadcom BCM2712, 4× Cortex-A76 ARMv8.2-A, 16 KB pages, 32 GB SD card) using tiann/iDroid HLE (ikernel) + Metal-over-Vulkan (reims-vgpu + metal2vulkan + Mesa llvmpipe Vulkan 1.4), with both a direct HDMI fullscreen KMS/DRM viewer and a Pointer Lock + USB HID web desktop.
+
+Highlights
+
+- No CPU emulation, no hypervisor: Native ARM64 macOS 27.2.1 userspace binaries (launchd, WindowServer, Finder, Dock, ControlCenter, System Settings, Terminal) run directly on the Pi 5's Cortex-A76 cores via ikernel syscall/Mach IPC HLE.
+- Fits on 4 GB RAM + 32 GB SD Card:
+  - Trimmed rootfs: 18 GB (~4.1 GB free on a 32 GB SD card).
+  - Desktop RAM usage: ~1.8–2.5 GiB (with 2 GiB LZ4 zram + 4 GiB swapfile).
+  - WindowServer composites at 30 FPS (1280×800) on Mesa 26.2.8 llvmpipe Vulkan 1.4.
+- Cortex-A76 ISA Compatibility: Patches iDroid/kernel/isa_compat.cpp to emulate CNTPCTSS_EL0/CNTVCTSS_EL0, SB, MSR/MRS DIT, and ARMv8.2-SHA3 (EOR3, BCAX, RAX1, XAR) alongside fwprep cache -ldar -nopauth (all 82 dyld subcaches rewritten for non-PAC/non-RCpc silicon).
+- Direct HDMI + USB Mouse/Keyboard: Lightweight 71 KB C/SDL2 kmsdrm fullscreen viewer (idroid-pi5/hdmi-panel.c) — plug in HDMI + USB mouse/keyboard and macOS appears fullscreen (Ctrl+Alt+Q exits to Linux console).
+- Remote Browser Desktop: Zero-lag idroid-pi5/mac-web-panel.py on port :8081 with Pointer Lock mouse, right-click, scroll wheel, full USB HID keyboard forwarding, and one-click Mac shortcuts (Spotlight, Open Terminal, ⌘Q, ⌘W, ⌘Tab).
+- Auto-Boot on Power-On: Ready-to-enable systemd services (idroid-macos.service, idroid-hdmi.service).
+
+Screenshots
+
+| Apple Boot Progress Bar (Live on Pi 5) | Full macOS 27.2.1 Desktop + System Settings |
+| :---: | :---: |
+|  |  |
+
+Repository Structure
+
+.
+├── idroid-pi5/
+│   ├── gpu/
+│   │   ├── build-reims-and-gpuhost.sh            # Cross-compile reims-vgpu + Linux arm64 gpu-host
+│   │   ├── display_out_linux_stub.hpp            # Non-Android DisplayOut stub for gpu-host.cpp
+│   │   └── sdl3-headless.cmake                   # Headless SDL3 CMake toolchain (SDL_UNIX_CONSOLE_BUILD=ON)
+│   ├── patches/
+│   │   └── idroid-pi5-cortex-a76-macos27.patch   # Cortex-A76 ISA compat + MacBookAir10,1 IPSW fetch
+│   ├── mac-web-panel.py                          # Browser remote desktop (Pointer Lock + USB HID keyboard)
+│   ├── hdmi-panel.c                              # 71 KB native C/SDL2 KMS/DRM fullscreen HDMI viewer
+│   ├── start-macos.sh                            # Clean launcher (gpu-host + web panel + ikernel)
+│   ├── systemd/
+│   │   ├── idroid-macos.service                  # Auto-boot macOS 27.2.1 on power-on
+│   │   └── idroid-hdmi.service                   # Auto-attach fullscreen HDMI viewer
+│   └── screenshots/                              # Live captures from Raspberry Pi 5
+├── dietpi-setup/                                 # Automated headless DietPi 64-bit first-boot bundle
+├── scripts/                                      # Earlier UniXNU KVM pre-staging scripts (archived)
+├── video/                                        # HyperFrames 1080p showcase video project
+└── agent-log.md                                  # Complete engineering log of the port
+
+Hardware Notes (Why llvmpipe instead of Pi 5 VideoCore VII V3DV?)
+
+We enabled Pi 5's VideoCore VII GPU (dtoverlay=vc4-kms-v3d-pi5, /dev/dri/renderD128, V3D 7.1.7.0 Vulkan 1.3.354) and tested reims-vgpu / metal2vulkan directly against it. metal2vulkan-runtime requires hardware features VideoCore VII does not have:
+- shaderInt64 and tessellationShader
+- Bindless descriptor indexing (maxPerStageDescriptorUpdateAfterBindSampledImages: 16 on V3DV vs 196,608 required)
+- maxComputeWorkGroupInvocations: 256 on V3DV vs 1,024 required
+
+Mesa 26.2.8 llvmpipe (Vulkan 1.4.354) satisfies the entire metal2vulkan floor on the Pi 5's 4× Cortex-A76 cores. For true hardware GPU acceleration on Pi 5, an external PCIe GPU (e.g. AMD card running Mesa RADV Vulkan 1.4) is required.
+
+Quick Setup Overview
+
+Note: No Apple firmware, IPSWs, or macOS binaries are included in this repository. You must fetch official firmware using iDroid's fetch-firmware.py and fwprep.
+
+1. Flash DietPi 64-bit on Raspberry Pi 5 (16 KB pages) using dietpi-setup/ (enables 2 GiB zram + 4 GiB swapfile).
+2. Build ikernel & fwprep from tiann/iDroid with idroid-pi5/patches/idroid-pi5-cortex-a76-macos27.patch applied.
+3. Prepare macOS 27.2.1 rootfs (fwprep install -device MacBookAir10,1), enable AutoLogin for darwin, and disable leaking background QuickLook / audiomxd daemons.
+4. Build Linux arm64 reims-vgpu + gpu-host using idroid-pi5/gpu/build-reims-and-gpuhost.sh (uses display_out_linux_stub.hpp + sdl3-headless.cmake), deploy bin/ + lib/ to /opt/idroid/gpu/, and extract macOS assets/gpu-mac/reims-graphics.bundle (from iDroid-v0.6.apk) to /opt/idroid/root/System/Library/Extensions/.
+5. Install HDMI viewer & systemd units:
+   sudo apt-get install -y libsdl2-dev python3-pil mesa-vulkan-drivers
+   gcc -O2 /opt/idroid/hdmi-panel.c -o /opt/idroid/hdmi-panel $(sdl2-config --cflags --libs) -lpthread
+   sudo cp idroid-pi5/systemd/*.service /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now idroid-macos.service idroid-hdmi.service
+
+Credits & License
+
+- Built on tiann/iDroid (GPL-3.0-or-later), steelbrain/reims-vgpu, and steelbrain/metal2vulkan.
+- Licensed under GPL-3.0-or-later to match upstream tiann/iDroid.

@@ -1,0 +1,102 @@
+Kernix
+
+Make Linux server management simple.
+
+Kernix is a self-hosted web console for Linux servers. It gives you a real overview of what a machine is doing, lets you operate systemd units and Docker workloads, and routes every privileged change through one reviewable pipeline instead of an ad-hoc shell.
+
+Two components, no cluster:
+
+Browser  ──HTTPS──▶  Control plane (Go, SQLite)  ──signed envelopes──▶  Agent (Go, root)  ──▶  Linux
+
+Who it is for
+
+Owners of a VPS or a home server, developers who would rather not keep a terminal open, homelab keepers, and small teams that need one place to see and change a handful of machines. It is deliberately not a Kubernetes platform, a billing panel, or a container orchestrator.
+
+The problem
+
+Existing panels either stop at read-only graphs, or they hand the browser a root shell with a nicer font. Kernix is built around the observation that the hard part of remote administration is not running a command — it is knowing what the command will do before it runs, and being able to prove afterwards what happened.
+
+Safe Operations
+
+Every meaningful change goes through one engine:
+
+1. The agent reads the current state from the machine.
+2. It builds a preview: target, before, after, impact, warnings.
+3. The preview is hashed together with its inputs and the state it was computed from.
+4. You confirm; the agent re-derives the preview and compares hashes.
+5. If anything moved in between, the operation is refused instead of applied.
+6. The result is verified after the fact (systemctl state, container state, sysctl read-back).
+7. The operation, its actor and its result are written to a hash-chained audit log.
+8. Where a reversal is technically sound, a rollback operation can be issued — as its own audited entry.
+
+Rollback is offered only where it is real: starting/stopping a unit, enabling/disabling at boot, starting/stopping a container, restoring a previous kernel tunable. Restarting a service is not rolled back — there is no previous process to return to, and pretending otherwise would be worse than saying so.
+
+What works today
+
+- Overview — live CPU, memory, disk, network, load, uptime, temperature when the hardware exposes it, health checks derived from real thresholds, busiest processes, recent operations.
+- Servers — multiple servers, local unix-socket agent, remote agents over pinned TLS, one-time enrollment tokens, connection checks, hardware and OS facts.
+- Applications — list, start, stop and restart systemd units; read their journal; list Docker containers and their logs; start, stop, restart containers; discover and operate Docker Compose projects.
+- Monitoring — metric history with a real time axis (15m to 7d), process table, system journal.
+- Operations — every preview, confirmation, failure and rollback with actor, state hash and duration.
+- Settings — account password, TOTP enrolment, user management with three roles, security posture, audit log with chain verification.
+
+Security model in one paragraph
+
+The web process never executes a shell command. Only the agent does, and only for operations that exist in a fixed catalogue with typed parameters — a unit name must match *.service, a container reference must be an id or name, a sysctl key must be on an allowlist, a compose project must already exist in Docker's own labels. Every control-plane request to an agent is an Ed25519-signed envelope with a nonce and a timestamp; the agent verifies the signature against the key pinned at enrollment, rejects replays, and re-derives the preview hash before applying anything. Sessions are HttpOnly, SameSite=Strict cookies; CSRF tokens are required on every mutating request; credentials are Argon2id. Details and threat model: docs/SECURITY-MODEL.md.
+
+Install (single host, Ubuntu 24.04 / 26.04)
+
+git clone https://github.com/AlexHash847/kernix.git && cd kernix
+sudo ./deploy/install.sh            # builds, installs units, starts both services,
+creates the admin and prints its password once
+
+Then open https://:8080 (the installer enables a self-signed certificate; put your own certificate in front for anything public) and sign in. The local agent is registered automatically on first start.
+
+To manage another machine:
+
+on the control plane: Servers → Add server, copy the command
+kernix-agent enroll --control https://panel.example.com:8080 --token  --listen :9443
+
+The agent opens :9443 with a certificate it generates locally; the control plane pins its SHA-256 SPKI fingerprint and its Ed25519 key. No public CA is involved and no shared secret is stored on disk. Full guide: docs/INSTALL.md.
+
+Development
+
+make dev-api      # Go API on :8080, agent on /run/kernix/agent.sock
+make dev-web      # Vite dev server on :5173 with API + websocket proxy
+make test         # unit and integration tests (race detector on)
+make lint         # go vet + tsc
+
+Or docker compose up for the API only, with the host agent mount already wired. See docs/DEVELOPMENT.md.
+
+How it differs
+
+| | Typical panel | Kernix |
+|---|---|---|
+| Privileged execution | shell as root, often from the web process | typed operations, executed only by the agent |
+| Preview | none | derived preview with state hash, re-checked at apply time |
+| Rollback | advertised universally or not at all | offered per operation, only where technically sound |
+| Audit | free-form log lines | hash-chained records with actor, target and result |
+| Agent trust | shared API key or none | pinned Ed25519 identity, signed requests both directions |
+| Scope | everything, immediately | systemd, Docker and kernel tunables done properly first |
+
+Screenshots
+
+| | |
+|---|---|
+|  |  |
+|  |  |
+
+Status
+
+Version 1.0 is an MVP that runs against real hosts. Known gaps, stated plainly:
+
+- Light theme has design tokens but no shipped UI yet.
+- Network, storage and user/group management are read-only or absent; those arrive with Stage 3.
+- Multi-server infrastructure aggregation, GPU monitoring and the plugin SDK are not implemented.
+- SQLite only; the store layer is small enough to port to PostgreSQL, but there is no adapter yet.
+
+See docs/ROADMAP.md for what is next and what is deliberately out of scope.
+
+License
+
+Apache-2.0. See LICENSE.

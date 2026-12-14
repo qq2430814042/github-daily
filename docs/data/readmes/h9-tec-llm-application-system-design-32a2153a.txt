@@ -1,0 +1,147 @@
+LLM Application System Design
+
+An engineering field guide to building reliable AI applications: distributed systems, inference, context, model gateways, tool execution, workflows, agents, evaluation, and production operations.
+
+Figure 1. The reference architecture used throughout this guide. Section 1.2 defines the four responsibilities and section 4 specifies each component.
+
+About this guide
+
+This guide is intended for software engineers, AI engineers, technical leads, architects, and candidates preparing for AI system design interviews. It focuses on application architecture rather than model training or a particular orchestration framework.
+
+Core principle: treat the language model as a probabilistic component inside an otherwise controlled distributed system. Make critical decisions, permissions, side effects, and acceptance criteria explicit outside the model.
+
+Source and scope. This is an independently written study guide inspired by the technical topics covered in this two-session AI system design lecture (approximately 4 hours 16 minutes). It is not a verbatim transcript or an official reproduction of its slides. The diagrams, code, quantitative examples, and engineering extensions below are original explanatory material. All numerical examples are hypothetical unless explicitly identified as measurements; no performance or reliability guarantees are implied. Claims that rest on published research cite their sources by author and year, listed in section 25; these citations were added to the guide independently and are not taken from the lecture.
+
+What you will be able to do
+
+After working through the guide you should be able to:
+
+- Explain how token-by-token inference shapes latency, cost, and capacity, and estimate each from first principles.
+- Draw a reference architecture for an LLM application and state the contract and failure behavior of every component.
+- Decide where a model call, a workflow, a planner, or an agent is the appropriate design, and defend the choice with measurements.
+- Design tool execution so that side effects are authorized, idempotent, and auditable.
+- Build an evaluation plan that reports uncertainty and can gate a release.
+- Structure a system design interview answer from requirements to trade-offs.
+
+How to read it
+
+| If your goal is | Read | Then |
+| --- | --- | --- |
+| Interview preparation | Sections 1 to 4, 14, 19, and 22 | Practice problems in 22.4 |
+| Shipping a first production feature | Sections 4 to 13 | Checklist in 23 |
+| Deciding whether you need an agent | Sections 14 to 19 | Case studies in 20 and 21 |
+| Capacity and cost planning | Sections 2, 3, 9, and 12 | Worksheet in 22.3 |
+| Evaluation and release gates | Section 13, then 19.4 | Sample-size guidance in 13.7 |
+
+Sections 1 to 21 each end with key takeaways. The sections build on each other, but each can be read alone if you follow the cross-references.
+
+Conventions
+
+Every claim in the guide is one of four kinds, and the text signals which:
+
+| Kind of claim | How it is marked | How far to trust it |
+| --- | --- | --- |
+| Derivation | A formula with its assumptions stated | Exact under the assumptions; check that they hold for your system |
+| Published evidence | An author-year citation linking to section 25 | As strong as the cited study; read it before relying on it for a decision |
+| Engineering practice | Stated as guidance, without a citation | Common convention; validate it against your own workload |
+| Illustrative example | Labeled hypothetical or illustrative | The arithmetic is correct; the input numbers are invented |
+
+No numerical example in this guide is a benchmark result. The figures are original and are computed from the formulas and hypothetical examples in the text;
+
+Notation used across sections:
+
+| Symbol | Meaning |
+| --- | --- |
+| $N_{in}$, $N_{out}$, $N_{reason}$ | Input, visible output, and reasoning tokens for one model call |
+| $p_{in}$, $p_{out}$ | Price per million input and output tokens |
+| TTFT, TPOT | Time to first token; time per output token |
+| $\lambda$ | Request arrival rate |
+| $W$, $W_q$ | Mean time in system; mean time waiting in queue |
+| $L$ | Mean number of requests in flight |
+| $\tau$, $\rho$ | Mean service time; utilization |
+| $c_a$, $c_s$ | Coefficients of variation of interarrival and service times |
+| $n$, $\widehat{p}$ | Number of evaluation cases; observed success rate |
+| $b$, $c$ | Discordant case counts in a paired comparison |
+| $K$, $N_0$, $\Delta$ | Agent model calls; initial context size; tokens added per iteration |
+
+Contents
+
+Part I. Foundations
+
+1. The mental model
+2. How inference changes architecture
+3. Latency, capacity, and cost
+
+Part II. The request path
+
+4. A production reference architecture
+5. Ingress, identity, and input controls
+6. Intent routing and orchestration
+7. State and context engineering
+8. Retrieval and grounding
+9. Model gateway, routing, and caching
+10. Tool runtime and side effects
+11. Response validation and streaming
+
+Part III. Operating in production
+
+12. Production reliability and operations
+13. Evaluation and testing
+
+Part IV. Workflows and agents
+
+14. Workflows versus agents
+15. The architecture spectrum
+16. Planner-executor systems
+17. Bounded agents and feedback
+18. Multi-agent systems
+19. Choosing the right architecture
+
+Part V. Applied design
+
+20. Case study: customer support and billing
+21. Case study: CI build repair
+22. System design interview playbook
+23. Production readiness checklist
+
+Reference material
+
+24. Glossary and further study
+25. References
+
+1. The mental model
+
+1.1 What changes when an application contains an LLM?
+
+Conventional backend architecture is familiar: authenticate a request, load state, apply rules, access databases and services, and return a response. Introducing an LLM does not eliminate those components. It introduces an unusual kind of dependency: one whose output quality, output length, execution time, and resource use can vary even when a request appears identical.
+
+flowchart LR
+    UClient] --> G[API gateway]
+    G --> S[Application service]
+    S --> DB[(Database)]
+    S --> C[(Cache)]
+    S --> Q[Queue]
+    S --> D[Downstream service]
+    S --> L[Language model]
+    L -. Probabilistic response .-> S
+
+A conventional service is not always perfectly deterministic either. Mutable data, time, concurrency, nondeterministic scheduling, external systems, and random number generators introduce variation. The distinction is that a traditional service can usually enforce an explicit contract for a given state and input. An LLM's semantic correctness cannot generally be established by checking a status code or comparing a response with a single expected string.
+
+| Property | Conventional service | LLM-dependent component |
+| --- | --- | --- |
+| Output | Often specified by a contract | Sampled or decoded from a learned distribution |
+| Failure | Exceptions, timeouts, explicit domain errors | Those failures plus plausible but incorrect content |
+| Latency | Often predictable within a workload class | Varies with context, output length, queueing, tools, and model |
+| Cost | Usually tied to requests, resources, or compute time | Often tied to tokens and inference steps; agent loops add variability |
+| State | Explicitly stored and accessed by code | Supplied through context or provider-managed state |
+| Validation | Schema, invariants, business rules | The same checks plus grounding and task-specific quality evaluation |
+| Testing | Unit, integration, contract, load tests | Traditional tests plus representative datasets and statistical evaluation |
+
+1.2 Separate four responsibilities
+
+An LLM application needs at least four conceptual responsibilities. They need not be separate microservices.
+
+- Intelligence: interpret language, generate content, classify ambiguous intent, or propose an action.
+- Control: choose what actions are allowed, enforce policy, and terminate execution.
+
+…（内容已截断）

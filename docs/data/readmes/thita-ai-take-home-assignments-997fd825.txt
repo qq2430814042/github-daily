@@ -1,0 +1,59 @@
+Take-home assignments from tech companies
+
+What candidates report about the take-home assignments of 170 tech companies and startups, with a practice version for
+each one. Everything is in our own words, every claim links to a public source, and anything we do not know says "unknown".
+
+What a take-home is, and how it is graded
+
+A take-home is a piece of work you do on your own time, usually between a recruiter call and the live interviews: a small
+service, a data task, a bug hunt, a design write-up. Companies set a time box (often two to five hours, though candidates
+often report it running longer) and read what you send back, then typically discuss it in a later round.
+
+Graders tend to look at the same things, whatever the stack:
+
+- Does it work, and do you show how you know (tests, a short run-through)?
+- Is the code easy to read and change: naming, structure, scope that fits the time box?
+- Judgment: what you chose to build, what you left out, and whether you said so.
+- Communication: a README that states assumptions, trade-offs and next steps.
+
+Rubrics differ by company and team and are rarely published. Where one is public or widely reported, the company page says so.
+
+How to use this repo
+
+1. Find the company in the index below and open its folder.
+2. Read What candidates report for the format and sources. Check the dates: processes change.
+3. Do the Practice assignment inside its time box, then score yourself against the rubric.
+4. If the folder has a starter/, run make test inside it (Python 3, standard library only).
+5. Read How to stand out before you submit the real one.
+
+Practice tasks are modelled on what candidates report from different sources and written fresh to avoid NDA issues. Where no take-home has been reported, the practice task follows the
+company's interview style, and those companies are listed last. If you know of a public source we are missing, see CONTRIBUTING.md.
+
+Index
+
+170 companies.
+
+| Company | Reported format | Time box | Starter | Blog |
+|---|---|---|---|---|
+| Anthropic | Performance-engineering take-home (optimise code on a simulated accelerator, scored by cycle count); other roles report a timed CodeSignal assessment or a short product-style take-home | 2 hours for the published performance test (was 4); about 90 minutes for the CodeSignal assessment reported by candidates | yes | post |
+| DoorDash | Take-home project (REST web app with tests) in some older Glassdoor reviews; the current loop described by a 2026 guide has no take-home | unknown; one report says it took a full weekend, another says about two days to return it | yes | post |
+| Tesla | Team-dependent; one source says Tesla eliminated take-homes company-wide, while older and snippet-only reports mention data tasks | 4 hours in one report, about 1.5 hours in another; no official figure | yes | post |
+| Uber | Varies by role: a multi-page written/analytical homework (data science, one report) or a code take-home after a phone screen (software engineering, several reports) | unknown; one report says a weekend, another a 7-day window to return it | yes | post |
+| OpenAI | Take-home then a review call in some loops (forward deployed, data science, growth); many engineering loops go to live coding | not stated by OpenAI; about 5 hours in one guide we could not read; often none | yes | post |
+| Wise | Role-dependent: Wise says some roles get a case study, take-home or technical test; backend interviews include a 60-minute HackerRank CodePair session | take-home time not stated; backend pair programming is 60 minutes (official) | yes | post |
+| Ashby | Official pages (last updated Nov 2020 and Feb 2022, so possibly stale): engineer technical challenge (take-home or live), React component API design (take-home or live), past-project deep dive | About 90 minutes of work plus a 30-minute discussion for the component API take-home; the engineer technical challenge is listed as a 2-hour take-home | yes | post |
+| Amazon | No take-home found for SDE roles; official online assessment, which for SDE II is a coding section (90 minutes), a system design section (about 15 minutes) and work styles, to finish within seven days | SDE II: coding 90 minutes, system design about 15, work styles about 10; Amazon recommends reserving 2 hours. New-grad/full-time SDE page: about 70 minutes coding, 15 work styles, 60 work simulation | yes | post |
+| Databricks | Varies by role and year: a command-line query parser (2020), a heavy SQL, pipeline and MLflow task (2022), long tasks for solutions roles | about 3 hours intended in a 2020 report; about 40 hours spent in a 2022 report | yes | post |
+| Composio | Timed take-home on an assessment platform with AI tools allowed, followed by a short recorded code walkthrough (one candidate report, August 2026) | 150 minutes (one candidate report) | yes | post |
+| Cloudflare | Varies by role: the company published a short full-stack Workers exercise for 2020 interns; candidates report take-home coding exercises and a multi-day Workers API project for other roles | An afternoon (official, 2020 interns); under a day to two days (candidate reports) | yes | post |
+| Notion | Product-flavoured take-home (a homepage recreation in one report, an extensive project plus panel demo in another); an intern exercise using Notion's API is described on the company's own page, which we could not load | about one week for the homepage task (2024 report); 2-3 hours for interns (official page, search snippet only); 5-8 hours for senior roles per a third-party guide | yes | post |
+| Stripe | No standard SWE take-home reported; live screen, then onsite with bug squash and integration rounds (a written friction log take-home is listed for product roles) | debugging (bug squash) and integration rounds each 45 to 60 minutes per the aced.io guide | yes | post |
+| Apple | Team-dependent: some hiring managers send a take-home (a 24-hour Python exercise in one report, a scaled-down internal tool in another), usually followed by a walkthrough; many loops have none | Two reports: 24 hours to return a Python exercise; about a week for a scaled-down internal tool | yes | post |
+| Datadog | Take-home between a coding screen and a final round, per anonymous Glassdoor reviews; topics include an HTTP access-log monitor | not stated by Datadog; reviews range from a few hours to 10-12 hours, one mentions a 7-day window | yes | post |
+| Google | No standard take-home; scattered reports of an online assessment (a 2020 experienced-hire report of three project-based tasks in 90 minutes; intern reports of two problems) | about 90 minutes of work inside a 7-day window (one August 2020 report) | yes | post |
+| IBM | Timed online coding assessment (HackerRank) with two or three problems, sometimes plus multiple-choice questions; not a long take-home in most reports | About 75 minutes in one review; others recall one hour or 45 minutes; one mentions three questions | yes | post |
+| Intuit | Take-home reported only on one route (Uptime Crew); direct engineering hiring reports online assessments and Karat live interviews | 4 to 5 hours on the one reported take-home; assessments 90 to 120 minutes | yes | post |
+| Lyft | Varies: a timed take-home after a live coding session, a transportation-optimisation challenge, and a data-science dataset task | one report says 6 hours; another says it ran far longer than advertised | yes | post |
+| Meta | No standard take-home is documented. The core loop is live coding; a few candidate reports mention a recruiter-issued take-home and a take-home online code assessment, and an AI-assisted onsite coding round is reported since late 2025 | Reported take-homes: three days (one Glassdoor review, late July 2026); about 60 minutes for a take-home skills test (one university-grad review, undated). Live coding rounds are about 45 minutes; the AI-assisted round about 60 minutes | yes | post |
+
+…（内容已截断）

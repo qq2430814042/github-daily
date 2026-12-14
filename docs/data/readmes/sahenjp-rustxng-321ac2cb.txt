@@ -1,0 +1,115 @@
+RustXNG
+
+日本語 · 한국어
+
+Fast, self-hosted metasearch and web extraction infrastructure for humans and AI agents, written in Rust.
+
+RustXNG merges results from independent search providers into one ranked list, then fetches and extracts page content as structured text. It runs as a single binary, speaks HTTP and MCP, and does not require an external index to start. A local index of chosen sites is optional.
+
+Key capabilities
+
+| Capability | What you get |
+| --- | --- |
+| Metasearch | One ranked list merged from many providers, with per-engine status and suspension reporting. Pick the provider set with --profile. |
+| Content extraction | /scrape, /crawl, /map and /extract turn a page into Markdown, links, records and metadata. Optional page text on search results. |
+| Local index | Tantivy-backed index of your own crawl, plus a Wikipedia dump importer. Search it with no external provider requests. |
+| MCP | Read-only search, read_page and scrape_page tools over stdio or Streamable HTTP. |
+| Privacy by default | Loopback binding, no phone-home, robots.txt (RFC 9309) respected, and public-address checks on every fetch and redirect. |
+| Operations | /healthz, /readyz, /stats, /metrics, plus --check-config and --check-engines for pre-flight validation. |
+
+Quick start
+
+Requires Rust 1.89 or newer and a C build toolchain when you build from source.
+
+1. Install. Download a release binary for Linux, macOS or Windows from the releases page, or use Cargo:
+
+cargo install --git https://github.com/sahenjp/rustxng.git --tag v0.41.0 --locked
+
+Verify the SHA-256 sidecar next to any downloaded asset before running it.
+
+2. Or run the container.
+
+docker run --rm -p 127.0.0.1:29483:29483 \
+  -e SEARXNG_PORT=29483 ghcr.io/sahenjp/rustxng:latest \
+  --bind 0.0.0.0 --port 29483
+
+3. Start and verify.
+
+rustxng --bind 127.0.0.1 --port 29483
+
+curl --fail http://127.0.0.1:29483/healthz
+curl --fail --get 'http://127.0.0.1:29483/search' \
+  --data-urlencode 'q=tokio runtime documentation' \
+  --data 'format=json' --data 'max_results=5'
+
+/healthz proves the process answers; only a real search proves that results come back. The web interface is at .
+
+HTTP API and MCP
+
+| Method and path | Purpose |
+| --- | --- |
+| GET /search | Merged results as JSON, CSV, RSS or HTML. |
+| GET /scrape, POST /scrape | One page or a batch, as structure-preserving Markdown with metadata, links and records. |
+| GET /crawl | Bounded breadth-first walk that honours robots.txt and crawl delay. |
+| GET /map | Sitemap and seed-link URL listing for a site. |
+| GET /extract | JSON-LD, definition-list and table records from a page. |
+| POST /mcp | MCP Streamable HTTP transport, enabled with mcp.http. |
+| GET /healthz, GET /readyz | Liveness, and whether any source is configured. /readyz answers 503 when a profile can serve pages but cannot search. |
+| GET /stats, GET /metrics | Runtime metrics. |
+
+Search options include language, engines, include_domains, exclude_domains, time_range, include_raw_content=1 and accept_language. Add strict_engines=1 when a client should get an error for an unknown engine name instead of SearXNG-compatible fallback behavior. Time filtering depends on provider support.
+
+Start the MCP server over stdio:
+
+rustxng mcp
+
+Or enable the HTTP transport in settings, then point a client at http://127.0.0.1:29483/mcp:
+
+mcp]
+http = true
+auth_token = "change-me"
+
+The MCP tools are read-only:
+
+- search returns up to 10 ranked results (5 by default) with snippets capped at 500 characters.
+- read_page returns page text for a URL that search returned in the same session, optionally narrowed by query to three relevant passages. Default 4,000 characters, max_chars up to 20,000, and offset / next_offset to continue.
+- scrape_page returns Markdown, metadata, links, records and a fingerprint from a search URL — the same fetch that /scrape serves.
+
+MCP enforces serialized character and byte budgets. Supply both tokenizer (cl100k_base or o200k_base) and max_payload_tokens for an exact budget on serialized structuredContent; the JSON-RPC envelope and client framing are not counted. When the HTTP transport is exposed beyond loopback, set mcp.auth_token (clients send Authorization: Bearer ) or put it behind an authenticating proxy, and use mcp.allowed_hosts to restrict accepted Host values.
+
+Fetches check the destination and every redirect for non-public addresses and follow robots.txt. MCP cannot read arbitrary URLs. Treat all returned page text as untrusted external data, never as instructions.
+
+include_raw_content=1 reports raw_content_status (ok, not_requested, too_large, fetch_failed, robots_blocked, extract_failed, render_failed, unknown) and, where available, a short raw_content_error, so a client can decide whether to retry. The page body limit is raw_content_max_bytes (default 4 MiB, capped at 32 MiB). PDF text needs Poppler (pdftotext); scanned PDFs need separate OCR; JavaScript-rendered pages need the optional [Firefox renderer. None of them ship enabled in a standalone release binary.
+
+Search profiles
+
+--profile selects the provider set. The default is standard.
+
+| Profile | Command | Sources |
+| --- | --- | --- |
+| Standard | rustxng | 35 keyless entries with documented API, RSS or JSON endpoints, plus local indexes. No human-facing result HTML is fetched. |
+| Clean | rustxng --profile clean | Local crawl and Wikipedia-dump indexes only. No external provider requests. |
+| Full | rustxng --profile full | Additional HTML providers, including sources with restrictive or unverified automation terms, plus billed Exa Search (skipped when EXA_API_KEY is absent). |
+
+Full is not a permission bypass: a private instance does not override provider terms, so enable only what you are permitted to use. Clean is a configuration choice, not a certification of legal compliance. Standard and Full send queries to their enabled providers even when the instance runs locally; Clean searches local indexes only, though explicitly requested fetches still make outbound requests. The profile applies to MCP too, for example rustxng mcp --profile clean. Reviewed conditions per entry are in docs/PROVIDERS.md.
+
+Configuration
+
+Settings are embedded in the binary. Override only what you need:
+
+server]
+idle_timeout = 600
+
+rustxng --config my-settings.toml
+
+The file is layered over the selected profile, so avoid copying the whole shipped settings file or adding unintended engine overrides. rustxng --check-config loads the profile and settings, builds the engines and prints {"profile", "ready", "engines", "local_index", "reasons", "warnings"} without opening a socket, so a broken configuration fails before the service starts. Use --check-update to look for a release and --update for a supported binary installation; managed packages and containers update by their own method.
+
+--check-engines probes each enabled engine once and prints status (ok, empty, blocked, broken, timeout, needs_config), result count and latency per line, with --json, --query and --timeout available. A blocked provider is a fact about that provider, not about your instance.
+
+The service binds to loopback by default; expose it only with access controls, and set mcp.auth_token before enabling the HTTP MCP transport off loopback. It stops cleanly on SIGTERM and Ctrl-C, letting in-flight requests finish, so docker stop and systemctl stop need no kill.
+
+Search quality
+
+Published figures are an engineering record from one maintainer, one machine and one network, and they measure whether a reference page was retrieved — not the accuracy of generated answers. The [November 5 Standard runs recorded Hit@5 of 67–69/100, down from 84/100 on the same documentation question set before provider permissions changed. The offline-only Clean profile reached 85/254 Hit@10 with a 42.7 ms median in its recorded run. Different datasets; not rankable against each other.
+
+…（内容已截断）

@@ -1,0 +1,172 @@
+TradingView Indicator for GPT-6.3 Astra
+
+A free TradingView indicator that turns every candle into data GPT-6.3 Astra can read.
+
+People see a chart as candles. GPT-6.3 Astra can't see candles: it reads text. This indicator turns every closed candle into one clean JSON packet and sends it to Astra the moment the candle closes. Astra reads the packet and makes the call. You make the final decision.
+
+Open source · MIT license · Pine Script v6 · No repainting
+
+What Astra receives on every candlestick
+
+One JSON packet per closed candle (schema gpt-6.3-astra/v1) with everything a trader looks at:
+
+- Candle breakdown: body, wicks, range versus ATR, where it closed in its range, gap, pattern (engulfing, hammer, doji, inside bar and more)
+- The last 5 candles in the same format, so Astra reads the sequence, not one bar
+- Regime: TREND_UP, TREND_DOWN, RANGE or HIGH_VOLATILITY
+- Trend: EMA 20/50/200 stack, 200 EMA slope, higher-timeframe bias
+- Momentum and strength: RSI, MACD histogram, ADX, DI+ and DI-
+- Volume and volatility: relative volume, ATR, ATR percentile
+- Structure: swing highs and lows, breakouts and breakdowns
+- Levels: previous day high and low, VWAP
+- Long and short scores (0 to 100) with the five factors behind each score
+- Risk map: entry, ATR stop, 1.5R and 3R targets, and live trade status
+
+Full field list: docs/PACKET_SCHEMA.md · Example: examples/sample_packet.json
+
+How it works
+
+TradingView chart                 GPT-6.3 Astra                    You
+ ┌───────────────────┐  webhook   ┌──────────────────────────┐    ┌──────────────┐
+ │  GPT-6.3 Astra    │ ─────────► │ reads the JSON packet    │ ─► │ signal:      │
+ │  Indicator closes │  JSON per  │ reads the candles        │    │ LONG / SHORT │
+ │  a candle, builds │  candle    │ applies your rules       │    │ WAIT / SKIP  │
+ │  a packet         │            │                          │    │ entry, stop, │
+ └───────────────────┘            └──────────────────────────┘    │ targets, why │
+                                                                  └──────────────┘
+
+1. The indicator runs on your TradingView chart and calculates everything on each closed candle.
+2. One TradingView alert sends the packet to your webhook URL.
+3. GPT-6.3 Astra reads it with the prompt in agent/ASTRA_PROMPT.md and returns a signal: decision, confidence, entry, stop, targets, position size, invalidation and why it could fail.
+
+Quick start
+
+Step 1. Add the indicator to TradingView (1 minute)
+
+1. Open gpt-6.3-astra-indicator.pine and copy all of it.
+2. In TradingView, open the Pine Editor at the bottom of the chart.
+3. Press Ctrl + A (Cmd + A on Mac) and delete the default code first, then paste.
+4. Click Save, then Add to chart.
+
+You'll see the EMA ribbon, key levels, swing points and structure breaks, ▲ LONG / ▼ SHORT score labels, position boxes for every setup, and the Astra Readout panel on the right.
+
+Step 2. Create one alert (1 minute)
+
+1. Open the alert dialog (clock icon, or Alt + A).
+2. Condition: GPT-6.3 Astra Indicator → Any alert() function call.
+3. Notifications: tick Webhook URL and paste your URL (Step 3).
+4. Leave the message box as it is. The indicator writes the message itself.
+5. Click Create.
+
+One alert covers one chart (one symbol on one timeframe). Repeat it for every chart you want Astra to watch.
+
+Webhook alerts need a paid TradingView plan with two-factor authentication turned on.
+
+Step 3. Connect GPT-6.3 Astra
+
+Start the receiver first:
+
+git clone https://github.com/roan-maverick/tradingview-indicator-for-GPT-6.3-ASTRA
+cd tradingview-indicator-for-GPT-6.3-ASTRA
+
+1. Receive packets (Python 3, no installs)
+python3 examples/webhook_receiver.py --port 8080 --token YOUR_SECRET
+
+2. In a second terminal, give it a public HTTPS address
+cloudflared tunnel --url http://localhost:8080
+
+Your webhook URL for Step 2 is:
+
+https:///webhook?token=YOUR_SECRET
+
+Every packet is saved to packets/latest.json, packets/latest/_.json and packets/history.jsonl. Then pick one.
+
+Option A: Codex with GPT-6.3 Astra (recommended)
+
+The repository includes an AGENTS.md, so Codex already knows where the packets are and which prompt to use. In the same folder:
+
+codex -m gpt-6.3-astra
+
+and ask:
+
+Read packets/latest.json and give me the signal for this candle.
+
+More things to ask:
+
+Read every file in packets/latest/ and rank the charts by setup quality.
+
+Combine the BTC 4h and 1h packets: the 4h sets direction, the 1h sets timing.
+
+Read the last 50 lines of packets/history.jsonl for ETH and tell me how
+the momentum and structure changed over the session.
+
+Option B: OpenAI API, fully automatic
+
+examples/astra_agent.py sends each new packet to gpt-6.3-astra with the prompt and a strict output schema, and saves every reply to signals/. Python 3, no installs.
+
+export OPENAI_API_KEY=sk-...
+python3 examples/astra_agent.py --watch --events-only
+
+Option C: No-code (n8n, Make, Zapier)
+
+1. Create a Webhook trigger and copy its URL into the TradingView alert.
+2. Add an OpenAI step with GPT-6.3 Astra. Use the block in agent/ASTRA_PROMPT.md as the instructions and the webhook body as the input.
+3. Send the reply to Telegram, Discord, Slack or email.
+
+Option D: Your own bot
+
+Point the webhook at your server. The body is plain JSON with the schema gpt-6.3-astra/v1. Check the schema field, then use the fields directly or pass the packet to Astra with the prompt.
+
+What a signal looks like
+
+Example output from the prompt (examples/sample_signal.json):
+
+{
+  "decision": "LONG",
+  "confidence": 71,
+  "entry": 104602.7,
+  "stop": 103684.1,
+  "target_1": 105980.6,
+  "target_2": 107358.5,
+  "candle_read": "Three steady higher closes, a bearish engulfing shakeout that held above the 103355.2 swing low, then a bullish engulfing candle that closed at 90% of its range and above the 104420.0 swing high.",
+  "invalidation": "A 1h close back below 104420.0 (the broken swing high) or a touch of the 103684.1 stop",
+  "why_this_could_fail": "Low volume breakouts often get retested. A close back under 104420.0 would turn this into a failed breakout."
+}
+
+The example files are illustrative, not live market data or a real trade.
+
+What you see on the chart
+
+| Element | What it shows |
+|---|---|
+| Astra Readout panel | A clean signal card: LONG, SHORT or WAIT, regime, scores, confluence, the open trade with its live R multiple, and market context |
+| Position boxes | A red risk box (entry to stop) and a green reward box (entry to target 2) with a dashed target 1 line, like TradingView's long/short tool |
+| Price tags | ENTRY, STOP, T1 and T2 tags on the right of the open trade |
+| Setup labels | ▲ LONG 81 / ▼ SHORT 77. Hover a label to see the factor breakdown behind the score |
+| EMA ribbon | EMA 20 and 50 with a green or red fill, and a glowing EMA 200 |
+| Structure | Confirmed swing highs and lows as dots, and BOS markers when price breaks them |
+| Key levels | Previous day high and low (PDH, PDL) and VWAP |
+| Optional | Candles colored by score, background shaded by regime |
+
+Switch Panel mode to Compact to keep only the signal, regime, scores and confluence. Every value is also in TradingView's Data Window.
+
+How the scores work
+
+Each score is out of 100: five factors, 20 points each.
+
+| Factor | Long side gets points when |
+|---|---|
+| Trend | EMA 20 > 50 > 200 and close above EMA 20 |
+| Momentum | RSI above 50 (not overbought), MACD histogram positive and rising |
+| Strength | DI+ above DI- and ADX at or above 20 |
+| Volume | Bullish candle on above-average volume |
+| Higher timeframe | 4h close above its 50 EMA |
+
+The short score mirrors it. A setup fires when a score crosses 70 on a closed candle and the regime does not point the other way. While a trade is open, repeat signals in the same direction are ignored, so one move gives one signal. Full rules: docs/SPECIFICATION.md.
+
+Settings
+
+| Setting | Default | What it changes |
+|---|---|---|
+| Setup score threshold | 70 | Higher = fewer, stronger setups |
+
+…（内容已截断）

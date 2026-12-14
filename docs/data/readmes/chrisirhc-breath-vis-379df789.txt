@@ -1,0 +1,41 @@
+breath-vis
+
+See subtle motion in video with a live, adjustable overlay. Try the built-in synthetic scene, open a local recording, or connect an RTSP stream. Processing runs on your machine.
+
+This is a visualization experiment, not a medical device, alarm or safety monitor. Motion, light changes and video compression can produce a convincing signal in an empty scene. A missing signal does not mean breathing has stopped. Never rely on this app to determine whether someone is breathing.
+
+Try it without a camera
+
+From this repository with uv and Python 3.11–3.13:
+
+uv run --locked --python 3.12 breath-vis --demo
+
+Or use Docker Compose:
+
+docker compose up --build
+
+Open http://127.0.0.1:8092. The demo simulates a 24-cycle-per-minute signal. Draw a region of interest (ROI) over the moving patch. Select Ref Box and draw over a still background area to compare. After 20 seconds, choose Freeze 20s to compare settings on the same frames. Only the selected region replays over a still background. Choose Resume Live to return to the stream.
+
+Use your own video
+
+uv run --locked breath-vis --source /path/to/video.mp4
+Or copy the example, replace the placeholder URLs, and remove any unused streams:
+cp config.example.yaml config.yaml
+uv run --locked breath-vis --config config.yaml
+
+For Docker, replace command: "--demo"] with command: ["--config", "/data/config.yaml"] and mount ./data:/data under the service's volumes. Put your edited config.yaml in data/ and give UID 10001 access (write access to the directory is needed for saving). Keep the loopback port binding.
+
+The app has no authentication. Anyone with access can see the video and change settings. Keep it local. Protect camera credentials, logs and config files. The browser remembers the selected stream and links can include stream IDs and ROI coordinates. Use neutral IDs and review links before sharing. Only use video you have permission to process.
+
+How it works
+
+The Eulerian filter tracks brightness changes at fixed pixel locations rather than following objects. It suppresses slow drift and rapid flicker, then amplifies changes in the selected frequency band. Overlay colors show the sign of a brightness change, not a verified inhale or exhale. The spectrum and quality checks explain why the app displays or withholds a rate estimate. A periodic light source or camera encoder can fool these checks.
+
+Use a stationary camera and a tight ROI. Changes take effect in memory; save to a writable configuration file to keep them across restarts. Replay uses a rolling buffer in memory.
+
+Development
+
+uv run --locked pytest -q
+uv run --locked ruff check .
+
+Read the [development transcript with Antigravity. It preserves the original conversation in order, with sensitive text masked.

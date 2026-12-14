@@ -1,0 +1,136 @@
+agentic-ai-lab
+
+Runnable companion code for Agentic AI System Design 2027 by AI Engineering Insider (AI Engineering Career Series).
+
+Every class and function printed in the book is in this repository, organised by chapter. Each chapter has a small Streamlit lab. The lab runs that chapter's tests, runs its demo where it has one, shows the source, and states the chapter's exercise.
+
+- It runs on a laptop and needs no API keys.
+- Language model calls go to a local Ollama server when one is running. Otherwise they fall back to deterministic offline responses, so the tests always run.
+- A parity check, scripts/check_book_parity.py, confirms that the book's listings and this repository agree.
+
+Quick start
+
+Requires Python 3.10 or newer.
+
+git clone https://github.com/aiengineeringinsider/agentic-ai-lab.git
+cd agentic-ai-lab
+
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+pytest                             # run every chapter's tests
+streamlit run chapter_01/app.py    # open a chapter lab in the browser
+
+Optional:
+
+cp .env.example .env               # change models, Postgres, or the OTLP endpoint
+ollama pull qwen2.5:3b             # use a real local model instead of the offline fallback
+
+Chapter 4's durable graph needs Postgres only when you run it against a real checkpointer. Its unit tests do not.
+
+How the labs work
+
+streamlit run chapter_07/app.py
+
+Each lab has three tabs:
+
+| Tab | What it does |
+|---|---|
+| Run | Runs the chapter's tests and shows each result, plus the chapter demo where there is one |
+| Source | Shows the code the chapter prints, so you can read it beside the book |
+| Exercise | The exercise from the chapter's "Lab Code for This Chapter" box |
+
+Some chapters also have a command-line demo:
+
+python -m chapter_11.agent_console      # replay the event stream, approval-card experiment
+python -m chapter_25.case_studies support cost_ceiling_usd=0.50   # which decisions no longer hold
+python -m chapter_28.design_drills transcript.txt                  # score a mock-interview transcript
+python -m chapter_29.story_bank stories.json                       # score your story bank
+python -m chapter_33.scenarios          # lease and fencing migration fixture, compaction
+python -m chapter_34.scenarios          # delegation fixture and chaos suite
+python -m chapter_35.scenarios          # skills, tool search, poisoning and rug-pull refusal
+
+Chapter map
+
+| Part | Ch | Module | Topic |
+|---|---|---|---|
+| I Foundations | 01 | chapter_01/bounded_loop.py | Bounded control loop, step and token budgets, stop reasons |
+| | 02 | chapter_02/design_console.py | Reference architecture, typed state, degradation ladder |
+| | 03 | chapter_03/reasoning_router.py, tokens.py, prompting.py | Token cost, prompt assembly, reasoning router, ReWOO planner |
+| | 04 | chapter_04/durable_graph.py | Durable LangGraph orchestration, approval interrupts |
+| II Core capabilities | 05 | chapter_05/tool_gateway.py | Tool gateway, JSON Schema validation, typed results, MCP server |
+| | 06 | chapter_06/context_assembler.py | Intent routing, section-budgeted context assembly |
+| | 07 | chapter_07/memory_service.py | Memory write policy, supersession, hybrid retrieval |
+| | 08 | chapter_08/skill_library.py | Exemplar selection, skill promotion gate |
+| III Multi-agent | 09 | chapter_09/supervisor.py | Supervisor, handoff budgets, conflict resolution, sagas |
+| | 10 | chapter_10/protocols.py | Hardened MCP client with server pinning, A2A tasks |
+| | 11 | chapter_11/agent_console.py | Typed event stream, reconnect-safe reducer, approval cards |
+| IV Production | 12 | chapter_12/eval_harness.py | Trajectory assertions, calibrated pairwise judge |
+| | 13 | chapter_13/telemetry.py | OpenTelemetry spans, cost attribution, tail sampling |
+| | 14 | chapter_14/cost_lab.py | Semantic answer cache, cost governor |
+| | 15 | chapter_15/improvement_loop.py | Failure triage, regression case generation |
+| V Safety | 16 | chapter_16/defenses.py | Egress firewall, lethal trifecta guard, provenance |
+| | 17 | chapter_17/responsible_ai.py | Trajectory fairness evaluation, disparity intervals |
+| | 18 | chapter_18/governance.py | Escalation routing, review queues, authority registry |
+| VI Frontier | 19 | chapter_19/computer_use.py | Computer use, perception ladder, per-step verification |
+| | 20 | chapter_20/edge_agent.py | Local-first routing with device signals |
+| | 21 | chapter_21/coding_agent.py | Repository localisation, patch integrity guard |
+| | 22 | chapter_22/agentic_retrieval.py | Adaptive retrieval, evidence grading |
+| VII Deep dives | 23 | chapter_23/patterns.py | Circuit breaker and resilience patterns |
+| | 24 | chapter_24/scale_lab.py | Token bucket, priority admission control |
+| | 25 | chapter_25/case_studies.py | Requirements-driven decision checks for three case studies |
+| VIII Interviews | 26 | (no code) | Interview roadmap |
+| | 27 | chapter_27/drills.py | Coding drills: typed retry, RRF, stream parsing, no-progress detection |
+| | 28 | chapter_28/design_drills.py | 45-minute design script, transcript scorer |
+| | 29 | chapter_29/story_bank.py | Twelve-story bank and rubric |
+| IX Capstone | 30 | agentops/core/state.py, agentops/graph/build.py | AgentOps Studio state machine and graph |
+| | 31 | agentops/ingest/pipeline.py, agentops/eval/gate.py | Ingestion pipeline, release gate |
+| | 32 | agentops/api/authz.py, deploy/ | Request authorisation, reference deployment topology |
+| X 2027 frontier | 33 | chapter_33/compaction.py, lease.py | Long-horizon harness: compaction, leases, fencing tokens |
+| | 34 | chapter_34/exchange.py, mandates.py | Narrowing token exchange, signed payment mandates |
+| | 35 | chapter_35/skills.py, tool_search.py, lockfile.py | Progressive skill disclosure, scoped tool search, capability lockfile |
+
+Labs: chapter_NN/app.py for each chapter, agentops/app.py for Chapters 30 and 31, and deploy/app.py for Chapter 32.
+
+The capstone (Chapters 30 to 32) is a starting point. The module map in Chapter 30 is the target you build toward, and deploy/README.md lists the files that the reference docker-compose.yml expects you to write.
+
+Repository layout
+
+agentic-ai-lab/
+├── chapter_NN/          # one package per chapter: the code the book prints, plus app.py
+├── agentops/            # capstone starting point (Chapters 30 to 32)
+├── deploy/              # reference compose topology and the files you still write
+├── shared/              # config, local model client, telemetry, in-memory stores, lab console
+├── scripts/             # test runner and book parity check
+└── tests/unit/          # tests for every chapter
+
+| shared/ file | Purpose |
+|---|---|
+| config.py | Settings read from the environment (see .env.example) |
+| models.py | Ollama client with a deterministic offline fallback |
+| telemetry.py | Lightweight OpenTelemetry-compatible spans and tracer |
+| db_utils.py | Tenant-scoped in-memory vector store |
+| lab_console.py | The Streamlit lab that every chapter app uses |
+
+Tests and the parity check
+
+./scripts/run_tests.sh unit      # pytest tests/unit
+./scripts/run_tests.sh parity    # book listings vs. this repository
+./scripts/run_tests.sh all
+
+The parity check reads the book's LaTeX source from ../agentic-ai-system-design-2027/source, or from the folder EBOOK_DIR points to. It fails if any class or function printed in the book is missing here.
+
+The Chapter 3 token-counting test downloads its tokenizer encoding the first time it runs. Without network access it is skipped.
+
+Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| ModuleNotFoundError for a chapter package | Run commands from the repository root with the virtual environment active |
+| Answers look canned | Ollama is not running, so the offline fallback is in use. Start Ollama and pull DEFAULT_MODEL |
+| Chapter 4 cannot connect to Postgres | Start Postgres and set the POSTGRES_* values in .env, or stick to the unit tests |
+
+License
+
+…（内容已截断）

@@ -1,0 +1,65 @@
+Benchmarks ·
+  Quick Start ·
+  Agent Skills ·
+  Design Philosophy ·
+  Roadmap ·
+  Docs
+
+Write expressive TypeScript — without paying the JavaScript VM runtime tax or rewriting your application in a systems language.
+
+tsn is a static subset of TypeScript and an ahead-of-time compiler written in Rust. Its front end is tsrs (our fork of oxc-project/tsrs, the Rust port of the TypeScript 7 checker); by default tsn run / tsn build compiles straight to native machine code in-process via the zero-LLVM 0xtlt/forge backend for sub-second to few-second builds, while --release lowers whole-program typed IR to portable C (gcc/clang -O2) for maximum runtime speed and smallest binaries.
+
+Why tsn?
+
+- Fast zero-LLVM native builds. Default tsn build (powered by 0xtlt/forge, precompiled runtime headers, and parallel content-cached hot units) compiles hello.ts in 0.36 s (13 ms cached re-run), marked in 0.43 s warm (2.68 s cold), and oxipng-ts in 2.30 s cached (4.07 s cold) with near---release runtime speed.
+- Sub-MB, sub-ms native executables — with PIE/ASLR kept on. tsn build --release --strip hello.ts -o hello emits a 0.61 MB (Debian) / 0.77 MB (Ubuntu 26.04) stripped Hello World PIE binary (86× smaller than Bun 1.5 canary AoT's 66.0 MB, 32× smaller than bun --trim's 24.7 MB on the same host) that boots in 0.87 ms (5.9× faster than Bun AoT, 48× faster than Node 24).
+- Runtime on unchanged npm libraries. With tsn built from the v0.4.1 tag, native binaries ran faster than Node on all 28 libraries and faster than Bun on 22. Including startup, tsn took 0.65× Node's time and 0.83× Bun's time by geometric mean.
+- Compiles real-world Node projects as they are — with zero-config node:*. Prebuilt releases bundle @types/node so standalone ESM .ts scripts (import.meta.url, top-level await, node:fs/node:http/node:sqlite) work in an empty directory with zero tsconfig.json. tsn compiles unmodified OpenCode v2.5.1 Server (198K LOC, Effect 4.1, Drizzle ORM, 77 SQLite migrations, 986 npm pkgs) with 0 source edits (3.46× faster boot & −36% peak RSS vs Node 24, 2.76× faster boot vs Bun 1.5, 10/10 REST + SQLite parity) and unmodified pi coding agent (40/40 e2e parity, 0.10× CPU time, 0.31× peak RSS vs Node).
+- Built for both humans and AI coding agents. Deterministic JSON diagnostics (tsn check --format json), static specialization auditing (tsn audit --format json, zero gcc), built-in tsn explain TSNxxxx rewrite guides, and two installable Agent Skills.
+
+Benchmarks
+
+Every chart below is generated from committed raw result files in bench/results/. All programs must match Node's stdout (and output files) byte for byte.
+
+1. Overview: Native Speed, Bartlett Nursery GC, Forge Builds & Sub-MB PIE (v030-2026-12-14.txt)
+
+- Setup: Same-host Linux x86_64 comparison of tsn, Node v24.22.2, and Bun 1.5.0-canary.1 AoT (bun build --compile --aot & --trim). Panels 1 & 2 show tsn --release (C -O2); Panel 3 shows default zero-LLVM Forge dev builds; Panel 4 shows --release --strip PIE binaries. 100% byte-identical output verified on every workload (including 8/8 PNG SHA-256 parity on oxipng-ts).
+- Highlights & honest trade-offs: tsn --release beats Node 24 on 7/7 tested npm packages (1.36×–3.37×), beats Bun AoT on unmodified oxipng-ts (4.78 s vs 7.94 s, −40%) and minisearch (−8%), and compiles noble-curves (3.37× Node) where Bun AoT fails; Bun AoT currently remains faster on marked (+12%), valibot (+12%), date-fns (+28%), and htmlparser2 (+36%). Peak RSS is lower than both Node 24 and Bun AoT across every tested npm/CLI workload (0.25×–0.56× Node), and stripped PIE Hello World is 0.61 MB (Debian) / 0.77 MB (Ubuntu) with 0.87 ms cold start.
+
+2. Zero-Edit Production Server: OpenCode v2.5.1 (198K LOC, 986 npm pkgs) (opencode-2026-12-14.txt)
+
+- Setup: 100% unmodified anomalyco/opencode v2.5.1 (197,936 TS LOC server closure: Effect 4.1 + Drizzle ORM + 77 SQLite migrations + 986 npm packages; 0 source edits, 0 node_modules shims), compiled directly from source with tsn (default Forge backend --strip, 98.8% direct Forge codegen across 90,078 functions; TSN_NO_TYPECHECK=1 solely for 4 upstream allowJs directives in npm-config.ts). Node 24.22 required pre-bundling into a 30 MB ESM bundle because raw Node cannot load OpenCode's .js→.ts and .md/.txt imports.
+- Highlights: 198.3 ms cold boot including all 77 SQLite migrations (3.46× faster than Node 24 687.0 ms, 2.76× faster than Bun 1.5 547.8 ms), 168.5 MiB idle RSS (−59.8% vs Node 24 418.7 MiB), 412.7 MiB warm peak RSS (−36.2% vs Node 24 646.8 MiB, −16.6% vs Bun 495.1 MiB), 10/10 exact REST + SQLite endpoint parity, and verified live end-to-end with DeepSeek HTTPS SSE streaming + autonomous coding-agent read → edit → bash bug-fix loop. (Honest caveat: on ZFS disk, POST /api/session SQLite fsync currently measures 12.9 ms on tsn vs ~1.9 ms on Bun/Node.)
+
+3. Runtime on 28 unchanged npm libraries
+
+We built tsn from the v0.4.1 tag (aaf80ee4) and ran it on the same dedicated Linux x86-64 host as an earlier build (cb3b11e7). The table shows elapsed milliseconds. The Node and Bun columns come from the v0.4.1 run.
+
+| Library | Earlier tsn | tsn v0.4.1 | Change | Node | Bun |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| fflate | 9,469 | 9,561 | +1.0% | 13,123 | 13,626 |
+| p-queue | 761 | 720 | −5.4% | 828 | 705 |
+| valibot | 266 | 266 | 0.0% | 295 | 218 |
+| MiniSearch | 5,464 | 5,307 | −2.9% | 6,624 | 5,313 |
+| jsonc-parser | 155 | 152 | −1.9% | 258 | 231 |
+
+Times vary between runs. On p-queue, tsn went from 761 to 720 ms, Node from 811 to 828 ms and Bun from 712 to 705 ms. Across all 41 programs, elapsed time fell by 0.95% for tsn, 0.45% for Node and 1.31% for Bun by geometric mean. These separate runs cannot isolate the effect of compiler changes.
+
+The benchmark uses the C backend at -O2 with RTPGO=0. Each column reports the shortest elapsed time of five fresh processes, including startup. Node 24.22.2 and Bun 1.4.4 run the same bundle. The runner compares the final stdout of tsn and Bun byte for byte with Node. Long-running loops can rank differently.
+
+Explore all 41 programs · Raw timings · Runner
+
+The full suite also includes strbench and 12 variants. It measured 0.66× Node time (40 faster, one tie at 321 ms on fuse.js-hinted) and 0.83× Bun time (32 faster, nine slower). Three variants (valibot-ago, ufo-ago, path-to-regexp-ago) repeated their original inputs because hint files were absent. We use the 28 library trees verified by tools/libs-pristine.py check for the headline. All counts and geometric means use the original milliseconds.
+
+Eight application workloads use a compiler built from the v0.4.1 tag (aaf80ee4). Including startup, tsn had a lower median than both Node and Bun on 7 of 8 workloads. After warm-up, tsn took less time than Node on 6 of 8 workloads and less than Bun on 4 of 8. The warm telemetry result was close (61.96 ms for tsn and 62.16 ms for Node). For 2,880 document edits, the warm medians were 28.77 ms for tsn, 32.04 ms for Node and 22.69 ms for Bun.
+
+Recompute the medians from the raw timings with python3 bench/workloads/report.py. The v0.4.1 release notes separately compare the official v0.3.0 and v0.4.1 packages.
+
+4. Real-world HTTP JSON + SQLite + Valibot API (realworld-http-2026-12-13.txt)
+
+- Setup: Identical, unmodified TypeScript service using node:http + node:sqlite (5,000 rows) + valibot across tsn, Node 24.22.2, Bun 1.4.4, and bun build --compile (plus Go reference for cold start); byte-identical JSON verified on all 7 routes, hey 2 s warmup + 10 s sustained load, 0 non-200 responses.
+- Highlights: 40.7k req/s on 20-row SQLite JSON (2.08× Node, +38% vs Bun), 79.8k req/s on streaming POST + Valibot (+32% vs Node, +18% vs Bun), 3.98 ms cold start to first HTTP 200 (≈ Go 3.95 ms, 48× faster than Node), 11.5 MiB steady RSS (17× less than Node), and a 10.6 MB stripped binary (10.3× smaller than bun --compile).
+
+5. Real-world Node app: the pi coding agent (pitable-2026-12-13.txt)
+
+…（内容已截断）

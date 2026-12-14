@@ -1,0 +1,222 @@
+Scikit-learn in Rust 🦀
+
+A personal, experimental Rust project for studying how machine learning works.
+I’m reimplementing scikit-learn algorithms in Rust to understand the math,
+try different implementations and share what I learn. You can follow along
+or use the examples for your own experiments. APIs and numerical behavior
+are still evolving.
+
+📘 Start learning on GitHub Pages →
+
+The free, interactive playbook runs in your browser. No installation or prior
+Rust experience required. Pick a question and change one thing at a time:
+
+| Try it in the browser | What to look for |
+|---|---|
+| 📓 Where should the shuttle stop? | Play the K-means notebook. Does adding a fourth stop help as much as adding a third? |
+| 🌐 How does a model draw a boundary? | Rotate the 3D surface and change the number of neighbors. Which predictions change first? |
+| 📉 What does regularization cost? | Increase the ridge penalty and watch the fitted line and residuals. |
+| 🧭 Why center the data? | Shift the points and compare PCA with truncated SVD. |
+| 🦀 How do I implement it? | Switch between Rust and Python examples, then try changing the input locally. |
+
+All visual notebooks ·
+3D model gallery ·
+Estimator finder ·
+Rust API
+
+📓 Three-minute Rust notebooks
+
+Play a chart, pause on a prediction, then change the input in Jupyter.
+Each notebook has three steps, two saved figures and a short experiment.
+
+| One rush hour or two? | Where should the shuttle stop? | Can you trust five stars? |
+|:---:|:---:|:---:|
+|  |  |  |
+| Kernel density · .ipynb | K-means · .ipynb | Target encoding · .ipynb |
+
+Run in Jupyter → ·
+Play all three charts →
+
+🔭 Explore models in 3D
+
+| Kernel density | Logistic regression | DBSCAN |
+|:---:|:---:|:---:|
+|  |  |  |
+
+Press Play to sweep a parameter, pause and rotate the surface, then
+save your view as a PNG or open the matching Rust and Python lesson.
+
+Explore more models in the Three.js lab
+
+Ridge,
+leave-one-out error,
+ridge classifier margins,
+logistic cross-validation,
+travel time quantiles,
+online wind forecasts,
+streaming classification,
+one-class detection,
+source separation,
+factor analysis,
+NMF spectrograms,
+mini-batch NMF,
+topic mixtures,
+dictionary learning,
+sparse PCA,
+delivery ranks,
+rainfall transforms,
+elevation bands,
+periodic splines,
+café ratings,
+K-means,
+mini-batch updates,
+bisecting K-means,
+mean shift,
+affinity propagation,
+Ward linkage,
+BIRCH summaries,
+OPTICS reachability,
+HDBSCAN membership,
+spectral clustering,
+MDS stress,
+Isomap shortcuts,
+local interpolation,
+t-SNE neighborhoods,
+partial least squares,
+canonical correlation,
+k-NN,
+Lasso,
+multi-task selection,
+elastic net cross-validation,
+matching pursuit,
+least-angle Lasso,
+Huber influence,
+RANSAC consensus,
+decision trees,
+random forests,
+gradient boosting,
+local outlier detection,
+covariance shrinkage,
+quadratic discriminant analysis,
+kernel ridge,
+kernel PCA,
+label spreading,
+KNN imputation,
+Bayesian ridge uncertainty,
+Poisson regression and
+sparse random projection.
+
+🚀 Quick start
+
+With stable Rust installed:
+
+git clone https://github.com/dmoliveira/scikit-learn-in-rust.git
+cd scikit-learn-in-rust
+cargo run --release --locked --example stream
+
+In a Rust project, run cargo add --git https://github.com/dmoliveira/scikit-learn-in-rust scikit-learn-in-rust.
+The library imports as sklearn_rust.
+
+use sklearn_rust::{array, linear_model::RidgeStats};
+
+fn main() -> sklearn_rust::Result {
+    let mut state = RidgeStats::from_batch(&array![0.], [1.]], &array![1., 3.])?;
+    state.partial_fit(&array![[2.], [3.]], &array![5., 7.])?;
+    let fit = state.solve(1.0)?;
+    println!("{:.3}", fit.predict(&array![[4.]])?[0]); // 8.167
+    Ok(())
+}
+
+🛠️ Native commands
+
+Train from CSV
+
+Run these commands from the checkout with stable Rust. The [CLI
+uses the same streaming estimators as the library. Try predicting trip
+duration from distance and number of stops:
+
+cargo ml fit ridge cli/examples/trips.csv target/trips.json --target minutes
+cargo ml score target/trips.json cli/examples/held-out.csv
+cargo ml predict target/trips.json cli/examples/held-out.csv
+cargo ml update target/trips.json cli/examples/more-trips.csv
+cargo ml inspect target/trips.json
+
+Before the update, predictions are 8, 12 and 4 minutes (held-out
+R² = 0.96). The test file reverses the feature order. Headers determine
+the order, and prediction ignores the optional target. Use unique headers
+and finite numeric features. fit creates a new file; update replaces it
+after validating the new state. Set --batch-size to change the default
+8,192 rows per batch.
+
+For classification, use `cargo ml fit gaussian-nb train.csv target/classes.json
+--target species. Targets can be strings. cargo ml predict target/classes.json
+test.csv --proba writes a CSV with one column per class. score` reports
+accuracy. Run cargo ml --help for the full list.
+
+For unlabeled numeric data, cluster by visits and orders. The first batch
+must have at least as many rows as clusters. Each batch updates the model
+once, so its size and the input order affect the result.
+
+cargo ml fit mini-batch-kmeans cli/examples/sessions.csv target/sessions.json --clusters 2 --seed 17
+cargo ml predict target/sessions.json cli/examples/check-sessions.csv
+cargo ml score target/sessions.json cli/examples/check-sessions.csv
+cargo ml update target/sessions.json cli/examples/new-sessions.csv
+cargo ml inspect target/sessions.json
+cargo ml score target/sessions.json cli/examples/check-sessions.csv
+
+predict writes zero-based cluster IDs. score reports inertia and mean
+squared distance to the closest center. The two new sessions move the
+centers from (3, 1) and (13, 7) to (4, 1) and (14, 7). On these four
+held-out rows, the mean squared distance rises from 0.75 to 1.25.
+
+Build and check the project
+
+Run cargo xtask --help from the checkout. The tools live in a separate
+Rust workspace member. Cargo builds the estimator
+library independently of the tooling and Python extension.
+
+cargo xtask catalog                   # Compile the core and full Rust inventory
+cargo xtask notebooks                 # Run Rust cells and check their saved charts
+cargo xtask site                      # Build the playbook and Rust API
+cargo xtask lessons                   # Run the displayed Rust programs
+cargo xtask serve                     # Preview at http://127.0.0.1:8000
+
+The full catalog and site require OpenBLAS. Browser checks and figure
+exports use Chrome or Chromium. Setup and all commands →
+
+Save and resume training
+
+Enable --features serde to checkpoint RidgeStats, StandardScaler,
+GaussianNB or MiniBatchClusters. Each supports partial_fit after
+loading. Mini-batch clustering saves the random generator and effective
+center weights so reassignment can resume with the same sequence of draws.
+For lossless JSON round trips enable
+serde_json’s float_roundtrip feature. Round-trip checks
+include resumed predictions and rejection of inconsistent shapes and counts.
+
+🐍 Optional Python bindings
+
+From the clone, run uv pip install . inside a virtual environment.
+This builds the Rust extension locally. NumPy is the only required runtime
+dependency. Install uv pip install '.sparse]' for SciPy sparse arrays.
+
+from sklearn_rust import Ridge
+
+model = Ridge(alpha=1.0)
+model.partial_fit([[0], [1]], [1, 3])
+model.partial_fit([[2], [3]], [5, 7])
+print(model.predict([[4]]))  # [8.16666667]
+
+Browse the [Python bindings.
+Dense arrays are copied before releasing the GIL. Use partial_fit on Ridge, MiniBatchKMeans,
+StandardScaler, MaxAbsScaler, MinMaxScaler or any of the five naive Bayes
+classifiers to bound batch size.
+
+Lasso and ElasticNet fit dense and CSR data with cyclic coordinate descent.
+Both require alpha > 0 and report n_iter_, dual_gap_ and converged_.
+For ElasticNet(l1_ratio=0), the equivalent ridge penalty is alpha * n_samples
+because the two estimators scale the squared error differently.
+
+LogisticRegression fits binary and multiclass models on dense or CSR data
+
+…（内容已截断）

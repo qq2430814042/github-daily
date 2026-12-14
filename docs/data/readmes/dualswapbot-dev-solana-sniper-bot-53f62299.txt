@@ -1,0 +1,65 @@
+Solana Sniper Bot by DualSnipe
+
+Terminal guide · Windows · DualDex · Networks & DEX · Scan · Fees & analytics · Help
+
+This guide explains the DualSnipe Windows terminal and the DualDex Telegram interface. It covers token searches, quotes, position settings and trade records. You can follow the examples without installing software, funding an account or connecting a wallet.
+
+WEB TRADING BOT
+
+DOWNLOAD
+
+Read a token listing
+
+In Market Pulse on desktop or Markets in DualDex, select the network first. Search for a token and open its details. On Solana, compare the full mint address. On an EVM network, compare both the chain and the contract address. Several tokens can share a name or logo.
+
+| Screen | What to look for | How to interpret it |
+| --- | --- | --- |
+| Scanner | Liquidity, volume and the time of the last update | Volume measures activity over a period. Liquidity describes the assets available in a pool. A busy market can still have limited liquidity. |
+| Manual Sniper | Network, full address and token pair | A different address means you are reviewing a different asset on that network. |
+| Trade or Spot Swap | Input amount, estimated output, minimum received and fees | The quote applies to a particular size and time. A chart’s last price can differ from the quote. |
+| Positions or Portfolio | Quantity, entry price, current price and P&L | An open position shows an estimate. A simulated balance or gain can appear without any change to a wallet. |
+| History | Action, time, network, fees and transaction reference | A local record ID helps find the row. Verifying a transfer requires an independent network record. |
+
+Compare Solana markets
+
+A token launched on Pump.fun can later appear in a PumpSwap pool. Match the mint on both screens. For Orca, Raydium and Meteora, compare pools with the same two tokens. Jupiter can combine several pools into one quote. If Phoenix appears as a route, check the pair and quoted amount before comparing it with the others.
+
+Example. One pool quotes 500 tokens and another quotes 505. First check whether both quotes use the same input amount, token mints and fee treatment. If one quote already includes fees, subtracting them again would distort the comparison.
+
+Read the worked example and transaction checklist
+
+Understand strategy settings
+
+The AI Agent and Settings screens group limits that apply at different stages. Labels can vary by build.
+
+| Setting | What it controls |
+| --- | --- |
+| Budget | The amount assigned to a strategy. |
+| Position size | The amount allocated to one position. |
+| Maximum open positions | How many positions the strategy may hold at once. |
+| Take profit | A gain threshold that can trigger an exit. |
+| Stop loss | A loss threshold that can trigger an exit. |
+| Trailing stop | A threshold that follows a favorable price move after activation. |
+
+A trigger is a condition for an attempted exit. Price movement, liquidity and fees can change the outcome. A trigger alone cannot guarantee an execution price.
+
+Check a trade record
+
+1. In History, match the account, network, time and token to the position you are reviewing.
+2. Distinguish a virtual account or test session from an on-chain transaction. With a virtual account, balances and trades are simulated. A screenshot or profit figure alone cannot establish that funds moved.
+3. For an on-chain record, look up the Solana signature or EVM transaction hash in a public explorer for that network. Check the execution result, wallet, assets and balance changes.
+4. If the record is missing, check the network and identifier before repeating any action. You never need to deposit funds or sign a transaction to read a public record.
+
+Troubleshooting
+
+The same token appears twice. Compare full addresses first. If the mints match, check the pool addresses and the currency used for each price.
+
+The chart and portfolio disagree. Check the quote currency, timestamp, price source and whether the portfolio includes fees. A model price can differ from a public market quote.
+
+A wallet prompt appears during a lookup. Cancel it. A read-only lookup needs no wallet approval. Never share a seed phrase, private key or session token with a bot, extension or support contact.
+
+Project channels
+
+💬 Community on Telegram · 🎥 DualSnipe Labs on YouTube
+
+Videos may show a different build or a virtual session. Verify transaction claims independently.

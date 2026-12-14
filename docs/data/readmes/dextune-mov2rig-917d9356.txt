@@ -1,0 +1,113 @@
+MOV2RIG
+
+MOV2RIG is an agent-first project for video motion capture and 3D animation. The AI agent studies the footage, chooses which tools to use, decides which corrections to keep and reviews the final animation against the source.
+
+The four-performer demo was created with GPT Astra 6.3. You can use other agents or run the tools locally from the command line.
+
+Track one to four performers, transfer their motion to robots or custom characters, and export a synchronized MP4 or an offline HTML viewer.
+
+Agent setup · Quick start · Motion files · Custom characters · Quality checks · Validation · Licensing
+
+Commercial use is permitted for the MIT core and the GPL-3.0-or-later Blender adapter under their respective terms. Check asset exclusions and model terms before publishing or redistributing a result.
+
+At 1.60 seconds, the dancers appear in the order A, B, C, D. Each robot follows the dancer of the same color.
+
+Both illustrations use AI-generated fictional dancers. The robots, timeline and track panels come from a custom MOV2RIG demo. The validation recording stays private.
+
+What’s new
+
+| Feature | How it works |
+| --- | --- |
+| Multi-person tracking | MOV2RIG estimates the cast size, assigns IDs from left to right in the first clear frame and follows 33 landmarks per person through the shot. |
+| Shared stage | --formation preserves changes in floor position and relative order, estimates depth, follows turns and detects airborne intervals. Omit it for fixed lanes. |
+| Motion correction | The solver tests corrections for sudden twists, arms passing through the torso or head, and sliding feet. It adjusts the knees when locking a foot and rechecks each correction. |
+| Targeted retries and comparison | --retry revisits uncertain joints with shifted and mirrored crops. With a reviewed baseline, MOV2RIG compares each track separately and falls back to the reviewed motion if a check fails. |
+| One-command export | run.py takes a source video through capture, retargeting, checks and rendering. Use --format both to build HTML and MP4 from the same motion. |
+
+Use it with an agent
+
+Give the agent the entire repository, including SKILL.md, scripts, assets and reference guides. Attach the source video. You can also attach a model or describe a character for the agent to build.
+
+Track the four dancers in this clip through both crossings. Give each one a different colored robot and keep them together on one stage. Show the footage above the robots, preserve the music and export both an MP4 and an offline HTML viewer. Flag any frames I should inspect.
+
+Keep the agent in control
+
+Start by identifying crossings, intentional contacts and fast gestures. The agent can use individual tools, bring corrected poses with --pose, or retain a solved track with --rig-input. The review guide explains how to compare proposals and approve the exact files after inspection.
+
+- Use --agent --format qa for a staged review. The initial detector landmarks may be noisy. Optional changes stay separate until selected by actor, stage and interval. The standard batch example below still applies automatic processing.
+- When a reference fallback conflicts with an edit, inspect both versions. Resume an edited, exported or agent job with --resume --fork NEW_JOB to preserve its parent.
+- A checked export starts pending agent review. Use delivery.py OUTPUT --origin JOB --require-approved to verify the recorded decision. Keep inspection files private.
+
+Quick start
+
+The example uses Linux x86-64, Python 3.12, FFmpeg with libx264 and AAC, ffprobe, Node.js and npm. The built-in robot MP4 renderer needs OpenGL 3.3 with EGL. The offline viewer needs a WebGL2 browser.
+
+Start in a working folder containing dance.mp4. Keep the source, dependencies and output outside the cloned repository. Review the artwork exclusions before sharing renders of the demo robots.
+
+git clone https://github.com/dextune/mov2rig.git
+S="$PWD/mov2rig"
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install numpy scipy opencv-python-headless ai-edge-litert moderngl
+python -m pip download --only-binary=:all: --no-deps --dest deps mediapipe==0.10.21
+npm install --prefix web --ignore-scripts --no-audit --no-fund three@0.173.0 esbuild@0.25.0
+
+MOV2RIG reads the pose models directly from the wheel in deps/. Run the following command in the same folder, using a fresh job directory named take.
+
+python "$S/scripts/run.py" dance.mp4 take --formation --retry --format both
+
+Open take/qa.json for the tracking decisions and take/output/ for the exports. The default view places the footage with skeletons above the robots and preserves the source audio. In HTML, slow down playback, seek to a frame, orbit the stage or reset the camera.
+
+| To change the result | Option |
+| --- | --- |
+| Specify the number of performers or provide manual tracks | --count 4 or --anchors anchors.json |
+| Show the footage without skeletons | --reference source |
+| Put the stage beside the footage in MP4 | --layout right |
+| Show only the 3D stage | --layout solo |
+| Choose a single output or run checks without rendering | --format mp4 (default), --format html or --format qa |
+
+For the best tracking, use a steady shot with both feet visible. Split clips at cuts or cast changes. Stabilize pans and zooms before using --formation. Depth and hidden joints are estimates from one camera.
+
+Motion files and review
+
+Use --refine on a fresh take for an extra identity audit, bounded joint repair proposals and body support checks. The standard tracker remains active. The dense candidate missed the crossing tolerance on the four-person test. The viewer now shows per-person issues, frame numbers and pose provenance.
+
+After the quick start, package a selected take once and use it without the original video.
+
+python "$S/scripts/review.py" take --packet --out sheets
+python "$S/scripts/motion.py" pack take archive
+python "$S/scripts/motion.py" check archive
+python "$S/scripts/motion.py" bvh archive bvh-out
+python "$S/scripts/replay.py" archive offline --format html --web web
+
+Each export needs a new directory. Review warnings follow the archive. Add --strict to block drafts. For FBX, supply a skinned character and install Blender 4.3.
+
+python "$S/scripts/replay.py" archive animation --only A --actor A=hero.glb --auto-map --mesh-qa --format fbx
+
+See editing, custom actors and interchange for trim, speed, mirror, loops, map reuse, mesh checks and output limitations.
+
+Follow one performer
+
+At 10.40 seconds, the order is B, A, D, C. The mint robot still follows A, now second from the left.
+
+To animate a rigged humanoid with A’s motion, place hero.glb beside the video and install Blender 4.3. The offline viewer shows the unmarked footage above the character driven by A.
+
+python "$S/scripts/run.py" dance.mp4 solo --actor A=hero.glb --only A --reference source --format html
+
+Repeat --actor to assign more characters. Remove --only A to render the full cast. Unassigned performers use color-matched robots.
+
+The Blender adapter accepts GLB, glTF, FBX, BLEND and OBJ. Rigged humanoids need compatible bones and skin weights. Use --map A=bones.json for custom bone names or fit a joint guide and pass --bind A=guide.json for a static mesh. Custom character MP4 export also requires Playwright and Chromium.
+
+Review the motion
+
+Read take/qa.json before sharing a render. It records which motion each performer uses and flags intervals by zero-based frame number. Inspect crossings, turns, foot contact and the final character mesh. A comparison HTML file embeds the reference footage.
+
+| Status | Export behavior |
+| --- | --- |
+| checked | Writes motion.mp4 or motion.html for the requested formats. Without a baseline, this means the internal checks passed. |
+| review | Writes drafts named review.mp4 or review.html. Add --strict to stop before rendering when warnings remain. |
+| rejected | Blocks export if the final motion regresses against the reviewed rig. |
+
+Compare with an approved take
+
+…（内容已截断）

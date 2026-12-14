@@ -1,0 +1,159 @@
+🎭 AgentDuet
+
+A lightweight, CLI-native multi-agent conversation harness.
+
+Connect Google Antigravity (Gemini), OpenAI Codex, and extensible coding agents in one terminal — with shared context, independent native sessions, parallel execution, and structured multi-round debate.
+
+English | 简体中文 · Architecture · Development · Examples
+
+✨ Why AgentDuet?
+
+Modern AI coding agents are individually strong, yet working with multiple agents usually forces you to juggle separate terminal windows and manually copy-paste context back and forth.
+
+Instead of building a heavy IDE or worktree platform (like Stably AI Orca), AgentDuet focuses on one clean, composable job:
+
+One terminal. Multiple coding agents. Shared conversation context without managing extra API keys.
+
+| Dimension | Separate CLIs | Full Agent Platforms (e.g. Orca) | AgentDuet |
+| :--- | :--- | :--- | :--- |
+| Form Factor | Isolated terminal tabs | Full IDE + Worktree + GUI | Lightweight, CLI-native harness |
+| Authentication | Per-CLI login | Platform + CLI config | Reuses existing agy & codex logins |
+| Cross-Agent Context | Manual copy-paste | Worktree / message passing | Three-layer shared context (zero duplication) |
+| Collaboration Mode | Single agent at a time | Task DAGs & workers | Direct routing (gemini,, codex,, both,) + /debate |
+| Dependencies | None | Desktop runtime | Pure Python stdlib core (optional rich) |
+
+🖥️ Terminal Preview
+
+╭──────────────────── AgentDuet · Session 20261213-1128 ────────────────────╮
+│ Workspace: ~/projects/video-research                                      │
+│ Agents:    GEMINI, CODEX                                                  │
+│ Routing:   gemini,   |  codex,   |  both,                  │
+│ Commands:  /debate rounds]   |  /sessions  |  /export  |  /help   │
+╰───────────────────────────────────────────────────────────────────────────╯
+
+you> gemini, How can finite-time gain bound autoregressive error propagation?
+╭────────────────── GEMINI (Antigravity CLI) (2.14s) ───────────────────────╮
+│ You can bound short-horizon drift via local Jacobian amplification and    │
+│ relate step-wise perturbation norms to cumulative rollout error...        │
+╰───────────────────────────────────────────────────────────────────────────╯
+
+you> codex, Critically review Gemini's argument.
+╭────────────────────── CODEX (Codex CLI) (1.87s) ──────────────────────────╮
+│ Local linear gain captures infinitesimal perturbations, but video rollout │
+│ collapse is often driven by nonlinear distribution shift & mode drift...  │
+╰───────────────────────────────────────────────────────────────────────────╯
+
+you> gemini, Respond to Codex's critique and propose a verification experiment.
+you> /debate 3 How to stabilize autoregressive video generation?
+
+🚀 Core Capabilities (v0.2.0)
+
+- 🎯 Unified Routing (gemini,, codex,, both,) — Address a single agent or query both concurrently. Also supports @gemini, agy,, and Chinese punctuation (gemini，...).
+- 🧠 Three-Layer Context Manager — Keeps a shared discussion transcript while preserving each agent's native CLI session (--conversation / codex exec resume). Only unseen delta turns are injected, preventing context duplication.
+- ⚡ True Parallelism & Fault Isolation — both, and /debate execute concurrently via asyncio.gather. If one CLI times out or fails authentication, the peer agent's response is still preserved and displayed cleanly.
+- 🤖 Autonomous Goal-Driven Dialogue (/auto) — Give a goal and let Gemini & Codex converse turn-by-turn via an inline-updated Shared Blackboard (Agreed, Open Issues, Current Draft) with automatic convergence detection and stagnation circuit-breaking. Supports both --mode unattended (hands-off) and --mode interactive (pause when an agent asks NEED_USER).
+- 🗣️ Structured Debate Engine (/debate) — Automates Round 1 (Independent Proposals) → Round 2 (Cross-Critique citing peer claims) → Round 3 (Rebuttal & Convergence) → Coordinator Synthesis.
+- 💾 Persistent Sessions — Atomic JSON persistence with /sessions, /resume, /fork (conversation branching), /compact (rolling summary), and /export (Markdown report).
+- 🧪 Zero-Account Demo & CI — Try the full workflow offline with agentduet --demo, and run the complete mock-CLI test suite via pytest.
+
+🏗️ Architecture
+
+flowchart TB
+    User["Terminal Input
+gemini, / codex, / both, / /debate"] --> Router["ConversationRouter"]
+    Router --> Session["SessionManager & DebateEngine"]
+    Session  Context["Three-Layer ContextManager
+Shared Transcript + Per-Agent Cursors"]
+    Session  Store["SessionStore
+Atomic JSON & Markdown Export"]
+    Session --> A1["AntigravityAdapter
+agy -p --output-format json"]
+    Session --> A2["CodexAdapter
+codex exec --json"]
+    Session -.-> A3["Future v0.2 Adapters
+agy acp · codex app-server · Claude Code"]
+
+Read [docs/architecture.md for the full design and v0.2 protocol upgrade path.
+
+📦 Quick Start
+
+1. Install
+
+git clone https://github.com/zhongqi-nku/AgentDuet.git
+cd AgentDuet
+pip install -e ".tui,dev]"
+
+2. Check Your Local Agent CLIs
+
+agentduet doctor
+
+Authenticate with agy and/or codex beforehand, or use --demo to test immediately without any external CLI credentials.
+
+3. Launch
+
+Interactive multi-agent terminal
+agentduet
+
+Try offline demo mode (no API accounts needed)
+agentduet --demo
+
+Resume a previous session
+agentduet --session
+
+⌨️ Command Reference
+
+Interactive Commands
+
+| Input | Action |
+| :--- | :--- |
+| gemini,  / @gemini  | Send to Gemini (Antigravity CLI) with shared context |
+| codex,  / @codex  | Send to Codex (Codex CLI) with shared context |
+| both,  / @both  | Query both agents in parallel |
+| /auto [-u\|-i  | Autonomous ping-pong dialogue until converged (-u unattended / -i interactive) |
+| /debate rounds]  | Run structured multi-round debate (default: 3 rounds) |
+| /agents | Show CLI health, native session IDs, and sync cursors |
+| /history | Display shared conversation turns |
+| /compact | Compress older turns into a rolling summary |
+| /sessions / /resume  | List or restore saved sessions |
+| /fork [title] | Branch current conversation into a new independent session |
+| /export  | Export full transcript to Markdown |
+| /clear / /help / /quit | Reset session, show help, or save and exit |
+
+One-Shot Shell Commands
+
+agentduet ask gemini "Explain this module's concurrency model"
+agentduet ask codex "Find edge cases in the session persistence layer"
+agentduet ask both "Compare two caching designs for streaming audio"
+agentduet debate --rounds 3 "How to stabilize autoregressive video generation?"
+agentduet auto --mode unattended --max-turns 6 --output ./design.md "Design a low-latency streaming cache"
+agentduet auto --mode interactive --max-turns 6 "Choose quantization vs latency trade-offs"
+agentduet sessions
+
+🧪 Testing & Development
+
+All 12 unit & integration tests run against deterministic mock adapters and local mock CLI subprocesses — no live API keys required:
+
+pytest -q
+
+See [docs/development.md for environment variables and a step-by-step guide to adding your own AgentAdapter.
+
+🗺️ Roadmap
+
+- x] Unified AgentAdapter interface (AntigravityAdapter, CodexAdapter, MockAdapter)
+- [x] Single-agent and parallel multi-agent routing (gemini,, codex,, both,)
+- [x] Three-layer shared context with delta injection and rolling compaction
+- [x] Persistent sessions: save, resume, fork, and Markdown export
+- [x] Structured multi-round Debate Engine (/debate)
+- [x] Autonomous goal-driven dialogue with Shared Blackboard & unattended/interactive modes (/auto)
+- [x] Mock-CLI automated test suite & GitHub Actions CI
+- [ ] Persistent protocol adapters via agy acp (ACP) and codex app-server (v0.3)
+- [ ] Full-screen Textual TUI with live token streaming (v0.3)
+- [ ] Additional adapters (Claude Code, Gemini CLI, Orca bridge)
+
+🤝 Contributing
+
+Contributions are welcome — especially new AgentAdapter implementations! Feel free to open an Issue or Pull Request.
+
+📄 License
+
+Released under the [MIT License.
