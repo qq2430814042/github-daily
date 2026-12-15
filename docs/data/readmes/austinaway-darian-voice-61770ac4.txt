@@ -1,0 +1,85 @@
+Darian
+
+Darian Pico generated 30 minutes of speech in 5.13 seconds on one AMD EPYC 9V74 thread.
+Peak memory use in the CPU test was 1.88 MiB.
+
+All three models convert English text to 24 kHz mono speech.
+
+| Model | Parameters | Voice weights | Pronunciation |
+| --- | ---: | --- | --- |
+| Pico | 93,087 | pico.bin | compact.lex |
+| Nano | 161,543 | nano.bin | english.lex |
+| Clear | 756,399 | clear.bin | english.lex |
+
+Each total includes 31,580 parameters for pronunciation.
+
+Make a speech file
+
+Use Python 3.10 or later. The repository includes all the weights.
+These commands use a Linux or macOS shell.
+
+1. Get the repository.
+
+   git clone https://github.com/AustinAWay/Darian-Voice.git
+   cd Darian-Voice
+
+2. Install Darian in a virtual environment.
+
+   python -m venv .venv
+   . .venv/bin/activate
+   python -m pip install .
+
+3. Make a new WAV file.
+
+   python -m darian pico "The light is on." speech.wav
+
+To select a different voice, replace pico with nano or clear.
+Use a new file name for each test.
+
+Make a program for your CPU
+
+Use Linux or macOS with a C++17 compiler.
+The program contains the weights and the dictionary.
+You can use the program without Python.
+
+1. Compile the program.
+
+   python -m darian.native pico pico
+
+2. Make a speech file.
+
+   ./pico -o sample.wav -- "The light is on."
+
+3. Measure the time for speech synthesis.
+
+   ./pico --bench -- "The light is on."
+
+The realtime_x column gives the seconds of speech per second of processing.
+
+CPU test
+
+Pico generated 1,805.49 seconds of speech from 720 Harvard sentences.
+The mean synthesis time for six runs was 5.13 seconds per run.
+This gives 352 seconds of speech per second of processing.
+
+The test used one thread on Linux with GCC 14.2 and AVX-512.
+Each run started with one warm-up sentence.
+The timer excluded the warm-up, program start, file output and playback.
+
+To use the same compiler options on a CPU that supports x86-64-v4, run this command.
+
+CXXFLAGS="-march=x86-64-v4 -mprefer-vector-width=512" python -m darian.native pico pico-v4
+
+To measure synthesis time, put one sentence on each line of sentences.txt.
+The first output row after the column names is the warm-up.
+
+{ head -n 1 sentences.txt && cat sentences.txt; } | ./pico-v4 --bench
+
+Training
+
+See the training procedure for the model settings and the export commands.
+
+License
+
+The MIT license applies to the code and the model weights.
+The CMUdict license applies to the dictionary entries.

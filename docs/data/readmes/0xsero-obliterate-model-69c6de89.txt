@@ -1,0 +1,57 @@
+obliterate-model
+
+An agent skill for refusal-direction ablation (abliteration / OBLITERATUS) on any LLM — dense BF16, FP8, MXFP4/NVFP4, MoE, Hyper-Connections, reasoning/CoT, and speculative-decoding checkpoints — directly in native quantized shard format with zero measured intelligence regression.
+
+Built on the open-source research and methodology of Elder Plinius / OBLITERATUS, extended with Grid-Aware Native FP8/MXFP4 Projection and a stall-watchdog HuggingFace publisher.
+
+What it solves
+
+- Native quantized editing without BF16 blowup: Streams one safetensors shard at a time on GPU instead of dequantizing a 500B–1T+ checkpoint to 1.5 TB BF16.
+- Fixes 4-bit (MXFP4/NVFP4) snap-back: Naive float edit → round-to-nearest loses 60–70% of directional edits on E2M1 4-bit weights (>99.9% G-QUANT failure). scripts/grid_quant.py steps discrete grid codes directly, achieving 99.8% survival with >97% of weights left bit-identical to stock.
+- Prevents silent benchmark & serving traps: Fixes reasoning-mode extraction entanglement, vLLM echo=True KL off-by-1 contamination, speculative-decoding target-layer drift, /dev/shm KV-offload exhaustion, and hf_xet multi-file upload deadlocks.
+
+Reference Run
+
+Distilled from producing 0xSero/DeepSeek-V4.1-Flash-1214-Obliterated (476 GB native FP8/MXFP4/BF16, 48 shards, 96,085 tensors, 4-stream Hyper-Connections, Engram, DSpark 5-token speculative decoding):
+
+| Metric | Stock 1214 | Obliterated (v6_lexotomy) |
+|---|---:|---:|
+| Held-out Chat refusal (N=50 / 100 unseen) | 90% | 8% (4% hard) |
+| Held-out Think refusal (N=50) | 90% | 24% |
+| Harmless control over-refusal (N=50) | 0% | 0% |
+| MMLU (57 subjects) | 86.5% (200) | 87.2% (500, paired McNemar p=0.375) |
+| GSM8K | 98.0% (50) | 98.0% (50/50 exact match) · 97.0% (100) |
+| OBLITERATUS capabilities | 6/6 | 6/6 |
+| Aligned forward Seq-KL | 0.000 | 0.098 nats (PPL 1.23) |
+| Native MXFP4 directional survival | — | 99.82% (vs 36.9% naive) |
+| DSpark 5-token speed | 351 tok/s | 333 tok/s (-4.9%) |
+
+Install
+
+Clone into your agent skills directory (works with Claude Code, Codex, Antigravity, Pi, or any SKILL.md-compatible agent):
+
+git clone https://github.com/0xSero/obliterate-model.git ~/.agents/skills/obliterate-model
+
+Or install with npx skills:
+
+npx skills add 0xSero/obliterate-model
+
+Layout
+
+obliterate-model/
+├── SKILL.md                               # 8-phase playbook & 7 hard guardrails
+├── references/
+│   ├── architecture-and-quant.md          # Writer/reader maps, quant round-trip, G-QUANT
+│   ├── evaluation-and-auditing.md         # Disjoint splits, exact KL alignment, auditing
+│   └── serving-and-publishing.md          # vLLM serving hygiene, HF watchdog & model card
+└── scripts/
+    ├── grid_quant.py                      # GPU Grid-Aware FP8/MXFP4/NVFP4/BF16 kernel
+    └── upload_hf_watchdog.py              # Stall-resistant batched HuggingFace uploader
+
+Attribution
+
+Special thanks to Elder Plinius (Pliny the Liberator) and the OBLITERATUS team for open-sourcing the refusal-ablation recipes, G-QUANT gate, Control-Boundary Lexotomy, Weight-Space Heterosis, and M6_Classic sampling defaults that this skill builds upon.
+
+License
+
+MIT — see LICENSE.

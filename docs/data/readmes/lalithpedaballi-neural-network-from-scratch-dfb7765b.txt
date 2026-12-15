@@ -1,0 +1,61 @@
+Handwritten digits · A neural network from scratch
+
+Draw a digit and watch the prediction change as you finish each stroke. Inspect individual neurons, compare the ten output scores, or replay how a single weight changed during training.
+
+Download the standalone demo by saving the link as Digits.html, then open it in a browser. You can also download the repository with Code → Download ZIP, extract it and open Digits.html. The model and examples are embedded. No server or Python installation is needed for inference.
+
+Try an experiment
+
+1. Draw a horizontal stroke. Pause and look at the predicted digit.
+2. Complete a 7. Watch which hidden units activate and how the class scores change.
+3. Press C to clear or F for full screen. Use View a mistake to inspect the eight misclassified test examples.
+4. Select a heatmap cell and press Replay to see its weight across 45 epochs. Columns represent the 16 units in the second hidden layer. Rows correspond to digits 0–9.
+
+Drawing changes activations. The trained weights stay fixed during inference. The replay reads recorded output-layer weights, starting with initialization. Amber edges represent positive weights and blue edges represent negative weights. The diagram highlights a subset of connections for readability.
+
+Architecture
+
+| Stage | Operation | Trainable parameters |
+| --- | --- | ---: |
+| Input | 8 × 8 grayscale pixels flattened to 64 values | 0 |
+| Hidden 1 | 64 → 32, ReLU | 2,080 |
+| Hidden 2 | 32 → 16, ReLU | 528 |
+| Output | 16 → 10, softmax | 170 |
+| Total | 2,720 weights and 58 biases | 2,778 |
+
+The browser crops and scales the drawing into an 8 × 8 grid. Each dense layer computes $Z=XW+b$. The hidden layers use $\\max(0,Z)$. The final layer subtracts the largest logit before exponentiation for numerical stability.
+
+The Python implementation uses NumPy for forward propagation, gradients and Adam updates. For mean cross-entropy with softmax, the output gradient is $(P-Y)/B$ for a batch of size $B$. Backpropagation multiplies each gradient by the transposed weight matrix and applies the ReLU derivative. The optimizer uses a learning rate of 0.003 and bias-corrected first and second moments.
+
+Evaluation
+
+| Measure | Result |
+| --- | ---: |
+| Original training examples | 1,437 |
+| Training examples after augmentation | 7,185 |
+| Held-out examples | 360 |
+| Correct predictions | 352 |
+| Test accuracy | 97.78% |
+
+The stratified split uses seed 42. Only training images receive four shifted copies using SciPy. Training runs for 45 epochs with 90 mini-batches per epoch. The exported weights are rounded to seven decimal places before evaluation.
+
+This is a random image split, not a writer-independent benchmark. Mouse and touch input can differ from the dataset in stroke width, alignment and shape. A high softmax score on a partial drawing can be misleading.
+
+Reproduce the model
+
+Tested with Python 3.14. Run from the repository root on macOS or Linux.
+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python train.py
+
+train.py rebuilds Digits.html from viewer.html. Edit the template before rebuilding. The script prints test results and training metrics. Library versions and numerical backends can affect reproducibility.
+
+With Node.js installed, run node test.cjs against the bundled demo. The tests use a mock canvas to check inference, replay, drawing history and controls. They write the 360 probability vectors to pred.json. They do not test browser rendering.
+
+Data and credits
+
+Optical Recognition of Handwritten Digits by E. Alpaydin and C. Kaynak, UCI Machine Learning Repository, CC BY 4.0. The project uses the subset distributed with scikit-learn, rescales pixel values and embeds the held-out examples in the demo.
+
+Built by Lalith Reddy Pedaballi with coding assistance from OpenAI Codex.

@@ -1,0 +1,298 @@
+hongguo-drama-recut
+
+简体中文 | English
+
+短剧解说混剪 + 自动封面 + 自动发布工具，面向红果短剧推广场景，仅供学习研究。
+
+效果展示
+
+▶ 在线观看完整成片： https://shawshawshawshaw.github.io/hongguo-drama-recut/
+
+💬 咨询 / 定制 / 交流： 扫码加微信，见文末 联系作者
+
+ &nbsp;
+
+封面墙（8 部示例短剧）：
+
+不给六百万，中秋不回家
+
+不负人间长宁
+
+千岁无忧
+
+师兄，你的福报来了
+
+昏迷六年，我靠擦鞋救妈妈
+
+桑葚归乡开荒记
+
+炮灰学霸在线保命
+
+猛兽齐告状，我居然听懂了
+
+示例画面版权归原作品方所有，仅用于展示工具效果。
+
+工具会自动完成以下工作：
+
+- 从番茄达人中心找剧并下载前几集
+- 用 whisper.cpp 在本机识别台词
+- 调用一次大模型，写出解说方案和别名候选
+- 在本机完成混剪、配音和封面
+- 自动发布到抖音、快手、视频号
+- 定时检查别名审核结果，并把作品链接回填到番茄达人中心
+
+整个流程中只有「写解说、选片段、写文案」这一步会调用大模型，而且只发送台词文本。每部剧大约消耗 2.5 万 tokens。其余步骤全部在本机处理。
+
+功能
+
+- 自动找剧：在番茄达人中心 → 红果漫剧 → 最新上架里，挑选还没做过的剧。可以按女频、男频或全部筛选，并根据自动记录和申词记录去重。
+- 下载：自动下载前 max_episodes 集（默认 10 集）。免费集数太少的剧会自动跳过。
+- 台词识别：用 whisper.cpp（whisper-cli + ggml 模型）在本机识别，得到逐句时间戳。识别结果会缓存，重跑时不会重新识别。
+- AI 解说与别名：调用 OpenAI 兼容的 Chat Completions 接口（config.json 的 api_url），可替换为任意兼容服务，生成以下内容：
+  - 解说词和片段表
+  - 批注点评
+  - 4～5 字的别名候选
+  - 标题、文案、话题、置顶评论
+- 混剪：
+  - 画面风格：
+    - 解说和原声对话交替。
+    - 画面统一调色，并加速到 1.05 倍。
+    - 关键画面会弹出红底批注。
+  - 解说字幕：
+    - 解说时原片字幕会被模糊处理。
+    - 解说字幕为一行一句的大字。
+  - 横竖屏适配：
+    - 横屏片源：原画居中。
+    - 竖屏片源：原画铺满。
+    - 程序会自动识别片源方向。
+  - 声音与片尾：
+    - 背景音乐压低音量垫底。
+    - 结尾有引流画面和口播。
+- TTS 双引擎：
+  - 云端：edge-tts（微软在线配音，免费但非官方，可能被拒）。
+  - 本地：Kokoro（tts/local_tts.py，本地服务）。
+  - 默认先用 edge-tts。遇到 403 或连续失败时，自动切换到本地 Kokoro。
+- 封面：
+  - 程序会在 AI 选定的高能画面附近，自动挑出最清晰的一帧。
+  - 封面样式为大字标题 + 红底副标题。
+  - 一次生成三种尺寸：竖版 3:4、横版 4:3、全屏 9:16。
+- 多平台自动发布：
+  - 用 Playwright 控制专用的 Chrome 资料夹，按固定步骤填表。
+  - 支持抖音、快手、视频号，三个平台并行发布。
+  - 自动设置封面和「AI 生成内容」声明。
+  - 番茄达人中心用于申请别名和回填发文链接。
+- 定时审核检查与链接回填：
+  - 通过 launchd 定时运行 auto.py check。
+  - 别名审核通过：自动发布，并回填作品链接。
+  - 别名被拒：换备选别名重新申请，然后重新出片。
+- 多版本：multi.py 可以对同一部剧一次出 1～20 条短解说。每条的叙事结构和解说口吻都不同，但共用同一份台词识别结果和同一个别名。
+
+全流程
+
+    ┌──────────────────────────┐
+    │ 番茄达人中心 → 红果漫剧  │  auto.py run
+    │ 最新上架，挑没做过的剧   │  （按 自动记录.json / 申词记录 去重）
+    └────────────┬─────────────┘
+                 ▼
+    ┌──────────────────────────┐
+    │ 下载前 N 集              │  → work_dir//
+    └────────────┬─────────────┘
+                 ▼
+    ┌──────────────────────────┐
+    │ whisper.cpp 本地识别台词 │  → _推广/分析/（缓存）
+    └────────────┬─────────────┘
+                 ▼
+    ┌──────────────────────────┐
+    │ 大模型（一次调用）       │  解说方案 + 片段表 + 别名候选
+    │                          │  + 标题/文案/话题
+    └────────────┬─────────────┘
+                 ▼
+    ┌──────────────────────────┐
+    │ 番茄达人中心申请别名     │  发文类型「解说混剪」；AI 别名依次试，
+    │                          │  都被拒就用平台推荐别名
+    └────────────┬─────────────┘
+                 ▼
+    ┌──────────────────────────┐
+    │ 混剪 + TTS + 封面        │  make_cuts.py / cover.py
+    │                          │  TTS：edge-tts ──失败/403──▶ 本地 Kokoro
+    └────────────┬─────────────┘
+                 ▼
+    ┌──────────────────────────┐
+    │ 等待别名人工审核         │  launchd 定时执行 auto.py check
+    └──────┬─────────────┬─────┘
+       通过│             │被拒
+           ▼             ▼
+    ┌─────────────┐ ┌─────────────────────┐
+    │ 发布.py     │ │ 换备选别名重新申请  │
+    │ 视频号/快手 │ │ 并重新出片          │
+    │ （/抖音）   │ └─────────────────────┘
+    └──────┬──────┘
+           ▼
+    ┌──────────────────────────┐
+    │ 取作品链接回填到申词记录 │
+    └──────────────────────────┘
+
+你也可以只走手动流程：自己准备剧集视频文件夹，用 engine.py 出片，再用 发布.py 发布。
+
+目录结构
+
+    hongguo-drama-recut/
+    ├── engine.py               单部出片：识别台词 → AI 分析 → 混剪 → 封面 → 文案（可选自动发布）
+    ├── auto.py                 全自动：找剧 → 下载 → 申请别名 → 出片 → 查审核 → 发布 → 回填
+    ├── multi.py                多版本：同一部剧一次出 N 条不同风格的短解说
+    ├── make_cuts.py            按 cuts.json 剪辑拼接、调色、字幕、配音、背景音乐、结尾引流
+    ├── cover.py                自动挑帧生成三种尺寸封面
+    ├── 发布.py                 视频一键发布（抖音 / 快手 / 视频号）及各平台登录管理
+    ├── tts/
+    │   └── local_tts.py        本地 Kokoro TTS 服务（首次使用时自动在后台启动）
+    ├── launchers/              macOS 启动器与定时任务示例
+    │   ├── hongguo-check.plist.example   launchd 定时检查审核的示例配置
+    │   └── *.applescript                 双击启动器源码（需替换 projectDir 后导出为 App）
+    ├── fonts/                  字体目录（自行放入 NotoSansCJKsc-Black.otf）
+    ├── music/                  背景音乐目录（自行放入无版权音乐；空着就不加音乐）
+    ├── config.example.json     配置模板，复制为 config.json 后填写
+    ├── requirements.txt        Python 依赖
+    ├── .gitignore
+    ├── LICENSE
+    ├── README.md               中文说明
+    └── README.en.md            英文说明
+
+以下目录和文件由使用者自行创建，或在运行时生成，不纳入版本库：
+
+- config.json：你的实际配置。
+- models/：whisper 模型文件。
+- workspace/：默认的 work_dir，存放运行产物。
+- 浏览器数据/：发布程序专用的 Chrome 资料夹，保存各平台的登录状态。
+
+运行环境
+
+- macOS（Apple Silicon）：实测可用。
+- Linux：理论可用，但未完整测试，需自行安装 ffmpeg、Chrome、中文字体等。
+- Windows：暂不支持原生运行，建议使用 WSL2。
+
+原因如下：
+- fcntl 文件锁（make_cuts.py、tts/local_tts.py、auto.py）在 Windows 下不可用。
+- 发布.py 的「从 Chrome 导入登录」依赖 macOS 钥匙串（security 命令）。
+- make_cuts.py 在 edge-tts 失败时用 macOS say 兜底配音。
+- 启动器为 AppleScript，定时任务为 launchd。
+
+环境依赖与安装
+
+1. 基础环境
+
+- Python 3
+- macOS：
+  - 启动器（AppleScript）和定时任务（launchd）只能在 macOS 上用。
+  - 部分功能依赖 macOS 自带命令：say（edge-tts 失败时的兜底配音，语音为 Tingting）和 security（发布.py 的 import 从钥匙串读取 Chrome 解密密钥）。非 macOS 环境下这两项功能不可用。
+  - 核心脚本在命令行下运行，配音的跨进程文件锁依赖 fcntl，需要类 Unix 系统。
+- ffmpeg / ffprobe：需要在 PATH 中可用。用 Homebrew 安装：
+
+      brew install ffmpeg
+
+- 字体：字幕和封面使用 Noto Sans CJK SC Black 字体，文件名必须为 NotoSansCJKsc-Black.otf，放到仓库根目录的 fonts/ 目录下（fonts/NotoSansCJKsc-Black.otf）。解说字幕由 ffmpeg/libass 按字体名「Noto Sans CJK SC Black」查找，所以还需要把这个字体安装到系统里（macOS 双击字体文件安装即可）。该字体为 Noto Sans CJK SC，采用 SIL Open Font License 1.1 授权，可免费使用与再分发；本仓库不附带字体文件，请自行下载：https://github.com/notofonts/noto-cjk
+
+2. whisper.cpp
+
+1. 按 whisper.cpp 官方说明编译或安装，得到可执行文件 whisper-cli。
+2. 让程序能找到它，二选一：
+   - 把它放进 PATH。
+   - 在 config.json 的 whisper_cli 里填写它的绝对路径。
+3. 下载 ggml 模型，例如 ggml-large-v3-turbo.bin，放到仓库根目录的 models/ 下：
+
+       mkdir -p models
+将下载好的 ggml-large-v3-turbo.bin 放入 models/
+
+   如果放在别处，修改 config.json 的 whisper_model 即可。
+
+3. Python 依赖与浏览器
+
+    cd /path/to/hongguo-drama-recut
+    pip install -r requirements.txt
+    playwright install chromium
+
+4. 本地 Kokoro TTS（可选）
+
+本地 TTS 是 edge-tts 不可用时的备用引擎，服务脚本为 tts/local_tts.py。
+
+- 安装依赖：需要另外安装 kokoro 及其依赖（包括模型相关依赖）。建议装在单独的虚拟环境里。
+- 指定解释器：在 config.json 的 local_tts_python 中填写该环境的 Python 解释器路径。留空则用当前运行脚本的解释器启动服务。
+- 运行方式：
+  - 首次需要本地配音时，服务会自动在后台启动。
+  - 空闲 30 分钟后自动退出。
+  - 服务日志在系统临时目录下的 local_tts_server.log（即 $TMPDIR/local_tts_server.log）。
+- 固定引擎：
+  - 只用本地：把 make_cuts.py 顶部的 TTS_ENGINE 改为 "local"。
+  - 只用微软：改为 "edge"。
+
+配置说明
+
+先复制配置模板并填写：
+
+    cp config.example.json config.json
+
+如果没有 config.json，主脚本会提示「未找到 config.json，请复制 config.example.json 为 config.json 并填写」，然后退出。
+
+配置中的相对路径一律按仓库根目录解析。
+
+| 字段 | 默认值 / 占位 | 说明 |
+| --- | --- | --- |
+| api_url | "https://your-llm-endpoint.example.com/v1/chat/completions" | OpenAI 兼容的 Chat Completions 接口地址 |
+| api_key | "sk-your-api-key" | 上述接口的密钥，换成你自己的；不要提交到仓库 |
+| model | "your-model-name" | 使用的模型名 |
+| whisper_model | "models/ggml-large-v3-turbo.bin" | whisper.cpp 的 ggml 模型文件；相对路径按仓库根目录解析 |
+| whisper_cli | "whisper-cli" | whisper.cpp 可执行文件名（在 PATH 中）或绝对路径 |
+| max_episodes | 10 | 每部剧最多读取前几集 |
+| tts_voice | "zh-CN-YunxiNeural" | 解说和口播音色（edge-tts 音色名）；女声可用 zh-CN-XiaoxiaoNeural |
+| work_dir | "workspace" | 运行产物根目录，相对路径按仓库根目录解析，不存在时自动创建；剧集下载、「剧名_推广」成片目录、自动记录.json、申词去重记录、日志等都放在这里 |
+| local_tts_python | "" | 启动本地 Kokoro TTS 服务的 Python 解释器；为空时用当前运行脚本的解释器（sys.executable） |
+
+调色、倍速、音乐音量、解说语速、TTS 引擎等剪辑参数不在 config.json 里，而是写在 make_cuts.py 顶部的常量中，可以按需修改。
+
+使用方法
+
+以下命令都在仓库根目录下执行：
+
+    cd /path/to/hongguo-drama-recut
+
+1. 单部出片：engine.py
+
+    python3 engine.py   已有别名 --plan-only]
+
+参数
+
+| 参数 | 说明 |
+| --- | --- |
+| ` | 存放剧集视频的文件夹。按文件名中的数字识别集数，兼容 第1集.mp4、1.mp4、EP01.mp4` 等命名，支持 mp4 / mov / mkv |
+| `` | 剧名，用于输出目录名和文案 |
+| [已有别名] | 已经审核通过的别名，可选 |
+| --publish | 出片后自动发布到抖音、快手、视频号；只有填写了已审核通过的别名时才会发布 |
+| --plan-only | 只做台词识别和 AI 分析（含别名候选），不出片，供自动找剧流程使用 |
+
+不填别名时
+
+1. AI 分析完成后，程序会在终端列出别名候选，同时写入 别名候选.txt。
+2. 你可以先去番茄达人中心提交别名，再回到终端输入候选序号或实际提交的别名。
+3. 回车后才开始出片。
+
+复用上次的分析
+
+- 再次用同样的剧名运行（例如换一个新别名），会直接复用上次的分析，不再消耗 token，片段也不变。
+- 想让 AI 重新选片段，删掉 分析/plan.json 后重新运行。
+
+微调片段
+
+修改 cuts.json 中的秒数，然后单独重剪：
+
+    python3 make_cuts.py  [第几条...]
+
+2. 多版本：multi.py
+
+    python3 multi.py
+
+- 出片内容：一次出 1～20 条短解说，每条 30～60 秒。叙事结构（顺叙、倒叙、悬念、爽点连击、插叙等）和解说口吻两两组合，互不重复。
+- 方案缓存：每版的 AI 方案保存在 分析/plan_v01.json 等文件中，重跑时不再消耗 token。
+- 重写某一版：删掉对应的 plan_vXX.json 后重新运行。
+
+3. 全自动找剧推广：auto.py
+
+…（内容已截断）

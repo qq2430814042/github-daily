@@ -1,0 +1,64 @@
+Car Purchase Negotiation Skill
+
+A Claude skill that runs a vehicle purchase as a research and email operation instead of a showroom negotiation.
+
+The dealership's advantage comes from two things: it knows the factory incentives, floorplan costs, and fee margins that the buyer doesn't, and it gets you in a chair for four hours. Move the whole negotiation to email across a dozen dealers at once and both advantages disappear. You don't have to be good at negotiating. You have to be better informed and visibly willing to buy somewhere else.
+
+Built from an actual purchase, then generalized so it works for any make, model, or trim.
+
+What it does
+
+Once loaded, Claude will:
+
+- Pull the factory incentives dealers typically present as their own discount, including subvention cash and regional programs
+- Map matching inventory across a wide radius and flag aged units, which the dealer is paying floorplan interest on every month
+- Decode VINs to catch trim and option mismatches against the listing
+- Draft and send individual outreach to 8 to 15 internet sales managers simultaneously
+- Run a competitive round-robin on the written quotes until the numbers stop moving
+- Track every itemized out-the-door quote on a running scorecard
+- Name dealer tactics as they appear, from payment packing to the F&I round
+- Re-verify the entire deal against the emailed quote before you sign anything
+
+Core rules it enforces
+
+1. Email only. No phone calls, no personal number.
+2. Out-the-door price only. Never a monthly payment.
+3. Vehicle price, trade-in, and financing are three separate negotiations, settled in that order.
+4. Nothing is real until it's in writing.
+5. No emotional attachment to a car before the price is set.
+
+Installation
+
+Claude.ai / Claude Desktop
+
+Download car-negotiation-skill.skill from the Releases page and upload it under Settings → Capabilities → Skills.
+
+Claude Code
+
+git clone https://github.com/IdentityCop/car-negotiation-skill.git ~/.claude/skills/car-negotiation-skill
+
+Or copy the folder into any project's .claude/skills/ directory.
+
+Usage
+
+Just mention that you're buying a car. The skill triggers on dealer quotes, out-the-door pricing, trade-in questions, and anything adjacent. If you want to be explicit:
+
+I'm looking at a 2026 RAV4 Hybrid XLE. Help me get the best deal.
+
+Claude starts with intake questions, then does the research before you contact anyone.
+
+Contents
+
+car-negotiation-skill/
+├── SKILL.md                          8-phase workflow and operating rules
+└── references/
+    ├── email-templates.md            Outreach, round-robin, trade intro, closing
+    └── dealer-tactics.md             10 tactics with counters
+
+A note on incentive data
+
+The skill tells Claude to flag anything that may have changed rather than state a stale figure as fact. Manufacturer programs vary by sales region and change monthly, so always verify current numbers against the manufacturer's regional offers page for your ZIP.
+
+License
+
+MIT. See LICENSE.

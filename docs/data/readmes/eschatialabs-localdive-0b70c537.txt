@@ -1,0 +1,199 @@
+localdive
+
+The open source alternative to OpenAI Skydive.
+
+Talk to your computer. It listens, answers and does the task, with local models on your own machine.
+
+  English&nbsp;&nbsp;
+  Türkçe&nbsp;&nbsp;
+  Deutsch&nbsp;&nbsp;
+  Español&nbsp;&nbsp;
+  Français&nbsp;&nbsp;
+  Português (Brasil)&nbsp;&nbsp;
+  العربية&nbsp;&nbsp;
+  Kiswahili&nbsp;&nbsp;
+  हिन्दी&nbsp;&nbsp;
+  বাংলা&nbsp;&nbsp;
+  简体中文&nbsp;&nbsp;
+  日本語&nbsp;&nbsp;
+  한국어&nbsp;&nbsp;
+  All languages
+
+  Install&nbsp;&nbsp;
+  Duplex voice&nbsp;&nbsp;
+  How it works&nbsp;&nbsp;
+  Models&nbsp;&nbsp;
+  Modes&nbsp;&nbsp;
+  FAQ&nbsp;&nbsp;
+  Contribute
+
+Quick start
+
+Install and start Ollama 0.12.11 or newer for the default model profiles. The decider reads first-token logprobs. Then install localdive.
+
+The easiest start on any OS is npm. It needs Node.js 18 or newer and either uv or pipx on PATH:
+
+npx localdive
+
+To keep the localdive command, install it globally instead:
+
+npm install -g localdive
+
+npx localdive and npm install -g localdive need the localdive npm release. Until it is published, use the Homebrew, Scoop, uv, or pipx commands below.
+
+macOS
+
+brew install eschatialabs/tap/localdive
+
+Homebrew installs uv for you. With Node.js, run npx localdive or npm install -g localdive instead.
+
+Windows
+
+In PowerShell:
+
+scoop bucket add eschatialabs https://github.com/EschatiaLabs/scoop-bucket
+scoop install localdive
+
+Scoop installs uv for you. With Node.js, run npx localdive or npm install -g localdive instead.
+
+Linux
+
+brew install eschatialabs/tap/localdive
+
+With Node.js, run npx localdive or npm install -g localdive instead. On Debian or Ubuntu, install the audio and Qt libraries if they are missing:
+
+sudo apt install libportaudio2 libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0
+
+Use an X11 session. Wayland has input and capture limits in this release.
+
+Any OS (npm, pnpm, Bun)
+
+The Node.js launchers need Node.js 18 or newer and either uv or pipx on PATH. The launcher links to the uv installation page when both are missing.
+
+With npm, run once or install globally:
+
+npx localdive
+npm install -g localdive
+
+With pnpm, run once or install globally:
+
+pnpm dlx localdive
+pnpm add -g localdive
+
+With Bun:
+
+bunx localdive
+
+From source
+
+With uv:
+
+uv tool install git+https://github.com/EschatiaLabs/localdive
+
+With pipx:
+
+pipx install git+https://github.com/EschatiaLabs/localdive
+
+Review the recommended profile and approve its model downloads:
+
+localdive setup
+
+Start the assistant once:
+
+localdive up
+
+Enable Start at login from the tray or menu bar, or run:
+
+localdive autostart enable
+
+It stays in the background and keeps listening, like Skydive. Closing the bar hides it. Use the tray or menu bar icon to show it again, mute the microphone, turn voice replies on or off, enable Start at login, or quit.
+
+Then try a task:
+
+localdive do "Open https://github.com/EschatiaLabs/localdive in my browser"
+
+Read the installation guide for OS permissions, X11 and Wayland notes, and installer options.
+
+Talk to your computer
+
+Start localdive up once and speak. localdive stays ready in the background and keeps listening while it thinks, replies and works. Mute it any time.
+
+- It stays ready. The tray or menu bar icon keeps localdive within reach. Enable Start at login if you want it ready after sign-in.
+- It keeps listening. While the microphone is open, a floating bar shows your words as you speak and writes the reply on screen.
+- Replies appear on screen. Voice is optional. Read the reply in the bar, or switch the speaker on to hear it sentence by sentence.
+- Interrupt it. Speak while it talks or works and it stops. Say "stop" to cancel a task.
+- Correct it. Give a new instruction during a task and it drops the old one. Your correction becomes the context.
+- Type when you prefer. The same field takes a typed request.
+
+Speakers can make localdive hear its own voice. Headphones work best. Read duplex sessions and voice for the settings.
+
+    Listening in light mode
+    Acting in dark mode
+
+Rendered from the built-in FakeSession. The resident bar expands for a request and collapses to an idle orb between requests.
+
+What it does
+
+- Decision loop picks each action with one forward pass and a probability. The optional brain writes replies, text to type and spoken status lines.
+- Do mode carries out a task. It can click, type, scroll, drag, open apps and press keys.
+- Show me mode points at the right control, draws a ring or box and explains the next step. It never clicks in this mode.
+- Voice keeps listening, shows the transcript and the reply on screen, and speaks when you want it to.
+- MCP gives other agents local screen, input and voice tools.
+- Hermes Agent plugin exposes the same tools through a native plugin.
+
+Show the long-lived overlay, voice input and global hotkeys with:
+
+localdive up
+
+Ask for guidance without automation:
+
+localdive do "Show me where to change the wallpaper" --show
+localdive point "the Save button"
+
+Route one request to act, show, answer or ask:
+
+localdive run "Show me where to change the wallpaper"
+
+Read Do and Show me, voice and safety.
+
+How it works
+
+localdive has four local parts. Each one is swappable, and you can use any subset:
+
+1. Voice, optional: VoxCPM provides speech and voice cloning. The lighter sherpa-onnx path uses Kokoro or Piper to speak and Moonshine to listen. You can type instead.
+2. Deixis, the clicker and pointer: sees the screen and points at or clicks the target.
+3. Decision model: picks each action. Choose Deem-4B for English, Karar-4B for Turkish, Wähler-4B for German, a stock Qwen model or another model with logprobs.
+4. Language model, optional: writes spoken or written answers, text to type and assistant replies.
+
+Use all four as a voice assistant that works your computer, or run only the clicker (Deixis plus a decision model) from the CLI, an MCP client or Hermes.
+
+For each action, localdive captures the screen and reads the OS accessibility tree. The decision model scores a short list of labeled actions in one forward pass, and localdive reads the probabilities from the first answer token. At or above act_min_confidence, localdive acts after the safety policy. Below it, localdive asks you. Accessible element boxes supply targets, with Deixis as the visual fallback. After each action, localdive checks for a screen change before the next decision.
+
+The older language-model tool-call loop remains available with --planner llm. See models, architecture and configuration.
+
+localdive and Skydive
+
+This comparison uses the launch facts published on December 14, 2026. localdive is an independent project and has no affiliation with OpenAI.
+
+| | localdive | OpenAI Skydive |
+|---|---|---|
+| Platforms | Windows, macOS, Linux | ChatGPT desktop app for macOS at launch |
+| Price | Free, Apache-2.0 | Pro plans at $100 or $500 per month; Business Premium users are also eligible |
+| Regions | No region lock | Pro rollout excludes the EEA, UK and Switzerland at launch |
+| Models | A local decision model picks actions; language and grounding models handle words and targets | OpenAI GPT-6 family in the cloud |
+| Screen and audio | Stay on your machine with local endpoints | Screen images and audio stream to OpenAI |
+| Open source | Apache-2.0 | No source release is listed in the cited launch facts |
+| MCP | Local MCP server, plus a Hermes Agent plugin | No MCP interface is listed in the cited launch facts |
+
+The products make different trade-offs. See the sourced comparison for other local and hosted alternatives.
+
+Models
+
+Profiles in src/localdive/models.toml select a brain model and a grounding model. The brain model is also the default decider, so the decision loop needs no extra download. These tags are the values shipped in the code.
+
+| Profile | Hardware guide | Brain and default decider | Eyes |
+|---|---|---|---|
+| tiny | CPU, 8 GB RAM | qwen3.5:2b | mertkayacs/deixis-0.8b:q4_k_m |
+| balanced | 16 GB RAM | qwen3.5:4b | mertkayacs/deixis-4b:q4_k_m |
+
+…（内容已截断）

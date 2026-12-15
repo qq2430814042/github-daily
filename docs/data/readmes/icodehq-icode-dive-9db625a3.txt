@@ -1,0 +1,75 @@
+iCode Dive
+
+  Open-source alternative to OpenAI Skydive: local-first, cross-platform computer-use runtime (early development).
+
+  Website &nbsp;·&nbsp;
+  Features &nbsp;·&nbsp;
+  Architecture &nbsp;·&nbsp;
+  Build &amp; install &nbsp;·&nbsp;
+  Roadmap
+
+  The unified Console: searchable history, readable steps, frame previews, and full raw events in one workspace.
+
+What is iCode Dive?
+
+iCode Dive is an open-source computer-use runtime: a floating Dive Bar, an on-demand Console workspace, a transparent target Overlay, and a target-anchored Confirm Pill, driven by a single Go sidecar.
+
+Say or type a goal. iCode Dive observes the active window, asks a vision-capable model what to do, checks the action against your policy, shows what it is about to do on the target, and records every step. Side-effect actions can require explicit approval, run automatically, or stop at a dry-run plan. Your interaction surfaces are excluded from model screenshots by default.
+
+Status: Phase 3C (pre-1.0). The Go sidecar, desktop bridge, evaluation harness, Electron UI shell, push-to-talk voice input, managed local whisper.cpp speech-to-text, floating Dive Bar, Console workspace, Dive Overlay, Confirm Pill, first-run Onboarding, dry-run preview, history replay, tray and installer packaging are working. There is no signed public release yet.
+
+Why iCode Dive?
+
+- Local-first, not cloud-locked. Any OpenAI-compatible Chat Completions or Anthropic-compatible Messages endpoint works, including local runtimes such as Ollama, vLLM and LM Studio. Cloud providers are opt-in configuration. The built-in mock model keeps development and tests fully offline.
+- Safe by default. Only the active window is captured. Side-effect tools pass through dry-run / review / auto policy, optional approval, action limits, rate limits and no-change / repeat-call / repeat-click loop guards. Run history is written locally as JSONL and frames.
+- Approval where your eyes are. Coordinate actions raise a Confirm Pill next to the target with a countdown ring, hover-to-pause, Return/Esc shortcuts and focus release back to the target. Actions without an anchor stay in the Dive Bar. A per-display overlay rings the target and draws drag lines.
+- Readable, auditable runs. Structured events become human steps (Looked at the screen, Clicked, Typed "...", Finished — ...) with timings, inputs, results, raw events, frame strips, Copy log and Copy JSONL. History replay is renderer-only and never executes anything.
+- Dry-run preview and replay. Try a live dry run from Onboarding's Safety step: the foreground window is observed once, planned actions appear on the overlay, and nothing is approved, executed or saved to history. Replay past runs step by step with frame-local target highlights.
+- Voice included, locally. Hold Ctrl+Shift+Space to talk. AudioWorklet capture, energy VAD trimming and a managed local whisper-server keep speech on your machine; an OpenAI-compatible STT endpoint remains available if you configure one.
+- Cross-platform by design. A native desktop bridge handles active-window capture, window bounds, input and Per-Monitor DPI mapping. The harness, tools, policy, model clients, voice session and RPC layer are platform-neutral and tested on Linux, Windows and macOS in CI.
+- Agent-native. Electron is a pure UI shell. All runtime logic lives behind a JSON-RPC 2.0 sidecar over NDJSON stdio, so the same core can be driven by a CLI, a test harness or another client.
+- No account, no telemetry. There is no hosted service, analytics SDK, install ID or account requirement. API keys are read from environment variables and never exposed through RPC or logs.
+
+Product tour
+
+  &nbsp;&nbsp;
+
+  First-run Onboarding can run a live dry-run preview; side-effect actions raise a target-anchored Confirm Pill with countdown, Deny and Allow.
+
+  Replay dry-run plays a saved task inside the renderer with frame-local target highlights — no actions run and no new history is created.
+
+  Grouped Settings with environment locks, live screen-capture protection and local-only data storage.
+
+  The Dive Bar stays out of the way for typing or push-to-talk, then reports progress, approvals and results.
+
+Features
+
+Safe approvals and visual feedback
+
+- Confirm Pill — approvals for coordinate-bearing actions appear next to the target (below it, or above when space is tight) with a countdown ring, hover-to-pause, Return/Esc when focused, automatic denial on timeout and focus release back to the target. Actions without an anchor stay in the Dive Bar approval card.
+- Dive Overlay — a per-display transparent click-through overlay draws target rings, drag lines and model mark labels. It never takes focus, is excluded from screen capture and hides while Console is open.
+- Inline approvals — Allow/Deny with a readable action summary and input preview; no forced Console popup. The target window regains foreground before the task resumes.
+- Dry-run policy — dry-run, review and auto modes with per-action limits, rate limits, single-use request IDs and loop guards. Dry-run mode keeps read-only observation working while blocking side-effect execution.
+- Content protection — Dive Bar, Console, Dive Overlay and Confirm Pill are excluded from model screenshots and screen-sharing capture by default. Toggle in Settings → Privacy & Logs, or set ICODE_DIVE_DISABLE_CONTENT_PROTECTION=1 for remote demos. The Onboarding window is intentionally not protected so setup remains visible over remote desktop.
+
+Dry-run preview and history replay
+
+- Onboarding dry run — the Safety step hides Setup briefly, observes the foreground window once, asks the selected model to plan actions, draws planned clicks on the target overlay, and restores Setup with a summary such as Planned 1 step. Nothing was clicked or typed. No approval prompts, execution, journal or run history are created, and temporary preview frames are removed when the preview ends.
+- Replay dry-run — saved task details include a renderer-only playback with Pause/Resume/Stop, frame-local target rings and labels (Would click), and a final Replayed N steps. Nothing was clicked or typed. banner. It never creates a new run or executes tools.
+- Readable task steps — sidecar events aggregate into human steps with status badges (active, waiting, planned, done, failed, denied, stopped), durations, approval wait time, expandable input/result/raw events and step-linked frame previews in live and history views.
+
+Console workspace and settings
+
+- Unified Console — sidebar with task search, Today / Yesterday / Earlier grouping, a pinned current task and saved history with inline Clear history confirmation. Live and history details share one component: steps, frame strip, plan, notices, Copy log, Copy JSONL and Open run folder.
+- Eight grouped Settings sections — General, Model & Protocol, Voice, Approval & Safety, Desktop & Bridge, Shortcuts, Privacy & Logs and About. Field-level environment-variable locks, dirty-section indicators, inline Check model, Discard/Save with Saving → Restarting runtime → Saved progress, and a live content-protection toggle.
+- Dive Bar, Console and tray — single-instance lock, close-to-tray with tray menu (Show Dive Bar / Open Console / Stop / Quit), and persistent settings.json with sidecar restart. Settings never store secrets.
+
+Local and cloud models
+
+- Generic protocols — streaming OpenAI-compatible Chat Completions and Anthropic-compatible Messages clients handle text, tool calls and the latest frame as image input. Choose protocol, base URL, model, auth scheme and API-key environment variable; nothing is hardcoded to one vendor.
+- Connectivity check — model.check reports availability, known vision capability and latency without exposing credentials.
+- Stream integrity — both clients treat a stream that ends without a finish/stop reason or terminator as an error instead of accepting a truncated or empty reply.
+
+Desktop bridge and evaluation
+
+…（内容已截断）

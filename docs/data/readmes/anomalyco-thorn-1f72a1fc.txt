@@ -1,0 +1,209 @@
+thorn
+
+A package manager and build system for Linux x86-64. Try a tool in a temporary shell, give your team the same tools, or write a package in JavaScript.
+
+thorn run node@22.14.0 -- node --version
+v22.14.0
+
+thorn run node@24.11.1 -- node --version
+v24.11.1
+
+Install
+
+Thorn ships as one statically linked executable for Linux x86-64. Put it on your PATH:
+
+mkdir -p ~/.local/bin
+curl -fL https://github.com/anomalyco/thorn/releases/download/v0.2.0/thorn-linux-x64 -o ~/.local/bin/thorn.new
+chmod +x ~/.local/bin/thorn.new
+mv -f /.local/bin/thorn.new /.local/bin/thorn
+export PATH="$HOME/.local/bin:$PATH"
+thorn --version
+
+You can also copy the executable from another machine. It includes the registry snapshot, shell, basic utilities, TLS roots and sandbox. On first use, Thorn unpacks its runtime under ~/.local/share/thorn. It fetches the build tools a recipe imports, verifying the pinned archives before extraction.
+
+The sandbox needs Linux user namespaces and permission to create nested mounts. Restricted containers may block these operations. Thorn itself has no dynamic dependencies; individual programs such as Node target glibc Linux.
+
+Upgrading from 0.1? Run thorn update and review the new lock. Recipe snapshots and cache records now use a portable archive format. Replace bootstrap strings like "cc" with package imports as shown below.
+
+Find a command
+
+thorn                     # all commands
+thorn help install        # usage and examples
+thorn run --help          # same as thorn help run
+thorn run node -- node --help
+
+In a terminal, thorn plan shows build order and thorn versions node groups releases by major. Use thorn plan --json or thorn versions node --all for full output. Pipes get JSON and full version lists automatically. Progress goes to stderr. Set NO_COLOR=1 for plain text or THORN_VERBOSE=1 to keep each step in the log.
+
+Try a tool without installing it globally
+
+thorn versions node
+thorn shell node@22 ripgrep
+
+Thorn reports what it downloads, builds or reuses. Long steps show elapsed time every 10 seconds. When the (thorn) prompt appears, try:
+
+node --version
+printf 'one\ntwo\n' | rg two
+exit
+
+exit restores your previous shell. Thorn keeps the built tools in its store so the next run can reuse them. thorn run takes the same package names and runs one command after --.
+
+- node@22.14.0 asks for one exact release.
+- node@22 selects the latest stable release in the 22 line in the registry snapshot.
+- node@lts follows the registry's LTS alias.
+- node uses the default release.
+
+The index helps with discovery. You can try an exact patch even if it isn't indexed. If it can't be built, Thorn won't substitute another patch.
+
+Install tools for your user
+
+thorn install postgres node@25
+node --version
+psql --version
+thorn list
+
+thorn install node@lts   # switch the installed Node version
+thorn uninstall postgres
+
+Thorn links commands into ~/.local/bin. Put that directory first on PATH to prefer them over system tools. thorn list shows the exact installed versions. Each package has one active version; use thorn run to try another without switching.
+
+Installs ignore the current project's lock. Thorn builds the whole request before switching the profile and refuses to overwrite unrelated commands. Uninstalling removes the links and keeps the cached build.
+
+Share a project
+
+Create project.js in your project directory:
+
+const node = thorn.import("node@22")
+const rg = thorn.import("ripgrep")
+
+export default node, rg]
+
+thorn lock
+git add project.js thorn.lock
+thorn run -- node --version
+thorn shell
+
+The array chooses which packages contribute commands. The lock records the exact releases, recipe snapshots and source pins. Commit both files. Teammates and CI can run thorn run -- node test.js against that selection.
+
+thorn update --only node
+git diff thorn.lock
+
+An update stays within the version you requested. To change major versions, edit project.js and run thorn lock. You can have both versions on the same machine, but two packages exposing the same command in one shell are an error.
+
+Build your first package
+
+Start in a new directory so the previous project.js doesn't take precedence.
+
+mkdir -p hello/src
+cd hello
+printf '#include \nint main(void) { puts("hello"); }\n' > src/hello.c
+
+Write thorn.js:
+
+const gcc = thorn.import("gcc")
+
+export default thorn.build({
+  name: "hello",
+  source: "./src",
+  tools: [gcc],
+  script: `
+    mkdir -p "$out/bin"
+    cc hello.c -o "$out/bin/hello"
+  `,
+})
+
+thorn plan
+thorn build
+thorn run -- hello
+hello
+
+tools lists the programs the script needs while it runs. Here gcc makes a C compiler available on PATH. The finished hello does not need the compiler.
+
+thorn.build() returns a description. plan shows the graph. build executes the work and prints the output path. Run it again and look for cached. Change hello.c and build again: you get a new path and the original stays intact.
+
+The script runs inside Casket with a writable copy of src, an empty home, temporary storage and no external network. Only declared outputs survive. Interactive shells and thorn run have ordinary host access.
+
+Use another package's files
+
+Say a library produces compiled code and development headers. Name the outputs yourself:
+
+// greeting.js
+const gcc = thorn.import("gcc")
+
+export default thorn.build({
+  name: "greeting",
+  source: "./lib",
+  tools: [gcc],
+  outputs: ["out", "dev"],
+  script: `
+    mkdir -p "$out/lib" "$dev/include"
+    cc -shared -fPIC greeting.c -o "$out/lib/libgreeting.so"
+    cp greeting.h "$dev/include/"
+  `,
+})
+
+Import it in another recipe. .path() names a file or directory that may not exist yet. Thorn builds the library first and passes the resulting paths to the compiler.
+
+// binary.js
+const gcc = thorn.import("gcc")
+const greeting = thorn.import("./greeting.js")
+
+export default thorn.build({
+  name: "hello",
+  source: "./app",
+  tools: [gcc],
+  env: {
+    HEADERS: greeting.dev.path("include"),
+    LIBS: greeting.path("lib"),
+  },
+  script: `
+    mkdir -p "$out/bin"
+    cc hello.c -I"$HEADERS" -L"$LIBS" -Wl,-rpath,'$ORIGIN/../lib' -lgreeting -o "$out/bin/hello"
+  `,
+})
+
+The executable looks for its library relative to itself. thorn.compose() puts existing files into that layout without compiling anything:
+
+// thorn.js
+const hello = thorn.import("./binary.js")
+const greeting = thorn.import("./greeting.js")
+
+export default thorn.compose({
+  "bin/hello": hello.path("bin/hello"),
+  "lib/libgreeting.so": greeting.path("lib/libgreeting.so"),
+})
+
+Try the complete example from a Thorn checkout:
+
+thorn run examples/link/package.js -- hello
+thorn why greeting examples/link/package.js
+
+You can swap the library in the layout without recompiling the executable if the replacement is compatible. Thorn doesn't infer compatibility from filenames.
+
+Customize an import
+
+Use thorn.import() for local helpers, named packages and Git modules. Write each import as a top-level const with a literal address.
+
+const custom = thorn.import("./filter.js", {
+  config: { color: false },
+})
+
+Inside filter.js, use const { color = true } = thorn.config. Options are ordinary JavaScript values, local to the receiving module. Dependencies get their own defaults.
+
+A named package selects software. A Git address selects a repository revision and loads its root thorn.js. These are different requests:
+
+const published = thorn.import("widget@2.1.0")
+const upstream = thorn.import("github.com/example/widget@main")
+const fork = thorn.import("widget@2.1.0", { source: "./my-checkout" })
+
+Here widget is illustrative. upstream supplies its own recipe. fork keeps the published recipe but changes the source directory. A source override must match what that recipe expects. The Node recipes install upstream binary archives; they don't compile a Node checkout.
+
+Change a dependency in just one branch of a graph:
+
+const postgres = thorn.import("./postgres.js")
+const git = thorn.import("./git.js", {
+  replace: { "./ssl.js": "./patched.js" },
+})
+
+export default [git, postgres]
+
+…（内容已截断）

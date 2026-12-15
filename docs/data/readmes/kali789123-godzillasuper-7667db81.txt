@@ -1,0 +1,160 @@
+GSL5 — Godzilla Super Loader 5
+
+##BUG反馈群
+
+加微信好友要这个人拉你进群
+
+目录
+
+- Web UI 截图
+- 总体说明
+- 源码说明
+- 更新日志
+- 核心特性
+- 快速开始
+- 使用指南
+- MCP 服务（AI 操控）
+- 配置文件
+- 编译与构建
+- 常见问题
+- 免责声明
+
+Web UI 截图
+
+以下为 java -jar gsl5.jar web 启动后的 Web UI 实际界面（演示数据）。
+
+| 主界面（Shell 管理） | 生成 WebShell |
+|---|---|
+|  |  |
+
+| MCP 服务与工具管理 | 插件管理 |
+|---|---|
+|  |  |
+
+| 应用设置与用户 | 界面效果 |
+|---|---|
+|  |  |
+
+| Shell 工作台 | 新增 Shell 配置 |
+|---|---|
+|  |  |
+
+总体说明
+
+基于 Godzilla 深度二次开发的 WebShell 管理与红队后渗透平台。在保留 Godzilla 全部能力的基础上，扩展了 MCP 服务（AI 驱动）、MCP 插件工具（全内存加载）、Shell 一键分享（gsl5:// 链接）、团队协作（多数据源）、NetCore 动态载荷 等能力，并提供完整的操作审计。
+
+⚠️ 本工具仅供授权的安全测试与研究使用，严禁用于任何非法用途。使用本工具产生的任何后果由使用者自行承担。详见文末免责声明。
+
+主要功能
+
+| 功能 | 说明 |
+|------|------|
+| Web UI（3.1.9.1 新） | java -jar gsl5.jar web 启动内嵌 Undertow HTTP + WebSocket 服务，Vue3 前端浏览器操作全部功能：Shell 管理 / 终端 / 文件 / 数据库 / 插件 / 隧道 / WebShell 生成 / MCP 管理 / 审计；JWT 鉴权（改密吊销旧 token / 账号+IP 限速 / PBKDF2 60 万次） |
+| 多登录页切换 / 自定义登录页 | 内置 8 种登录页：RuoYi（默认）/ JeecgBoot / 天融信 VPN / 奇安信 网神运维 / 明御 APT 预警 / 绿盟 NF 防火墙 / 帆软 数据决策 / HoYoverse；顶部菜单「页面切换」可切换，管理员可上传 ZIP 自定义登录页（iframe sandbox 隔离 + 父页面代登录） |
+| 多平台 WebShell 管理 | JSP / ASPX / PHP / ASP / ASP.NET Core：文件管理、命令执行、数据库操作、批量测试、导入导出 |
+| Shell 一键分享（CV 分享） | 选中 Shell 按 Ctrl+C 即复制 gsl5:// 分享链接（URL / 密码 / 密钥 / 分组等 24 项配置全打包）；对方 Ctrl+V 或「目标 → 导入链接」一键导入，自动挂原分组 |
+| MCP 服务（AI 操控） | 内置 SSE + Streamable HTTP（/mcp）双端点，Claude Desktop / Claude Code / Codex 一键接入；Shell 管理、命令执行、文件操作、内网横向等 70+ 工具，Bearer Token 鉴权 |
+| MCP 插件工具 | @McpTool 注解机制，插件方法自动注册为 MCP 工具：提权（TH_TOOLS）、凭据抓取（Mimikatz）、杀软识别、OA 信息等 10 个工具，全部内存加载不落盘 |
+| MCP 通用插件驱动 / 异步任务 | plugin_invoke 反射驱动任意插件，无需逐个封装；mcp_task_start → poll / cancel 把扫描与长耗时操作转为后台任务 |
+| MCP 内网横向 | 以已控 shell 为跳板：情报采集 → 目标侧扫描 → 口令喷洒 → 多协议（SMB / WinRM / SSH / MSSQL / Redis）横向执行 → 工具投递，流量不出网 |
+| 土豆提权（potato_tool） | 11 种土豆合并入口：EfsPotato / DeadPotato / GodPotato / SigmaPotato / SharpEfsPotato / PrintSpoofer / JuicyPotatoNG / CoercedPotato / PetitPotam / BadPotato / SweetPotato；原生三种源码编译并内存注入，自动尝试 |
+| 进程内凭据（mimikatz） | 零 CreateProcess：GodPotato → SharpEfsPotato(EFSRPC) → Spooler(MS-RPRN 复刻) → PrintNotify → SweetPotato 令牌通道链；自动检测 RunAsPPL/Credential Guard，sekurlsa 被拒时自动回退 lsadump::sam/cache/secrets |
+| BOF / 反射 DLL | BofLoader 支持 x64/x86 COFF（IAT 槽、重定位、Beacon API 垫片，按需 include）；「反射 DLL」页支持原生 PE 手动映射（DllMain/导出）与 .NET Assembly.Load |
+| Java 内存凭据扫描 | MemCredScan：dumpHeap 后扫描 JDBC/Redis/Mongo URI、password/token/secret、AKIA、私钥等；分块+缩进字段输出、默认脱敏、临时 hprof 用完即删 |
+| MCP 大文件下载 | file_download_local 超过阈值自动分块（默认 1MB）× 并行下载，带重试、进度上报与完整性校验，支持 async=true 后台任务 |
+| 自定义界面配色 | 「界面效果」顶级菜单：表格 / 选中 / 状态栏 / 日志 12 个色项取色器即改，恢复默认一键回退 |
+| 存活扫描 | 菜单「攻击 → 存活扫描」批量检测分组内 Shell 存活状态；另有批量连接测试 |
+| 客户端证书认证 | Shell 支持双向 TLS：客户端证书路径 + 证书密码，适配要求客户端证书的目标 |
+| 团队协作与审计 | 单机 SQLite / UNC 远程 SQLite / PostgreSQL 三数据源，全量操作审计 |
+| NetCore 动态载荷 | ASP.NET Core Middleware 载荷 + AES Base64 加密，文件 / 命令 / SQL / 插件加载 |
+| 检查更新 | 菜单「更新 → 检查更新」手动比对 GitHub 最新 Release，不是最新版提示跳转下载 |
+
+主要修改（相对原版 Godzilla）
+
+新增：
+- 全局 MCP 服务与 AI 操控（3.1.0）+ MCP 插件工具（3.1.5）
+- Shell 一键分享 / 导入（gsl5:// 链接，Ctrl+C / Ctrl+V）
+- NetCore 动态载荷（3.1.0）
+- 团队多数据源协作（单机 / UNC / PostgreSQL）
+- MCP Bearer Token 鉴权 + CLI 自动写配置 + Linux headless 支持（3.1.3）
+- 检查更新（3.1.4）
+- C2 流量伪装容器链：PNG / PDF / GIF（3.1.7）
+- 达梦 DM8 / 人大金仓 KingbaseES 数据库支持，内置驱动按需上传（3.1.8）
+- PHP 无 exec 环境命令执行（FastCGI 连本机 php-fpm，不依赖被禁函数）（3.1.8）
+- JDK 6–17 目标端全兼容（下发字节码统一 v50）（3.1.8）
+- 内存马 tomcat.jar（与 spring.jar 同款 agent 流程，自注入）（3.1.8.1）
+- MCP Streamable HTTP 端点 /mcp + plugin_invoke 通用插件驱动 + 异步任务（dev）
+- MCP 内网横向工具包：net_recon / net_scan / cred_spray / pivot_exec / pivot_tool，以已控 shell 为跳板（dev）
+- 界面自定义配色（12 个色项，取色器即改）+「界面效果」顶部一级菜单（dev）
+- PolicyProbe 插件：目标进程内探测 AppLocker / SRP / WDAC 策略（dev）
+- Web UI 无头模式：内嵌 Undertow Web 服务 + Vue3 前端（3.1.9.1）
+
+修复：
+- PHP 混淆乱码、DisplayName 中文乱码（PHP/JSP/C# 连带修复，3.1.5）
+- 杀软识别名称乱码（3.1.5）
+- PHP 免杀模板 0KB（3.1.1）
+- 命令回显、Shell 加载遮罩竞态（3.1.2）
+- MCP 响应非法 JSON 打断 SSE 连接、file_search 丢失整个目录结果（3.1.8）
+- 数据库 UPDATE / DDL 报假失败（Query OK 被当错误抛出）（3.1.8）
+- C# 载荷在装有 SecurityManager 的目标上命令执行被拒（反射 ProcessImpl.start 绕过 checkExec）（dev）
+- MCP 新工具对空 shellId 抛 NPE 而非明确报错（dev）
+
+完整明细见 更新日志。
+
+源码说明
+
+仓库只维护 src 源码：src 是全部功能的唯一源码来源，修改后重新打包即得到可运行的 gsl5.jar。
+
+gsl/
+├── src/                     # 全部源码
+│   ├── core/                # 核心框架
+│   │   ├── ApplicationContext.java     # 全局上下文（RELEASE_TAG、godMode 等）
+│   │   ├── Db.java                     # SQLite 持久化层
+│   │   ├── MigrateDb.java              # SQLite → PostgreSQL 迁移
+│   │   ├── OperationAuditLog.java      # 操作审计
+│   │   ├── annotation/                 # MCP 工具注解（McpTool / McpParam）
+│   │   ├── shell/                      # ShellEntity 等
+│   │   ├── shellprocessor/             # ASP/PHP/JSP/C# 编码与变形处理器
+│   │   ├── c2profile/                  # C2 配置模板
+│   │   ├── web/                        # Web 无头模式：Undertow HTTP/WS API、JWT 鉴权、会话/隧道/异步任务、Web 插件驱动
+│   │   └── ui/                         # MainActivity、StartupModeDialog、ShellFileManager 等
+│   ├── shells/
+│   │   ├── channel/          # 请求通道（HTTP 直连 / C2 Profile）
+│   │   ├── payloads/         # 各平台动态载荷源码（java / csharp / netcore）
+│   │   ├── cryptions/        # 流量加密器（JavaAes / csharpAes / phpXor / aspXor / netcore）
+│   │   └── plugins/          # 插件（java / csharp / netcore / asp / php / generic + assets 目标端模块）
+│   ├── util/                 # HTTP 客户端、IP 库、工具函数
+│   ├── data/                 # 内置资源（av.json、qqwry.ipdb、data/web 前端构建产物）
+│   └── META-INF/             # 打包清单（Main-Class: core.Gsl5Main）
+├── web-ui/                  # Vue3 + TypeScript + Vite 前端源码（构建输出到 src/data/web）
+└── build.ps1                # 一键构建脚本（前端 npm build + Java 编译 + 覆盖式打包 jar）
+
+| 目录 | 作用 |
+|------|------|
+| src/core/ | 应用核心：全局上下文（版本号）、SQLite 持久化（Db / MigrateDb）、操作审计、@McpTool/@McpParam 注解机制（MCP 插件工具）、Shell 实体、编码与变形处理器、C2 模板、全部界面 |
+| src/shells/payloads/ | 各语言动态载荷源码（Java / C# / NetCore），生成 WebShell 时编译打包进载荷 |
+| src/shells/cryptions/ | 流量加密器源码（JAVA_AES_BASE64 / CSHARP_AES_BASE64 / PHP_XOR / ASP_XOR / NETCORE_AES_BASE64 等） |
+| src/shells/plugins/ | 插件工具（TH_TOOLS / Mimikatz / OaTools / Useradd / ShellAvscan / McpService 等）；按目标语言分子目录，generic/ 为应用级（MCP 服务），assets/ 为目标端模块源码 |
+| src/core/web/ | Web 无头模式后端：WebServerBootstrap（Undertow 路由）、WebConfig、JWT 认证（auth/）、REST API（api/）、Shell 会话（session/）、隧道（tunnel/）、Web 插件驱动（plugin/） |
+| web-ui/ | Web UI 前端（Vue3 + Vite + xterm + Monaco），npm run build 输出到 src/data/web 并打进 jar |
+| src/shells/channel/ | 请求通道实现（HTTP 直连 / C2 Profile 通道） |
+| src/util/ | 通用工具（HTTP 客户端、纯真 IP 库、工具函数） |
+| src/data/ | 内置资源（av.json 杀软指纹、qqwry.ipdb IP 地理位置库） |
+
+预编译 gsl5.jar 不纳入仓库（见 Release 下载）；native/ JNI 源码与相关编译脚本仅本地开发环境持有，不随仓库分发。
+运行/构建还需外部依赖（lib/：ASM、PostgreSQL 驱动等；bin/：okhttp、kotlin-stdlib 等），未纳入本仓库。
+修改源码后重新打包见 编译与构建。
+
+更新日志
+
+3.1.9.1（2026-12-15）
+
+- Web UI 无头模式（新）：java -jar gsl5.jar web port 启动内嵌 Undertow HTTP + WebSocket 服务（默认 127.0.0.1:8088），浏览器操作全部功能；Vue3 + TypeScript + Vite 前端源码在 web-ui/，构建产物打包进 src/data/web
+  - 鉴权：账号密码登录（config.yaml 的 web.users / auth.users，或环境变量 GSL5_WEB_ADMIN_USER / GSL5_WEB_ADMIN_PASS），JWT 会话（session_ttl_minutes 默认 720 分钟）；登录失败锁定（默认 300 秒窗口 20 次失败锁 60 秒）；支持改密 / 解锁 / 登出
+  - 前端功能页：主桌面、Shell 管理（增删改查/分组/测试/分享导入 gsl5://）、WebShell 生成、交互终端（xterm + WebSocket）、文件管理（流式上传/下载、Monaco 编辑器在线编辑、远程下载、执行）、数据库（连接配置/测试/SQL 模板/结果表）、插件管理、C2 Profile 管理、隧道管理、MCP 管理、操作审计 / 异步任务、存活扫描、Netstat、设置与界面效果
+  - 后端 API：/api/health、/api/auth/（login/logout/me/policy/unlock/password）、/api/shells/（列表、增删改、测试、批量测试、命令执行、文件读写/上传/下载/执行、数据库、WebShell 生成、分享链接）、/api/groups、/ws（终端与事件推送）、隧道与审计接口
+  - 插件驱动：WebPluginRegistry 反射驱动桌面插件（ClassLoader / EvalCode / ExecuteAssembly / MemoryShell / PortScan / PostExploit / ShellcodeLoader / Zip 等）
+  - 配置项：web.bind / port / jwt_secret / session_ttl_minutes / shell_idle_ttl_minutes / max_upload_mb / login_max_failures / login_window_seconds / login_lock_seconds / cors_origin / cookie_secure / trust_proxy / static_dir / users，环境变量 GSL5_WEB_*
+- 登录页风格切换 + 自定义登录页：默认登录页改为 RuoYi 风格（LoginView → login/RuoYiLogin.vue），另内置 JeecgBoot 风格与原版天融信 VPN 风格（login/JeecgLogin.vue / login/TopSecLogin.vue）；登录后顶部菜单新增 页面切换（PageSwitchDialog），可随时切换内置风格并立即查看当前生效项（下次退出登录 / 刷新登录页生效）
+
+…（内容已截断）

@@ -1,0 +1,178 @@
+brainfuck-inside
+
+x86 CPUs have gone nearly 50 years without a native machine instruction for
+executing brainfuck programs, a limitation that holds back the progress of
+humanity.
+
+In brainfuck-inside, we exploit a family of x86 processors to gain arbitrary
+code execution in the layer underneath the visible CPU, and install a new bf
+machine instruction to the x86 ISA, finally giving users the long-withheld
+hardware-accelerated brainfuck.
+
+With an x86-native brainfuck instruction unlocked, we
+hope other silicon vendors will follow suit to deliver the performance
+gains consumers have been demanding, and usher in a new era of
+computational possibility.
+
+The short version
+
+Brainfuck is a programming language that uses only the characters `> link register
+114770  ALU0  andi_2.c   %sink,%r35,3           ; form tag, low 2 bits
+114780  ALU0  andi_2.c   %sink,%r35,2           ; tag bit 1 set?
+114780  BRU   br.ne      0x1147b0               ; yes -> other form
+114790  LSU   sti        sel13:138],%r44       ; slot address kept
+1147a0  BRU   ret                               ; run the handler
+Something we can actually start working with and make sense of.  Only then can
+we reverse engineer the CMS, find the vulnerability that breaks out of our
+locked-down x86 sandbox, and get arbitrary code execution on the VLIW side.
+
+The beginning
+
+To begin, we need to dump and unpack the CMS image.  You can usually grab this
+directly from ROM:sh
+$ cc -O1 -o rom-banks tools/rom-banks.c            # on the part
+$ sudo ./rom-banks --out rom                       # rom.bank0.bin through rom.bank3.bin
+$ cat rom.bank*.bin > rom.bin                      # the four banks as one 2 MB ROM image
+$ python3 tools/unpack452 rom.bin cms-4.5.2.image  # finds the container and inflates it
+Alternatively, if you don't have a Transmeta CPU on hand, you can get a CMS
+binary blob by extracting one from a vendor update file, which [the references
+chapter walks through; this lets you
+follow along without an elaborate lab setup or physical Transmeta platform.
+
+Reverse engineering
+
+The lab
+
+- Research design: an autonomous agent fleet driving the hardware lab bench
+- Library: the various lab systems and the firmware images
+
+The CPU
+
+- Hardware: the VLIW silicon — register file, special registers, caches, x86 segments, the on-die north bridge
+- DMA: the emulated DMA engine
+- Flash: ROM geometry, banks, boot loader self-check
+
+The ISA
+
+- Native instruction set: 64- and 128-bit bundles, 64 registers, per-slot opcodes, memory-space selectors
+- Disassembler: disassembling a CMS image into native VLIW listings
+- Assembler: assembling VLIW instructions into native bundles
+- Emulator: emulating native VLIW code
+
+The CMS
+
+- x86 decoder: CMS's x86 interpreter and its table of opcode handlers
+- Promotion: when interpreted x86 becomes translated native code
+- Performance: performance impact of modifying the x86 promotion threshold
+- Model-specific registers: the 8086_xxxx control surface
+- Firmware updates: the signed container and its DSA signature
+- In-circuit emulator: an arbitrary physical read/write debug channel
+- Paging: x86 paging over a software-filled hardware TLB
+- Persistent translation: the on-disk translation database
+- System Management Mode: SMM emulation, the lock bit, and code execution
+- Side channels: what a guest can observe about CMS side effects
+
+The evidence
+
+- Proofs: the proof-of-concept scripts
+- Demos: exploit demos
+
+The disassembler
+
+The disassembler/ is the product of the ISA reverse
+engineering above.  It turns a CMS image into native instruction listings with
+the cms-dis tool.sh
+$ python3 tools/cms-dis cms-4.5.2.image 0x0f9970-0x0f99b0 --no-words
+asm
+0f9970  ALU1  shri       %r44,%r58,12  ; shift right
+0f9978  LSU   ld         %r37,%r36]  ; sel=20  ; load
+0f9978  ALU1  rdsr2      %sink,sr44  ; read a special register
+0f9980  ALU0  addi       %r34,%r37,1  ; add immediate
+0f9980  BRU   br.ne      0x0f9a30  ; branch if not equal
+0f9988  LSU   st         [%r39],%r38  ; sel=28  ; store
+0f9988  ALU1  sub        %sink,%r35,%zero  ; compare
+0f9990  LSU   st         [%r36],%r34  ; sel=28  ; store
+0f9990  BRU   br.eq      0x0f9a90  ; branch if equal
+0f99a0  ALU1  or         %r41,%r26,%zero  ; register move
+0f99a0  BRU   call       0x0fd980  ; call
+The assembler
+
+The [assembler/ builds native VLIW instructions into a
+binary payload, such as the brainfuck example above.
+
+The cms-asm tool is used to translate VLIW assembly into its binary form:sh
+$ echo '
+ALU1 or   %r43,%r6,%zero
+ALU1 or   %r35,%r3,%zero
+ALU1 or   %r44,%r7,%zero
+ALU1 sub  %sink,%r1,%zero
+ALU1 ori  %r46,%zero,1
+ALU1 add  %r41,%r43,%r25' \
+| python3 tools/cms-asm
+asm
+138ac6ff d4b00000    ; ALU1  or   %r43,%r6,%zero
+1388c3ff d4b00000    ; ALU1  or   %r35,%r3,%zero
+138b07ff d4b00000    ; ALU1  or   %r44,%r7,%zero
+170f81ff d4b00000    ; ALU1  sub  %sink,%r1,%zero
+13bbbf01 d4b00000    ; ALU1  ori  %r46,%zero,1
+100a6b67 d4b00000    ; ALU1  add  %r41,%r43,%r25
+The emulator
+
+emulator/ emulates native VLIW operations, on an
+ordinary machine with no Transmeta CPU, which lets payloads be tested before
+they are deployed to the target.  cms-emu takes bundles from a CMS image or
+payload, and reports the port writes and register file changes after execution.
+
+As an example, demos/pi/ computes pi in VLIW native
+instructions and prints it out the serial port:sh
+$ python3 tools/cms-asm build demos/pi/pi.asm --out pi.bin
+$ python3 tools/cms-emu payload pi.bin --base 0x57270 --inf
+text
+  057298  st sel28 00200000 -> 3eb00000 = 24924924
+  0572a0  st sel28 00200000 -> 3eb00000 = 00000003
+  057308  st sel28 00200000 -> 3eb00000 = 3243f6a8
+  0575e0  out 03f8  050040, outside the planted region
+Vulnerabilities
+
+vulnerabilities/ enumerates the various
+vulnerabilities that were discovered during the project, including:
+
+- Update auth buffer overflow:
+  in the CMS update procedure, a buffer overflow in the authentication checks
+  can overwrite ~150K in the arena/heap; exploitation was difficult because we
+  lack a memory disclosure primitive.
+- Missing signature in flash path:
+  a command nibble reaches the flash programmer with no signature verified.
+- Unsigned sector erase:
+  the update parser arms a 64 KB sector erase from an unsigned descriptor record.
+- TOCTOU in firmware update:
+  a time-of-check-time-of-use gap in the update verifier, probably exploitable
+  for unsigned firmware persistence, but we went with the warm-reset exploit
+  instead due to less risk of bricking the limited lab systems.
+- Reservation-shrink memory exposure:
+  a north-bridge write shrinks the CMS DRAM reservation, and exposes
+  a small region of CMS-private memory.
+- SMM code execution:
+  a north-bridge write moves the SMRAM carve-out, allowing hijacking of the SMI
+  handler.
+- Guest-writable resume descriptor:
+  during a CPU warm-reset, the VLIW side uses a weak validity check to follow
+  a resume descriptor made guest-writeable when chained with the northbridge
+  top-of-memory expansion.
+
+The warm-reset exposure
+
+The exploit chain begins in the reset/ path, where a
+seemingly minor vulnerability allows guest-write to a north-bridge configuration
+register to shrink CMS's memory reservation by a small amount, so the physical
+range CMS had reserved becomes ordinary guest DRAM.  Sadly, the revealed
+private-memory is nearly entirely empty and unused, with one exception: CMS's
+warm-boot resume descriptor lives in the exposed range, and on boot the native
+loader reads a resume descriptor, does a weak magic-number validation, and
+branches to a guest-controlled address from the descriptor.  **By forging the
+descriptor, a malicious guest controls where the VLIW loader branches on boot**:asm
+050010  BRU   br     0x050020               ; the trampoline's entry
+050020  ALU1  sub    %sink,%r40,%zero       ; the only test on the resume address
+050028  BRU   br.eq  0x050040               ; zero -> the cold-boot path below
+
+…（内容已截断）

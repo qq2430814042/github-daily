@@ -57,6 +57,12 @@ npx skills@latest add mattpocock/skills -a   # cursor, opencode, devin, windsurf
 
 When the installer asks which skills to take, include setup-matt-pocock-skills. To update, run npx skills@latest update, and re-run add to pick up new skills.
 
+To install one skill exactly as it was at a commit, pin the installer and use the full SHA:
+
+npx skills@1.10.1 add https://github.com/mattpocock/skills/tree//skills/engineering/domain-modeling --copy
+
+skills-lock.json records the commit it came from.
+
 2. Run /setup-matt-pocock-skills
 
 In your agent, run it once per repo. It will:
@@ -156,13 +162,5 @@ Summary
 Software engineering fundamentals matter more than ever. These skills are my best effort at condensing these fundamentals into repeatable practices, to help you ship the best apps of your career. Enjoy.
 
 Reference
-
-These split on one axis: who can invoke them. User-invoked skills are reachable only when you type them (e.g. /grill-me); their job is to orchestrate. Model-invoked skills can be invoked by you or reached for automatically by the agent when the task fits; they hold the reusable discipline. A user-invoked skill may invoke model-invoked skills, but never another user-invoked one.
-
-Engineering
-
-Skills I use daily for code work.
-
-User-invoked
 
 …（内容已截断）

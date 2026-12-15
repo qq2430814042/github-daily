@@ -1,0 +1,110 @@
+The #1 open-source alternative to OpenAI Skydive. Talk, it clicks.
+
+Freefall is a voice and screen agent for macOS that works with any model: OpenAI, Anthropic, Google Gemini, OpenRouter or a model running on your own machine. It streams your screen and your voice, starts acting while you are still talking, and hands quick judgments to a fast decision model so the big model only plans.
+
+Install
+
+macOS 14 or later. Linux and Windows builds are planned (help wanted).
+
+One line in Terminal (checks the SHA-256 before it installs anything, no sudo):
+
+curl -fsSL https://walidboulanouar.github.io/freefall/install.sh | sh
+
+Homebrew:
+
+brew install --cask walidboulanouar/freefall/freefall
+
+From source (needs the Command Line Tools, xcode-select --install, no Xcode, and Python 3.11+ or uv):
+
+git clone https://github.com/walidboulanouar/freefall && cd freefall
+make app                      # Python brain in .venv + Freefall.app, one command
+open app/build/Freefall.app
+
+First open of the DMG. Freefall is not signed with an Apple Developer ID yet, so macOS blocks the first open:
+
+1. Drag Freefall to Applications and open it once. macOS says it cannot check it.
+2. Open System Settings > Privacy & Security and click Open Anyway (on macOS 14 you can instead right-click the app and choose Open).
+
+Once is enough. The one-line installer skips this step: it checks the download against the release's SHA256SUMS first and only then clears the quarantine flag on Freefall.app.
+
+The app starts its own brain. Onboarding asks for three permissions, lets you pick a model and paste its key (saved in your login Keychain), tells you plainly what it will send and to whom (see What leaves your computer), then runs a dry run: Freefall plans steps on your real screen and shows where it would act, and clicks nothing. No key yet? Pick Demo, a scripted model that needs no key and no network.
+
+To try the same demo from the command line, run freefall run --provider fake:demo --decider local --text hi. If the demo's usual click falls outside the screenshot, it uses the center instead.
+
+Terminal only, no app:
+
+make demo                     # scripted dry run, no key needed
+make doctor                   # what is missing, and how to fix it, in plain words
+
+How it works
+
+flowchart LR
+    SScreen stream
+change-gated, timestamped] --> P
+    V[Voice
+partial transcripts] --> D
+    D{Decision model
+for me? done? risky?} --> P
+    P[Planner model
+one command per line] -->|each line as it is written| G
+    D --> G
+    G[Safety gate
+rules, risk, confirmation] --> E[Executor
+mouse and keyboard]
+    E --> M[Your Mac]
+    M -->|fresh frames| S
+    U[You: Esc twice,
+mouse or keyboard] -.->|stop or pause| E
+
+Features
+
+- Native macOS app. A menu-bar app with push to talk (hold the talk shortcut, ⌃Space by default), an on-screen companion that shows where it is about to act, and four input modes: Dry-run, Background (works inside another app while your pointer stays put), Drive, and Guide (explains, points and draws, never acts). See [The macOS app.
+- Spoken replies, off by default. Answers are written on screen. Turn on Speak replies (Settings > Voice) and every reply is spoken as it arrives, on your Mac with no key and no network. An OpenAI voice is optional. The talk shortcut (⌃Space by default) or Esc stops it at once.
+- Any model. One vendor:model string picks the planner: OpenAI, Anthropic, Gemini, OpenRouter, Ollama, LM Studio, vLLM or any OpenAI-compatible server. Or your ChatGPT plan, with no API key, through the Codex CLI you already signed in with. No vendor SDKs; every adapter is a thin HTTP client.
+- Continuous screen. ScreenCaptureKit capture that only sends changed frames, downscaled and timestamped. Retina and multi-display aware. Hide any app from capture with --exclude-app .
+- Voice in. Live microphone or a WAV file. Partial transcripts are checked while you speak, and the agent starts as soon as the request is complete.
+- Voice that stays on your Mac. --stt whisper-local (Settings > Voice > "Voice stays on this Mac") turns speech into text on a local Whisper server on 127.0.0.1; other hosts, redirects and proxies are refused. See Voice that stays on your Mac.
+- Speak your language. --stt-language es (or fr, de, pt-BR, ar, hi, zh, ja, ko, ru ...) goes to speech-to-text and tells the planner how to read you; commands stay English.
+- Instant commands, no model. "Scroll down", "next tab", "zoom in", "press cmd+t", "click", "type hello", "open Safari", and "again" or "a little more" after a scroll run in about a millisecond with no model call and no key, through the same safety gate and mode as everything else. Anything else goes to the model. See Command grammar.
+- Commands run as they stream. The planner writes one command per line (click, type, press, drag, scroll, ...) and each line runs the moment it is complete.
+- Fast decision model. Bounded questions (is this speech for me, is the step done, is this action risky, is the plan stale) go to a typed decision backend: OpenAI Decisions, structured output from any provider, TypeSafe, or an offline heuristic.
+- Realtime and computer-use models. OpenAI Realtime, Gemini Live and Gemini Computer Use are supported providers.
+- Live mode (preview). An always-on voice and screen session: one realtime model hears you, watches the screen and acts through tools while you talk. See Live mode.
+- Six clocks. Every action logs observation, transport, inference, dispatch, app response and feedback time to local JSONL. freefall replay prints the table; freefall bench measures capture and provider latency.
+- MCP server. freefall mcp lets other agents (Claude Code, Codex, Cursor) watch the screen, start tasks and send commands through the same safety gate. See Use it from other agents.
+- Brain server. freefall serve runs the planner, decision model, safety gate and task list behind a local WebSocket. The macOS app streams frames and audio to it.
+- Out of your way. The app acts in Background mode by default and asks only before sending, deleting, paying or entering a password. Esc twice stops everything. The command line stays dry-run unless you pass --live. See Safety.
+
+Command line
+
+make app (or make brain-only to skip the app) puts the freefall command in .venv. To install by hand instead:
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".dev]"            # add ,voice for the microphone: ".[dev,voice]"
+
+Grant Screen Recording, Accessibility and Input Monitoring to the terminal you run it from, then check your setup. doctor shows permissions, which API keys it can see (names only, never values), the selected model and whether its key is available (here, and in the app), and which models answer, then lists what to fix in plain words, with the exact System Settings page to open:
+
+freefall doctor
+
+Dry run on your real screen. It prints the commands and the OS events they would cause, and injects nothing:
+
+export OPENROUTER_API_KEY=...       # and OPENAI_API_KEY for the decision model
+freefall run --dry-run --text "search for Jev in the browser" \
+  --provider openrouter:anthropic/claude-haiku-5.5 --decider openai:gpt-6-luna
+
+When the dry run looks right, go live. Freefall asks you to confirm first. Press Esc twice within one second to stop everything; touching the mouse or keyboard pauses the agent.
+
+freefall run --live --text "search for Jev in the browser" \
+  --provider openrouter:anthropic/claude-haiku-5.5 --decider openai:gpt-6-luna
+
+Talk instead of typing:
+
+freefall run --voice --provider gemini:gemini-3.1-flash-lite           # microphone
+freefall run --voice-file hello.wav --provider gemini:gemini-3.1-flash-lite
+freefall run --voice-file hola.wav --stt whisper-local --stt-language es   # voice stays on this Mac (below)
+freefall replay runs/                                                  # timing table of the last run
+
+Voice that stays on your Mac
+
+…（内容已截断）

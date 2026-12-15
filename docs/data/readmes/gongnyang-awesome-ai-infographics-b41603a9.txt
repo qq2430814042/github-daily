@@ -1,0 +1,147 @@
+AWESOME AI INFOGRAPHICS
+
+A collection of infographic visualizations that AI agents look up before building an HTML deck or dashboard. It installs as an agent skill.
+
+476 pieces · 48 recipes · 35 layouts · 10 deck routes · 15 examples · 201 chart types
+
+Website awesome-ai-infographics.vercel.app · Chart vocabulary · Agent guide · 한국어
+
+Funnel chart
+
+Sankey diagram
+
+Histogram
+
+Scatter plot
+
+Heatmap
+
+Treemap
+
+Network diagram
+
+Gantt chart
+
+Use it as a skill
+
+This repository is an agent skill. SKILL.md at the root holds the skill name awesome-ai-viz, its description and the usage rules at the top. The agent reads that file and the index.json index to pick pieces. The lookup commands run on Node.js with no dependencies to install.
+
+git clone https://github.com/gongnyang/awesome-ai-infographics
+cd awesome-ai-infographics
+
+In Claude Code, link the repository into the skills folder to use it from any folder.
+
+mkdir -p ~/.claude/skills
+ln -s "$PWD" ~/.claude/skills/awesome-ai-viz
+
+For other agents, give them the path to the cloned folder and have them read SKILL.md first. Requests look like these.
+
+Use the awesome-ai-viz skill: follow the exec-report route and build an HTML executive results deck from the data below.
+
+Use the awesome-ai-viz skill: take the dashboard route and the example dashboards as models and build an HTML operations dashboard from the table below.
+
+Use the awesome-ai-viz skill: find a waterfall chart piece, embed it in slide 3 of this deck with an iframe and pass the numbers below through #data=.
+
+Structure
+
+The repository has five parts. A deck starts from a route; a single figure starts from a piece.
+
+| Part | Count | What it is | Folder | When to use |
+|---|---|---|---|---|
+| Pieces | 476 | A standalone HTML file with one figure. It takes data through #data= at the end of the URL. | pieces/ | Embed with an iframe when you need one figure. |
+| Recipes | 48 | One 16:9 slide: a layout with a piece in each slot. | recipes/ | Use as the model when a slide holds several pieces; change only the data. |
+| Layouts | 35 | Slot layouts for a 16:9 slide. | layouts/ | Use when no recipe fits the slide you need. |
+| Routes | 10 | The entry point for one deck purpose: reader, suggested theme and slide order. | routes/ | Pick one first when building a deck. |
+| Examples | 15 | 7 finished dashboards and 8 finished decks. | examples/ | Use as models for screen layout and deck flow. |
+
+pieces/      Pieces: index.html, meta.json, thumb.png
+recipes/     Recipes: one 16:9 slide each
+layouts/     Layouts: slot grids for a 16:9 slide
+routes/      Routes: slide order (README.md, route.json)
+examples/    Finished dashboards and decks
+vocab/       Chart vocabulary source (vocab.json) and the type of each piece (piece-types.json)
+references/  Generated docs: chart vocabulary, routes, recipes, layouts, piece tables, embedding
+scripts/     Lookup (find.mjs), validation (validate.mjs), index and doc builds
+site/        Website pages: gallery, chart vocabulary, agent guide
+index.json   Full index; the light one is index/lite.json
+
+Rebuild the index and docs with node scripts/validate.mjs, node scripts/build.mjs and node scripts/build-docs.mjs, in that order.
+
+All 10 routes and their slide order
+
+| Route | Reader | Slide order | Example |
+|---|---|---|---|
+| analysis
+Analysis report | Practitioners and reviewers who follow the evidence | summary → finding → distribution → relation → cause → segment-compare → method-note | deck-analysis |
+| chart-report
+Basic chart report | Analysts reviewing how operating metrics change and spread | kpi-trend → breakdown → distribution → relation → flow → finding | - |
+| dashboard
+Operations dashboard | The person who checks it every day | kpi-row → main-trend → breakdown → flow → detail-table | dashboard-finance-budget dashboard-marketing-channels dashboard-ops-scorecard dashboard-people-hr dashboard-sales-pipeline dashboard-support-queue dashboard-support-sla |
+| exec-report
+Executive results deck | Executives who need the conclusion in three seconds | cover → summary → one-number → kpi-trend → target-gap → cause → decide | deck-exec-report |
+| keynote
+Event keynote | An audience watching from a distance | cover → statement → one-number → before-after → quote → big-statement-proof → closing | deck-keynote |
+| lecture
+Lecture deck | First-time learners | question → agenda → concept-structure → process → compare → example-walk → recap-structure | deck-lecture |
+| pitch
+Business pitch deck | Investors and partners | cover → statement → one-number → market → how-it-works → traction → plan → ask | deck-pitch |
+| project
+Project kickoff and status | Project stakeholders | agenda → scope-structure → plan → handoff → status → risk → decide | deck-project |
+| proposal
+Sales proposal deck | The client contact and the approver | cover → agenda → problem → before-after → how-it-works → plan → proof → decide | deck-proposal |
+| technical-guide
+Technical guide diagrams | Developers and operators who implement data structures and processing steps | concept-structure → how-it-works → plan → process → handoff | - |
+
+Finding pieces
+
+Run the commands from the repository root.
+
+| Command | What it does |
+|---|---|
+| node scripts/find.mjs --type  | Finds pieces by chart type name. Pieces whose main type matches come first, then pieces that list it as a secondary type. |
+| node scripts/find.mjs --text  | Searches piece descriptions, type names and aliases for a word. |
+| node scripts/find.mjs --route  | Shows a route's slide order with recipes, candidate pieces, suggested theme and example per slide. |
+| node scripts/find.mjs --types | Lists all 201 vocabulary types with id, name and main piece count. |
+
+A type matches by its main name, a common alias or its English name. Below is real output for waterfall. Piece descriptions in the index are written in Korean.
+
+$ node scripts/find.mjs --type waterfall
+조각 3개 중 3개 (type=waterfall)
+맞은 종류: waterfall(워터폴 차트)
+anatomy-value-cross-section    값 분해 단면 | 워터폴 차트 | infographic/part-whole | 구성/비교
+block-bridge-steps             가로 브리지와 최대 요인 숫자 | 워터폴 차트 | chart/category-value | 편차/단일 수치
+waterfall-bridge               끝값 강조 폭포 차트 | 워터폴 차트 | chart/- | 구성/편차 | legacy
+
+Chart vocabulary
+
+The chart vocabulary names 201 chart and diagram types (177 standard, 24 added here) in 19 groups. Standard types appear in the 20 surveyed taxonomies, such as the Financial Times Visual Vocabulary and the Data Viz Project; the others were added by this repository. The taxonomy list is in ATTRIBUTIONS.md.
+
+Each type lists its Korean and English names, aliases, definition, the message it carries, data, visual encoding, when to use it, when to avoid it and what to use instead, strengths, common mistakes, styling, parts and main pieces. The 2 discouraged types (3-D column chart, 3-D surface) state why and what to use instead.
+
+Read it in references/vocabulary.md or on the website.
+
+| Group | Korean | Types | Doc |
+|---|---|---|---|
+| Comparison | 비교 | 13 | comparison.md |
+| Part-to-whole | 구성 | 14 | part-to-whole.md |
+| Ranking | 순위 | 6 | ranking.md |
+| Deviation | 편차 | 9 | deviation.md |
+| Correlation | 관계 | 20 | correlation.md |
+| Concept comparison | 개념 비교 | 14 | concept-comparison.md |
+| Table | 표 | 7 | table.md |
+| Change over time | 추이 | 15 | change-over-time.md |
+| Distribution | 분포 | 17 | distribution.md |
+| Flow | 흐름 | 6 | flow.md |
+| Network | 연결 | 10 | network.md |
+| Hierarchy | 위계 | 11 | hierarchy.md |
+| Spatial | 공간 | 10 | spatial.md |
+| Schedule | 일정 | 7 | schedule.md |
+| Single value | 단일 수치 | 5 | single-value.md |
+| Process and structure | 과정·구조 | 22 | process-and-structure.md |
+| Text box and annotation | 글 상자·주석 | 3 | text-box.md |
+| Data processing | 데이터 처리 동작 | 7 | data-processing.md |
+| Model structure and ML diagnostics | 모델 구조·ML 진단 | 5 | model-structure.md |
+
+Embedding
+
+…（内容已截断）

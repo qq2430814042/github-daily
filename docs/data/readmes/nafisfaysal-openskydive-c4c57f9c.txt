@@ -1,0 +1,128 @@
+An open-source alternative to OpenAI Skydive for macOS.
+
+  Speak or type a request. OpenSkydive reads your screen, shows you the target and asks before it clicks.
+
+  Quick start ·
+  How it works ·
+  Models &amp; API keys ·
+  Performance ·
+  Screenshots ·
+  Help wanted
+
+Why OpenSkydive?
+
+Start free on your Mac. Speech recognition and text detection run locally. Commands like Circle Star and Click Star work without an account, API key or model download. In 30 warm Practice trials, the median time from accepting Click Star as text to changing the note was 88 ms, including Apple Vision OCR.
+
+Choose where to plan. For broader requests, use Apple Intelligence, Qwen or Ollama locally. You can also connect OpenAI, Anthropic Claude or Google Gemini. Cloud sharing is off by default.
+
+Quick start
+
+The app runs on macOS 14 or later. Building from source requires Xcode 26 or newer.
+
+git clone https://github.com/nafisfaysal/OpenSkydive.git
+cd OpenSkydive
+./scripts/build.sh
+open dist/OpenSkydive.app
+
+Practice · Scripted text commands at an edited pace
+
+      Try the Sunday ideas note
+      Click the parachute in the menu bar. Choose Practice and press play to rename and star the sample note. Desktop permissions aren’t needed.
+
+      Press Reset and try these requests in Review.
+
+        Circle Star
+
+        Click Star then click Color
+
+        Circle Color
+
+      More commands to try
+
+To try the desktop, choose Use Mac → Guide. In Settings → Access, enable Screen Recording and try Circle File with a File menu visible. Enable Accessibility for desktop input. Voice also needs Microphone and Speech Recognition.
+
+How it works
+
+Imagine Finder is open and Downloads appears once in its sidebar. Say or type Click Downloads. In Review, OpenSkydive can match the label locally and show you the proposed click. Choose Allow once and the app checks that the target is still there before clicking.
+
+Under the hood, SwiftUI and AppKit run the menu bar panel. ScreenCaptureKit supplies frames for visual tasks. Apple Vision turns visible text into numbered labels. The Swift agent can use a direct command, resolve a unique label or ask your chosen planner for one step. Optional Dexter can refine the target locally. Practice uses its own note and skips desktop approval.
+
+Explore the architecture · Follow a click through the code · See the agent loop
+
+Choose how much to delegate
+
+| Desktop mode | What happens when you ask for help |
+| --- | --- |
+| Guide | OpenSkydive explains, points or draws on the screen. You make the changes. |
+| Review · default | Check each proposed input and choose Allow once or Cancel. |
+| Assist | The app can navigate, scroll and open an explicitly named app. Clicks, drags and typing still need approval. |
+
+Press Escape twice or use Stop to interrupt a task. Stopping cannot undo completed actions. See the review controls · Read the safety notes
+
+Try a voice command
+
+In Practice, focus the panel and hold Control + Option + V. Wait for the microphone indicator, say “Click Star” and release V. For continuous listening, press Command + D. Speaking again can interrupt a running task.
+
+On the desktop, the Canopy control shows when OpenSkydive is listening, thinking or working.
+
+Under Settings → Live, you can require the word “Canopy” before continuous commands or let OpenSkydive prepare the screen while you speak. Preparation is off by default. It can draft a first step locally, then checks the screen again after you finish. Anyone can say the name. Use hold to talk in a shared room.
+
+Press Control + Option + Space to hide or reopen the panel. Voice and interruption behavior · All shortcuts
+
+Choose your models
+
+Settings → Model → Planner selects the model that decides the next step. For a simple request like Click Star, OpenSkydive can match the visible label directly. Keep Prefer exact labels on to use that shortcut for supported polite requests too.
+
+Local models
+
+| Planner | What it receives | How to start |
+| --- | --- | --- |
+| Apple Intelligence | Text and visible labels | Enable Apple Intelligence on a supported Mac running macOS 26+. Choose it in Settings. |
+| Qwen · MLX (Qwen3 4B) | Text, visible labels and available control roles | On Apple silicon, install uv, run ./scripts/setup-qwen.command and reopen the app. |
+| Ollama | Image, text and labels | Start Ollama, run ollama pull qwen3-vl:4b, then enter qwen3-vl:4b in Settings. The server runs at 127.0.0.1:11434. |
+
+Optional visual targeting. Dexter-1 helps locate a control in an image. With uv on Apple silicon, run ./scripts/setup-dexter.command, reopen the app and turn on Dexter-1 visual targeting. Select Test on note to try Dexter. With both Qwen and Dexter installed, Practice → Reset → Try on note tests the pair.
+
+Run the setup commands from the repository root. Keep the app in dist so it can find the downloaded models. Budget about 9 GB for both MLX runtimes plus download caches. Local setup · Ollama setup
+
+To check a local planner, reset the Practice note and ask What color is this note? It should answer peach. See the settings for all six planners.
+
+Cloud models and API keys
+
+Start in Practice with a clean sample note. Choose a provider under Settings → Model → Planner. The links below open the provider’s key settings.
+
+| Get an API key | API | Default model ID | Optional environment variable |
+| --- | --- | --- | --- |
+| OpenAI | Responses | gpt-5.4-mini | OPENAI_API_KEY |
+| Anthropic Claude | Messages | claude-haiku-5-5 | ANTHROPIC_API_KEY |
+| Google Gemini | generateContent | gemini-3.5-flash-lite | GEMINI_API_KEY |
+
+1. Keep the default or enter another model ID from that provider. It must support image input and structured JSON. Use a bare ID without a URL or models/ prefix.
+2. Paste the matching key into the secure API key field, or launch from a shell with the variable set. The app saves model names and keeps keys in memory until you forget them or quit. Forget key clears the selected key.
+3. Check what’s visible, review Custom instructions, then enable Share with … for this session and press Done.
+4. Ask What color is this note? A reset note is peach. Click Color yourself and ask again. It should now be blue. This exercises the planner. Troubleshooting
+
+Cloud sharing is off by default. Each cloud planning request may cost money. Practice sends the sample note. On the desktop, the provider can receive the entire selected display, even in Guide. Both can include the request, instructions and recent context. Audio stays on your Mac. Switching targets, providers, models or keys clears consent. Use Activity → Clear session to remove prior turns. Data flow
+
+The automated provider tests simulate cloud and Ollama replies. Live account access, charges and model quality depend on your setup. Add support for another provider.
+
+Performance
+
+The same request can take different routes. With Prefer exact labels on, “Could you click the Star button?” took 85 ms to change the Practice note. With it off, Qwen planned the click and Dexter looked for the target. That took 2.49 s.
+
+All 110 warm Practice trials starred the note exactly once. We used an M4 Pro with 48 GB of memory running macOS 26.6.2. The text tests include the action at Fast pace and exclude speech, desktop capture and approval. The first run with Qwen and Dexter starting cold took 14.64 s to change the note.
+
+Reproduce the measurements · Raw timings · Read your own timings
+
+From text to a changed note
+
+All seven paths, from direct commands to Qwen and Dexter
+
+| Request | How OpenSkydive found Star | Warm runs | Median to change |
+| --- | --- | ---: | ---: |
+| “Click Star” | Built-in note labels | 30 | 65 ms |
+| “Click Star” | Apple Vision OCR | 30 | 88 ms |
+| “Could you click the Star button?” | OCR with Prefer exact labels on | 10 | 85 ms |
+| “Could you click the Star button?” | OCR with Prefer exact labels off, Qwen and Dexter enabled | 10 | 2.49 s |
+
+…（内容已截断）

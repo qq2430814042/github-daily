@@ -1,0 +1,108 @@
+Roll-JEPA — Temporally Factorized Latent Prediction for Robot Manipulation
+
+Roll-JEPA learns one policy for 40 tasks across LIBERO-Goal, LIBERO-Spatial, LIBERO-Object and LIBERO-Long. Training takes about two hours on a single RTX 5090. The best checkpoint achieves 96.70% success over 2,000 evaluation trials.
+
+Method
+
+Roll-JEPA divides a long prediction horizon into shorter transitions. A shared predictor advances the visual representation using consecutive groups of expert actions. Only the final prediction is compared with an encoded future observation. At inference, the action head uses the current wrist-camera image, end-effector pose and task ID. The predictor is used only during training.
+
+View the framework as a vector PDF
+
+- Trainable visual encoder. Both branches of the joint-embedding predictive architecture (JEPA) use the same encoder. Gradients from the prediction loss reach both branches without an EMA target encoder or a stop-gradient operation.
+- Action supervision. A shared action head predicts expert action chunks at both ends of each training window. Gradients from these losses help prevent representation collapse by preserving distinctions that matter for control. Training uses no dedicated anti-collapse loss such as SIGReg or VICReg and no explicit feature-difference targets.
+- Temporal factorization. Backpropagation through time (BPTT) trains the predictor across the full rollout.
+- Compact policy. The inference path has 19.88M parameters. The predictor and its action projection bring the full training model to 23.18M.
+
+LIBERO results
+
+We jointly train a single policy on all 40 tasks for each experiment. Each checkpoint is evaluated on 50 trials per task, giving 500 trials per suite and 2,000 trials overall. Bold marks the best overall checkpoint for each training schedule.
+
+| ResNet-18 schedule | Epoch | Goal | Spatial | Object | Long | Overall | Successes |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Unfreeze at 20 | 36 | 95.80% | 97.60% | 96.80% | 90.00% | 95.05% | 1,901 / 2,000 |
+| Unfreeze at 20 | 40 | 96.00% | 97.80% | 97.80% | 89.20% | 95.20% | 1,904 / 2,000 |
+| Unfreeze at 20 | 44 | 96.00% | 97.40% | 99.00% | 90.40% | 95.70% | 1,914 / 2,000 |
+| Unfreeze at 30 | 36 | 95.40% | 97.20% | 98.20% | 89.80% | 95.15% | 1,903 / 2,000 |
+| Unfreeze at 30 | 40 | 96.60% | 98.20% | 98.00% | 88.00% | 95.20% | 1,904 / 2,000 |
+| Unfreeze at 30 | 44 | 97.60% | 98.60% | 98.60% | 92.00% | 96.70% | 1,934 / 2,000 |
+| Always frozen | 36 | 92.00% | 94.20% | 98.20% | 86.40% | 92.70% | 1,854 / 2,000 |
+| Always frozen | 40 | 95.00% | 96.20% | 97.40% | 85.40% | 93.50% | 1,870 / 2,000 |
+| Always frozen | 44 | 94.00% | 95.20% | 96.40% | 86.20% | 92.95% | 1,859 / 2,000 |
+| w/o future state prediction | 36 | 97.20% | 96.20% | 98.40% | 82.00% | 93.45% | 1,869 / 2,000 |
+| w/o future state prediction | 40 | 96.40% | 95.40% | 98.80% | 84.60% | 93.80% | 1,876 / 2,000 |
+| w/o future state prediction | 44 | 98.00% | 96.20% | 98.00% | 89.40% | 95.40% | 1,908 / 2,000 |
+
+The best checkpoint reached 96.70% at epoch 44, with 1,934 successful trials. This is 3.20 percentage points above the best checkpoint with a fully frozen backbone (93.50% at epoch 40).
+
+Training schedules
+
+All three experiments used seed 8. The adapter and both heads trained from the first epoch. The schedules below refer to the pretrained ResNet-18 backbone.
+
+| Experiment | Backbone schedule | Peak vision learning rate | Configuration |
+| --- | --- | ---: | --- |
+| 1 | Fine-tune from epoch 20 | 5e-5 | Unfreeze at 20 |
+| 2 | Fine-tune from epoch 30 | 1e-4 | Unfreeze at 30 |
+| 3 | Keep frozen for all 45 epochs | 1e-4 | Always frozen |
+
+Experiments 1 and 2 differ in both the unfreezing epoch and the vision learning rate. The training instructions below reproduce the settings of experiment 2. To fine-tune the backbone from the first update in a separate run, set model.vision_encoder.unfreeze_epoch to 1.
+
+Data preparation
+
+Download the following six archives from Roll-JEPA on ModelScope.
+
+| Archive | Contents |
+| --- | --- |
+| LIBERO-master.zip | LIBERO checkout, task definitions and assets |
+| libero_goal.zip, libero_spatial.zip, libero_object.zip, libero_10.zip | Original HDF5 demonstrations for the four suites |
+| libero_render_support.zip | Rendering scripts, verification tools and a separate rendering README |
+
+Follow the README inside libero_render_support.zip to regenerate the training data. The training loader expects the converted, pre-action 224 × 224 episodes. The original demonstration files have a different layout and observation timing.
+
+Match the simulator versions
+
+The reference data were rendered using MuJoCo 3.3.7 and robosuite 1.4.1. Changing MuJoCo versions can change the simulated trajectories and rendered observations. Use the same versions, LIBERO checkout, assets and camera conventions for rendering and evaluation. If the simulator or preprocessing changes, render into a fresh directory to avoid mixing incompatible episodes.
+
+The bundled LIBERO requirements file lists robosuite 1.4.0 and Gym 0.25.2. The reference conversion used robosuite 1.4.1 and Gym 0.26.2. Check the installed versions after setting up LIBERO.
+
+Restore each frame from its recorded state
+
+Load each demonstration's scene XML once. For every time step t, restore statest], render the image and read the robot pose before executing actions[t]. Pair that observation with the recorded action.
+
+Conceptual rendering loop after loading this demonstration's scene XML.
+for state, action in zip(states, actions):
+    observation = env.set_init_state(state)
+Save the cameras and pose from this observation alongside action.
+
+Replaying all actions sequentially from the first frame can accumulate numerical errors. Even a small change in contact timing can alter the final object pose enough for a successful demonstration to fail the simulator's success check. Restoring each recorded state independently avoids carrying that error into the next frame. The renderer never calls env.step() to generate training images.
+
+The final saved state precedes the last action. In the reference conversion, 14 demonstrations did not yet satisfy the task condition at that point, although all 14 had a final recorded reward of 1. Keep these demonstrations. This diagnostic is separate from the policy success rate above.
+
+Render and verify
+
+Use the rendering toolkit's environment instructions. The following example assumes a Bash shell with the six archives in the current directory. Allow at least 40 GiB of additional space for rendered data. Keep the exported variables in the same shell for evaluation.
+
+export BASE="$PWD"
+export LIBERO_HOME="$BASE/LIBERO-master"
+export LIBERO_RAW_DIR="$BASE/libero_dataset_original"
+export DATA224="$BASE/libero_dataset_hdf5_224"
+export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+
+unzip -q LIBERO-master.zip -d "$BASE"
+for suite in libero_goal libero_spatial libero_object libero_10; do
+    unzip -q "$suite.zip" -d "$LIBERO_RAW_DIR"
+done
+unzip -q libero_render_support.zip -d "$DATA224"
+export PYTHONPATH="$LIBERO_HOME${PYTHONPATH:+:$PYTHONPATH}"
+
+cd "$DATA224"
+export LIBERO_CONFIG_PATH="$DATA224/libero_config"
+if [ -f configure_libero.py ]; then
+    python -B configure_libero.py
+else
+Initialize a fresh configuration for the original toolkit.
+    python -B - _hdf5_224//demo_clean/data/episode_XXXXX.hdf5. Both cameras are stored. The external view is rotated 180° during conversion and the wrist view retains its original orientation. Do not rotate either view after decoding. The reported policy uses only robot0_eye_in_hand and the first seven values of proprio` (position and quaternion).
+
+Train and evaluate
+
+…（内容已截断）

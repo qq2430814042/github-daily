@@ -1,0 +1,74 @@
+souffleur
+
+Replace the main body of Claude Code's system prompt with your own text, in the terminal, background sessions, VS Code and the Desktop app. MIT.
+
+中文版 →
+
+Two parts, one plugin:
+
+1. A mod for the body. It hooks prompt.compose, the point where Claude Code assembles its own sections, and puts your prompt.md in place of the main body, the sections that say how to work. Everything else Claude Code composes stays (memory, environment, and session mechanics such as background jobs and focus view), so the session still knows its working directory, the date, the model and your memory files. Sections other plugins add stay too. The mod also puts an optional websearch.md in front of the query of every built-in WebSearch call.
+2. A shim for the Desktop app. Desktop appends a block of its own (over 20,000 characters in the versions tested) after the mod has run, by sending it on the CLI's stdin. The shim stands where Desktop's CLI was: it starts a small filter that rewrites that stdin line by line, swapping the block for your append.md, and then execs the real CLI, which keeps the process Desktop started. A SessionStart hook installs it, once you opt in.
+
+| Surface | Mechanism | Checked |
+| :- | :- | :- |
+| Desktop Code tab (macOS) | mod + shim | real session |
+| Desktop SSH session (Linux host) | shim installed on the host by hand (souffleur install); mod from the plugin installed on the host | real session (one, to a Linux virtual machine) |
+| Subagents in Desktop | shim sets appendSubagentSystemPrompt | real session; the field is undocumented, so this is experimental |
+| WebSearch's small model | mod puts websearch.md before the query, in every session | stand-in API |
+| Interactive CLI in a terminal | mod | real session |
+| Background sessions (--bg, agent view) | mod | real session |
+| VS Code extension | mod (the extension's own appended block stays) | real session |
+| JetBrains | mod (the plugin runs the CLI in the IDE's terminal) | untested (never run in a real IDE) |
+| -p, Agent SDK | their own --system-prompt and system_prompt; the body is left alone (websearch.md still applies) | -p real session; the Agent SDK with this plugin loaded untested |
+
+real session means a real session's transcript showed the result: the replaced text in the prompt_snapshot (for -p, the prompt left alone). stand-in API means the real CLI ran against a local fake API in place of the model, which shows what the request carried and nothing about a model's answer; the WebSearch prefix was checked this way, and no real search model has been tried. untested means it has not been run in the real client. docs/versions.md gives the build each check used, the paths run only against a stand-in API (a prewarmed CLI being claimed, off and schema changed mid-session, the CLI killed with SIGKILL), and what is still open: a fresh install by the hook on a real Desktop, and a rerun of the terminal, background, VS Code, SSH and subagent checks on the current build.
+
+Out of reach:
+
+1. Cloud sessions: claude.ai/code, the mobile app, Cowork (Pro, Max and Ultra plans have run new Cowork tasks only in the cloud since 2026-10-06), cloud scheduled tasks, Claude Tag.
+2. Blocks the server adds after the request leaves your machine.
+3. The billing header and the identity line at the top. Left alone on purpose: subscription logins rely on them.
+4. The built-in subagents' own prompts, which can be appended to but not replaced.
+5. The Linux build of the Desktop app (beta), and SSH remotes that are macOS or Windows machines.
+6. Windows.
+
+claude plugin marketplace add VII-Cae/souffleur--sp-replace
+claude plugin install souffleur@souffleur
+mkdir -p /.claude/souffleur && $EDITOR /.claude/souffleur/prompt.md
+Desktop (macOS), for its appended block: write ~/.claude/souffleur/append.md too, then in a Code
+session run  /souffleur desktop on  (it changes Desktop's CLI file and signs it again ad hoc)
+
+Then start a new session and run /souffleur status. On Desktop, open two new sessions after desktop on before you look at the result: the first one installs the shim and runs without it.
+
+The problem
+
+What the model receives as a system prompt is built in five layers:
+
+1. The billing header and the identity line, You are Claude Code, Anthropic's official CLI for Claude. or one of its two SDK variants. Fixed in the CLI.
+2. The engine's sections. The engine is the part of Claude Code that assembles the system prompt. First the main body, which says how to work: when to confirm before acting, how to write code, how to answer (one section, lean_body, in the short layout, which /souffleur status shows as layout lean; six, intro to tone, in the full one). Then the session mechanics: the memory rules, the environment (working directory, date, model), and whatever else the session needs, such as background jobs or focus view.
+3. Conditional sections the CLI adds after them for the tools in play.
+4. A block the host appends. Desktop's describes its own features: starting new sessions, the task list, the browser, previews, the simulator. The VS Code extension adds one of its own.
+5. What the server adds once the request arrives.
+
+The official ways in:
+
+1. --system-prompt and --system-prompt-file replace layer 2 for the CLI and for -p; the Agent SDK's system_prompt turns into the same flags. Replacing wholesale also drops the memory and environment sections, so you rewrite them by hand.
+2. --agent (or the agent setting) replaces the prompt wholesale, and the session then runs as that agent.
+3. A custom output style removes only the software-engineering instructions, and only from the full layout (the short layout has no such section, so a style removes nothing there); the style's own text is sent with every request.
+
+Desktop and VS Code start the CLI themselves, so there is nowhere to pass a flag, and no setting replaces only the body and keeps the rest (the agent setting takes everything). Requests for a custom system prompt on Desktop and VS Code (#60652, #91236) were closed by a bot as stale after long inactivity, and no maintainer replied.
+
+A mod reaches layer 2 on every surface that loads plugins, unless a guard skips it (Things that will bite you, item 6). Because prompt.compose is an official extension point rather than a patch to the CLI, it also keeps working across CLI updates, for as long as the engine's body sections keep their ids; a body section the engine renames goes out beside your text. It cannot reach layer 4: Desktop's block arrives on stdin as appendSystemPrompt and is appended after compose. The only place left to change it is the stream between Desktop and its CLI.
+
+How it works
+
+On Desktop, with the shim installed:
+
+Claude.app
+└─ Contents/Helpers/disclaimer --pgroup -- …/claude-code///claude.app/Contents/MacOS/claude --input-format stream-json …
+   └─ claude.real           the process Desktop started: souffleur ran there as the shim, then exec'd Desktop's CLI (re-signed ad hoc)
+      ├─ claude             souffleur again, as the filter: reads Desktop's stdin, rewrites three message types, feeds the CLI through a pipe
+      ├─ prompt.compose     the mod swaps the body for prompt.md
+      └─ SessionStart       sh launch.sh → souffleur hook: install, upgrade, restore, or nothing
+
+…（内容已截断）

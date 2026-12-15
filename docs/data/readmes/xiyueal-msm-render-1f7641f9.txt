@@ -1,0 +1,103 @@
+MSM-Render（MSMR）
+
+MSMR 是 MSM-Render 的缩写，面向 Android ARM64 的内核绘图库。用户程序通过 C API 提交绘制命令，内核生成透明画布，并直接接入 Qualcomm 显示驱动。
+
+功能
+
+- 线段、空心矩形、填充矩形和文字。
+- 整帧提交，支持逐帧替换与保留笔迹。
+- 内核主动刷新，测试程序默认目标 120 FPS。
+- C/C++ 接口，附源码、内核模块和 Android 测试程序。
+
+环境要求
+
+- 已获取 root 的 Android ARM64 设备。
+- 当前预编译模块适配 miro、Android 15、匹配的 GKI 6.6.30 内核。
+- 其他设备需要适配并重新编译。
+
+模块为 kernel/msmr.ko，通信接口为 /dev/msmr，测试程序为 test/msmr_test。升级前请先重启手机，避免与当前已加载的驻留绘制模块同时运行。
+
+实验项目：已通过编译和主机测试，主动刷新路径仍待实机验证，120 FPS 为目标值。模块加载后常驻，更换已加载的版本需要重启手机。
+
+快速开始
+
+将压缩包解压到手机 Download，在终端执行：
+
+su
+cd /sdcard/Download/MSM-Render
+sh kernel/load.sh
+sh test/run.sh
+
+默认循环绘制，按 Ctrl+C 停止。其他用法：
+
+sh test/run.sh --fps 120  # 指定目标帧率
+sh test/run.sh --static   # 静态绘制，回车退出
+sh test/run.sh --info     # 查看运行状态
+
+API 示例
+
+包含 test/msmr.h，与 test/msmr.c 一起编译。下面的代码放在应用绘制循环中，Context 由 MSMROpen(NULL) 创建：
+
+if (MSMRBeginFrame(Context) < 0 ||
+    MSMRDrawLine(Context, 40, 40, 500, 140, 6, 0xFFFF8800) < 0 ||
+    MSMRDrawRectangle(Context, 40, 180, 500, 160, 4, 0xFFFFFFFF) < 0 ||
+    MSMRDrawFilledRectangle(Context, 40, 380, 500, 100, 0x8020CCFF) < 0 ||
+    MSMRDrawText(Context, 60, 230, 3, 0xFFFF8800, "Orange") < 0 ||
+    MSMREndFrame(Context, NULL) < 0)
+{
+    MSMRCancelFrame(Context);
+    /* 处理错误或退出循环。 */
+}
+
+每轮 BeginFrame → Draw → EndFrame 提交一张完整画面，下一帧自动替换旧内容。使用 MSMRBeginOverlayFrame() 可以保留笔迹；MSMRHide() 清除显示，MSMRClose() 关闭连接。
+
+颜色格式为 0xAARRGGBB，矩形参数为左上角与宽高。内置 ASCII 字模，中文等字符可通过 MSMRUploadGlyph() 上传字模。
+
+完整示例见 test/main.c，函数声明见 test/msmr.h，通信定义见 kernel/msmr_uapi.h。
+
+项目结构
+
+kernel/    内核源码、KO、构建与加载脚本
+test/     用户层 C SDK、测试程序与离线检查
+README.md
+LICENSE
+
+构建
+
+准备匹配的内核源码、构建输出与 Clang 工具链后：
+
+export KERNEL_SRC=/path/to/kernel
+export KERNEL_OUT=/path/to/kernel-output
+export PAHOLE=/path/to/pahole
+bash kernel/build.sh
+
+用户层程序使用 Android NDK：
+
+export ANDROID_NDK_HOME=/path/to/android-ndk
+sh test/build.sh
+
+Linux 主机测试：
+
+bash test/checks/run.sh
+
+许可证
+
+本项目的内核模块、用户层 SDK 和测试程序统一采用 GPL-2.0-only。内置 ASCII 字模来源于 Linux lib/fonts/font_8x16.c，保留原有来源说明。通信头文件采用 GPL-2.0 并保留 Linux syscall 例外。
+
+免责声明
+
+本项目用于学习、技术交流和研究。严禁利用本项目实施任何违反法律法规、侵犯他人合法权益的行为。 使用者应确保其使用、修改和分发行为符合法律法规，并依法取得所需授权。
+
+一经发现涉嫌违法使用本项目的行为，作者将依法保全相关证据，并视具体情况采取向相关平台投诉、向公安机关报案或向其他有权机关举报等措施，依法配合调查处理。 对侵害作者合法权益的行为，作者将依法采取包括诉讼在内的维权措施，追究相关责任。
+
+本项目属于内核侵入型模块，会修改运行中的内核函数入口并参与显示处理。使用不当或环境不兼容可能造成系统崩溃、显示异常、数据丢失等后果。请充分了解实现及风险，在具备恢复手段的测试设备上使用，并提前备份重要数据。
+
+本项目按“原样”提供，不保证适用性、稳定性或特定使用效果。使用者应自行判断并承担使用、修改或分发本项目产生的风险与责任。在适用法律允许的最大范围内，作者及贡献者不对由此造成的任何损失、损害或其他后果承担责任。
+
+本声明不取代项目所采用的开源许可证。
+
+如果您认为本项目中的代码、文档或其他内容侵犯了您的合法权益，请通过下方邮箱联系作者，并提供相关内容的链接、具体说明及必要的权属证明。作者收到通知后将及时核实；经核实存在侵权的，将及时删除或调整相关内容。
+
+联系方式
+
+如有问题或建议，请联系：Iamxiyueya@gmail.com。

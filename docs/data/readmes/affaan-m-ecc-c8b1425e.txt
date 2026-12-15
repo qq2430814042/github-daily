@@ -159,10 +159,8 @@ npx ecc-universal@2.2.3 doctor --target kimi
 
 Do not use npx ecc-install --profile minimal --target claude: ecc-install is a binary name inside ecc-universal, not a separately published npm package.
 
-ECC also ships advanced managed adapters for cursor, antigravity, antigravity-home, gemini, opencode, codebuddy, joycode, qwen, zed, hermes, openclaw, and mistral-vibe. Those targets still use their documented ecc install --target ... paths until each adapter has passed the guided collision, update, repair, and uninstall lifecycle matrix. Neither wizard silently installs into every detected harness.
+ECC also ships advanced managed adapters for cursor, antigravity, antigravity-home, gemini, opencode, codebuddy, joycode, qwen, zed, hermes, openclaw, mistral-vibe, and continue. Those targets still use their documented ecc install --target ... paths until each adapter has passed the guided collision, update, repair, and uninstall lifecycle matrix. Neither wizard silently installs into every detected harness.
 
 Pick one path only (per harness)
-
-You can use ECC with Claude Code, Codex, and other harnesses at the same time. Choose one install method for each harness:
 
 …（内容已截断）

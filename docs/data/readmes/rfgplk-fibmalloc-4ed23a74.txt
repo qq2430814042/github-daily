@@ -1,0 +1,155 @@
+fibmalloc
+
+a low-latency, Fibonacci-based memory allocator
+
+fibmalloc is a standalone, header-only C++23 implementation of malloc for game engines, servers and compute workers with predictable memory demand. It builds on the micron core library and preserves the abc C++ API, weak C symbols and worker boot hook of abcmalloc, micron’s previous default allocator. Abcmalloc uses Two-Level Segregated Fit (TLSF) for small objects and a binary buddy allocator for larger blocks. Fibmalloc uses per-worker size-class runs for small objects and a Fibonacci buddy allocator for page-sized grants.
+
+Features
+
+  - fixed-stride runs and per-class free caches for fast reuse of small objects
+  - Fibonacci buddy blocks for page-sized grants and dedicated mappings for huge requests
+  - per-worker arenas with an owner inbox and bitmap overflow for cross-thread frees
+  - write-prefaulted windows with startup provisioning by byte budget or size-class demand
+  - guard pages and out-of-band metadata, with temporal allocation (launder), retirement (retire) and read-only windows (freeze_sheet)
+  - heap inspection through a read-only ELF descriptor
+  - libc drop-in symbols alongside the abc C++ API and the __boot_abcmalloc hook
+  - freestanding support on amd64, i386, ARMv7 and AArch64
+
+Using the allocator
+
+For a C++ project, include ` and call abc::alloc and abc::dealloc. For an existing C or C++ program that calls malloc and free, link libfibmalloc`. Both come from the same headers.
+
+Installation
+
+1. Get the source
+
+On Linux, install a C++23 compiler, GNU binutils, Python 3.12 or newer and Git. The examples use GCC. Install Ninja if you want to run the test targets.
+
+Clone via HTTPS
+
+git clone --depth=1 --branch release https://github.com/rfgplk/fibmalloc.git
+cd fibmalloc
+
+or SSH
+
+git clone --depth=1 --branch release git@github.com:rfgplk/fibmalloc.git
+cd fibmalloc
+
+2. Build the standalone allocator
+
+python3 scripts/standalone.py
+prefix="$PWD/.build/standalone"
+
+ninja standalone runs the same command. The installer uses micron 1.10.2 from a sibling ../micron repository when it contains that commit. Otherwise it fetches the commit over HTTPS. The headers check for MICRON_ABI == 9 at compile time. No system installation of micron is needed.
+
+| File under $prefix | Use |
+| --- | --- |
+| include/fibmalloc.hpp | Header-only C++23 interface |
+| lib/libfibmalloc.so | Shared library for the C allocation functions |
+| lib/libfibmalloc.a | Archive for linking the same functions into an executable |
+| LICENSE and LICENSE_1_0.txt | Allocator and micron licenses |
+
+You can move the entire directory into your project. Keep include/micron and include/external together. The installer puts fibmalloc in micron's allocator directory so relative includes and the public header select the same implementation.
+
+To install elsewhere, use a dedicated directory. You can skip this step if the default location suits you.
+
+prefix="$HOME/.local/opt/fibmalloc"
+python3 scripts/standalone.py --prefix "$prefix"
+
+For an offline build, pass the root of an existing micron source tree. This uses the files in that checkout, including local edits.
+
+python3 scripts/standalone.py --micron ../micron --prefix "$prefix"
+
+Add --headers-only to any of these commands to skip the library build. In that case you only need step 3.
+
+3. Try the C++ interface
+
+Save this as example.cpp.
+
+#include
+
+int
+main()
+{
+  auto *p = abc::alloc(128);
+  if ( !p ) return 1;
+  p127] = 42;
+  abc::dealloc(p);
+  return 0;
+}
+
+To leave the host's malloc and free in place, define ABCMALLOC_DISABLE. The explicit abc:: functions remain available.
+
+g++ -std=c++23 -O2 -pthread -DABCMALLOC_DISABLE -I"$prefix/include" example.cpp -o example
+./example
+
+Omit -DABCMALLOC_DISABLE to supply the weak C allocation symbols from the header as well. The header-only build needs no -lfibmalloc flag. Use the same include tree and configuration for every translation unit that compiles allocator code.
+
+Keep each allocation with its allocator. In explicit mode pair abc::alloc with abc::dealloc and the host's malloc with the host's free. Choose one provider for the process when replacing the C functions. fibmalloc and abcmalloc export the same names.
+
+4. Link an existing program
+
+The [included example calls the boot hook and exercises zeroed, resized and aligned allocations. Existing applications can keep using ` without including a C++ header. Workers initialize on first use. Call __boot_abcmalloc()` on each worker to do that work during startup.
+
+gcc -std=c11 -O2 -fno-builtin -c tests/abi/standalone.c -o caller.o
+gcc caller.o -L"$prefix/lib" -lfibmalloc -Wl,-rpath,"$prefix/lib" -o shared
+./shared
+
+Put the library after the objects that reference it. This example records the absolute library directory in the executable. If you move the installation, update the run path or set LD_LIBRARY_PATH.
+
+To link the archive, use the C++ driver for the final link.
+
+g++ caller.o "$prefix/lib/libfibmalloc.a" -pthread -o linked
+./linked
+
+You can also try the shared library with a dynamically linked Linux program that uses the standard allocation functions.
+
+LD_PRELOAD="$prefix/lib/libfibmalloc.so" ./your_program
+
+Check any additional allocator entry points your program uses before preloading. In particular, fibmalloc does not provide glibc's malloc_usable_size. Leave interposition to the sanitizer when running a heap sanitizer.
+
+5. Check the installation
+
+Both examples exit with status 0 on success. To rebuild the default installation and test both C++ modes and both links with one C object, run
+
+ninja test_standalone
+
+Set CXX, CXXFLAGS and AR to select the compiler, target flags and archiver for the libraries. For a cross build, you can also install only the headers and compile the C++ example with your target compiler.
+
+Using fibmalloc with micron
+
+If your project already includes `, put $prefix/include first on its include path. To work directly from a fibmalloc checkout, change the include in example.cpp to #include ` and run the following from the fibmalloc root.
+
+python3 scripts/prepare.py fib
+g++ -std=c++23 -O2 -pthread -I.build/fib -DMICRON_ABCMALLOC_STD=1 example.cpp -o hosted
+./hosted
+
+The generated .build/fib tree refers back to this checkout. Only micron is needed for this step. Edit src/ and rebuild every translation unit that uses the allocator. For the standalone installation, rerun the installer after editing the headers.
+
+Freestanding Linux
+
+Prepare the integration tree above first. On amd64, use micron's startup files and its include tree together.
+
+g++ -std=c++23 -O2 -static -no-pie -ffreestanding -nostdlib -fno-stack-protector \
+  -fno-exceptions -fno-rtti -DMICRON_ABCMALLOC_STD=1 -I.build/fib \
+  tests/abi/freestanding.cpp .build/fib/start/start.s .build/fib/start/start.cpp \
+  -lgcc -o freestanding
+./freestanding
+
+For i386, ARMv7 and AArch64, the freestanding runner lists the target flags, startup assembly and QEMU commands. Adjust the toolchain paths for your installation. Freestanding builds default to single-threaded operation. Define MICRON_ABC_MT when supplying the threading runtime.
+
+Design
+
+Each worker serves ordinary allocations from its own windows. A compile-time Fibonacci forest describes the usable part of each window. A block splits into two smaller Fibonacci blocks, and when both siblings are free they coalesce into their parent.
+
+| Request size | Allocation strategy |
+| --- | --- |
+| Below 4 KiB | Fixed-stride slots in a size-class run |
+| 4 KiB through the ordinary allocation limit | Smallest sufficient Fibonacci rank |
+| Above the ordinary allocation limit | Dedicated, demand-paged mapping |
+
+The ordinary allocation limit depends on the target and configuration.
+
+Allocation and lifetime
+
+…（内容已截断）
