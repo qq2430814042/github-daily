@@ -1,0 +1,86 @@
+Native Linux, Windows, and Android client for OpenAI Skydive
+
+Watch the 19-second demo · Try the ink in your browser · Download Latest · More demos · Quick Start · Android App · Protocol Notes
+
+      Click-through ink over any app
+
+      Floating control bar
+
+      Standalone Android app
+
+Freefall lets you ask OpenAI Skydive a question by voice or text and see the answer drawn over the app you’re using. You can click through the drawings, keep typing, or ask Skydive to operate the app. The Rust desktop client and standalone Kotlin Android app connect directly over WebRTC.
+
+Watch Skydive find the typo below, then try fixing it in your browser. The example runs locally without sign-in or screen sharing.
+
+“Why did the script fail? Box the typo in my editor and write the fix below it.”
+
+Live on Hyprland. Skydive switched workspaces and opened the terminal via described Super shortcuts, then boxed the typo and drew the fix on a click-through overlay — leaving the source file untouched.
+
+Unofficial client: Freefall targets an undocumented service and requires a signed-in Codex account with Skydive access. Live sessions stream screen video to the service, can interact with windows and signed-in apps, and consume account usage. Close sensitive windows before connecting.
+
+Demos
+
+Every clip below is recorded at normal speed against live OpenAI Skydive sessions.
+
+| Demo | Duration | What it shows |
+|---|---|---|
+| Freefall on Linux and Android | 0:18 | Two captioned excerpts with synthetic voice prompts. Skydive marks a Python typo on Linux, then draws a parachute over a moving Android robot in Chrome. |
+| Live Hyprland Voice Session | 0:37 | Real desktop voice workflow — playing Free Fallin', tiling fastfetch/htop, and driving hyprtasking & hyprwinview |
+| Live Android On-Device App | 0:38 | Standalone Kotlin/Compose app on Android — controlling Spotify, setting a timer, drawing a parachute over Android, and Q&A |
+| 30-second Launch Tour | 0:30 | Fast overview pairing live click-through code debugging with a named @ff local action and typing |
+| Hyprland Shortcuts & Code Overlay | 0:22 | Plain-language voice request triggers described Super keybinds, inspects a Python traceback, and draws the fix over the editor |
+| Named @ff Actions & Typing | 0:21 | Skydive invokes an allowlisted @ff roll command, reads the result from the stream, types it into Mousepad, and circles it |
+| Chart Q&A & Live Ink Follow-up | 0:21 | Answering a question over a terminal chart, then replacing the annotation with a follow-up arrow on demand |
+| Full 1-Minute Desktop Tour | 0:59 | All three Hyprland launch demos back-to-back with captions |
+
+Download the media kit (ZIP, 6.6 MB) · One-page fact sheet · More recordings on Google Drive
+
+      Named @ff local actions — allowlisted commands run locally and feed output back to Skydive (watch clip).
+
+      Live ink follow-ups — click-through arrows, boxes, underlines, and labels directly over any app (watch clip).
+The New Look
+
+Freefall now ships with the Tandem brand identity and a transparent, collapsible floating control bar in both Light and Dark themes (screenshots below adapt automatically to your GitHub color scheme).
+
+Collapsible floating pill
+
+Starts as a minimal rounded pill with the prompt, always-visible Mic toggle, and Connect button. Click the prompt to widen it, drag the ff. mark to reposition it, or click the chevron to reveal full controls.
+
+Expanded controls & live settings
+
+Expand the pill for one-click toggles (System audio, Wake, Overlay + @ff, Shortcuts), offline Test overlay / Clear overlay, live Log, and Settings that apply immediately and auto-save to config.toml.
+
+      Expanded bar — prompt, mic, system audio, wake word, overlay/@ff, Hyprland shortcuts, and offline overlay test.
+
+      Live Settings — theme, reasoning effort, FPS, typewriter animation, portal input, monitors, wake word, and @ff actions.
+Standalone Android overlay
+
+The native Kotlin/Compose Android app (android/) runs directly on your phone or foldable with a click-through ink layer, tap ripples, and a draggable HUD pill (long-press the pill for live controls).
+
+  Live on Android — Skydive drawing a parachute and Parachute! callout while the floating HUD listens (watch the Android demo).
+
+  Android is a trademark of Google LLC. The robot is adapted from Google’s work under CC BY 3.0.
+
+Highlights
+
+- Direct native WebRTC (/realtime/sd) — Written in Rust with OpenH264 video, Opus audio, and a pre-negotiated SCTP data channel. Pure-Rust ink rendering (tiny-skia + cosmic-text) with no Cairo or Pango dependency.
+- Click-through overlays everywhere — wlr-layer-shell on Hyprland, Sway, Niri, and KDE Plasma; native GNOME Shell 45–51 extension; X SHAPE 1.1 on X11; Win32 layered transparent window on Windows; two-window native overlay on Android.
+- Offline hands-free wake word — Pure-Rust streaming Zipformer keyword spotter (tract-onnx). Say “hey freefall” to connect and “stop freefall” to tear down immediately — zero cloud wake-word traffic while on standby.
+- Desktop-native integration — Automatic described Super shortcut discovery on Hyprland, multi-monitor capture (--monitors all), allowlisted @ff local actions, system audio sharing, and an optional parent Codex model that directs Skydive (--planner).
+- Safety & transparency built in — Offline --demo mode needs no account, --print-context previews exact instructions before connecting, Esc Esc immediately stops and releases all held input, and --probe / --doctor checks your environment without capturing the screen.
+
+Supported environments
+
+| Environment | Screen capture | Click-through ink overlay | Input & hotkeys | Audio (--mic / playback) |
+|---|---|---|---|---|
+| Linux — Hyprland (Wayland) | grim (focused or --monitors all) | wlr-layer-shell + fractional scaling | hyprctl, freefall-wayland, wtype/ydotool, launcher (dms/fuzzel/rofi/wofi), auto Super shortcut discovery | PulseAudio / PipeWire-Pulse (pacat) + --system-audio |
+| Linux — Sway (Wayland) | grim | wlr-layer-shell + fractional scaling | Compositor-scoped freefall-wayland + wtype | PulseAudio / PipeWire-Pulse (pacat) + --system-audio |
+| Linux — Niri (Wayland) | grim (focused output) | wlr-layer-shell + fractional scaling | Output-scoped pointer via freefall-wayland, virtual keyboard, wtype, niri msg workspace hotkeys | PulseAudio / PipeWire-Pulse (pacat) + --system-audio |
+| Linux — KDE Plasma (Wayland) | XDG Desktop Portal ScreenCast + PipeWire (restore_token) | wlr-layer-shell (xdg-output monitor matching + fractional scaling) | Combined RemoteDesktop + libei (EIS) with D-Bus fallback; KRunner & KWin hotkeys | PulseAudio / PipeWire-Pulse (pacat) + --system-audio |
+| Linux — GNOME (Wayland) | XDG Desktop Portal ScreenCast + PipeWire (restore_token) | Optional GNOME Shell 45–51 extension (freefall --install-gnome-extension) | Combined RemoteDesktop + libei (EIS) with D-Bus fallback; GNOME Overview & workspace hotkeys | PulseAudio / PipeWire-Pulse (pacat) + --system-audio |
+| Linux — X11 | xcap (primary monitor) | X SHAPE 1.1 transparent, input-free window | XTest (enigo) | PulseAudio / PipeWire-Pulse (pacat) + --system-audio |
+| Windows (x86_64) | DXGI/GDI cursor capture (--monitors / --monitors all) | Persistent native Win32 layered window per monitor (WS_EX_LAYERED \| WS_EX_TRANSPARENT) | enigo (SendInput, virtual-desktop multi-monitor) | Native WASAPI (cpal) + WASAPI loopback (--system-audio) |
+| Android (on-device app, android/) | Shizuku UserService (100 ms) or Portal fallback (400 ms) | Two-window native overlay: click-through ink, leader callouts & tap ripples + draggable HUD pill & controls card | Shizuku UiAutomation / Portal touch, swipe, typing & nav keys | Native Android WebRTC (microphone FGS) + dictation |
+| Android (PC via ADB) | adb exec-out screencap (540×1200 portrait) | Not available | adb shell input (taps, swipes, ASCII text, nav keys) | — |
+
+…（内容已截断）

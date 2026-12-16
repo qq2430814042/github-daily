@@ -1,0 +1,156 @@
+creator-distill
+
+Distill a YouTube creator's channel once into a structured knowledge base of how they think, decide, and work. Later, run /creator  in any fresh chat to ask them about your own projects, stress-test a plan, or build something the way they would.
+
+Works with any agent harness that supports skills (macOS, Linux, Windows). Zero pip dependencies (Python 3.10+ stdlib + yt-dlp).
+
+Why This Exists
+
+When you follow a YouTube creator with real field experience (an SEO strategist, a filmmaker, an operator, a coach), watching their videos is great, but keeping dozens of hours of nuance in your head and applying it directly to your own projects weeks later is hard.
+
+Dumping transcripts into a single prompt or generating a flat summary rarely produces an agent you can actually work with. Summaries tend to strip out the exact details that separate real experience from generic LLM output:
+
+- Contra-defaults: places where they explicitly push back against textbook or default advice
+- If-then decision rules: context, action, and exceptions
+- Parameters and failure modes: concrete numbers, workflows, and edge cases
+- Opinion shifts over time: newer 2026 advice overriding older 2023 videos
+- Honest boundaries: saying "not covered in the material" instead of inventing a position
+
+creator-distill handles the one-time (and incremental) extraction into ~/.agents/creators//, and /creator loads that brain on demand in any chat.
+
+How It Works
+
+YouTube Channel / Playlist / Single Video
+        │
+        ▼
+Phase 1] Discovery & Curation (yt-dlp + Mandatory User-Gate)
+        │  Filters Shorts/announcements, proposes 15–40 high-substance videos.
+        │  You review the table and pick the mode: transcript | hybrid | full-visual
+        ▼
+[Phase 2] Parallel Extraction (1 fresh subagent per video, batches of 5)
+        │  7-part anti-summary schema + evidence weights + visual_signal flag
+        │  -> raw/.md + permanent cleaned transcripts/.txt
+        ▼
+[Phase 3] Multi-Stage Synthesis (fresh agents)
+        │  3a Topic Clustering -> 3b Parallel Playbooks -> 3c Brain Architect
+        │  -> BRAIN.md (150–250 lines), heuristics.md, voice-and-lens.md,
+        │     playbooks/*.md, changelog.md
+        ▼
+[Phase 4] Fresh-Agent Calibration Gate & Cleanup
+           3 domain questions + 1 out-of-scope trap question
+           Hard-fail checks: Quote-Bot | Cringe-Roleplay | Hallucinated-Position
+           On pass -> deletes .cache/ (keeps only compact Markdown + transcripts)
+
+Living Brain (Incremental Updates)
+Creators keep publishing and changing their minds. Instead of starting over:
+- raw/.md files stay immutable as ground truth.
+- /creator-distill update  diffs the channel, extracts only new uploads, runs a delta synthesis, and logs revised positions in changelog.md (recency wins).
+- You can start fast and free in --mode transcript, check which videos were flagged visual_signal: high (screen demos, settings, charts), and re-extract just those with --upgrade-visual --only-high-signal.
+
+Optional Personal Memory (memory.md)
+When you use a creator as a recurring sparring partner or coach across multiple sessions, you can keep a compact personal ~/.agents/creators//memory.md (your context, baselines, active goals, and short dated session log):
+- Loaded automatically alongside BRAIN.md on /creator  if present.
+- Kept strictly separate from BRAIN.md and playbooks/, so /creator-distill update or --rebuild never overwrite your progress.
+- Pass --fresh (/creator  --fresh) anytime you want an uninfluenced take that ignores memory.md completely.
+
+Installation
+
+Quick Install (Paste Into Your Agent)
+Install the creator-distill and creator skills from https://github.com/n4wmachine/creator-distill into my global skills folder, check that Python 3.10+ and yt-dlp are available, and let me know when they're ready to use.
+
+Prerequisites
+- Python 3.10+ (runtime scripts use Python stdlib only)
+- yt-dlp on PATH
+- (Optional, for hybrid / full-visual mode) The [/watch skill installed under ~/.agents/skills/watch
+
+Install Both Skills
+Copy both skill folders into your global skills directory (~/.agents/skills/):
+
+git clone https://github.com/n4wmachine/creator-distill.git
+mkdir -p ~/.agents/skills
+cp -r creator-distill/skills/creator-distill ~/.agents/skills/
+cp -r creator-distill/skills/creator ~/.agents/skills/
+
+Windows PowerShell:
+git clone https://github.com/n4wmachine/creator-distill.git
+New-Item -ItemType Directory -Force -Path "$HOME\.agents\skills" | Out-Null
+Copy-Item -Recurse -Force creator-distill\skills\creator-distill "$HOME\.agents\skills\"
+Copy-Item -Recurse -Force creator-distill\skills\creator "$HOME\.agents\skills\"
+
+Commands
+
+1. Distill a Creator (/creator-distill)
+Hybrid mode (default): transcripts for all + visual /watch for screen-demo videos
+/creator-distill https://www.youtube.com/@some-creator
+
+Start from a single video (auto-resolves channel and pre-selects that video)
+/creator-distill https://www.youtube.com/watch?v=VIDEO_ID
+
+Fast text-only mode (good for talking-head / strategy / podcasts)
+/creator-distill https://www.youtube.com/@some-creator --mode transcript
+
+Full-visual mode (every selected video watched with video + audio)
+/creator-distill https://www.youtube.com/@some-creator --mode full-visual
+
+2. Update an Existing Brain
+Check channel for new uploads and merge only new videos
+/creator-distill update
+
+Feed one or more specific video URLs
+/creator-distill update  https://www.youtube.com/watch?v=ID1
+
+Re-extract a single video visually
+/creator-distill update  --reextract  --mode visual
+
+Batch-upgrade transcript videos flagged with visual_signal=high
+/creator-distill update  --upgrade-visual --only-high-signal
+
+Clean re-synthesis from all existing raw/*.md
+/creator-distill update  --rebuild
+
+3. Use in Daily Work (/creator)
+List all distilled Creator Brains
+/creator list
+
+Use directly in your current chat (sparring, critique, or execution)
+/creator  How would you structure a local SEO plan for a small service business?
+
+Run as an isolated subagent (keeps your main chat clean)
+/creator  --subagent Review my launch plan in plan.md honestly.
+
+Ignore optional memory.md for a zero-bias pass
+/creator  --fresh Review this draft from scratch.
+
+Output Structure (~/.agents/creators//)
+
+Only compact text files stay on disk (~1–3 MB even for 50+ videos); .cache/ is deleted automatically after Phase 4 passes.
+
+~/.agents/creators//
+├── BRAIN.md              # Entry point (150–250 lines: worldview, contra-defaults, routing)
+├── heuristics.md         # If-then decision rules, trade-offs, failure modes
+├── voice-and-lens.md     # Problem framing & first-questions reflex (no roleplay)
+├── playbooks/            # Actionable step-by-step workflows
+│   └── .md
+├── changelog.md          # Opinion shifts & Living-Brain updates over time
+├── memory.md             # Optional personal baselines & session log (never overwritten by updates)
+├── sources/
+│   └── index.json        # Master index (status, dates, modes, visual_signal)
+├── raw/                  # Immutable per-video extracts
+│   └── .md
+└── transcripts/          # Cleaned timestamped transcripts (opened only on explicit lookup)
+    └── .txt
+
+Running Tests
+
+python -m pytest tests -v
+
+Feedback Welcome
+
+This is an early public release. Feedback is especially welcome on:
+- The extraction-to-synthesis split and whether any important nuance still gets lost on long channels
+- The Phase 4 calibration checks (Quote-Bot, Cringe-Roleplay, Hallucinated-Position)
+- Cross-harness ergonomics and whether adding podcast/blog sources later makes sense (sources/index.json already tracks source_type)
+
+License
+
+MIT — see LICENSE.

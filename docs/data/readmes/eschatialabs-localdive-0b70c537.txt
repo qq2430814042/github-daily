@@ -1,6 +1,6 @@
 localdive
 
-The open source alternative to OpenAI Skydive.
+The fully local, free and open source alternative to OpenAI Skydive.
 
 Talk to your computer. It listens, answers and does the task, with local models on your own machine.
 
@@ -26,6 +26,8 @@ Talk to your computer. It listens, answers and does the task, with local models 
   Modes&nbsp;&nbsp;
   FAQ&nbsp;&nbsp;
   Contribute
+
+Want to support us? For sponsorship inquiries: founders@eschatialabs.com. We also accept GPU sponsorships.
 
 Quick start
 
@@ -88,11 +90,11 @@ From source
 
 With uv:
 
-uv tool install git+https://github.com/EschatiaLabs/localdive
+uv tool install "localdiveall] @ git+https://github.com/EschatiaLabs/localdive"
 
 With pipx:
 
-pipx install git+https://github.com/EschatiaLabs/localdive
+pipx install "localdive[all] @ git+https://github.com/EschatiaLabs/localdive"
 
 Review the recommended profile and approve its model downloads:
 
@@ -112,7 +114,7 @@ Then try a task:
 
 localdive do "Open https://github.com/EschatiaLabs/localdive in my browser"
 
-Read the installation guide for OS permissions, X11 and Wayland notes, and installer options.
+Read the [installation guide for OS permissions, X11 and Wayland notes, and installer options.
 
 Talk to your computer
 
@@ -193,7 +195,5 @@ Profiles in src/localdive/models.toml select a brain model and a grounding model
 
 | Profile | Hardware guide | Brain and default decider | Eyes |
 |---|---|---|---|
-| tiny | CPU, 8 GB RAM | qwen3.5:2b | mertkayacs/deixis-0.8b:q4_k_m |
-| balanced | 16 GB RAM | qwen3.5:4b | mertkayacs/deixis-4b:q4_k_m |
 
 …（内容已截断）

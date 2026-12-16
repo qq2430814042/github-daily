@@ -1,0 +1,124 @@
+OpenPiano
+
+Watch and hear any piano MIDI file played on an open-front upright piano in your browser.
+
+Play Live at openpiano.net · npm (openpiano) · Documentation · OpenAPI Spec · llms.txt
+
+Drop a Standard MIDI File into the window, or pick from 332 built-in classical piano works, and OpenPiano performs it in real time. Every key dip, wooden wippen, felt hammer throw, wrist arc, and finger placement runs straight from the score and stays locked to the 48 kHz audio clock.
+
+Nothing leaves your machine. MIDI parsing, fingering planning, audio synthesis, and even 4K video export happen locally in your browser.
+
+Highlights
+
+- Open-front upright mechanics. All 88 keys drive individual levers, wippens, and felt hammers across six calibrated studio camera angles, plus an automatic Auto camera mode that cuts with the phrasing, pitch range, and rests of the music.
+- Biomechanical two-hand fingering. A dynamic-programming fingering solver runs in a Web Worker to assign natural left- and right-hand fingers across chords, scales, and arpeggios, feeding smooth wrist splines and collision-free hand inverse kinematics.
+- 48 kHz lossless studio piano audio. Powered by 550 lossless 16-bit stereo FLAC recordings from Accurate-Salamander Grand Piano V6.3 across 16 velocity layers, per-key tuning, three-layer sympathetic string release resonances, and chromatic key and pedal mechanics.
+- 332 classical works built in. Browse works by 25 composers including Bach, Beethoven, Brahms, Chopin, Debussy, Liszt, Mozart, Rachmaninoff, Schubert, Schumann, and Tchaikovsky.
+- Local 4K video export. Render offline 48 kHz stereo audio and multi-exposure motion-blurred 3D frames into downloadable MP4 (H.264/AAC) or WebM (VP9/Opus) files at 720p, 1080p, or 4K (24, 30, or 60 fps) using browser WebCodecs.
+- Playable by AI agents. Exposes eight tools over WebMCP in the browser and MCP over stdio or Streamable HTTP, so an assistant can play notes, chords, ABC compositions, or classical pieces live.
+
+Camera Views & Modes
+
+      Treble stage. Warm key-lit view down the keyboard and exposed upright hammer rail.
+
+      Overhead 88-key view. Full keyboard framing for studying hand posture and fingering.
+
+      First-person POV. Look down at the keys and action from the pianist's bench.
+
+      Agent mode (Bass angle). Minimal distraction-free stage whenever an AI agent takes over the piano.
+Quick Start
+
+Requires Node.js 22.12+, pnpm 10, and a WebGL 2 browser (tested with Node.js 24.10, pnpm 10.8, and Chrome).
+
+pnpm install
+pnpm dev
+
+Open the local URL Vite prints. OpenPiano loads a familiar piece (such as Für Elise or Clair de lune) without autoplaying; press Space or click Play to begin, or drag any .mid, .midi, or .kar file anywhere onto the window.
+
+Keyboard Shortcuts
+
+| Key              | Action                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| Space          | Play or pause                                                                               |
+| Left / Right | Seek backward or forward 5 seconds                                                          |
+| Home           | Jump back to the start                                                                      |
+| L              | Open the 332-piece library search                                                           |
+| C              | Cycle cameras (Auto, Treble, Bass, Key level, Action, Overhead, First person) |
+| H              | Show or hide the hands (keys and hammers keep moving)                                       |
+| W              | Toggle 16:9 full height and 21:9 cinema frame                                               |
+| N / P        | Next piece, or restart / previous piece                                                     |
+| M              | Mute or restore volume                                                                      |
+| F              | Toggle full screen                                                                          |
+
+During playback, the controls fade out once the pointer rests, leaving only the subtle OpenPiano watermark. Move the pointer or press any key to bring the bar back.
+
+Let an AI Agent Play the Piano (WebMCP & MCP)
+
+OpenPiano lets AI agents perform directly on the 3D piano through both in-browser WebMCP and external MCP clients (Claude Code, Claude Desktop, Cursor, Antigravity, and others).
+
+external MCP agent (stdio / HTTP) -> @openpiano/mcp -(WS :4177)-+
+in-browser agent (WebMCP) ---------> document.modelContext -----+-> tool -> player
+page script -----------------------> window.openPiano ----------+
+
+Live Player Tools
+
+| Tool               | What it does                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| play_notes       | Play note names ("C4", "F#3", "Bb4") or MIDI pitches (21-108) as a melody, chord, or arpeggio               |
+| play_chord       | Play named chords ("Cmaj7", "F#m7b5", "C/E") or progressions ("Dm7", "G7", "Cmaj7"]) with two-hand voicing |
+| play_music       | Perform full two-hand scores via ABC notation, exact timed notes (with optional pedals), or base64 MIDI             |
+| find_pieces      | Search the 332-piece classical library by composer or title                                                         |
+| play_piece       | Load and play a work from the library by ID                                                                         |
+| control_playback | Play, pause, restart, or seek to a timestamp                                                                        |
+| configure_player | Set camera, speed (0.25-2), volume, mute, hands visibility, or 21:9 cinema frame                                  |
+| get_player_state | Read active piece metadata, playback time, and player settings                                                      |
+
+Connect an External MCP Client (Zero-Clone CLI)
+
+Install nothing and add the published [openpiano CLI directly to Claude Desktop, Claude Code, Cursor, Antigravity, or any MCP client:
+
+{
+  "mcpServers": {
+    "openpiano": {
+      "command": "npx",
+      "args": "-y", "openpiano"]
+    }
+  }
+}
+
+Then launch OpenPiano as a standalone chromeless Chrome app window with npx -y openpiano app (or open [https://openpiano.net/?mcp=1 in any browser) to link the live 3D piano to your local MCP bridge on ws://127.0.0.1:4177/ws. You can also search the library or play chords straight from your terminal:
+
+npx -y openpiano app --size 1440x860             # Standalone Chrome app window (no tab/URL bar)
+npx -y openpiano mcp --http --app                # Start Streamable HTTP MCP + open standalone app
+npx -y openpiano pieces chopin nocturne          # Search all 332 classical works
+npx -y openpiano play "Dm9 | G13 | Cmaj9"        # Play a chord progression on a connected tab
+
+Developing from a local repo checkout? pnpm mcp (stdio) and pnpm mcp:http (Streamable HTTP) run directly from source, and any tab on localhost or 127.0.0.1 auto-connects unless ?mcp=off is set.
+
+For remote read-only catalog search, composing guides, and prompts without running anything locally, point any Streamable HTTP MCP client at https://openpiano.net/mcp.
+
+Quick Examples
+
+Play a jazz turnaround in the browser console or from a WebMCP agent:
+
+await window.openPiano.callTool('play_chord', {
+  chords: 'Dm9', 'G13', 'Cmaj9'],
+  style: 'arpeggio',
+})
+
+Write and perform a two-hand piece with ABC notation (V:1 right hand, V:2 clef=bass left hand):
+
+await window.openPiano.callTool('play_music', {
+  title: 'Evening Prelude',
+  abc: `X:1
+M:3/4
+L:1/8
+Q:1/4=96
+K:C
+V:1 clef=treble
+E2 G2 c2 | B4 A2 | G2 e2 d2 | c6 |
+V:2 clef=bass
+C,4 G,2 | F,4 C2 | G,4 B,2 | C,6 |`,
+})
+
+…（内容已截断）

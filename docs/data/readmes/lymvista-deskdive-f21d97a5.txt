@@ -34,7 +34,7 @@ From source (Rust 1.89+)
 
 cargo install --locked --git https://github.com/lymvista/DeskDive
 
-Prebuilt v0.1.0 archives published on GitHub Releases:
+Prebuilt v0.2.0 archives published on GitHub Releases:
 
 | Target | Archive | Platform |
 | --- | --- | --- |
@@ -80,14 +80,16 @@ Wayland or X11?
 
 On Linux, DeskDive detects your display server by itself and checks that it actually answers, so a Wayland desktop that also offers XWayland is recognised as Wayland. Run deskdive doctor to see what it found and why.
 
-In the rare case it cannot tell (for example a nested compositor), it asks once. Answer y to "Remember this choice?" to stop being asked. Where nobody can be asked (no terminal, or deskdive mcp, which never prompts because its stdin carries the protocol), it uses what the session itself declares, as DeskDive did before it could tell, and logs which one and how to choose. An invalid choice, such as a mistyped DESKDIVE_SESSION, is an error even at a terminal, and so is a session you named with --session or DESKDIVE_SESSION that cannot be started. deskdive mcp and deskdive run --headless need no desktop, so when the one DeskDive found is unusable (a dead socket, a build without Wayland, no grim) they start without desktop actions and say why.
+In the rare case it cannot tell (for example a nested compositor), it asks once. Answer y to "Remember this choice?" to stop being asked. Where nobody can be asked (no terminal, or deskdive mcp, which never prompts because its stdin carries the protocol), it uses what the session itself declares, as DeskDive did before it could tell, and logs which one and how to choose. An invalid choice, such as a mistyped DESKDIVE_SESSION, is an error even at a terminal, and so is a session you named with --session or DESKDIVE_SESSION that cannot be started. deskdive mcp and deskdive run --headless need no desktop, so when the one DeskDive found is unusable (a dead socket, a build without Wayland, no capture helper) they start without desktop actions and say why.
 
 deskdive run --session wayland     # choose explicitly; also: --session x11
 DESKDIVE_SESSION=x11 deskdive run  # same, from the environment
 deskdive run --forget-session      # clear a remembered answer
 deskdive mcp --print-config --session wayland  # the printed command keeps --session
+deskdive register                  # on KDE Plasma: add KWin permissions to ~/.local/share/applications/deskdive.desktop
+deskdive register --overwrite      # update an existing desktop entry, preserving unrelated keys
 
-Wayland support is in development and feature-gated: build with --features wayland (cargo install --locked --features wayland --git https://github.com/lymvista/DeskDive). Native Wayland can capture the screen today (it needs grim) but cannot move the mouse or press keys yet, and it has no HUD. Because nothing could take control back or show what is happening, a session without input control refuses every action that acts on the desktop (clicks, typing, and also opening URLs, launching apps and focusing windows) and allows only observing, annotating and stopping.
+Wayland support is in development and feature-gated: build with --features wayland (cargo install --locked --features wayland --git https://github.com/lymvista/DeskDive). Native Wayland can capture the screen today (with grim on wlroots compositors such as Sway and Hyprland, or KWin's org.kde.KWin.ScreenShot2 interface on KDE Plasma, with spectacle as a startup or runtime fallback). On KDE Plasma, run deskdive register once (or deskdive register --overwrite to update an existing entry) so KWin authorizes ScreenShot2; doctor only reports whether that entry is present. KDE captures each output at its native resolution and reports its real scale factor. Native Wayland cannot move the mouse or press keys yet, and it has no HUD. Because nothing could take control back or show what is happening, a session without input control refuses every action that acts on the desktop (clicks, typing, and also opening URLs, launching apps and focusing windows) and allows only observing, annotating and stopping.
 
 Until that lands, a Wayland desktop that also offers XWayland keeps being driven through XWayland, exactly as before, and doctor says so. Choose native Wayland with --session wayland. Without the feature, that option explains how to rebuild.
 
@@ -95,7 +97,7 @@ How DeskDive works
 
 Traditional screenshot-loop computer-use agents stall between every click on cloud round-trips. DeskDive separates planning from high-speed local execution, OS state verification, and safety gating while keeping every stage hot-swappable in deskdive.example.toml:
 
-- Any-model planner & voice routing: Preconfigured profiles support deepseek-chat fast mode (fast), low-thinking mode (reason), bidirectional voice over models/gemini-4-live (live), OpenAI-compatible endpoints, local Ollama, and custom gateway routing (router via DESKDIVE_ROUTER_KEY).
+- Any-model planner & voice routing: Preconfigured profiles support deepseek-chat fast mode (fast), low-thinking mode (reason), bidirectional voice over models/gemini-4-live (live), OpenAI-compatible or local Whisper STT (openai-transcribe / openai-stt, keyless on local/custom endpoints with automatic non-streaming fallback), OpenAI-compatible chat endpoints, local Ollama, and custom gateway routing (router via DESKDIVE_ROUTER_KEY).
 - Capture-excluded click-through Rust HUD: The floating top pill docks centered over your workspace, renders click-through focus rectangles, and is excluded from DeskDive's own MIT-SHM screen capture frames (verified pixel-identical).
 - Microsecond OS checks + optional RTX 4090 CUDA workers (engine/): Fast local window-focus predicates verify routine actions in microseconds, while optional local GPU workers deliver Dexter-1-0.8B pointer steps in 24.83 ms (engine/dexter) and VLX-Decide-1.0-2B post-action visual verification at 12/12 accuracy (engine/vlx).
 
@@ -103,15 +105,8 @@ DeskDive vs OpenAI Skydive
 
 Comparison verified as of December 2026.
 
-| Dimension | DeskDive (v0.1.0) | OpenAI Skydive |
+| Dimension | DeskDive (v0.2.0) | OpenAI Skydive |
 | --- | --- | --- |
 | License | MIT OR Apache-2.0 | Proprietary |
-| Models | Any model (DeepSeek, Gemini 4 Live, Ollama, OpenAI-compatible APIs, local CUDA Dexter-1-0.8B and VLX-Decide-1.0-2B) | OpenAI models only |
-| Platforms | Linux (X11 live-tested; Wayland feature-gated), Windows, and macOS | ChatGPT macOS desktop app only |
-| Distribution & cost | Single 16.3 MB Rust binary; bring your own API keys or local GPU | ChatGPT Pro ($100 to $500/mo) or Business Premium ($125/mo); weekly time cap; personal Pro unavailable in EEA/UK/Switzerland |
-| MCP & scripting | Native deskdive mcp stdio JSON-RPC server + doctor --json + bench --json | Consumer desktop UI |
-| Safety controls | Instant mouse/keystroke takeover, double-Escape / HUD Stop (10.74 ms), local-only Confirm gate unreachable via MCP | Managed inside the ChatGPT desktop app |
-
-Measured benchmarks
 
 …（内容已截断）

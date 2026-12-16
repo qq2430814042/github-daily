@@ -1,34 +1,48 @@
-Open-source, cross-platform alternative to OpenAI Skydive.
-Control and annotate your desktop by voice or text on macOS, Windows and Linux — with keyless Valen-Decision grounding, offline Mandarin &amp; English speech, MCP support and click approval.
+Control your desktop as you speak.
+Speak in English or Mandarin, or type a request. Speech recognition runs locally and you review each click.
 
-English · 简体中文 &nbsp; · &nbsp; HF Space · Try online · Comparison · Download · MCP · Quick start · Setup guide · Models &amp; privacy · Docs
+English · 简体中文　Start here · Download · Run from source · Setup guide · MCP
 
-“Click morning slot.” Twelve seats, eighteen guests. Take over before the agenda is saved.
+MOON BEAT · Build a beat, edit the poster and make room for one more friend
 
-▶ Watch with sound · 14 s &nbsp;·&nbsp; Edited X11 recording · Synthetic speech · Scripted approval and takeover
+▶ Watch with sound · 35 s &nbsp;·&nbsp; Full-length clips and samples
 
-Why Open Skydive
+Edited desktop footage · Synthetic Mandarin commands for music and seating · Scripted poster edit
 
-- Zero-key visual grounding built in: Uses Valen-Decision (valen-2b, free default API) to locate icons and controls, score action risk in a single forward pass, and verify post-action changes — no API key or subscription required.
-- Cross-platform & open source: Apache 2.0 on macOS, Windows and Linux — no ChatGPT Pro wall or regional lock.
-- MCP Server for coding agents: Connect Claude Code, Codex or Cursor via node desktop/mcp.mjs to observe screens, locate UI elements, draw live annotations, and trigger approved desktop actions.
-- Offline bilingual speech & local shortcuts: Optional ~134 MB Mandarin/English Sherpa-ONNX speech pack plus local Tesseract OCR and instant on-device shortcuts.
-- Human-in-the-loop by default: Guide-only annotation mode, pre-click review (always enforced on high-risk actions), instant pointer takeover, and double-Esc exit.
+Desktop tasks by voice
 
-| Capability | OpenAI Skydive | Open Skydive |
-| --- | --- | --- |
-| Open source & license | Proprietary | Apache 2.0 |
-| Platforms | macOS only | macOS, Windows, Linux (X11) |
-| Access & pricing | ChatGPT Pro / Business Premium; region-gated | Free, self-hosted, works anywhere |
-| Zero-key visual mode | Requires Pro plan | Built-in Valen-Decision free API (bbox + risk gate) |
-| Bring your own model | OpenAI only | Valen-Decision, DeepSeek, Gemini Live, OpenAI, compatible APIs or offline |
-| Offline bilingual speech | Cloud streaming | Local Mandarin & English (Sherpa-ONNX) |
-| MCP for coding agents | No | Yes (open-skydive-mcp for Claude Code, Codex, Cursor) |
-| Guide-only & takeover | Interruption / takeover | Click-through Guide mode + risk-gated review + pointer takeover + Esc ×2 |
+▶ Edit slides · 94 s
+
+17 commands · 37 actions
+      In Impress, dictate four titles, reorder the photos, save the deck and present all five slides.
+
+      Original PPTX · Edited deck
+
+▶ Chart prices · 67 s
+
+7 commands · 21 actions
+      Run cells in JupyterLab and export two charts comparing 22 years of Apple and Microsoft stock prices.
+
+      Notebook · HTML report
+
+Both demos run at original speed on Linux X11. Open Skydive transcribes synthetic English speech locally and finds menus with OCR. A script handles approval during recording. In daily use, you review each action.
+
+All 24 commands with timestamps · Reproduce both demos
+
+First task · edit a poster
+
+1. Open the online canvas or download the offline HTML. No account, API key, speech pack or desktop permissions needed.
+2. Choose ♫ Moon Beat → Poster, paste this request and press Enter.
+
+   Make the poster butter yellow, move the date to August 24, and put the sticker on the record
+
+3. Look for the yellow background, 08.24 and the sticker on the record. Choose Export to save an editable copy.
+
+The canvas stays inside the page. To work in other windows, install the desktop app or run the current source.
 
 Download
 
-v0.4.0 includes Moon Beat, guided speech pack installation and a model connection test. Choose one installer and download its matching .sha256 file from Releases.
+The v0.4.0 installers open on the practice canvas. To reproduce the two voice demos or use Single and Dual modes, run the current source.
 
 | Platform | Get v0.4.0 | What to expect |
 | --- | --- | --- |
@@ -36,62 +50,63 @@ v0.4.0 includes Moon Beat, guided speech pack installation and a model connectio
 | Windows · x64 | EXE | Installs for the current user. Unsigned. Archive and x64 binaries checked. Installation and control have not been tested on Windows. |
 | Linux · x64 | Debian / Ubuntu · Portable | Unsigned. Use X11 for desktop control. On Wayland, use the practice canvas. |
 
-SHA-256 checksums · Verification, permissions and installation · Build from source
+SHA-256 checksums · Installation, signatures and test coverage · Other releases
 
-We tested setup, the practice canvas and annotations in the apps extracted from the Mac PKG and both Linux packages. Linux tests used an isolated X11 display. Mac and Windows desktop control remains experimental. Keep system protections on if a download is blocked.
+After installation, control your browser without a key
 
-First steps
+1. Download the field guide and open it in a browser. On the desktop canvas choose Control desktop → Select area and drag around the page.
+2. Choose Local commands, turn off Guide only and click Enable desktop.
+3. Click the page to focus it. Enter find then type "Sunset Ridge" in the floating bar, press Enter and approve each step. Look for the departure time 17:40.
 
-Already installed Open Skydive? Follow the illustrated setup guide for offline speech, a connection test and your first desktop action.
+Run the version in the videos
 
-Watch one sentence change the poster · 13 s · DeepSeek in an external editor · 8.7 s · Download the editable poster
+Use a graphical desktop, Node.js 22.12+ and npm. Desktop control on macOS and Windows is experimental.
 
-1. Make the show poster (zero download). Open the online interactive canvas directly in your browser (or open the app / downloaded single-file canvas) and select ♫ Moon Beat → Poster. Enter Make the poster butter yellow, move the date to August 24, and put the sticker on the record. Check 08.24, then click Export. Try Music and Seats too — no account, key or desktop permissions required.
-2. Point something out. In the desktop app, choose Annotate desktop, select part of your primary display and confirm Guide only. Try mark 500,500 Center to circle the middle of the selection.
-3. Control a browser. Open the illustrated field guide from the recording in your browser. Choose Control desktop with Local commands and turn off Guide only. Try find then type "Sunset Ridge". Review the shortcut and text separately. The clip’s final circle "17:40" also needs Find labels with local OCR and Tesseract.
+git clone https://github.com/Valen-Team/open-skydive.git
+cd open-skydive
+npm ci
+npx install-electron
+npm start
 
-Take over by moving the pointer during execution or clicking outside the bar during review. Press Esc twice within one second to exit desktop control. Stopping cannot undo input already delivered.
+To reproduce the Impress and JupyterLab demos, open the practice canvas and choose Control desktop → Local commands. Enable Find labels with local OCR. Use the speech pack, English menus and Tesseract with English data. No API key is needed. Follow the steps
 
-More desktop recordings
+To use a vision model
 
-Find “Sunset Ridge” in Chromium and circle the 17:40 meeting time
+1. Choose a mode. Start with Single and enter your DeepSeek API key. By default, Dual also shares workspace screenshots and transcripts with Valen to check intent, click targets and results.
+2. Choose what to share. Close private windows first. Allow screenshots and desktop control shares the entire primary display. To share less, configure your connection under More settings first, then select an area.
+3. Give a command. Type directly, or download the 134 MB speech pack and click the microphone. Focus the target window. Try Circle the search box first.
 
-▶ Watch at 1× · 10 s &nbsp;·&nbsp; Local commands · Two approvals · No model calls
+Pause or exit. Review the target before each click. Keystrokes go to the focused window. Move the pointer to pause. On the current build, press Esc once to interrupt or twice within a second to exit desktop control.
 
-▶ Compare quotes across windows · 25 s
-Check four suppliers against a two-day deadline and a $400 limit. The draft shows eight Cedar kits at $45 each plus $27 delivery.
+Data and costs. Vision providers receive screenshots, instructions, transcript fragments and recent actions. API usage may incur charges. With early location enabled, opening the mic sends DeepSeek a screenshot of your primary display. Setup and troubleshooting · Environment variables
 
-▶ Change a booking before saving · 26 s
-A voice selects the morning workshop. Six more people join, so the operator interrupts the save and switches to the 30-seat evening session.
+Development and integrations
 
-These three recordings use sample data and scripted approvals on an isolated Linux X11 desktop. The first runs Chromium in a separate process on a local page and checks the native Find result and annotation position. The quote task uses OCR and DeepSeek. The booking uses synthetic speech. Both previews in the table play at 2×. Click either for the full clip.
+- Connect Claude Code, Codex or Cursor over MCP · Testing · Performance · Build installers
+- Documentation · Hugging Face · Valen-Decision · Roller
 
-Browser recorder · Full quote desktop · Full booking desktop · Verification
+Open Skydive is an independent, open-source alternative to OpenAI Skydive by Valen Team. It has no affiliation with OpenAI. Technical observations · Apache 2.0 license
 
-MOON BEAT · Build a beat, edit the poster and make room for one more friend
+Community
 
-▶ Watch with sound · 35 s &nbsp;·&nbsp; Synthetic Mandarin speech · Edited desktop recordings
+Join the WeChat group
 
-  Full speed &nbsp; Voice controls · Poster edit · Seat change
+Scan the code to join the Open Skydive WeChat group. Share a desktop task you completed by voice, trade tips or tell us what you’d like to see next.
 
-Try the samples and see how we recorded them
+Scan before December 22, 2026. If the code has expired, please let us know in Issues.
 
-What got faster
+Contributors
 
-| Scenario | Change | Measurement |
-| --- | --- | --- |
-| Local speech | Feed 20 ms audio frames and use 400 ms of trailing silence in Fast | Five Mandarin replays matched Normal across modes. Three finalized 160 ms earlier in the audio stream. |
-| Image uploads | Fast desktop planning without local OCR uses a smaller JPEG | Three test images used 34% fewer bytes in total. Model latency was not measured. |
-| Fast clicks | Shorter X11 single-click timing with pointer checks intact | Median approval to click 59.1 → 25.9 ms, 12/12 correct in both runs |
-| Unchanged screens | Capture again and reuse OCR only on an exact image match | Same fixture, 278.7 ms for fresh OCR and 0.09 ms for reuse, excluding capture |
-| Common requests | could you scroll down please?, find on page, next tab | Local desktop shortcuts skip the model request. Keys still require approval. |
+Thanks to everyone who writes code, improves the docs and tests desktop workflows. View all contributors
 
-The click, OCR and speech checks ran on isolated Linux X11 desktops. The click measurement excludes speech, model time and human decisions. Data and reproduction steps
+Liuziyu77
 
-Local shortcuts, speech and pointer speed
+SYuan03
 
-Local shortcuts is enabled by default for desktop control. In local mode or with a non-Realtime model selected, exact single commands such as scroll down, new tab and mark 500,500 run locally without a model request. In Vision mode, find then type "Sunset Ridge" can also run locally. Review the shortcut and the text separately. With local OCR enabled, explicit quoted labels such as circle "Save note" can also run locally. Review rules and Guide only still apply.
+yuhangzang
 
-Try placing the pointer over a scrollable page inside the selection. Submit scroll down with Enter, then send a little more as the next command within 15 seconds. It scrolls a shorter distance in the same direction. Turn off Settings → Local shortcuts to disable this matching and follow-up. With a model enabled, unmatched requests may be sent to the provider. Choose Local commands to keep tasks offline.
+caseclose
 
-…（内容已截断）
+qiaowoo
+
+cbbtoagi

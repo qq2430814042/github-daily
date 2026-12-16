@@ -1,0 +1,124 @@
+Awesome Skydive Robotics
+
+Latest update ·  Move a Rubik’s cube over a red bowl in Robolab
+
+150 Skydive projects and demos　·　Currently checking for new posts every 30 minutes
+
+简体中文　·　Browse by task　·　Capabilities　·　Failures　·　Try a project　·　Share a demo
+
+🔥 Top 10　2026-12-16
+
+Open the original demo by clicking its preview or title.　♥ Likes　★ Stars　How we rank
+
+#01　▶ Drive a mobile base while moving both arms　🔥 84.5
+　Hardware · 3白 · ♥ 757
+Dual arm
+The operator reports coordinating a wheeled base, torso and two arms with Skydive in a home setting. They note network delays and inverse kinematics issues.
+
+#02　▶ Build a simulated arm controller with Skydive　🔥 84.2
+　Simulation · 盒子桥 · ♥ 975
+Single arm
+The author builds a browser controller and tests it in simulation. At 39:37 the two-finger gripper approaches a pen on the table while a second view shows the arm from above.
+
+#03　▶ Assemble a gift box　🔥 82.7
+　Hardware · Nikhil Abraham · ♥ 1,094
+Dual arm
+The author reports that Skydive assembled a Christmas box by clicking controls in a browser, correcting a mistake along the way.
+
+#04　SkyRUA　🔥 82.3
+　Simulation · HexaFuture · ★ 14
+Dual arm · Project
+A browser shows RoboDojo camera views and a Python editor for controlling two arms. The simulation pauses between commands while the operator inspects the scene.
+
+#05　▶ Voice-guided pick and place　🔥 81.7
+　Hardware · Josh Gruenstein · ♥ 1,156
+Dual arm
+A voice request starts a real-time pick-and-place attempt using a multi-camera interface.
+
+#06　robo-panda　🔥 81.4
+　Simulation · vegetabledogzy · ★ 14
+Dual arm · Project
+The MuJoCo benchmark now covers 48 instructions across 28 task templates. Skydive can control the arms through the Mac desktop. The runner supports up to 16 browser workers. Six new household tasks are scored separately. The local console also supports mixed pairs such as Panda and Sawyer.
+
+#07　▶ RoboDojo bowl stacking with on-screen controls　🔥 80.5
+　Simulation · 穆尧_YaoMarkMu · ♥ 536
+Dual arm
+The lab tests Skydive on a three-bowl task with separate controls for each arm. At 01:36 the right gripper is over a bowl. The clip does not establish a completed stack.
+
+#08　Skydive-Humanoid　🔥 78.0
+　Simulation · ShengqianChen · ★ 11
+Humanoid · Project
+Skydive uses a browser console to guide a simulated Unitree G1 as it picks up a soda can and moves it to an open drawer or a blue plate. After five attempts, the team reports that G1 placed the can in the drawer in 37 seconds but could not close it in the next 118 seconds.
+
+#09　▶ Mobile dual-arm bottle handoff attempt　🔥 77.8
+　Hardware · Gavin and Rachel · ♥ 341
+Dual arm
+The right gripper reaches around a bottle at the table edge. The requested handoff and return to the table remain unconfirmed. The recording shows hardware although the supplied prompt describes a simulation.
+
+#10　▶ ARXbot dual-arm fruit manipulation　🔥 77.6
+　Simulation · ARX · ♥ 260
+Dual arm
+ARX introduces its Skydive-compatible simulator. The second half shows a gripper approaching an orange beside a plate, with four camera views and separate controls for each arm.
+
+Previews come from the linked demos and repositories. Verified open-source work gets a 10% bonus. Some posts require sign-in.
+
+More projects and recordings
+
+#11 Grasping with and without a simulation pause　 · Simulation · 🟡 Partially completed · Watch on X · 于超 THU
+The team reports that Skydive recovered a missed grasp by switching to the wrist view while simulation paused between actions. In real time the target moved away before the command arrived.
+
+#12 Skydive in Robotics　 · Simulation · Single arm · Project · How to run
+Try five MuJoCo tasks in a browser. Compare the main and wrist camera views as you guide a Panda arm with drag handles or buttons.
+
+#13 Retrying a physical task with a cardboard box　 · Hardware · 藝
+The recording shows a cardboard box on the worktable alongside the computer display. The author reports that Skydive tries again after a failed attempt on the real robot.
+
+#14 Assemble a server　 · Simulation · Single arm · Watch on X · Yusenthebot
+At 0:15 the gripper carries a RAM module toward slot B2. The checklist on the right shows which assembly steps remain.
+
+#15 Switch from red to yellow mid-stack　 · Simulation · Single arm · Author notes · Aravind Rajeswaran
+Around 1:17, the operator asks for yellow instead of red while building a five-block tower. Most of the footage runs at 2× speed.
+
+#16 Sort colored blocks　 · Simulation · Single arm · Embodied Momo
+At 0:15 the Panda lifts the blue cube. Compare the wide view with the wrist camera to see how the fingers line up.
+
+#17 Three cups and a guided apple pickup　 · Author notes · Sphinx
+Sphinx reports that Skydive could not stack three cups despite multiple views and depth maps. After a person demonstrated alignment and motion, it picked up a repositioned apple and put it in a bowl.
+
+#18 Draw an elephant’s trunk　 · Hardware · Single arm · Runtime
+Runtime reports that the arm took 106 seconds to draw the trunk. The post compares strokes from several controllers.
+
+#19 Pack a brick, then a ball　 · Simulation · Dual arm · Jiafei Duan
+Watch a simulated pair of arms pack a brick, then a ball. Four camera views show each move alongside the joint controls.
+
+#20 Switching tasks in a dual-arm tray simulation　 · Simulation · Dual arm · Watch on X · 夏天喝可乐
+In the author’s simulator, the right gripper hovers over a blue cube in a tray, with an orange cube to the left. The author attributes a pause when Skydive switches tasks to network latency.
+
+#21 SkyDive × DexJoCo　 · Simulation · Single arm · Dual arm · Project · How to run
+A browser interface and prompts let Skydive control simulated Allegro hands with a keyboard. The preview shows a scripted peg lift, not a completed insertion by Skydive.
+
+#22 Stack blocks in RoboDojo　 · Simulation · Dual arm · 荣花直辉
+At 0:31 the right gripper closes on the light block. The head and wrist cameras show the same attempt from three angles.
+
+#23 Two-point pick and place on a dual-arm robot with URAI　 · Hardware · Dual arm · Watch on X · 具身人机
+The author reused a control interface built three months earlier for a Skydive test. The overhead view shows both grippers, numbered blocks and bowls, with a marker for the left arm in two-point pick-and-place mode.
+
+#24 Put a block in a drawer and close it　 · Simulation · Dual arm · Zheng Geng
+At 01:10 one arm has opened the drawer while the other holds a red cube. The author reports putting the cube inside and closing the drawer.
+
+#25 PiPER gripper lifts a red block　 · Hardware · Dual arm · Don Dominic
+At 03:12 one PiPER gripper holds a red block above the table. The laptop shows the overhead view and separate controls for each arm. The author reports completing the task on the first attempt.
+
+#26 Arrange digits and match a moving object　 · Simulation · Dual arm · 🟡 Partially completed · olivervia
+The author reports arranging the digits into the largest number, then missing the matching object on a moving conveyor. The post includes both prompts.
+
+#27 Galbot G1 handles a glasses case and an apple　 · Hardware · Dual arm · John Cat
+The operator identifies the robot as a physical Galbot G1 despite the SIM label. Skydive was asked to put a glasses case on a baking tray, then an apple on a plate. The operator shared the best take and reported repeated missed grasps.
+
+#28 Walk and move a bottle with G1　 · Simulation · Humanoid · Author notes · Weiji Xie
+According to the author, Skydive steers a simulated G1 by keyboard using video alone, with no access to proprioception or privileged simulator data. A locomotion policy handles walking and inverse kinematics controls the hands. The author reports moving a bottle into the green zone after several attempts.
+
+#29 Skydive on a real JAKA arm　 · Hardware · Single arm · 柠
+Three camera views follow a JAKA arm as it moves a bowl. At 00:35 the bowl is in the air. By 02:29 it rests on the white plate.
+
+…（内容已截断）

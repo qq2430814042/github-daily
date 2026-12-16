@@ -1,0 +1,132 @@
+CF Borrowed-Exit Pack
+
+A Muse deployment pack for the Cloudflare Pages borrowed-exit
+pattern: a Pages project runs a small Worker as the front door, a
+landing host drawn from a public pool provides the exit for
+Cloudflare-fronted targets, and the reader's own Muse deploys,
+verifies, and labels the result.
+
+Hand this pack to your Muse and ask it to follow SKILL.md.
+
+How it works
+
+1. A Cloudflare Pages project hosts a Worker (the minimal template in
+   worker/).
+2. The Worker reads two variables:
+   - UUID — the credential clients use to connect.
+   - PROXYIP — a landing-pool hostname, or one pinned landing IP.
+3. For a target that is itself behind Cloudflare, the Worker cannot
+   connect directly, so the connection is relayed through the landing
+   host. The target therefore sees the landing host's IP as the
+   exit address.
+4. For a target that is not behind Cloudflare, traffic falls back to
+   WARP instead.
+5. Clients connect to the project's pages.dev address on port 443.
+
+What this is — and what it is not
+
+Read this before expecting anything from the pack.
+
+- This is a borrowed exit. The landing host is a stranger's
+  machine, volunteered into a public pool. It is not your server, not
+  your home broadband, and not under your control.
+- It can disappear at any time. If the landing host goes offline
+  or changes IP, the exit changes or vanishes with it. Pool hosts also
+  rotate, so the same node can show different exits on different days.
+- Most pool hosts are datacentre machines. Genuinely residential
+  exits exist in public pools but are rare. They are found by ASN
+  screening plus repeated real-dial verification, never by trusting a
+  pool's own labels.
+- It only applies to Cloudflare-fronted targets. Other traffic
+  falls back to WARP and does not use the landing exit.
+- The front door is yours; the exit is not. You control the Pages
+  project and its variables. That is the whole extent of the control.
+
+Worked example: Hong Kong (the only public case in this pack)
+
+In the author's testing, one Hong Kong node behaved as follows:
+
+- Exit: Hong Kong residential broadband exit, drawn from a consumer
+  access provider's pool, rotating between addresses in that pool.
+  Exit IP: ... (masked — real addresses are never published
+  in this pack).
+- Lookup flags: hosting clear, proxy clear.
+- Connectivity: generate_204 returned HTTP 204 on repeated real
+  dialling through the node.
+
+That is the complete public claim: place, residential classification,
+clear flags, and a passing 204 test. No pool hostname, no real IP, and
+no other place's result is included, by design.
+
+Note what the example does not show: that the same node will still
+exit residentially tomorrow. Borrowed exits are re-verified, not
+assumed.
+
+The one-deployment discipline
+
+This pack carries a hard operational warning, learned from a real
+block:
+
+Cloudflare's abuse system has been observed to block a Pages project
+when an environment variable is changed and the project is then
+redeployed. The message states that the project has been blocked.
+The previously deployed version kept serving, but no new deployment
+was accepted.
+So: decide UUID and PROXYIP first, set them in one pass, and
+deploy once. Do not tune by repeated edit-and-redeploy cycles.
+If a project is blocked, stop and leave the running version alone
+instead of creating replacements in a burst.
+
+SKILL.md repeats this discipline in the deployment steps. Follow it
+there.
+
+Why pages.dev addresses
+
+Node addresses in subscriptions generated from this pack use the
+project's pages.dev hostname, not a custom domain.
+
+Reason, from measurement: in the author's testing, nodes addressed by
+a custom domain timed out on a phone on a real mobile network, while
+the same nodes addressed by pages.dev connected. Server-side dial
+tests passed in both cases, so only the end-client test revealed the
+problem. Verify on the client that will actually use the node.
+
+Pack contents
+
+| File | Purpose |
+|---|---|
+| SKILL.md | The Muse skill: prerequisites, one-pass deployment, verification, subscription generation, troubleshooting, desensitisation gate. |
+| worker/worker.js | A clean, minimal Worker skeleton written for this pack, with placeholder variables only. |
+| config.example.env | Placeholder configuration template. No real values. |
+| verify/verify.sh | Verification script: parameter checks, connectivity attempts, exit lookup, residential / datacentre classification. Contains no real IP or pool hostname. |
+| DESENSITIZATION-CHECKLIST.md | Pre-publication checklist to run over anything derived from this pack. |
+
+Quick start
+
+1. Copy config.example.env to a private file and fill in your own
+   project name, a freshly generated UUID, and one PROXYIP
+   candidate (a pool hostname you supply yourself, or a pinned
+   landing IP). The example values in the template are fake.
+2. Ask Muse to follow SKILL.md from the prerequisites onward.
+3. Accept the result only after verification reports: 204 result,
+   masked exit, ASN, hosting/proxy flags, and an explicit
+   Residential / Datacentre / Unverified classification.
+4. Test the generated subscription on the end client (for example a
+   phone) before calling it delivered.
+
+Risks
+
+- Account risk: repeated edit-and-redeploy behaviour can get a
+  project blocked (see above). Deploy once.
+- Exit risk: borrowed exits rotate, degrade, and disappear. A node
+  verified residential today may fall back to a datacentre exit later;
+  re-verify and relabel rather than trusting the old label.
+- Scope risk: the borrowed path applies only to
+  Cloudflare-fronted targets. Do not present the node as a general
+  residential proxy.
+- Disclosure risk: publishing a real landing address or pool
+  hostname burns it for everyone using it. Keep real values private;
+  run DESENSITIZATION-CHECKLIST.md before sharing anything.
+- No guarantees: this pack describes a mechanism and a
+  verification method. It does not guarantee that any reader will find
+  a residential exit in a public pool, or how long one will last.

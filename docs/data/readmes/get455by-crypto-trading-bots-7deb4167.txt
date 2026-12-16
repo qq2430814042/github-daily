@@ -1,0 +1,58 @@
+English　·　Русский　·　Changelog
+
+Automated spot and futures trading
+
+  Pick a ready-made strategy or set your own entry and exit rules.
+
+  Your bot keeps trading in Cloud when you close the browser. Your funds stay on your exchange.
+
+  Community bots　·　Performance　·　Get started　·　Pricing
+
+Three bots in Crypto Resources Cloud
+
+| Bot | How the strategy works |
+| --- | --- |
+| ST Bot | Looks for a sharp price rise and opens a short on the futures market. Add VWAP confirmation, set entry size, cap open positions and decide when to add to a position. |
+| Trap Radar Bot | Runs multiple futures strategies. Combine price, volume, open interest and liquidations into separate signals for longs and shorts. |
+| Spot Bot | Buys coins on the spot market. Set an initial order size and rules for repeat buys per strategy. Track average cost and the remaining quantity after a sale. |
+
+Exchanges · Bybit · Binance · OKX. Check Cloud for the available combinations of strategies, markets and exchanges.
+
+Meet the Veterans
+
+St-Scalp closed 1,776 trades while ByBit ST closed 112 over the same period. They averaged +4.55 and +29.97 USDT per trade respectively. Both run ST Bot on Bybit. Turn on “Show trades” to see the difference in trading frequency.
+
+View still charts · Open Veterans on the website
+
+| ST Bot on Bybit | Wallet balance | 30-day closed PnL | Open PnL |
+| --- | ---: | ---: | ---: |
+| St-Scalp | 57,730.06 | +8,083.30 | +528.54 |
+| ST_def_4x_risk | 32,260.50 | +2,902.69 | −1,511.82 |
+| ByBit ST | 22,198.20 | +3,356.16 | −235.45 |
+
+Amounts in USDT. The visuals use catalog data and statistics from November 16 to December 15, 2026 (UTC). The final day was still in progress. Wallet balances and open PnL are point-in-time figures.
+
+ST_def_4x_risk closed 182 of 183 trades in profit. Its one open position was down 1,511.82 USDT at the time. Check margin usage and unrealized PnL alongside the win rate.
+
+Compare all three strategies over 7, 30 and 90 days →
+
+Launch in Cloud
+
+1. Choose a strategy. Start with a community bot or configure your own. Review the signals that open and close a position.
+2. Connect your exchange. Choose the account and market. Use a dedicated API key with trading permissions and withdrawals disabled.
+3. Set limits. Review entry size, rules for adding to positions and available capital before confirming. A live bot can place an order immediately.
+4. Follow execution. Open My bots to check positions, trades and charges.
+
+Explore bot settings and the launch checklist →
+
+Common questions
+
+What happens when I copy a bot? You get its strategy settings. The original account keeps its balance, open positions and trading history. Your bot starts under current market conditions.
+
+What does it cost? Crypto Resources charges a fee on profitable trades. Your account status determines the rate. Exchange fees apply separately. Check current pricing.
+
+Where do I run a bot? Open Crypto Resources Cloud. This GitHub repository covers strategies, performance and release history.
+
+Trading risk. These three selected examples do not represent all bots or guarantee future returns. You can lose all the capital you allocate. Leveraged positions can be liquidated.
+
+Support · Terms of use · Русский

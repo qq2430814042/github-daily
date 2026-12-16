@@ -1,0 +1,128 @@
+NanoSkydive
+
+English | 简体中文
+
+A nano version of OpenAI Skydive (launched 2026-12-14 in the ChatGPT
+Mac app): you say what you want, and a vision model watching your screen clicks, types, and navigates.
+(1-minute overview MP4 · square MP4)
+
+- Tiny and readable — about 900 lines of core Python (nano.py + desktop.py), no app, nothing trained (Freefall, the first open Skydive clone, is ~21,000 lines of Python + Swift).
+- Any vision model — two off-the-shelf models behind one OpenAI-compatible streaming endpoint: first action in 1–1.5 s, $0.01–$0.02 per real-app request on the default priority tier.
+- macOS and Linux — one codebase drives a real Mac (mss + pynput) or a Linux desktop (mss + xdotool, in a private Xvfb display via run_x.sh, or in Docker); the browser and robot environments run headless on both. CI runs the tests on both macOS and Ubuntu.
+- Desktop, browser, and robot under one loop — an environment is one small Python class (observe() + act()), driving macOS/Linux screens, headless Chrome, MuJoCo, or your own world.
+
+Quick start
+
+Requires uv (plus Google Chrome or Chromium for --env playground).
+
+git clone https://github.com/TianyuCodings/NanoSkydive.git && cd NanoSkydive
+echo 'OPENROUTER_API_KEY=sk-or-...' > .env
+uv run nano.py --env playground --set scene=calc --set 'goal={"result": 84}' "what is 12 times 7? use the calculator"   # a headless page, touches nothing of yours
+uv run --extra robot nano.py --env robot "sort the blocks: put every block on the pad of its own colour"
+uv run nano.py --live --app Calculator "work out 12 times 7"      # macOS: the real app; only its window is seen and touched
+uv run nano.py --live                                              # a nanoskydive> prompt: one task after another; quit, exit or ctrl+d to leave
+
+Without --live, the desktop runs dry: it still sends a screenshot to the model, prints what it would do,
+and posts no input. On macOS, your terminal app needs Screen Recording and Accessibility permissions;
+NanoSkydive tells you which is missing.
+
+On Linux, run_x.sh launches a private Xvfb display so NanoSkydive never touches the desktop you
+are using (Wayland sessions cannot be driven directly; add libegl1 for the robot):
+
+sudo apt-get install -y xvfb openbox xdotool xterm x11vnc libxcb1 libxcb-randr0 libxcb-render0 libxcb-shm0 libxcb-xfixes0
+./run_x.sh --check
+./run_x.sh --vnc -- uv run nano.py --live "open the terminal and type hello"
+
+Demos
+
+Every clip is a real run in real time (unless labelled) with the default models (openai/gpt-6.1-terra on
+OpenAI's priority tier, reasoning off). How they were filmed: demo/README.md.
+
+macOS Calendar — five requests in one take (MP4)
+
+Live on a throwaway demo calendar, all five correct:
+"move my creative review to tomorrow at 2 pm" (first action 1.1 s, done 5.2 s) ·
+"Sam asked to move our 1:1 to Friday at 10 am" (5.7 s) ·
+"what's on my calendar tomorrow?" (answers in 3.1 s) ·
+"where do I set the week to start on Monday? point at it" (opens settings and circles the control, 6.7 s) ·
+"set the week to start on Monday, then close the settings window" (4.2 s).
+
+Safari + Reminders side by side (MP4)
+
+"add the ingredients of this pancake recipe to my shopping list" (all 8 added in 5.9 s), followed by
+"I already have eggs and milk, check them off" (2.9 s).
+
+| Freeform flowchart (MP4) | MuJoCo robot arm (MP4) |
+| --- | --- |
+|  |  |
+| "draw a flowchart of how it works: three boxes Look, Decide, Act, joined by arrows" in Freeform, plan-first mode (--lead instruct), 55 s ($0.16). | Sorts three blocks onto their pads, then stacks them. Clock and pauses are real time; the arm's moves play at simulated speed, as labelled in the clip. |
+| Safari playground (MP4) | Click speed (MP4) |
+|  |  |
+| Web playground in real Safari: point at the dark-mode switch, turn it on, 12 × 7 on a calculator, settings, ten targets. | Ten targets clicked within 0.25 s from one look; then one target at a time, about 1.2 s each (--instruct none). |
+
+How it works
+
+screenshot                  streams line by line
+   environment ─────────────▶ decision model ────────────────────▶ environment
+    observe()                 click 640 360                         act() runs each line
+        ▲                     type "hello"                          as its newline arrives
+        │                     ok                                            │
+        └──────────── instruction model ◀──────── fresh screenshot ─────────┘
+                      done "..."  |  do "next step in words"  |  press / type / wait / say
+
+Two off-the-shelf vision models run over one OpenAI-compatible streaming endpoint (OpenRouter by default;
+both roles default to openai/gpt-6.1-terra@none@openai/fast, the model Skydive itself runs):
+
+| Role | What it sees & writes |
+| --- | --- |
+| Decision model | Gets one screenshot and one instruction; writes click X Y, double X Y, right X Y, move X Y, point X Y (circles the pointer to show where something is), drag X1 Y1 X2 Y2, scroll X Y DY, type "text", press KEY+KEY, wait MS, ok, fail "why". Each line runs the moment it is written — the loop itself costs milliseconds, so the first action runs within ~0.05 s of the model's first token. |
+| Instruction model | Never writes coordinates. Looks at the result and either says done "...", plans the next step in words (do "click the blue Send button"), or directly issues press, type, wait, say. |
+
+By default (--lead decide), the decision model acts on your task at once and the instruction model reviews
+afterwards. --lead instruct plans first (the careful order used for the Freeform flowchart); --instruct none
+runs the decision model alone.
+
+Skydive streams live video into a model OpenAI serves for it; NanoSkydive looks at one screenshot per step, so a
+static screen runs at 320–360 clicks/min while a screen that changes after every click costs about one second
+per look.
+
+Extend it
+
+1. Build a new environment in ~25 lines
+
+An environment is one small class: observe() returns JPEG bytes, act(verb, args) runs one command and
+returns a feedback line starting with ok or error, plus world, help, size, and optional
+reset(task), done(), state(), close(). Put dot.py next to nano.py and add 'dot' to --env
+choices in nano.py:
+
+import io
+from PIL import Image, ImageDraw
+
+class Dot:
+    world, size, help = 'a canvas', (640, 400), 'Click inside the blue dot.'
+
+    def init(self, cfg=None):
+        self.x, self.y, self.r, self.hit = 420, 220, 28, False
+
+    def observe(self):
+        img = Image.new('RGB', self.size, (242, 242, 245))
+        fill = (60, 170, 90) if self.hit else (40, 90, 220)
+        ImageDraw.Draw(img).ellipse((self.x - self.r, self.y - self.r, self.x + self.r, self.y + self.r), fill=fill)
+        img.save(buf := io.BytesIO(), 'JPEG', quality=80)
+        return buf.getvalue()
+
+    def act(self, verb, args):
+        if verb != 'click':
+            return f'error: {verb} does nothing here, only click'
+        self.hit = (args0] - self.x) * 2 + (args[1] - self.y) * 2 --*/events.jsonl next to nano.py` — every look, every model
+  call (sent, first token, end, tokens, USD cost), every streamed line and action with timestamps, the run
+  options, and state() ground truth for environments that know it (robot, playground, targets).
+
+Environments & measured numbers
+
+| Environment | What it drives | Measured results (default models unless noted) |
+| --- | --- | --- |
+| desktop (default) | Real macOS (mss + pynput) or Linux (mss + xdotool via run_x.sh) | macOS live, real time: Calendar 5/5 in one take (first action 1.0–1.5 s, each done in 3–7 s); Reminders 8 ingredients in 5.9 s; Freeform flowchart 55 s (--lead instruct). Ubuntu 24.04 sandbox (run_x.sh): typed into xterm in 3.8 s (first action 1.5 s). |
+| playground | [demo/playground.html in headless Chrome | 18/18 tasks across 6 scenes (aim, one-at-a-time aim, dark mode, calculator, to-do, contact form); 52 offline checks pass on macOS and Ubuntu 24.04 with Google Chrome. |
+
+…（内容已截断）

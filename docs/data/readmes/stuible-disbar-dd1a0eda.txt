@@ -11,7 +11,7 @@ Prefer Homebrew? See Install with Homebrew.
 1. Install: Open the DMG and drag Disbar onto Applications. If you open Disbar from anywhere else, it offers to move itself there.
 2. Open Disbar and follow the short setup:
    - Full Disk Access (required): macOS keeps its "Allow in the Menu Bar" list in a protected Control Center preferences file, and Disbar needs access to mark the Protection Override icon as not allowed. As soon as you turn it on, Disbar turns everything on by itself. No restart is needed.
-   - System & App Protection Override (recommended): lets Disbar check whether the icon is still showing (for example after a reboot) and remove it automatically. Disbar never moves your mouse.
+   - System & App Protection Override (recommended): lets Disbar check whether the icon is still showing (for example after a reboot) and remove it automatically.
 3. Check the status panel at the top of the window. Three green checks mean the Live Activities are hidden, the menu bar icon is hidden, and Disbar starts at login. Anything that still needs attention shows in orange or red, with a Fix… button where Disbar can help.
 4. Updates are checked automatically (v1.3.0 and later). Use Check for Updates… to check now.
 5. Close the window: Disbar keeps running invisibly, with no Dock or menu bar icon. Reopen it from Applications anytime to change settings.
@@ -74,9 +74,9 @@ spctl --assess --type execute --verbose=4 build/Disbar.app
 
 Credits
 
-- Control Center trackedApplications allowlist technique from u/JBMLHHT and the r/MacOSBeta community.
-- Auto-updates by Sparkle.
-- Live Activity log-watching approach inspired by Dimble (fif7y/dimble).
+- Hiding the menu bar icon: the NSStatusItem VisibleCC Item-0 setting was found by u/JBMLHHT in this r/MacOSBeta thread, with an updated command shared by @itspdfu. The Control Center trackedApplications allowlist script comes from the r/MacOSBeta macOS 27.3 RC thread.
+- Spotting new Live Activities: the unified-log approach is inspired by Dimble (fif7y/dimble).
+- Auto-updates: Sparkle.
 
 License
 

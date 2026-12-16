@@ -1,0 +1,168 @@
+claude-code-best-practice
+from vibe coding to agentic engineering - practice makes claude perfect
+
+ = Agents ·  = Commands ·  = Skills
+
+  &nbsp;&nbsp;&nbsp;&nbsp;
+
+  Boris Cherny on X (tweet 1 · tweet 2 · tweet 3)
+
+Visit the How to Use section to take full advantage of this repo.
+
+🧠 CONCEPTS
+
+| Feature | Location | Description |
+|---------|----------|-------------|
+|  Subagents | .claude/agents/.md |   |
+|  Commands | .claude/commands/.md |   |
+|  Skills | .claude/skills//SKILL.md |   Official Skills · Skills for Mono-repos |
+| Workflows | .claude/commands/weather-orchestrator.md |  |
+| Hooks | .claude/hooks/ |   Guide |
+| MCP Servers | .claude/settings.json, .mcp.json |   |
+| Plugins | distributable packages | Marketplaces · Create Marketplaces · Mods |
+| Settings | .claude/settings.json |   Permissions · Model Config · Output Styles · Sandboxing · Keybindings · Auto Mode Config |
+| Status Line | .claude/settings.json |   |
+| Memory | CLAUDE.md, .claude/rules/, /.claude/rules/, /.claude/projects//memory/ |   Auto Memory · Auto Memory Deep-dive · Rules |
+| Checkpointing | automatic (file-edit tracking) |  |
+| Sessions | --resume, --continue, /resume, /branch |  |
+| Context Window | /compact, /clear, /context |  |
+| CLI Startup Flags | claude flags] | [ Interactive Mode · Env Vars |
+| AI Terms | |  |
+| Best Practices | | Prompt Engineering · Extend Claude Code |
+| Prompt Library | |  |
+
+🔥 Hot
+
+| Feature | Location | Description |
+|---------|----------|-------------|
+| Ultrareview  | /code-review ultra, claude ultrareview target] | [Tasks tracking |
+| Devcontainers | .devcontainer/ |  |
+| Channels  | --channels, plugin-based | Reference |
+| No Flicker Mode  | /tui fullscreen, CLAUDE_CODE_NO_FLICKER=1 |  |
+| Auto Mode | --permission-mode auto, Shift+Tab |  Blog |
+| Power-ups | /powerup |  |
+| Fast Mode  | /fast, "fastMode": true |  |
+| Advisor  | /advisor, advisorModel, --advisor | Blog |
+| Code Mode  | CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 |  |
+| Computer Use  | computer-use MCP server | Desktop |
+| Agent SDK | npm / pip package | Quickstart · Examples |
+| Ralph Wiggum Loop | plugin |   |
+| Chrome | --chrome, extension |  |
+| Claude Code Web  | claude.ai/code | Routines |
+| Projects  | claude.ai/code, Desktop app |  |
+| Artifacts | /share, Artifact tool |  |
+| Slack | @Claude in Slack | Claude Tag |
+| Code Review | GitHub App (managed) |  Blog Local /code-review · Claude Ship · PR Steward · Approvals · /ship |
+| GitHub Actions | .github/workflows/ | GitLab CI/CD |
+| Remote Control | /remote-control, /rc |  Headless Mode |
+| Deep Links | claude-cli://open?repo=…&q=… |  |
+| Dynamic Workflows | /workflows, ultracode keyword, /effort ultracode, .claude/workflows/ | Deep Research |
+| Agent Teams  | built-in (env var) |   |
+| Agent View  | claude agents, --bg, /bg |  |
+| Cross-Session Messaging | SendMessage, ListAgents, /list-agents |  |
+| Scheduled Tasks | /loop, /schedule, cron tools |   Desktop scheduled tasks · Announcement |
+| Routines  | claude.ai/code/routines, /schedule | Desktop Tasks |
+| Tasks | /tasks, ~/.claude/tasks/ |  Ultrareview tracking |
+| Goal | /goal , /goal clear |  |
+| Voice Dictation | /voice |  |
+| Bundled Skills | /code-review, /batch |  |
+| Git Worktrees | --worktree/-w, .worktreeinclude, EnterWorktree/ExitWorktree, isolation: "worktree", WorktreeCreate/WorktreeRemove hooks |  |
+
+See orchestration-workflow for implementation details of  Command →  Agent →  Skill pattern.
+
+claude
+/weather-orchestrator
+
+⚙️ DEVELOPMENT WORKFLOWS
+
+All major workflows converge on the same architectural pattern: Research → Plan → Execute → Review → Ship
+
+| Name | ★ | Workflow |  |  |  |
+|------|---|----------|---|---|---|
+| Matt Pocock Skills | 348k |  →  →  →  →  →  →  →  →  | 0 | 0 | 40 |
+| Superpowers | 339k |  →  →  →  →  →  →  →  | 0 | 0 | 15 |
+| Everything Claude Code | 324k |  →  →  →  →  →  →  | 75 | 99 | 328 |
+| Spec Kit | 156k |  →  →  →  →  →  | 0 | 9 | 0 |
+| gstack | 144k |  →  →  →  →  →  →  | 0 | 0 | 67 |
+| agent-skills | 99.7k |  →  →  →  →  →  | 3 | 7 | 21 |
+| OpenSpec | 77k |  →  →  →  →  | 0 | 0 | 17 |
+| Get Shit Done | 64.1k |  →  →  →  →  →  →  →  | 33 | 85 | 0 |
+| BMAD-METHOD | 56.8k |  →  →  →  →  →  | 11 | 0 | 32 |
+| oh-my-claudecode | 41.4k |  →  →  →  →  →  →  →  →  | 19 | 21 | 85 |
+| Compound Engineering | 26.5k |  →  →  →  →  →  →  | 0 | 1 | 40 |
+| HumanLayer | 13.0k |  →  →  →  →  →  | 0 | 0 | 29 |
+
+Note: yellow tags are sub-loops — steps that repeat inside a parent step (e.g. per task, per story, or until a verify condition passes).
+
+Others
+- RPI
+- Ralph Wiggum Loop
+- Andrej Karpathy (Founding Member, OpenAI) Workflow
+- Peter Steinberger (Creator of OpenClaw) Workflow
+- Boris Cherny (Creator of Claude Code) Workflow — 13 Tips · 10 Tips · 12 Tips · 2 Tips · 15 Tips · 6 Tips
+- Thariq (Anthropic) Workflow — Skills · Session Management
+
+🔀 CROSS-MODEL WORKFLOWS
+
+Use Claude Code together with other models — Codex, Gemini, GPT, Kimi, DeepSeek, local — via three mechanisms:
+
+- Plugin — another model's CLI runs inside Claude Code (slash commands like /codex:review)
+- MCP — Claude Code calls another model as a tool through Model Context Protocol
+- Router — Claude Code's API endpoint is swapped to a different provider
+
+Methodology: Cross-Model (Claude Code + Codex) Workflow  — manual two-terminal flow with Plan in Claude, QA-Review in Codex.
+
+| Name | ★ | Type | Bridges to | What it does |
+|------|---|------|------------|--------------|
+| musistudio/claude-code-router | 34k | Router | OpenRouter, DeepSeek, Ollama, Gemini, Kimi, Qwen, Groq, +more | Routes Claude Code's API to any compatible provider, with per-task model selection |
+| router-for-me/CLIProxyAPI | 32k | Router | Gemini CLI, Codex, Claude Code, Antigravity | Wraps each CLI as an OpenAI/Gemini/Claude/Codex-compatible API service |
+| openai/codex-plugin-cc | 18k | Plugin | Codex / GPT-5 | Official OpenAI plugin: /codex:review, /codex:adversarial-review, /codex:rescue inside Claude Code |
+| BeehiveInnovations/pal-mcp-server | 12k | MCP | Gemini, OpenAI, Azure, Grok, Ollama, OpenRouter (50+ models) | Multi-model MCP server (formerly zen-mcp-server) — call other models as Claude tools |
+
+🧰 SKILL COLLECTIONS
+
+Repos primarily known as curated libraries of SKILL.md files (distinct from full workflow methodologies above). Sorted by stars descending.
+
+| Name | ★ |  |
+|------|---|---|
+| mattpocock/skills | 322k | 27 |
+| anthropics/skills | 193k | 19 |
+| Egonex-AI/Understand-Anything | 67k | 8 |
+| scientific-agent-skills | 57k | 177 |
+| wshobson/agents | 42k | 185 |
+| awesome-agent-skills | 37k | 1,497+ (curated list) |
+| impeccable | 27k | 1 (with 7 design domain references) |
+| agent-skills | 27k | 21 |
+| claude-skills | 15k | 246 (across 9 domains) |
+| shanraisshan/draw-json-architecture-skill | 3 | 1 |
+
+🤖 AGENT COLLECTIONS
+
+Repos primarily known as curated libraries of subagent definitions (.claude/agents/*.md). Sorted by stars descending.
+
+| Name | ★ |  |
+|------|---|---|
+| msitarzewski/agency-agents | 174k | 283 |
+| VoltAgent/awesome-claude-code-subagents | 27k | 170 (curated list) |
+
+💡 TIPS AND TRICKS (84)
+
+🚫👶 = do not babysit
+
+Prompting · Planning · Context · Session · CLAUDE.md + .claude/rules · Agents · Commands · Skills · Hooks · Workflows · Advanced · Git / PR · Debugging · Utilities · Daily · Usage / Limits
+
+■ Prompting (3)
+
+| Tip | Source |
+|-----|--------|
+| challenge Claude — "grill me on these changes and don't make a PR until I pass your test." or "prove to me this works" and have Claude diff between main and your branch 🚫👶 |  |
+| after a mediocre fix — "knowing everything you know now, scrap this and implement the elegant solution" 🚫👶 |  |
+| Claude fixes most bugs by itself — paste the bug, say "fix", don't micromanage how 🚫👶 |  |
+
+■ Planning/Specs (7)
+
+| Tip | Source |
+|-----|--------|
+| always start with plan mode |  |
+
+…（内容已截断）

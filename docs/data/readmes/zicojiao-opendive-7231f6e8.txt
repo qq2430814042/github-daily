@@ -1,0 +1,161 @@
+OpenDive
+
+A voice-first AI agent that sees your Mac's screen and drives it for you.
+
+Talk to it or type a task. It looks at the screen, moves the mouse, clicks and types like a
+person, and shows what it is doing with an on-screen companion, a status pill and captions.
+
+English · 简体中文
+
+OpenDive is an open-source macOS agent inspired by OpenAI's Skydive. The current prototype
+connects directly to Gemini Live. It can click and type on your real desktop, so watch it
+while it works.
+
+What it does
+
+- Voice conversation. Click the mic and talk. OpenDive streams your microphone to Gemini Live
+  and keeps the session open between requests. Try “Turn on dark mode” or “What does this error mean?”
+  Replies appear as captions by default. Turn on voiceReplies for spoken replies.
+- Typed tasks. ⌥⌘Space opens the composer. Type a task; while it runs, anything you type
+  steers it ("use the other window").
+- A visible companion. A small glass tile with the OpenDive arrow sits on the agent's pointer,
+  with a status pill (Connecting…, Working, Listening, Completed) and a black caption for what
+  the model says.
+- You stay in control. Moving the mouse or typing pauses the agent's next action; pressing
+  Esc twice, ⌘⇧., the ■ in the pill or the × stops it. Risky steps can be shown as a countdown you
+  can cancel (confirm).
+
+Requirements
+
+- macOS 14 or later, Xcode 16 / Swift 6 toolchain
+- A Gemini API key with access to a Gemini Live model
+  (default gemini-4-live; change with defaults write io.opendive.agent model )
+- Permissions you grant in System Settings › Privacy & Security: Accessibility (input),
+  Screen Recording (screenshots), Microphone (voice mode)
+
+Quick start
+
+git clone https://github.com/zicojiao/opendive.git
+cd opendive
+cp .env.example .env        # then put your key in it
+scripts/build.sh --run
+
+scripts/build.sh signs the app with your Apple Development identity if you have one. macOS
+ties the Accessibility and Screen Recording grants to the signature; with ad-hoc signing
+(no identity) you have to grant them again after every rebuild. Override with
+OPENDIVE_SIGN_IDENTITY and OPENDIVE_BUNDLE_ID.
+
+The key is read from GEMINI_API_KEY / GOOGLE_API_KEY in the environment, or from a .env
+next to the project. It is never logged.
+
+How it works
+
+flowchart LR
+    Mic"Microphone"] -->|16 kHz PCM| Live
+    Screen["ScreenCaptureKit screenshot"] -->|JPEG + context| Live["Gemini Live
+WebSocket"]
+    Live -->|"computer(commands)"| Exec["Executor
+line by line"]
+    Live -->|captions| UI["Companion, pill, caption"]
+    Exec --> Input["CGEvent input"]
+    Exec -->|results + new screenshot| Live
+
+The model acts through a single tool, computer(commands), whose argument is a few lines of a
+small command language. Lines run in order; the first failure skips the rest of the batch and
+releases anything held. After each batch OpenDive waits until the screen stops changing, takes a
+new screenshot and sends it back with the results and a context header (time, held input, recent
+commands, displays).
+
+Voice and typed tasks use the same desktop controls. Speech transcripts never trigger local
+keystrokes. The model can request a key press through the tool when the instruction and screen
+context call for it.
+
+For DiveKit clients, the former DirectVoice and Agent.directionKeys shortcuts have been removed.
+Use Agent.startVoice() for a voice session or Agent.onHeard to observe transcripts.
+
+Command language
+
+Coordinates are on a 0–1000 grid over the screenshot.
+
+open APP · url ADDRESS
+move X,Y [fast|balanced|deliberate|PTS/S] · move +DX,-DY
+click [left|right|middle · click X,Y BUTTON · doubleclick X,Y · rightclick X,Y
+drag X1,Y1 X2,Y2 · hold KEY|left|right|middle · release
+scroll X,Y up|down|left|right N] · scroll DY[,DX]
+type TEXT · press cmd+l [N] · wait MS · display ID
+confirm MS X,Y TEXT                      countdown the user can cancel before a risky step
+rect|line|arrow X1,Y1 X2,Y2 [COLOR · circle CX,CY,R · label X,Y COLOR] : TEXT · clear [NAME]
+say TEXT · done TEXT
+
+Drawings (rect, arrow, label, …) are shown only to you and never appear in the model's
+screenshots.
+
+Privacy: what leaves your Mac
+
+- To Gemini Live (Google): a screenshot of the display under the pointer at the start of a
+  task and after every batch of commands, the text of your task, and, in voice mode, your
+  microphone audio.
+- Stays on your Mac: the task logs in ~/Library/Logs/OpenDive/. By default they hold only timings, command verbs and
+  errors, with no screenshots or text. defaults write io.opendive.agent logLevel debug also keeps
+  every screenshot the model saw and the full text (useful for debugging); off writes nothing.
+
+Move private windows out of view before starting a task.
+
+Configuration
+
+| Setting | Default | |
+|---|---|---|
+| defaults write io.opendive.agent model NAME | gemini-4-live | Live model |
+| … settle -float S | 1.0 | Max wait for the screen to settle after actions |
+| … silenceMs -int MS | 350 | Silence that ends your spoken turn |
+| … mediaResolution LOW\|MEDIUM\|HIGH | HIGH | Screenshot detail sent to the model |
+| … logLevel off\|metrics\|debug | metrics | What task logs keep |
+| … voiceReplies -bool YES | off | Also speak replies aloud (the mic is muted while it talks) |
+| … voiceProcessing -bool YES | off | System echo cancellation (silent on some Macs) |
+
+Scripting and tests use the opendive:// URL scheme. Because any web page or app can open these
+URLs, by default they can only show the composer (run fills in the task; you still press Return)
+or stop a task. To allow the routes below, opt in on your own Mac:
+
+defaults write io.opendive.agent allowURLControl -bool YES
+open -g "opendive://run?task=Open%20Chrome%20and%20search%20for%20weather"   # agent task
+open -g "opendive://exec?lines=open%20Google%20Chrome"          # run lines, no model
+open -g "opendive://voice"                                       # start a voice session
+open -g "opendive://stop"
+
+Project layout
+
+| Path | What |
+|---|---|
+| Sources/DiveKit/Commands | Command language and parser |
+| Sources/DiveKit/Input | CGEvent input driver, key map, app launcher |
+| Sources/DiveKit/Screen | ScreenCaptureKit capture, grid mapping, change detection |
+| Sources/DiveKit/Model | Gemini Live client, credentials |
+| Sources/DiveKit/Audio | Two-way voice |
+| Sources/DiveKit/Agent | Agent loop, executor, task log |
+| Sources/OpenDive | The app: composer, companion, captions, drawings, menus, URL scheme |
+
+Roadmap
+
+Agora integration is planned. You can run the current prototype without an Agora account.
+
+- [ ] Agora Voice Agent — Integrate the Agora Agent SDK so you can interrupt a task by
+  voice, correct the target and continue in the same conversation.
+- [ ] Agora RTC — Carry live audio over RTC and evaluate screen sharing for tasks where
+  the interface changes between screenshots. Keep mouse and keyboard control on the Mac.
+- [ ] Measure responsiveness — Compare both setups on the same Mac, network and tasks.
+  Measure time from the end of a request to the first visible action, and from “stop” to
+  the last input event.
+
+Related links
+
+- [LINUX DO
+
+Credits
+
+- Inspired by Skydive, cua, Agent-S and computer-use-preview.
+- Key map adapted from open-computer-use (MIT notice).
+
+License
+
+MIT

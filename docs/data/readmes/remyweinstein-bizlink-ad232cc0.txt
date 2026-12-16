@@ -1,0 +1,70 @@
+BizLink
+
+Неофициальный клиент Skype for Business Server (on-prem) для macOS.
+Сигнализация построена на ядре SIPE 1.25.0, интерфейс — нативный SwiftUI.
+Лицензия: GPLv2+ (см. LICENSE), так как проект линкует ядро SIPE.
+
+Возможности
+
+- Вход (NTLM, TLS-DSK), автообнаружение сервера, пароль в Keychain
+- Присутствие и заметки, контакты и группы, поиск по адресной книге
+- Сообщения 1:1 и групповые чаты, цитаты, смайлики, вставка картинок
+- Аудио- и видеозвонки (ICE через Edge, SRTP, G.722/G.711, H.264)
+- Демонстрация экрана (VbSS), собрания Skype
+- Передача файлов, автоприём файлов от контактов
+- Выход из сети во сне, «Нет на месте» после 10 минут бездействия
+
+Требования: Apple Silicon, macOS 14 и новее.
+
+Установка
+
+Готовые сборки — на странице Releases. Приложение подписано
+ad-hoc и не нотаризовано: при первом запуске откройте его через
+правый клик → «Открыть».
+
+Сборка
+
+Нужны Xcode 16+, Python 3 и pkgconf (brew install pkgconf, используется только как инструмент).
+
+scripts/build-deps.sh          # OpenSSL, GLib, libxml2, libnice, libsrtp из исходников в deps/prefix (один раз)
+source scripts/env.sh          # pkg-config смотрит только в deps/prefix
+scripts/make-app.sh            # отладочная сборка .build/BizLink.app
+scripts/make-release.sh        # dist/BizLink-.zip со всеми библиотеками
+
+Версия берётся из Sources/SfbMac/Info.plist. Сборка в GitHub Actions
+(.github/workflows/build.yml) запускается на каждый push; тег vX.Y.Z,
+совпадающий с версией в Info.plist, публикует релиз с архивом.
+
+Журнал протокола: ~/Library/Logs/BizLink/sipe.log.
+
+Устройство
+
+vendor/sipe/            ядро SIPE 1.25.0, без изменений кроме перечисленных в vendor/README.vendor
+Sources/CSipe/
+  include/csipe.h       C API для Swift (события + команды)
+  config/config.h       замена autotools config.h
+  backend/              реализация sipe-backend.h для macOS:
+    sfb-client.c          жизненный цикл, события, статус, IM, чаты, поиск, разметка
+    sfb-net.c             TCP/TLS через Network.framework, DNS SRV через dnssd, таймеры на GCD
+    sfb-buddy.c           контакт-лист, сведения о контактах, MIME multipart
+    sfb-media.c           звонки, видео, ICE (libnice), SRTP (libsrtp2)
+    sfb-audio.c           звук (VoiceProcessingIO), G.722 / G.711
+    sfb-ft.c              передача файлов
+    sfb-appshare.c        демонстрация экрана
+Sources/SfbKit/         Swift-обёртка: @Observable SfbClient
+Sources/SfbMac/         приложение SwiftUI
+Sources/SfbSmoke/       консольный smoke-тест
+
+Ядро SIPE и весь бэкенд работают на одной последовательной очереди GCD,
+главный цикл GLib не используется. События передаются в Swift через C-callback
+и переходят на main actor.
+
+TLS проверяется системным хранилищем доверия. Если у сервера сертификат
+внутреннего УЦ, корневой сертификат организации нужно установить в «Связку
+ключей» и отметить как доверенный.
+
+Известные ограничения
+
+- Нет Kerberos/SSO.
+- Строка RDP при демонстрации экрана не соединяется через Edge (libnice не передаёт ICE-TCP через посредника); экран идёт видеопотоком.
+- Только Apple Silicon.

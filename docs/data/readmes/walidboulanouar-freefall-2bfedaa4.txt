@@ -4,15 +4,13 @@ Freefall is a voice and screen agent for macOS that works with any model: OpenAI
 
 Install
 
-macOS 14 or later. Linux and Windows builds are planned (help wanted).
+macOS 14 or later on Apple silicon; Intel Macs are not supported (see below). Windows and Linux are in preview: a Windows MSI (not signed yet) and a Linux AppImage are on the releases page.
 
 One line in Terminal (checks the SHA-256 before it installs anything, no sudo):
 
 curl -fsSL https://walidboulanouar.github.io/freefall/install.sh | sh
 
-Homebrew:
-
-brew install --cask walidboulanouar/freefall/freefall
+Homebrew is not published yet. Use the one-line installer or the DMG above.
 
 From source (needs the Command Line Tools, xcode-select --install, no Xcode, and Python 3.11+ or uv):
 
@@ -35,6 +33,12 @@ Terminal only, no app:
 
 make demo                     # scripted dry run, no key needed
 make doctor                   # what is missing, and how to fix it, in plain words
+
+To test provider access, run freefall doctor --ping. This sends a short text request to each
+supported provider with a key and may incur charges. It uses your configured model for a matching
+text provider and defaults for the others. To test just one model, use
+freefall doctor --ping --ping-spec gemini:YOUR_MODEL_ID. A ping that returns no text within
+20 tokens is inconclusive about model access and appears as a failed check.
 
 How it works
 
@@ -96,15 +100,5 @@ freefall run --dry-run --text "search for Jev in the browser" \
 When the dry run looks right, go live. Freefall asks you to confirm first. Press Esc twice within one second to stop everything; touching the mouse or keyboard pauses the agent.
 
 freefall run --live --text "search for Jev in the browser" \
-  --provider openrouter:anthropic/claude-haiku-5.5 --decider openai:gpt-6-luna
-
-Talk instead of typing:
-
-freefall run --voice --provider gemini:gemini-3.1-flash-lite           # microphone
-freefall run --voice-file hello.wav --provider gemini:gemini-3.1-flash-lite
-freefall run --voice-file hola.wav --stt whisper-local --stt-language es   # voice stays on this Mac (below)
-freefall replay runs/                                                  # timing table of the last run
-
-Voice that stays on your Mac
 
 …（内容已截断）
