@@ -1,0 +1,93 @@
+You Speak, I Act — An open-source Skydive style desktop agent
+
+    English &nbsp;|&nbsp; 简体中文
+
+  🌐 Project Homepage] &nbsp;|&nbsp; [📽️ Demo Video (English)] &nbsp;|&nbsp; [📽️ 演示视频（中文）]
+
+Method
+
+- Real-Time Streaming (Act Before You Finish): Listens to your voice and watches screen changes continuously — starting actions before you finish speaking, reacting automatically when the screen updates, and stopping immediately whenever you interrupt.
+- Fast Action &amp; Deep Planning: Fast mode executes GUI actions and voice replies immediately without thinking delay; planning mode checks whether the task actually succeeded, recalls past screens, and runs shell tools while new frames keep recording in the background.
+- Computer Memory: The boundary of memory is the boundary of your computer — breaking app silos so anything accessible on your Mac (browsers, local files, docs, chats, terminals, and IDEs) can be remembered and recalled by time range.
+
+Open API Configuration (URL, Model &amp; Token)
+
+Bring any OpenAI-compatible Vision LLM and ASR endpoint. Configure your API Base URL, Model, and API Token in whichever way fits your workflow:
+
+| Method | How to Configure |
+| :--- | :--- |
+| macOS App UI | Click the menu bar icon → API quick panel (or Settings → API &amp; Model) → enter API Base URL, Model, and API Token → Save &amp; Apply |
+| Local .env.local | cp .env.example .env.local and set SKYDIVE_API_BASE_URL, SKYDIVE_MODEL, SKYDIVE_API_TOKEN (git-ignored) |
+| Project [config.toml | Edit base_url, model, and api_key_env under llm] and [asr] |
+| Runtime HTTP API | Live-switch without restarting via GET / POST http://127.0.0.1:8790/v1/config |
+
+Example: live-update Vision LLM (and optional remote ASR) at runtime
+curl -X POST http://127.0.0.1:8790/v1/config \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://api.example.com/v1",
+    "model": "your-vision-model",
+    "token": "sk-your-vision-llm-api-key",
+    "asr": {
+      "mode": "local"
+    }
+  }'
+
+Model Requirements:
+- Vision Reasoning LLM: Must support vision / image input (image_url via OpenAI-compatible /v1/chat/completions).
+- Speech Recognition (ASR): Ships with built-in on-device streaming ASR (SenseVoice-Small int8) enabled by default (~20 ms partial latency, zero ASR API key required, auto-cached on first run). You can also switch to Remote API anytime in the App UI with an independent ASR API key (e.g. FunAudioLLM/SenseVoiceSmall on [SiliconFlow).
+
+Quick Start
+
+Option 1 · macOS .dmg Installer (Apple Silicon, macOS 14+)
+
+Download MiniSkydive-macOS-arm64.dmg from GitHub Releases, drag MiniSkydive.app into Applications, launch it, and enter your OpenAI-compatible Vision LLM URL, Model, and API Key in the menu bar UI (speech recognition runs locally out of the box via built-in SenseVoice-Small int8).
+
+Option 2 · Build &amp; Run from Source
+
+Requirements: macOS 14+ (Apple Silicon recommended), Xcode Command Line Tools (xcode-select --install), Python 3.11+ (or uv), and any OpenAI-compatible vision-capable LLM API.
+
+git clone https://github.com/MiG-NJU/MiniSkydive.git
+cd MiniSkydive
+
+1. Install dependencies & build the native macOS app
+./install.sh
+
+2. Configure your API Base URL, Model & Token (or enter them directly in the App UI)
+cp .env.example .env.local
+
+3. Launch MiniSkydive
+./start_app.sh
+
+On first launch, grant MiniSkydive Microphone, Accessibility, and Screen Recording permissions in System Settings → Privacy &amp; Security. (For ad-hoc signed .dmg builds, right-click → Open on first launch if macOS Gatekeeper prompts.)
+
+Shortcuts &amp; Commands
+
+| Shortcut | Action | Command | Purpose |
+| :--- | :--- | :--- | :--- |
+| Esc | Clear screen ink and exit Draw mode, or stop the current task | ./start_app.sh | Launch agent &amp; menu bar app |
+| Esc × 2 | Pause 7×24 listening | ./start_app.sh doctor | Check endpoints &amp; permissions |
+| ⌃Space | Mute / unmute mic | ./start_app.sh stop | Stop app &amp; local runtime |
+| ⌥Space | Toggle control panel | .venv/bin/pytest -v | Run test suite |
+| ⌥D | Toggle drawing on screen | ./app/scripts/bundle.sh | Rebuild the macOS app |
+
+Click the paintbrush on the floating bar (or press ⌥D) to draw on screen with a Metal pen or marker, change colors, clear ink, or optionally route replies to the bottom caption bar. Explicit caption overlays always display in the bottom bar (Liquid Glass on macOS 26, blurred backdrop on macOS 14–15), while standard voice/reply cards keep the default floating bar UX.
+
+Try “Circle this button on screen” for a temporary overlay, or “Draw a circle in Freeform” to draw inside the app. Say “clear ink” to remove the overlay.
+
+Plugin &amp; Skill Install
+
+Antigravity plugin · Codex / Claude Code / MCP harness skill
+./plugin/install_plugin.sh --antigravity
+./plugin/install_plugin.sh --codex
+./plugin/install_plugin.sh --all
+
+See plugin/skydive-computer-use/README.md for MCP JSON / TOML configs.
+
+Acknowledgments
+
+We gratefully acknowledge SkyDive for its pioneering work and inspiration in macOS computer-use interaction, native overlay design, and desktop agent architecture.
+
+License
+
+This project is released under the Apache-2.0 License.

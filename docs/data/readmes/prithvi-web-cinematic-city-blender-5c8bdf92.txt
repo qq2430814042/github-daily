@@ -1,0 +1,118 @@
+Cinematic City
+
+Ten seconds over Manhattan. 7.5 million triangles, 1,311 people, 150 vehicles, true 8K. Rendered on a MacBook Air with no fan.
+
+There is not one downloaded model in this shot. No texture packs, no kitbash, no stock people. Every brick, pigeon, taxi and water tank is code, written by Claude in one evening, then rendered overnight and through the next afternoon.
+
+This repository holds all of it: the film, the Blender scene, every line of source, a Claude Code skill that can do it again for your shot, and a 15-chapter guide that explains every step, including the ones that went wrong.
+
+| Watch | Open in Blender | Build it yourself | Make your own |
+|---|---|---|---|
+| 8K film (193 MB)
+4K film (96 MB) | Full scene, zip (1.2 GB)
+Blender 5.3+ | 90 seconds to a city | Install the skill |
+
+Not sure where to begin? Pick your door.
+
+How close can you get?
+
+The whole frame:
+
+The same frame at actual pixels:
+
+| | |
+|---|---|
+|  |  |
+| The water tanks. Separate cedar staves. Steel hoops sit closer together near the bottom, where the water pushes harder. | The plaza. 1,311 people in 16 designs. Their feet do not slide, because stride is tied to speed. |
+|  |  |
+| The street. Tar patches, chipped crosswalks, traffic that follows a real driving model, and gulls on their way somewhere. | The signs. All drawn for this film, for brands that do not exist. The big screen types its message letter by letter. |
+
+From grey boxes to this
+
+Look at the first picture again. It is only boxes, but the camera, the lens and the sun are already right. That is the secret of the whole project. Detail on top of a wrong camera is wasted. Detail on top of a right one looks real almost by itself.
+
+Six ideas that did the work
+
+1. A moving camera is a measuring tape. Near things slide across the frame faster than far things. Follow hundreds of points through a clip and only one camera path explains them all. Ours came out within about a third of a pixel. → Chapter 2
+
+2. Every person is a sundial. Mark someone's feet, mark the tip of their shadow, and you know where the sun is. Six people were enough to find its direction to within one degree. → Chapter 3
+
+3. Unroll the picture into a map. Project the frame onto the ground and you get a floor plan with a ruler on it. Project it at roof height and the roofs line up instead. → Chapter 2
+
+4. One tiny random number on every part. Each plank, pane and pier carries its own. Materials read it and shift the colour slightly. Nothing is ever quite the same twice, and that is most of what your eye calls "real". → Chapter 5
+
+5. Light the air afterwards. The haze and light shafts are not in Blender. A shadow map from the sun tells a small grid which bits of air are lit. It takes seconds a frame and has no noise. → Chapter 9
+
+6. Judge actual pixels, never previews. Four reviewers went over one 8K frame tile by tile and found 50 faults. This tower was the worst: its ribs were so deep they hid the glass. → Chapter 10
+
+The night it nearly went wrong
+
+At 10:50 pm the final render started, with about sixteen hours to go. Eleven minutes later, a routine look at the first finished frame:
+
+The scene file had been moved to a new folder and lost its textures. Left alone, it would have rendered like that all night. It cost 12 minutes instead, only because the first frame was opened at full size. Chapter 14 lists every mistake we made, so you can make new ones.
+
+90 seconds to a city
+
+You need Blender 5.3+, Python 3 and ffmpeg. We tested these commands on a Mac only. On Windows, open the finished scene instead, or read the note in Chapter 0.
+
+git clone https://github.com/Prithvi-Web/cinematic-city-blender && cd cinematic-city-blender/source
+python3 -m pip install numpy scipy OpenImageIO
+python3 lib/textures.py
+./assemble.sh cinematic_city.blend
+
+The third line makes the surfaces (brick, stucco, asphalt, rust and eleven more), about 50 seconds. The last one builds the whole city, about 45 seconds.
+
+If pip refuses to install, or numpy cannot be found, Chapter 0 has the fix in step 2.
+
+We checked: a fresh copy of the code rebuilds exactly the same 7,496,077 triangles. The steam is simulated separately (Chapter 8).
+
+It opens grey. That is normal
+
+Blender shows shapes first and colours only when you ask. This is true for the city you just built and for the downloaded scene.
+
+1. Open cinematic_city.blend in Blender and press Numpad 0 to look through the camera. No number pad? Use the menu View, Cameras, Active Camera.
+2. Once only: go to Edit, Preferences, System. Under Cycles Render Devices, pick your graphics card (Metal on a Mac). Without this the processor does the work, and you wait.
+3. Press F12. On our laptop a frame, 1920 pixels wide, takes 30 to 40 seconds. The very first one takes longer, because the graphics card has to prepare itself once.
+4. Close that window, drag the timeline to another moment and press F12 again.
+
+To fly around, hold the middle mouse button. Stay in the grey view for that. In the coloured one, every turn of your head is a new render.
+
+Your picture is cleaner than the film. That is right too: the haze and the colour are added afterwards (Chapter 9).
+
+The skill
+
+This is the part we hope you take. It is a Claude Code skill: the method, the measuring tools, 49 materials, 35 roof props, the render scripts and all the chapters, packed so Claude can use them on a shot of your own.
+
+A short request made this picture. We gave a fresh Claude the installed skill, no reference, and this:
+
+Use the cinematic-blender-shots skill. No reference, one still frame first. A snowy mountain village at dusk, seen from a drone above the rooftops, smoke from the chimneys.
+
+(We also gave it a time limit, and told it to look at every picture it made and judge it like a film artist. Add that to your own request. It helps.)
+
+It took 31 minutes: 102 houses and barns, 48 chimneys that smoke, 4,293,054 unique triangles, nothing downloaded. It gave its own picture 8 out of 10 and wrote down what was weak. examples/village has all the code and that list.
+
+Another fresh Claude, another place. This harbour took 23 minutes. examples/harbour has its code, its ten second move, and its weak spots. Both of them also found faults in the skill, and the version you get has the fixes.
+
+And the camera matching? We rendered ten seconds of that harbour and gave the tools only the picture and the length of one container. The first version passed every check with the wrong lens, 29.5 mm. The improved one, which is the one you get, found 26.7 mm, 39.3 m up, looking 7.2 degrees down. The truth was 26.5 mm, 40.0 m and 7.2 degrees. (Not a fully blind exam: the Claude that ran it had seen the true camera in the example's files. The tools had not.) → Chapter 2
+
+What you need. Claude Code is a separate program from Anthropic, and it is not free to run. Check the price and your plan first. Everything else on this page is free, and the guide works without Claude.
+
+From the top folder of the repository (if you just built the city, type cd .. first):
+
+./install.sh
+
+Then open Claude Code and say what you want. The sentence under the village is the best first try, with a place of your own in it. Or go for the whole thing, from a clip of yours:
+
+Use the cinematic-blender-shots skill, with ultracode. Recreate this clip in Blender, true 4K, 10 seconds: ~/Desktop/monastery.mov
+
+What happens next. Claude asks which seconds, how big, by when, and whether your computer can stay on. Then it finds the camera and the sun, builds, checks its own frame tile by tile, and renders. You look twice: at the grey boxes, and at the first finished frame.
+
+What it costs. Size decides.
+
+| | Agents | Time |
+|---|---|---|
+| The village still above | 1 | 31 minutes |
+| The harbour still above | 1 | 23 minutes |
+| This film | 21, about 6.7 million tokens (a token is a piece of a word) | An evening of building, 17½ hours of rendering |
+
+…（内容已截断）

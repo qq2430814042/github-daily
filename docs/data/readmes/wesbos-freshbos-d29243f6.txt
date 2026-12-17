@@ -1,0 +1,191 @@
+Freshbos
+
+Freshbos is open-source, self-hosted invoicing and accounting for freelancers
+and small businesses. It runs on your own Cloudflare account (Workers, a
+SQLite-backed Durable Object and R2), so your financial data stays in a
+database that you own, and the free tier is enough for most small businesses.
+
+If you are moving off FreshBooks, Freshbos can import your existing data. That
+is optional: Freshbos works on its own from an empty database.
+
+Built with TanStack Start (React, TanStack Router/Query), Vite, Drizzle and
+SQLite on Cloudflare Workers.
+
+Or have your AI agent install it. Paste this into Claude Code, Codex, Cursor or any coding agent:
+
+Install Freshbos for me: https://github.com/wesbos/freshbos
+Follow its AGENTS.md: deploy it to my Cloudflare account and walk me through setup.
+If anything is unclear, broken or missing, draft an issue for that repo and
+ask me before filing it (search first; never include keys, passwords or my
+financial data).
+
+A short tour: create an invoice, share it, see what the client sees, then
+check the profit and loss report (MP4 version).
+
+All screenshots use fictional demo data from npm run seed:demo (see
+Development).
+
+Features
+
+- Clients and contacts
+- Estimates, and invoices with line items, taxes, discounts and partial payments
+- A client portal: share a private link so clients can view, accept or pay
+- Payments, recorded by hand or through Stripe Checkout (if you configure Stripe)
+- Expenses with receipt uploads
+- Projects and time tracking
+- Reports and basic accounting
+- Email for invoices and estimates over SMTP (almost any provider), Cloudflare Email Service, Resend or Postmark (optional)
+- Recurring invoices that are issued and emailed on schedule, FreshBooks-style (docs/recurring-invoices.md)
+- AI categorization of expenses with decision models: Cloudflare Workers AI (no API key), OpenAI, Jev, Gemini and more (docs/ai-categorization.md)
+- Bank feeds through Plaid (optional)
+- Import from FreshBooks (optional)
+- Built-in MCP server (/api/mcp) with personal access tokens (read-only or read-write) for AI assistants
+
+Features that depend on outside services (email, Stripe, Plaid) stay off until
+you configure them. Freshbos never pretends something was sent or paid.
+
+Screenshots
+
+Click a thumbnail for the full-size image.
+
+First-run setup
+
+Dashboard
+
+Invoices
+
+Invoice
+
+Client portal (what your client sees)
+
+Estimates
+
+Expenses
+
+Time tracking
+
+Projects
+
+Profit and loss report
+
+Settings
+Run it locally
+
+Prerequisites: Node.js 22 or newer (.nvmrc pins the version we test with)
+and npm. You don't need a Cloudflare account to run Freshbos locally.
+
+git clone https://github.com/wesbos/freshbos.git
+cd freshbos
+npm ci
+cp .dev.vars.example .dev.vars   # optional: local settings and secrets
+npm run dev
+
+Open . npm run dev runs the real Worker (API and
+Durable Object) inside workerd through the Cloudflare Vite plugin, with hot
+reload. Local data is stored in .wrangler/state/; delete that folder to
+start over with an empty database. On first visit you create your business and
+the owner account (see First-run setup).
+
+Deploy to your Cloudflare account
+
+One click
+
+The button copies this repository into your GitHub account, creates the
+Durable Object and the R2 bucket, then builds and deploys the Worker with
+Workers Builds. It
+asks for two secrets:
+
+- SETTINGS_ENCRYPTION_KEY: 32+ random characters (openssl rand -base64 32).
+  Keep a copy somewhere safe.
+- SETUP_TOKEN: 12+ random characters (openssl rand -hex 16). The
+  first-run setup wizard asks for it.
+
+When the deploy finishes, open the *.workers.dev URL and complete the
+first-run setup with your SETUP_TOKEN. Then add APP_URL (that URL, or your
+custom domain) so links in emails point to the right place: in the Cloudflare
+dashboard, open the Worker → Settings → Variables and Secrets → Add, choose
+type Secret (secrets survive redeploys; plain variables are replaced by the
+ones in wrangler.jsonc), or run npx wrangler secret put APP_URL.
+
+Every push to your copy's main branch deploys again.
+
+Updating
+
+Freshbos ships as releases, and owners see a banner in the app when a new one is out. Full instructions: docs/updating.md.
+
+Your copy includes an Update Freshbos GitHub Action. Every Monday it checks
+for a new Freshbos release and opens a pull request with the changes. Merge it,
+and Workers Builds deploys the update; database migrations run automatically.
+Your own changes to your copy are kept. Run it any time from your repository's
+Actions tab → Update Freshbos → Run workflow.
+
+GitHub doesn't let Actions open pull requests in new repositories by default.
+Until you turn on **Settings → Actions → General → Allow GitHub Actions to create
+and approve pull requests**, the action opens an issue with a one-click link to
+the pull request instead.
+
+To update by hand (or when the action reports a conflict with your changes):
+
+git clone  && cd
+npm run update:freshbos   # commits the update; fix any conflicts it lists first
+git push                  # Workers Builds deploys it
+
+From the command line
+
+1. Log in to Cloudflare (a free account works):
+
+   npx wrangler login
+
+2. Create the R2 bucket for uploaded files (receipts, logos, attachments):
+
+   npx wrangler r2 bucket create freshbos-receipts
+
+   To use another name, change bucket_name in wrangler.jsonc. No card for
+   R2? Remove the r2_buckets block from wrangler.jsonc and skip this step:
+   files are then stored in the database instead. Optionally
+   change name in wrangler.jsonc to pick your own *.workers.dev
+   subdomain.
+
+3. Set secrets (all optional; see Configuration):
+
+   npx wrangler secret put SETTINGS_ENCRYPTION_KEY   # e.g. openssl rand -base64 32
+   npx wrangler secret put SETUP_TOKEN               # e.g. openssl rand -hex 16 (see step 5)
+
+4. Build and deploy:
+
+   npm run deploy
+
+5. Open the URL Wrangler prints and complete the first-run setup at /. The
+   URL is public, so the wizard asks for proof that you run the deployment:
+   your SETUP_TOKEN if you set one, otherwise a one-time setup code that the
+   Worker prints to its log. To see it, run npx wrangler tail in another
+   terminal, reload the setup page and copy the code. Then set APP_URL to
+   that URL (or your custom domain) in wrangler.jsonc vars and deploy
+   again, so links in emails point to the right place.
+
+Upgrading is the same: git pull (or npm run update:freshbos in a copy
+without this repository's history), npm ci, npm run deploy. Database schema
+migrations run inside the Durable Object automatically.
+
+See docs/deploy-cloudflare.md for custom domains,
+backups and moving an existing database.
+
+Configuration
+
+Configuration comes from the Worker's environment: plain settings in
+wrangler.jsonc vars, secrets with npx wrangler secret put NAME, and
+.dev.vars for local development. Every variable is optional and is validated
+on the first request; an invalid value fails with a clear error in the Worker
+logs (npx wrangler tail).
+
+| Variable | Kind | Purpose |
+| --- | --- | --- |
+| APP_URL | var | Public URL, e.g. https://books.example.com. Used for links in emails, share links and Stripe redirects |
+| ENVIRONMENT | var | development locally (relaxes origin checks, shows error details). Anything else is production |
+| ALLOWED_ORIGINS | var | Extra origins allowed to call the API with credentials (comma separated) |
+| APP_EVENTS_RETENTION_DAYS | var | Days to keep the activity log. Default 365, 0 keeps it forever |
+| SETTINGS_ENCRYPTION_KEY | secret | 32+ characters. Encrypts secrets saved in Settings (SMTP password, API keys), live bank credentials and the FreshBooks import's client secret and tokens. Required to connect a bank through SimpleFIN or Plaid, and to connect FreshBooks in production |
+| EMAIL_PROVIDER | var | smtp (default), cloudflare, resend or postmark. Overrides the choice in Settings → Email |
+| EMAIL_API_KEY | secret | Resend API key or Postmark server token |
+
+…（内容已截断）

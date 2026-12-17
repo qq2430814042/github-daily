@@ -1,0 +1,80 @@
+BCT Compliance — Chuẩn hóa website TMĐT theo Nghị định 248/2026/NĐ-CP
+
+Skill cho AI agent (Antigravity, Claude Code, Gemini CLI, Codex… — bất kỳ agent nào đọc được định dạng SKILL.md) giúp đưa một website bán hàng Việt Nam lên chuẩn Bộ Công Thương và chuẩn bị đủ hồ sơ để nộp Thông báo trên online.gov.vn.
+
+Được đúc kết từ một lần làm và nộp hồ sơ thực tế (12/2026), gồm cả những lỗi đã gặp khi triển khai.
+
+Skill làm được gì
+- Rà soát website hiện tại: thiếu trang nào, footer thiếu gì, checkout đã có ô đồng ý điều khoản chưa.
+- Phân loại thủ tục: Miễn trừ / Thông báo (Mẫu 01) / Đăng ký (Mẫu 02 + Đề án 05).
+- Đọc Giấy CN ĐKKD bạn gửi để lấy đúng tên, MST, ngày cấp, nơi cấp, địa chỉ, người đại diện.
+- Tạo đủ 8 trang chính sách đúng 8 mục tài liệu mà cổng online.gov.vn yêu cầu:
+  bảo mật · giải quyết khiếu nại · chính sách giá · thanh toán · điều kiện/hạn chế cung cấp · cung cấp dịch vụ, đổi trả, chấm dứt & hoàn tiền · vận chuyển/giao nhận · điều khoản giao dịch chung.
+  Có sẵn biến thể cho sản phẩm số, dịch vụ, khóa học online.
+- Chuẩn hóa footer mọi trang (kể cả trang HTML tĩnh như blog) + checkbox đồng ý điều khoản ở trang thanh toán.
+- Triển khai và xác minh trên web thật: xử lý cache CDN, lỗi quyền file 403, kiểm tra bằng trình duyệt thật.
+- Xuất bộ PDF hồ sơ (8 file đúng thứ tự trên cổng, có quốc hiệu và ô ký đóng dấu) + nội dung dán sẵn vào các ô trên cổng.
+- Hướng dẫn nộp từng bước và các mốc thời hạn (03 ngày LV phản hồi, 60 ngày bổ sung, 20 ngày LV báo thay đổi).
+
+Cài đặt
+
+Tải về: bản phát hành mới nhất (file zip dạng plugin hoặc dạng skill), hoặc:
+
+git clone https://github.com/phannho1232/bct-compliance.git
+
+Antigravity — dạng plugin (khuyên dùng)
+Chép cả thư mục bct-compliance/ này vào:
+- Windows: %USERPROFILE%\.gemini\config\plugins\bct-compliance\
+- macOS/Linux: ~/.gemini/config/plugins/bct-compliance/
+
+Plugin tự nạp, bật/tắt trong trang Customizations.
+
+Antigravity / Gemini CLI — dạng skill riêng
+Chép thư mục skills/bct-compliance/ vào ~/.gemini/config/skills/bct-compliance/ (Windows: %USERPROFILE%\.gemini\config\skills\).
+
+Claude Code
+Chép skills/bct-compliance/ vào ~/.claude/skills/bct-compliance/ (hoặc .claude/skills/ trong dự án).
+
+Agent khác
+Chép skills/bct-compliance/ vào thư mục skills mà agent của bạn hỗ trợ — chỉ cần agent đọc được SKILL.md.
+
+⚠️ Nếu bạn đã có một skill tên bct-compliance cài riêng, hãy xóa bản cũ trước khi cài plugin để tránh trùng tên.
+
+Cách dùng
+Mở dự án website trong agent rồi gõ, ví dụ:
+- /bct-compliance kiểm tra xem web đã đúng chuẩn chưa
+- /bct-compliance + đính kèm PDF Giấy CN ĐKKD → "bổ sung đầy đủ cho web"
+- "Xuất các file PDF để gửi hồ sơ" · "Hướng dẫn tôi nộp hồ sơ trên online.gov.vn"
+
+Script đi kèm (tùy chọn)
+Cần Node.js 18+ và playwright trong dự án (npm i -D playwright; nếu chưa tải trình duyệt có thể dùng --channel msedge hoặc --channel chrome).
+
+Xuất 9 file PDF hồ sơ (đọc từ web thật, hoặc --local dist để đọc file build)
+node /scripts/export-pdfs.cjs --config bct-config.json --base https://tenmien.vn --out ho-so-bct
+
+Kiểm tra footer trên web thật (8 link, MST, ngày cấp, không lỗi JS)
+node /scripts/verify-footer.cjs --base https://tenmien.vn --sitemap
+
+Cấu trúc
+bct-compliance/
+├── plugin.json
+├── assets/logo.svg
+└── skills/bct-compliance/
+    ├── SKILL.md                      # quy trình 7 bước cho agent
+    ├── references/                   # cổng online.gov.vn, checklist, bẫy triển khai, ma trận phân loại
+    ├── resources/                    # 9 mẫu chính sách, mẫu nội dung dán vào cổng, cấu hình, footer React
+    └── scripts/                      # export-pdfs.cjs, verify-footer.cjs
+
+Lưu ý quan trọng
+- Đây là công cụ hỗ trợ soạn thảo, không phải tư vấn pháp lý. Người nộp chịu trách nhiệm về nội dung; hãy đọc lại các chính sách trước khi ký, đóng dấu.
+- Giao diện cổng online.gov.vn và văn bản pháp luật có thể thay đổi — đối chiếu với cổng tại thời điểm nộp.
+- Skill không bao giờ gắn logo "Đã thông báo Bộ Công Thương" khi chưa được duyệt, và không vượt qua các cơ chế chặn bot/CAPTCHA.
+- Không đưa Giấy CN ĐKKD và thư mục ho-so-bct/ lên kho mã công khai.
+
+Giấy phép
+CC BY 4.0 — tự do dùng, sửa, chia sẻ (kể cả thương mại), chỉ cần ghi nguồn: "bct-compliance skill by Phan Đức Nho — https://github.com/phannho1232/bct-compliance".
+
+Đóng góp, báo lỗi hoặc cập nhật khi cổng online.gov.vn thay đổi: mở Issue hoặc Pull Request.
+
+Phiên bản
+- 1.0.0 (12/2026): 8 mục tài liệu theo cổng online.gov.vn, mẫu cho sản phẩm số/dịch vụ, nội dung dán vào cổng, script xuất PDF & xác minh footer, ghi chú bẫy triển khai (CDN cache, footer tĩnh, 403, WAF chặn bot).

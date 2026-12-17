@@ -1,0 +1,58 @@
+AnyWater
+
+One ocean, three renderers. Follow a wave underwater and watch a pod of orcas pass the camera in Unreal Engine, Blender and Three.js.
+
+Watch the film · Widescreen MP4 · Square MP4 · How the three renders compare
+
+Open the orca scene
+
+Download one ZIP and extract it before opening the scene. Each ZIP includes the original orca model. The animation, lighting and water live in the scene.
+
+| Download | Start here |
+| --- | --- |
+| Three.js · 146 MB | Open index.html in desktop Chrome. Drag the timeline from the swell through the waterline to the close pass. |
+| Blender 5.2 · 1.44 GB | Open AnyWater.blend and render frame 146. Select Lead to edit the animated orca or inspect the ocean in the Shader Editor. |
+| Unreal Engine 5.8 · 898 MB | Open AnyWater.uproject, then AnyWaterUnder/LS_Under. Lock the viewport to Camera Cuts and scrub to frame 255. |
+| Animated orca · 35 MB | Append Object → Orca from Orca.blend for the in-place swim and packed 4K skin. No ocean cache needed. |
+| Orca model · 3.3 MB | Import the original CC0 mesh into your own project. See how the swim is animated. |
+
+The Blender and Unreal files contain the editable underwater shot. The browser scene includes the surface approach. The film plays the Blender version first, then shows all three together at 0:16.
+
+Scene guide and comparison · Source and rebuild steps · Release files and checksums
+
+Explore the earlier wave studies
+
+Clone the repository or download its source ZIP and extract it. The live ocean, Dive and Compare open directly from disk in Chrome. They need no build or server.
+
+| Open locally | What you can do |
+| --- | --- |
+| index.html | Choose Harbor, Windsea or Squall. Click the water to splash, pause the simulation or turn camera buoyancy off. |
+| Dive.html | Follow a 12-second descent through the moving surface, then look up at the refracted sky. Pause or drag the time slider. Requires WebGL 2 and floating-point render targets. |
+| Compare.html | Choose two renderers and drag the divider. Space toggles playback. Arrow keys step through the 480 frames. This viewer uses the included compact movie. |
+| Matched.html | Render the shared shot in WebGL 2. First extract Matched-Three.zip into the repository root. Check that out/sync/drops.js exists. |
+
+The live ocean runs a four-cascade GPU simulation with a simpler analytic fallback. The matched replay needs floating-point render targets. It reads about 1 GB of recorded wave and spray data locally.
+
+For the matched underwater shot, see the Unreal, Blender and Three.js dive. See the optical and motion references for the dive and the Breakwater prototype for wave impacts and boat buoyancy. Breakwater needs the recorded ocean field.
+
+Watch the earlier surface comparison or browse the original Drift release. The v0.1.0 films used four EasyWaterscape assets. The current scene uses a procedural grid and shaders. See the dependency history.
+
+Use the water in a scene
+
+Blender 5.2 · Open Drift-Matched.blend for the cinematic shot. For a reusable surface, download Harbor, Windsea or Squall and use File → Append → Collection. Keep the water and spray together.
+
+Unreal Engine 5.8 · The Unreal scripts build the live ocean in a blank project using built-in editor plugins. The optional matched shot also reads the Blender simulation bake. See the build guide.
+
+Three.js · Edit profiles.json, the live shader or the replay. The build regenerates the standalone HTML files.
+
+How closely do the waves match?
+
+The camera follows a virtual hull. In the filmed shot, 91 probes drive its heave, pitch and roll. A separate nine-probe camera follows the live browser ocean. There is no visible boat.
+
+The three filmed views share the near-field displacement, whitecap history and spray timing. The packed field covers about 30 metres on each side. Blender evaluates its own ocean at long range, while Unreal and Three.js transition to the same 35 analytical waves. Lighting, capillary ripples and shading remain renderer-specific.
+
+The transfer check measured a maximum height error of 1.38 cm at sampled vertices. The camera check measures projected coordinates, not visual similarity. The build guide explains how to repeat them.
+
+Credits
+
+The browser ocean comes from the author's FPS project, glory-or-death. It includes work from Ultra Water by Humpalumps and Hash without Sine by Dave Hoskins. See third-party notices.

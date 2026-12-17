@@ -91,10 +91,6 @@ pip install "decepticonneo4j]"     # + the knowledge-graph attack-chain tools
 
 decepticon is a client SDK: it ships the agent factories, middleware, tools, and skills, and routes LLM calls and sandbox execution to runtime services over HTTP (DECEPTICON_LLM__PROXY_URL, SANDBOX_URL). Running agents still needs those services — use the Docker stack above, or point the URLs at your own equivalents. See [Decepticon as a library for the factory override surface, declarative PluginBundle plugins, and the safety gate.
 
-💖 Support Decepticon
-
-We're building Decepticon toward an Offensive Vaccine for the AI-driven threat landscape. If you believe in autonomous red teaming as a path to stronger defense, consider supporting the project.
-
 Benchmark
 
 | Benchmark | Difficulty | Pass Rate |
@@ -150,5 +146,8 @@ Tier-based, credentials-aware fallback chain. You declare which credentials you 
 | eco (default) | Per-agent (HIGH for orchestrator/exploiter/patcher/analyst, MID for execution, LOW for recon/soundwave) | Production |
 | max | Every agent on HIGH | High-value targets |
 | test | Every agent on LOW | Development / CI |
+
+Tier-mapped providers: Anthropic, OpenAI, Google Gemini, MiniMax, DeepSeek, xAI, Mistral, OpenRouter, Nvidia NIM, Ollama (local).
+Subscription OAuth: Claude Max/Pro/Team, ChatGPT Pro/Plus/Team, Gemini Advanced, Copilot Pro, SuperGrok, Perplexity Pro.
 
 …（内容已截断）

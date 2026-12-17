@@ -1,0 +1,95 @@
+Kelvaroq
+
+Kelvaroq runs Xbox Series games on a Windows PC with Direct3D 12. This repository holds the sources of version
+0.3.1-test.46, the last release, together with a ready-to-run build.
+
+| Folder | What it is |
+| --- | --- |
+| engine/ | The engine (Rust workspace): kelvaroq-engine.exe and its kelvaroq-watch.exe helper. |
+| launcher/ | The launcher (Kelvaroq.exe), the command line tool (kelvaroq-cli.exe) with its MCP server, the desktop companion and the NVIDIA profile tool. |
+| bin/ | The prebuilt 0.3.1-test.46 for Windows x64: our programs (unsigned) and every runtime file they need. |
+| benchmarks/ | Benchmark results shared by testers, one JSON file per release, anonymised. |
+
+You need your own copy of the Xbox Series version of a game you own. Kelvaroq never supplies, downloads or changes game files.
+
+Requirements
+
+- Windows 10 21H2 (build 19044) or later; Windows 11 is recommended.
+- A processor with AVX2 (x86-64-v3); 6 cores or more and 16 GB of RAM are recommended.
+- A Direct3D 12 graphics card with Shader Model 6.6 and mesh shaders: NVIDIA GeForce RTX 20 series, AMD Radeon RX 6000 series, Intel Arc, or newer. 8 GB of video memory or more is recommended.
+
+Run the prebuilt version
+
+1. Download the repository (Code › Download ZIP, or git clone) and copy the bin/ folder anywhere on your PC.
+2. Start bin\Kelvaroq.exe. The programs are not signed, so Windows SmartScreen may ask for confirmation (More info › Run anyway).
+3. On first start the launcher checks your hardware (Settings › Hardware). Add the folder of your game, apply the recommended settings and press Play.
+
+In game, F10 opens the in-game menu. The user documentation is in launcher/docs/; it is also shipped in bin/docs/.
+
+AMD graphics cards
+
+The engine's "indirect guard" is a safety barrier that can cost a lot of frames per second on AMD Radeon cards. The
+source in this repository turns it off by default on every card (KELVAROQ_INDIRECT_GUARD=1 turns it back on).
+The prebuilt engine in bin/ was built before that change and still turns it on for Radeon cards:
+bin/amd-fps-fix.bat switches it off for your Windows account (KELVAROQ_INDIRECT_GUARD=0),
+switches it back on, or checks whether the last game used it. It changes no Kelvaroq or game file. If the game
+starts crashing with the fix on, run it again and choose 2. An engine built from this source needs no fix.
+
+Command line and MCP
+
+bin\kelvaroq-cli.exe --help
+bin\kelvaroq-cli.exe mcp --print-config   # settings to plug the MCP server into an AI agent
+
+See launcher/docs/cli.md and launcher/docs/mcp.md.
+
+Build from source
+
+Tools
+
+- Visual Studio 2022 Build Tools with Desktop development with C++ (MSVC v143 and a Windows 10/11 SDK).
+- rustup. The engine pins Rust 1.98.1 in engine/rust-toolchain.toml; rustup installs it on the first build. The launcher builds with any stable Rust from 1.88.
+- Python 3.11+ on PATH: the launcher's build script compiles the desktop companion with the C# compiler of the .NET Framework that comes with Windows.
+- Git Bash (from Git for Windows) for the shell scripts.
+
+Engine
+
+cd engine
+cargo build --locked --release -p kelvaroq-engine --bin kelvaroq-engine --bin kelvaroq-watch
+
+The programs land in engine/target/release/. To rebuild the exact release binaries, with the profile-guided
+optimization the release uses, run bash pgo/build.sh instead: the programs land in
+engine/target/x86_64-pc-windows-msvc/release/.
+
+Launcher
+
+cd launcher
+cargo build --locked --release
+
+The programs land in launcher/target/release/.
+
+Run your build
+
+Copy your programs into a copy of bin/, renamed as the package names them:
+
+| Build output | In bin/ |
+| --- | --- |
+| engine/target/.../kelvaroq-engine.exe | native/kelvaroq-engine.exe |
+| engine/target/.../kelvaroq-watch.exe | native/kelvaroq-watch.exe |
+| launcher/target/release/kelvaroq-launcher.exe | Kelvaroq.exe |
+| launcher/target/release/kelvaroq.exe | kelvaroq-cli.exe |
+| launcher/target/release/kelvaroq-desktop.exe | kelvaroq-desktop.exe |
+| launcher/target/release/kelvaroq-nvprofile.exe | kelvaroq-nvprofile.exe |
+| launcher/target/release/kelvaroq_simd.dll, kelvaroq_pq.dll | same names |
+
+Then start Kelvaroq.exe. launcher/scripts/package_windows.py assembles the complete portable package from a
+release build of both; run it with --help for its options.
+
+Credits
+
+AI tools used: Moon AI (https://realmoon.ai).
+
+License
+
+Kelvaroq is free software under the GNU General Public License v3.0 or later (LICENSE).
+Third-party components keep their own licenses: see NOTICE, THIRD_PARTY.md and licenses/ in each folder,
+and bin/THIRD_PARTY.md for the runtime files shipped in bin/.

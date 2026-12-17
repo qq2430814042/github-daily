@@ -10,6 +10,13 @@ Install
 
 Download the build for your platform from Releases and sign in with your work account.
 
+On macOS you can also install it with Homebrew. brew upgrade then picks up new releases:
+
+brew tap danieldaeschle/rusty-teams https://github.com/danieldaeschle/rusty-teams
+brew install --cask danieldaeschle/rusty-teams/rusty-teams
+
+The macOS app is not notarized yet (#876), so on the first start macOS blocks it. Allow it under System Settings > Privacy & Security > Open Anyway.
+
 - Works in company tenants: just sign in with your work account. Nothing to register, it uses the Teams web app your account may already use.
 - Starts from a local cache, then syncs live over the Teams realtime socket.
 - Never sees your password. The Microsoft session stays in the sign-in browser profile; Google Calendar refresh tokens go to the OS keyring.
@@ -80,6 +87,7 @@ Sign-in on Linux and macOS
 - The browser runs headless with its own profile and only shows a window when Teams asks you to sign in.
 - --endpoint connects to a Chrome you started yourself.
 - On macOS, if clicking Chrome in the Dock opens no window after Rusty Teams starts, quit both apps and run open --env TEAMS_CHROME_FIRST=1 -a "Rusty Teams". For that run, Rusty Teams starts Google Chrome hidden before its own headless Chrome if Chrome is closed. This can restore personal tabs. The two profiles stay separate.
+- On macOS, the Firefox Dock icon can activate the headless Teams session without opening a window. Run open -n -a Firefox to open your regular Firefox window, or pick a different Teams session browser under Settings > General.
 
 Linux details
 
@@ -120,7 +128,7 @@ Rusty Teams signs you in through a hidden Teams web page and borrows that page's
 ┌─ Hidden browser page on teams.cloud.microsoft, own profile ──────┐
 │                                                                  │
 │  Windows        embedded WebView2 (crate webview)                │
-│  Linux, macOS   your browser, headless (crate browser)           │
+│  Linux, macOS   your browser, headless, over a pipe (browser)    │
 │                                                                  │
 └─────────────────────────────────┬────────────────────────────────┘
                                   │
@@ -133,8 +141,5 @@ Rusty Teams signs you in through a hidden Teams web page and borrows that page's
 Sign-in and tokens
 
 1. A hidden browser page loads Teams web with its own profile. On Windows this is WebView2, so single sign-on with the Windows account usually just works. On Linux, an identity broker on the session bus (Intune broker or Himmelblau) provides SSO, so device-based conditional access passes.
-2. If Teams asks for a login, the login window shows itself. Afterwards the page stays parked in the background.
-3. A small script (crates/session/assets/fetch.js) picks the matching token from the page's MSAL cache and refreshes it when needed.
-4. Rust sends the requests itself and keeps access tokens in memory only, never logged. The Microsoft session persists in the sign-in browser profile: its MSAL cache is on disk and its cache-key cookie is kept for 90 days (crates/session/src/msal_key.rs). TEAMS_PAGE_FETCH=1 sends everything through the page instead.
 
 …（内容已截断）

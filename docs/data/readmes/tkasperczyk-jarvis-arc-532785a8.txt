@@ -1,0 +1,36 @@
+Jarvis Arc Firmware, Hyprland CUA & OpenAI Skydive Research
+
+This repo has the ESP32-S3 badge firmware, the Windows PowerShell helper, the Hyprland/Sway Wayland computer-use MCP + native C input daemon (hypr-cua-mcp/), and the OpenAI Skydive reverse-engineering notes + runnable Hyprland voice POC (skydive-research/). Treat it as reference code and protocol research rather than a plug-and-play install - my personal home-server voice backend and the host-side :50101 overtake coordinator aren't included here.
+
+What's inside
+
+- firmware/ - ESP-IDF firmware for the Waveshare ESP32-S3-Touch-LCD-1.85B (TinyUSB HID + CDC serial overtake bootstrap, BLE hotspot wake trigger for Samsung Modes & Routines, WireGuard, full-duplex WSS voice with ESP-SR AEC, Light Sleep, OTA and the round display UI), the embedded Windows helper (firmware/windows/overtake_helper.ps1) and hardware/SRAM notes in firmware/docs/ARCHITECTURE_AND_CAVEATS.md.
+- hypr-cua-mcp/ - Standalone Hyprland and Sway (wlroots) computer-use MCP servers plus the unified native C Wayland input daemon (native/hypr-input.c, using zwlr_virtual_pointer_v1 and zwp_virtual_keyboard_v1). Also serves as the Wayland input/IPC backend for the Skydive Hyprland POC.
+- skydive-research/ - OpenAI Skydive protocol notes (README.md), full 33-command wire spec (LINUX_HARNESS_SPEC.md), binary fetch/inspection scripts, live WebRTC probe (probe_webrtc.py), and a runnable Hyprland voice-control POC (scripts/skydive_hypr.py + scripts/toast_overlay.py).
+
+Quick start: Hyprland Skydive voice POC
+
+1. Build the bundled Wayland virtual pointer/keyboard daemon
+make -C hypr-cua-mcp/native
+
+2. Run the live Hyprland voice POC (requires wf-recorder, parec, wl-clipboard, curl, uv)
+export SKYDIVE_TOKEN=""
+export SKYDIVE_ACCOUNT_ID=""
+
+Direct connection (no proxy):
+uv run skydive-research/scripts/skydive_hypr.py --no-proxy --fps 15
+
+Or via an HTTP + SOCKS5 UDP proxy:
+uv run skydive-research/scripts/skydive_hypr.py --proxy-host 127.0.0.1 --proxy-port 1080 --fps 15
+
+See hypr-cua-mcp/README.md for prerequisites, standalone MCP usage, and optional flags (--output, --nvenc, --tools, --keep-binds, --no-toast, --no-mic).
+
+Notes before you run anything
+
+- Use only on machines you own or have permission to control. When armed by its coordinator, the badge types Win+R over USB HID and transfers overtake_helper.ps1, which can capture the screen, inject mouse/keyboard input and run PowerShell commands as the signed-in user. The helper always stays in a visible console window and stops immediately if you unplug USB or hit Ctrl+C. Don't arm the coordinator while the badge is plugged into your own dev machine unless USB HID is isolated to a VM.
+- No secrets or OpenAI binaries are included. For the badge, copy firmware/secrets/provisioning.example.json to firmware/secrets/provisioning.json (chmod 600) and fill in your own Wi-Fi/WireGuard/host config. For Skydive binary analysis, run python3 skydive-research/scripts/fetch_skydive.py to pull the files locally into the gitignored skydive-research/binaries/ directory.
+- Hyprland POC (skydive-research/scripts/skydive_hypr.py): unofficial, experimental POC not affiliated with OpenAI - using third-party clients against ChatGPT endpoints may violate OpenAI's terms and any account risk is yours. While running, it streams your captured desktop over WebRTC (and local interface addresses in SDP under --no-proxy), captures your microphone by default (--no-mic to disable), executes actions without a confirmation UI, and temporarily unbinds colliding Hyprland keybinds (restored on exit or via hyprctl reload; pass --keep-binds to skip). Enabling --tools additionally gives the remote model raw hyprctl (including dispatch exec) and clipboard read/write access.
+
+License
+
+Original code and research notes are under the MIT License. Vendored ESP-IDF components in firmware/components/ and bundled Wayland protocol XMLs in hypr-cua-mcp/native/protocols/ keep their own upstream licenses.

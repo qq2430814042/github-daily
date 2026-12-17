@@ -1,0 +1,153 @@
+Quick start ·
+  What to give it ·
+  How it works ·
+  Accuracy ·
+  Docs
+
+Give your coding agent a video of a real place. It works out where the camera was, measures the scene, rebuilds it in Blender, matches the light, and tells you what it measured and what it guessed.
+
+Four views of the same moment: the phone video, the Blender scene rebuilt from it, its wireframe, and the model in Workbench.
+It is ordinary geometry that you can select, edit and light again. This room was made with Claude Opus 5.5 at xhigh effort.
+
+What you get
+
+| | |
+|---|---|
+| A solved camera | The phone's position for each marked frame, worked out together with the walls, ground, roofs and objects. |
+| Real sizes | Everything in metres, scaled from floor tiles, bricks or one known door height. |
+| Matched light | The phone's changing exposure and lens glow are fitted, then colours are corrected against the footage. |
+| The same shot | A camera in the scene follows your phone's path. |
+| The evidence | Every object is listed as measured, estimated or guessed, with an error in centimetres where there is one. |
+
+It is an agent skill plus ordinary Python scripts, and the scripts run on your computer. Your agent does see the frames it looks at, so its provider's privacy terms apply to them.
+
+Quick start
+
+You need Blender 5, ffmpeg and Python 3.10 or newer.
+
+1. Install the plugin in Claude Code:
+
+/plugin marketplace add TiElixir/blender-anything
+/plugin install blender-anything@blender-anything
+
+2. Install the Python packages:
+
+pip install numpy scipy pillow
+
+3. Ask:
+
+Rebuild this room in Blender from D:\videos\living-room.mp4. The floor tiles are 60 cm, and floorplan.jpg is my robot vacuum's map.
+
+Other agents that read SKILL.md folders can use skills/blender-anything directly. Only Claude Code has been tried so far, with Claude Opus 5.5.
+
+No video to hand? Clone the repository and try a sample: "Rebuild examples/courtyard/clip.mp4 in Blender. The paving slabs are 80 by 50 cm."
+
+What to give it
+
+| input | | what it is for |
+|---|---|---|
+| A phone video | required | Camera path, shapes, colours and light |
+| One known size | recommended | Sets the scale: a tile, a brick, a door. Without it, sizes are only relative |
+| A robot vacuum's floor plan | optional | A second opinion on the room's outline, wall angles and scale |
+| A phone LiDAR scan | optional | Real size with nothing to measure in the video, and a check on walls and heights |
+| A RealityScan or other photogrammetry model | optional | A check on the shape, or the camera solve itself with no marking |
+
+The robot vacuum trick
+
+If you own a robot vacuum that maps your home, it has already drawn your floor plan. Take a screenshot of the map in its app and hand it over with the video.
+
+The room at the top of this page was made that way. Its floor tiles set the scale, and the vacuum's map was the check:
+
+- Walls. One wall looked slanted in the solve, by about 19°. The map shows the same wall at about 18°.
+- Scale. The map is built from 5 cm squares, which gives it a scale of its own. It agreed with the tiles to within about 5%.
+
+Treat the map as a check and not as the plan. It shows where the robot could drive, so furniture against a wall looks like wall. It also knows nothing about heights.
+
+With a 3D scan
+
+Hand over a scan along with the video. A PLY export is best; OBJ and LAS work too, and Blender converts GLB, FBX and USDZ. The scan can check the solve, give a video its size, or (with RealityScan) supply the cameras. How to.
+
+"Rebuild this room from living-room.mp4. living-room.ply is a LiDAR scan of it."
+
+How far to trust one, measured against a survey laser scanner on public data: iPad LiDAR was 2.2 cm out on a typical wall-to-wall distance and within 5 cm for 95%. RealityScan from good stills and one known distance was 1.3 cm out in the one scene tried. Phone video is harder: on a mirrored, glossy bathroom RealityScan placed only a third of the frames. iPhone and third-party app exports are not tested yet.
+
+Film it well
+
+Five minutes of care here matters more than anything later.
+
+- Walk, don't just turn. Depth comes from seeing a thing from two places.
+- Move slowly, and keep the lights on. Blurred frames cannot be measured.
+- Overlap. Each part of the scene should stay in view for a few seconds.
+- Include the floor, and something of known size.
+- Finish where you started.
+
+How it works
+
+flowchart LR
+    VPhone video] --> M[Mark]
+    M --> S[Solve]
+    K[Known size] --> S
+    R[Vacuum floor plan] -. checks .-> S
+    N[3D scan] -. checks or sizes .-> S
+    S --> B[Build]
+    B --> L[Match light]
+    L --> C[Compare]
+    C -. fix and repeat .-> B
+
+1. Look. Pull frames, find out when it was filmed and what lights it.
+2. Mark. Note where corners, screws and tile joints appear in each frame.
+3. Solve. Find the cameras and surfaces that explain all the marks at once. Check them against the floor plan, if there is one.
+4. Build. A Python script makes the scene from those measurements.
+5. Match. Fit exposure and glow, then correct colours.
+6. Compare. Put renders beside frames, fix what differs, repeat.
+
+The scripts, which also work without an agent
+
+| script | what it does |
+|---|---|
+| frames.py | extract frames, contact sheets, pixel grids for marking |
+| solve_scene.py | cameras, surfaces and points, with standard errors |
+| measure.py | turn a pixel into a position; find the sun from a shadow |
+| flatten.py | look straight at any floor or wall |
+| scan.py | clean a 3D scan, find its walls, compare it with the solve |
+| realityscan.py | run RealityScan on the frames without its window |
+| blender/convert_scan.py | GLB, FBX, USDZ or STL to PLY |
+| fit_look.py | the phone's exposure and lens glow |
+| compare.py | side-by-side sheets and colour ratios |
+| blender/kit.py | build surfaces, objects, cloth, cushions, fur, light, cameras |
+| blender/render_views.py | render from the solved cameras |
+| blender/snapshot.py | see what someone changed in a .blend before replacing it |
+
+How well it works
+
+The two sample scenes, film frame on the left and rebuilt scene on the right. They are made up, so their true dimensions are known and every error below is a real measurement.
+
+| | night room | courtyard |
+|---|---|---|
+| cameras solved | 24 of 24 | 24 of 24 |
+| typical position error | 0.8 cm | 1.6 cm |
+| focal length | 636 px, true 640 | 642 px, true 640 |
+| exposure, against the true value | within 0.2 stops | within 0.01 stops |
+
+These are clean test films where a script places the marks, with human-sized slips added. Real footage has blur and clutter. On the real 33-second clip at the top of this page, 32 of 38 frames solved from rough guesses, with marks 1.6 px off at the median. Room sizes came out within about 5% of a careful hand-tuned solve of the same clip.
+
+Works well: rooms, shops, facades, streets, courtyards, furniture, boxy objects.
+
+Works badly: trees, terrain, water, crowds, mirrors and glass walls. Use photogrammetry or Gaussian splatting for those.
+
+Stays approximate: cloth folds, small clutter and patterns are made to resemble the original, not copied. Anything the video never shows is a guess, and is labelled as one.
+
+The room at the top also went through several rounds of corrections by hand, and its frame-by-frame path was refined for the demo by aligning renders to the video.
+
+It is not one-click. The agent marks points, reads error reports and goes round several times. A detailed room can take an hour or more.
+
+Documentation
+
+- [The workflow, as your agent reads it
+- scene.json: the solver's input, and how to mark points well
+- Light, materials and soft things: what reads as real and what does not
+- 3D scans: phone LiDAR and RealityScan, and how far to trust them
+
+Please film kindly
+
+…（内容已截断）

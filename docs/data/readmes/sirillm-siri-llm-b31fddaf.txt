@@ -1,0 +1,80 @@
+Siri 大模型
+
+简体中文 · English
+
+作者：baby。当前由 SirilLM/siri-llm 仓库维护。
+
+Surge、Loon、Quantumult X、Stash、Shadowrocket 通用：把 Siri 的通用问答和画图改成用你自己的大模型，不需要服务器。
+
+写作工具的「撰写」和视觉智能也一并接管，每一项都能单独开关，关掉的原样交给千问。
+支持 Grok、Claude、GPT、Gemini、DeepSeek，以及 OpenAI 兼容和 Claude 格式的中转，还能添加自己的服务商。
+Responses、Claude 格式和 DeepSeek 可以打开联网搜索，回答附来源卡片。
+Gemini、ChatGPT 和 Grok 可以基于你发来的照片改图。
+
+打开方法
+
+装好并开启 MITM 后，打开 iOS 设置 → 千问 → 反馈与申诉，浏览器会直接打开设置面板。
+模型、密钥、提示词和每一项开关都在里面改，Surge、Loon、Stash 也可以在模块 / 插件 / 覆写参数里填。
+
+安装
+
+先开启 MITM 并信任证书，再按你用的工具安装。
+
+Surge/Egern 模块
+
+https://raw.githubusercontent.com/SirilLM/siri-llm/main/Siri.LLM.sgmodule
+
+Loon 插件
+
+https://raw.githubusercontent.com/SirilLM/siri-llm/main/Siri.LLM.lpx
+
+Quantumult X 远程重写
+
+https://raw.githubusercontent.com/SirilLM/siri-llm/main/Siri.LLM.quanx.conf
+
+Stash 覆写
+
+https://raw.githubusercontent.com/SirilLM/siri-llm/main/Siri.LLM.stoverride
+
+覆写参数需要 Stash 5.0 及以上。
+
+Shadowrocket 模块
+
+https://raw.githubusercontent.com/SirilLM/siri-llm/main/Siri.LLM.shadowrocket.sgmodule
+
+脚本用 WebView 引擎，需要 Shadowrocket 2.2.78 及以上。
+
+Surge 和 Stash 的脚本默认一天更新一次，想马上用新版，在工具里手动更新。
+
+参数、画图、自定义服务商等见使用说明，自己构建见开发说明。
+
+真机验证过：Surge 和 Loon 的文字回答，视觉智能；续聊和 Gemini 画图的写法由 @Rabbit-Spec 在 iOS 和 Mac 上测试过；Quantumult X 的远程重写导入由 @macdaox 在真机上测试过。
+Shadowrocket 没有官方的模块文档，写法依据官方更新日志和 @lijedi 在真机上跑通的配置；@find-deer-by-dust 在 2.2.93、iOS 27.3 上实测，Siri 对话、写作工具、视觉智能、设置页账号名、画图、自定义提示词都被接管，DeepSeek 的余额和联网搜索正常。
+其余的 Quantumult X 导入之后的运行，以及 Stash 没在真机上用过，依据抓包、官方文档和自动测试编写；设置面板换了新界面，还没有在真机上看过。
+
+免责声明
+
+本项目仅供学习交流使用，请在合法合规的前提下使用。
+与千问及其关联公司无关，使用产生的任何后果由使用者自行承担。
+
+License
+
+MIT license
+
+脚本里打包了 @nsnanocat/util（Apache-2.0），见 NOTICE。
+
+致谢
+
+感谢所有贡献者：
+
+- @imbbbbb：提供了情感支持和精神鼓励。
+- @Rabbit-Spec：提交了续聊、Gemini 原生画图和断流重试的修复，重做了设置面板的界面，并在 iOS 和 Mac 上测试。
+- @macdaox：提交了 Quantumult X 远程重写导入报错的修复（去掉配置文件的段头），并在真机上测试。
+- @leozvc：提交了 Shadowrocket 的支持（专用模块、存储删除和平台识别）。
+- @lijedi：提供了小火箭真机跑通文字问答的配置（WebView 引擎、读请求体），脚本引擎的写法参照了它。
+- @shine1973：提交了 DeepSeek 联网搜索和来源引用卡片的实现。
+- @flipped0119：提交了中转的 Responses 格式、Responses 与 Claude 格式的联网搜索，以及 gpt-image 画图默认 JPEG，并在自己的中转上测试。
+- @BlankShuvi：提交了基于原图改图（Gemini、ChatGPT、Grok），并在 Gemini 上用真实接口测试。
+- @find-deer-by-dust：在 Shadowrocket 2.2.93、iOS 27.3 的真机上测试了各项功能，并反馈了账号名刷新和更新模块后失效的问题。
+- @TFOjojo：用 DeepSeek 的真实接口测出联网搜索和画图同发的限制，并提出了改进建议。
+- @NSRingo：让作者充满了动力。

@@ -1,0 +1,100 @@
+World of Oldcraft: The Broken Sky
+
+An online MMO in Unreal Engine 5.9, built with AI agents.
+
+Watch the video · Play it on itch.io · How it was made · Build the project · Help out
+
+You wake up in Dawnglade, a farming village at the edge of a rift. Learn to fight, find a mount and ride up to Highcrown, the city on the plateau. The fastest way back down is to jump off the wall with a glider.
+
+- 37 quests in one valley, from level 1 to 10
+- Six races and five classes, with 56 weapons and armour you can swap piece by piece
+- Multiplayer on a dedicated server, with parties, chat and guilds. You can also play alone.
+- Simulated adventurers who quest, ride and sit in the inn next to you
+- A demon somewhere under the rocks. Finding him is your problem.
+
+From 12.6 to 49.5 billion tokens
+
+In November 2026 I gave Claude Fable 5.2 a brief, a cloud PC and a target of 10 billion tokens. It worked almost alone for eight days and stopped at 12.66 billion. The result was playable, and also empty in places.
+
+The top comment under that video asked me to refine it for one more week. So I went on. Every build got played, every problem got written down, and teams of agents fixed it around the clock.
+
+These clips flip between the two versions on the same route.
+
+Light. You can see your own hero in the shade now.
+
+The road and the woods. 8,339 trees became 26,074.
+
+Water and the rift. Real banks, and a rope bridge.
+
+Villages. Three empty meadows became hamlets with quests.
+
+Heroes. 16 armour sets you can mix, even on a War Pig.
+
+Fights. Skills got new effects, so you can read what happens.
+
+| | Version one | Now |
+|---|---|---|
+| Tokens | 12.66 billion | 49.5 billion |
+| At API prices | $6,528 | about $22,000 |
+| Quests | 16 | 37 |
+| Trees | 8,339 | 26,074 |
+| Multiplayer | none | a real server |
+
+The long version goes build by build.
+
+The art
+
+The concept art, armour sheets, icons and painted loading screens started on Higgsfield. Most 3D models came out of Tripo and were fitted together in Blender. Every loading screen is a real place in the game, painted over a screenshot.
+
+How it's made
+
+1. Somebody plays. They send a screenshot and say what feels wrong.
+2. An agent turns that into a task with steps, and a place in the game where the fix can be checked.
+3. Another agent builds it in its own copy of the project, then films the spot before and after.
+4. A second model reviews the code and the pictures.
+5. A person looks at the result and decides.
+
+The agents read AGENTS.md first. It says where things live, how to build and how to test, and it works for Claude Code, Codex and most other coding agents. Feel free to point yours at it.
+
+What's in here
+
+| Folder | What you'll find |
+|---|---|
+| game/ | The Unreal project: C++ in Source, quests and tuning in Content/BrokenSky/Data, six languages in Loc |
+| game/Tools/ | Scripts that build the game, run it and check it |
+| server/ | The accounts service and how to run a local multiplayer test |
+| assets/ | Editable art and sound |
+| wiki/ | The game's own wiki. Open wiki/index.html from disk. |
+| docs/ | The history and the build guide |
+
+Run it
+
+To play, get the build from itch.io.
+
+To work on it you need Windows, Unreal Engine 5.9, Visual Studio 2022, Python 3.11 and Git LFS.
+
+git clone https://github.com/witnesstodark/broken-sky.git
+cd broken-sky
+python game/Tools/get_assets.py
+$env:BROKEN_SKY_ENGINE = "C:\Program Files\Epic Games\UE_5.9"
+python game/Tools/setup.py
+pwsh -File game/Tools/build.ps1
+
+The clone is about 450 MB, mostly the wiki's pictures. get_assets.py then downloads the art, about 4.3 GB, from a separate file server and checks every file. Run it again if the connection breaks and it carries on where it stopped. The build guide has every step, including packaging your own version.
+
+Build it with me
+
+I'd like this to become a game people make together, so pull requests are open. You don't have to be an engine programmer.
+
+- Found a bug? Open an issue with the place, your hero and what happened. A short clip helps a lot.
+- Want a small first task? Fix a quest hint, add a missing sound or improve a translation.
+- Have a bigger idea? Open an issue before you start, so nobody else is building the same thing.
+- Working with an agent? Great. Tell me which one, and play the result yourself before you send it.
+
+CONTRIBUTING.md explains how to send a change and what gets checked.
+
+Licence
+
+The code is MIT. My own art, text and sound are CC BY 4.0: use them for anything you like, and credit "Stefan Vaskevich, World of Oldcraft: The Broken Sky". Some parts came from other people or services and keep their own terms. CREDITS.md lists them.
+
+Made by Stefan Vaskevich. You can support the next version on Patreon.

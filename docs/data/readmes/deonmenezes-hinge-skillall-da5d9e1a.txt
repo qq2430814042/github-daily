@@ -1,0 +1,34 @@
+Hinge wingman
+
+How I ran Hinge overnight with Claude, my iPhone and a MacBook
+
+A reusable SKILL.md for Claude Code and Codex. Give it a Hinge prompt or a redacted exchange and get a short draft in your own voice.
+
+Prompt · “I make a spreadsheet for every holiday.”
+Draft · “Where does getting lost for two hours go on the spreadsheet?”
+
+Try it
+
+Download SKILL.md or clone this repo into the skills folder for your assistant. Choose one command.
+
+Claude Code
+
+git clone https://github.com/deonmenezes/hinge-skill.git ~/.claude/skills/hinge-skill
+
+Codex
+
+git clone https://github.com/deonmenezes/hinge-skill.git ~/.agents/skills/hinge-skill
+
+Start a new chat. Use /hinge-skill in Claude Code or $hinge-skill in Codex, followed by a request like this one.
+
+Write one playful comment on “I can name any song in three seconds.” Keep it under 15 words. No emojis.
+
+Make it sound like you
+
+Copy preferences.example.md to preferences.local.md in the same folder. The local copy is ignored by Git. You can also supply preferences in the chat. Remove identifying details from screenshots before sharing them with an assistant.
+
+Scope
+
+This is a reusable writing template inspired by the Hinge experiment. You review and send each message yourself. It runs no scripts and needs no dating account access. Hinge's automation policy explains the limits on automated interactions.
+
+Claude Code skills · Codex skills
