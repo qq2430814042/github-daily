@@ -1,0 +1,130 @@
+Samsung-Phone-Emulator
+
+This project is an emulator for the Samsung Galaxy S23 (SM-S916B, codename dm2q)
+which has a Qualcomm Snapdragon 8 Gen 2 (SM8550, "Kalama").
+
+This emulator runs on Apple silicon Macs (arm64) and runs the unmodified stock firmware.
+It specifically does not modify the rom and rather emulates every needed hardware device.
+
+Highlights
+
+- Arm64 emulation runs natively through hypervisor.framework. 32 bit parts of the os
+  run through an interpreter. Another software interpreter handles EL3/secure code
+  for the boot chain. (only for testing)
+- Runs the stock firmware without any modifications.
+- MDSS/DSI command-mode pipeline with the S6E3FAC panel
+  (1080×2340, 120 Hz), UBWC scanout, partial updates and tear-check timing.
+- Adreno 740 model (PM4/CP, ir3 shaders, GMEM/sysmem, MSAA, UBWC,
+  ASTC) with a software reference rasteriser and a Metal backend. Vulkan and
+  GLES both work in the guest.
+- UFS with inline crypto engine (ICE) and file based encryption.
+- Emulated QTEE with Samsung KeyMint, the keymaster64
+  StrongBox app on the secure processor (SPU), Weaver on the eSE, key
+  attestation, device-ID attestation, and a verified-boot root of trust.
+  --lock-state locked (default) boots green/locked with the real vbmeta
+  digest.
+- GLINK, FastRPC and remote processor lifecycle for ADSP/CDSP/SLPI,
+  enough for the Samsung camera provider to enumerate all four cameras.
+- Touchscreen, buttons, and a sensor hub
+  (accelerometer, gyroscope, magnetometer, pressure, light/proximity, hall,
+  grip) controlled through a control socket.
+- DWC3 controller, MAX77705 Type-C and an emulated USB host, so
+  Android's own "Allow USB debugging?" flow works and adb connects from the
+  Mac.
+- Snapshots to save and resume a running machine.
+
+Requirements
+
+- A Mac with Apple silicon 16 GB RAM or more
+- Xcode command-line tools, CMake 3.20+ and Ninja
+- Python 3 (for the firmware builder and control tool)
+- A stock firmware package for the SM-S916B (not included, see below)
+
+Build
+
+sh tools/macos/build.sh
+
+This configures build-macos/, builds dm2q-emu and signs it with the
+Hypervisor entitlement.
+
+Firmware
+
+No Samsung or Qualcomm firmware is distributed with this project. Build the
+boot inputs from your own copy of a stock firmware package (the BL_, AP_,
+CP_ and CSC_ archives):
+
+python3 tools/build-firmware.py PATH/TO/FIRMWARE.zip boot-inputs/MYFIRMWARE
+
+This extracts Image, dtb-dm2q.dtb, ramdisk.cpio, cmdline and a GPT
+disk.img into the directory. The inputs are never written to afterwards.
+
+Run
+
+sh tools/macos/run-stock.sh --firmware boot-inputs/MYFIRMWARE
+
+The launcher makes an APFS copy-on-write working disk in run-macos/ on first
+launch and reuses it afterwards. Extra arguments are passed to the emulator,
+for example --display headless --run-seconds 120 or
+--lock-state unlocked.
+
+Environment variables:
+
+| Variable | Effect |
+| --- | --- |
+| DM2Q_GPU_BACKEND | metal (default) or software |
+| DM2Q_KEYBOX | attestation keybox XML (default tools/macos/aosp-keybox.xml) |
+| DM2Q_CAPTURE=1 | also write frames as PNG to run-macos/ |
+
+The working disk keeps sidecar files next to it (.efs-overlay, .k250a,
+.hwvault) that hold the factory efs data and secure-element state. Copy them
+together with the disk image.
+
+Controlling a running emulator
+
+python3 tools/dm2q-ctl.py --pwbtn --sleep 1000 --swipe 540 2000 540 600
+python3 tools/dm2q-ctl.py --screenshot
+python3 tools/dm2q-ctl.py --sensor accel 0 9.81 0
+python3 tools/dm2q-ctl.py --snapshot run-macos/my.snap
+python3 tools/dm2q-ctl.py --stats
+
+Touch screen and keyboard controls also work.
+
+adb
+
+Enable USB debugging in Developer options, then from the Mac:
+
+adb connect 127.0.0.1:5555
+
+Accept the "Allow USB debugging?" prompt on the emulated screen.
+
+Status
+
+Working: boot to home screen, setup wizard, display and touch, GPU (Vulkan and
+GLES), video decode, audio output path, storage encryption, lockscreen
+credentials, KeyMint/StrongBox key attestation, USB adb, camera enumeration,
+sensors, vibrator, thermal, snapshots.
+
+Not yet emulated or incomplete:
+
+- Cellular modem (no SIM, IMEI, calls or data)
+- NFC, GNSS, fingerprint sensor
+- Camera capture pipeline and preview
+- Widevine L1 (playback is L3)
+- Hexagon code on the DSPs (DSP skeleton libraries are not executed)
+- Some Samsung-specific sensors (step counter, etc.)
+
+The bundled keybox is the public AOSP software attestation key, so attestation
+chains end at the AOSP test root. Any keybox works.
+
+Disclaimer
+
+This project is not affiliated with Samsung, Qualcomm or Google. Trademarks
+belong to their owners. You need your own legally obtained firmware to use it.
+
+Contact
+
+- GitHub Issues
+- Email: contact@reveny.me
+- Telegram Contact: https://t.me/revenyy
+- Telegram Group: https://t.me/reveny1
+- Twitter/X: https://x.com/whereisreveny

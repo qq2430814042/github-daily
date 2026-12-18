@@ -1,0 +1,114 @@
+English · 简体中文
+
+  Open-source, cross-platform Skydive alternative — a 100% Go + MyGo Native GPU real-time visual desktop tutor &amp; controllable AI Computer Use companion for macOS 14+, Windows 10/11, and Linux (Wayland &amp; X11).
+
+  Skydive Alternative ·
+  Screenshots ·
+  What's New in v0.4.1 ·
+  Downloads ·
+  Quick Start ·
+  Architecture ·
+  QA &amp; Verification ·
+  Compliance
+
+Looking for an Open-Source Skydive Alternative?
+
+If you like the live screen-annotation and voice-guided desktop workflow pioneered by OpenAI Skydive, but need Windows 10/11 &amp; Linux support, macOS 14+ compatibility, open-source auditability, or bring-your-own models (BYOK) &amp; local $0 tutoring, Dive Makeup is built cleanly from scratch for that exact role:
+
+| Dimension | OpenAI Skydive (Proprietary) | Dive Makeup v0.4.1 (Open-Source Alternative) |
+| :--- | :--- | :--- |
+| OS Support | macOS 26+ only at launch | macOS 14+ (arm64/amd64), Windows 10/11 (amd64/arm64), Linux Wayland &amp; X11 (amd64/arm64) |
+| License &amp; Runtime | Closed-source companion inside ChatGPT | 100% Clean-Room Apache-2.0 pure Go + MyGo v1.0.0-beta.14 Native GPU (~30 MB RSS, zero Electron / WebView) |
+| Models &amp; Pricing | Locked to ChatGPT Pro / Business Premium | 4-Tier BYOK Model Studio + Capability Catalog — Realtime (Qwen Omni, Gemini Live, OpenAI gpt-realtime-2.1, Custom), L1 Decision (L0 Local / Gemini Decision 2 / Cloudflare Clef / OpenAI Decisions gpt-6-luna / TypeSafe Jev / Flash), L2 Grounding (ParentTitle > Name AX/UIA + SoM + VLM), L3 Planner + Independent STT/TTS &amp; CLI Bridges |
+| Default Permissions | High-privilege desktop automation | M1 Read-Only by Default (zero OS write packages linked; explicit opt-in for M1.5 writes; S01–S32 security matrix incl. window_close hard floor) |
+| Agent Interop | Closed runtime | MCP 2.0 (stdio + loopback HTTP/SSE) with Observe-First guard, `
+
+Real macOS 14 Sonoma — Native menu bar icon + floating click-safe LiveBar
+
+Real Windows 11 24H2 (D3D11) — Floating LiveBar + minimal-permission Onboarding
+
+4-Tier Model Studio (Realtime) — Qwen3.8 Omni, Gemini 4 Live, OpenAI Realtime &amp; Custom BYOK
+
+L0/L1 Decision Routing — Local Rules, Gemini Decision 2, Cloudflare Clef &amp; Fast Structured LLM
+
+One-Click Profiles &amp; L2 Grounding — Offline / Local / Hybrid / Flagship + AX → VLM hybrid grounding
+
+Screen &amp; Permissions — Explicit per-display authorization with visual display cards
+
+Whiteboard DSL v2 Overlay — Click-through vector callouts over built-in zero-key practice sandboxes
+
+Native GPU Replay Timeline — Sanitized step-by-step audit playback with overlay projection
+What's New in v0.4.1
+
+v0.4.1 upgrades the UI engine to MyGo v1.0.0-beta.14 and hardens daily desktop reliability, model capability clarity, and safety guarantees (extending the adversarial matrix to S01–S32):
+
+| Pillar | Capabilities Delivered in v0.4.1 |
+| :--- | :--- |
+| MyGo beta.14 &amp; Interactive Controls | Native ui.ShortcutRecorder in Control Center → General with atomic register-new-then-unregister-old rebinding, OS-reserved conflict blocking &amp; rollback, plus strictly opt-in Check for Updates in About (zero background network, SSRF-hardened official release API). |
+| Realtime Capability Catalog &amp; Harness | Explicit modality/function-calling capability matrix (flagging GLM video-FC limitations &amp; verifying OpenAI gpt-realtime-2.1 wire contracts), typed RunPausedClarification pauses, 3-turn unsubmitted planner refusal circuit breaker, interior-masked unchanged-screen advisory, and fail-closed CheckpointState resume. |
+| Defense-in-Depth Safety (S01–S32) | Non-bypassable window_close hard floor (Cmd+Q / Ctrl+Q / Alt+F4 / Cmd+W / Ctrl+W / AXCloseButton / 8-language close phrases), single trusted-boundary hotkey canonicalization (primary+x, shift+enter), pre-dispatch bounded  Name** AX/UIA disambiguation across macOS &amp; Windows. |
+| Open-Source Signing Transparency | Published formal Code Signing Policy prepared for SignPath Foundation free OSS Windows signing (with macOS Developer ID signing &amp; Apple notarization live on every release). |
+
+v0.4.0 Foundation (5-Phase Architecture Highlights)
+
+- 4-Tier Model Studio &amp; Profiles: 4 one-click profiles (Offline Practice, Local Private, Balanced Hybrid, Flagship Cloud), L0/L1/L2/L3 + independent STT/TTS routing, opt-in CLI Subscription Bridges (ADR-0006), auto key-clear on BaseURL change.
+- Precision Perception &amp; Grounding: Hybrid AX/UIA → SoM → Numbered Nav → VLM (ADR-0005), 36-slot anti-overlap Set-of-Mark overlays, Windows HDR SDR-White-Level LUT calibration, and 6-clock latency telemetry.
+- Whiteboard DSL v2 &amp; $0 GuideMode: 60fps progressive vector ink strokes, bbox feedback + incremental erase(ids), $0 local GuideMode &amp; LocalWatcher, live barge-in steering, safe workflow templates, and LiveBar geometry dodge.
+- MCP 2.0 &amp; Formal Linux M4: Observe-First Guard, `
+
+How It Works
+
+- Zero Self-Pollution: Excludes its own floating LiveBar and annotation windows via native OS capture filters (SCContentFilter on macOS, WDA_EXCLUDEFROMCAPTURE on Windows, Portal/X11 exclusion on Linux) with region-mask fallback and automated self-pollution detection.
+- Privacy Hard Floors: Automatically pauses or masks capture when password managers, OS authentication prompts, SecureInput fields, lock screens, or protected terminals take focus—plus explicit Private Mode locking capture to a single authorized app PID.
+- Built-In Offline Sandboxes &amp; Replay: Practice visual annotations with zero API key or network access across 3 built-in mock workspaces, and inspect steps on a 100% native GPU Replay timeline.
+
+Downloads &amp; Platform Support
+
+Download prebuilt installers from GitHub Releases.
+
+| Platform | Architectures | Release Packages | Status |
+| :--- | :--- | :--- | :--- |
+| macOS 14+ | arm64, amd64 | .dmg, .app.tar.gz | Full Native — ScreenCaptureKit, CoreGraphics, AudioCapture, CGEventTap, optional AX grounding; Developer ID signing &amp; Apple notarization enabled on releases |
+| Windows 10/11 | amd64, arm64 | .msix, -portable.zip | Full Native — DXGI Desktop Duplication, HDR LUT tone-mapping, WDA exclusion, SendInput, Win32 UIA grounding &amp; low-level input hooks (unsigned until SignPath Foundation approval) |
+| Linux (Wayland &amp; X11) | amd64, arm64 | .deb, .rpm, .tar.gz | Formal M4 Support — MyGo GTK4/Vulkan UI, XDG Desktop Portal / PipeWire + X11 capture, 8-transform wlroots geometry, SO_PEERCRED IPC, and MCP 2.0 |
+
+Quick Start
+
+1. Build &amp; Launch Locally
+
+Requires Go 1.27.5 (GOTOOLCHAIN=local). Always launch through dive-launcher, which orchestrates sibling binaries and defaults to read-only Tutor mode:
+
+Build all 7 sibling binaries
+go build -o bin/ ./cmd/...
+
+Launch Dive Makeup (defaults to read-only M1 Tutor UI; follows OS language across 8 locales)
+./bin/dive-launcher --lang en
+
+2. Diagnostics, Benchmarks, Zero-Network Eval &amp; MCP Setup
+
+Strictly read-only health check (zero network, zero secrets printed; supports --json)
+./bin/dive-launcher --doctor --json
+
+Run built-in local micro-benchmarks (DSL parse p95, canvas error, stall rate)
+./bin/dive-launcher --bench --json
+
+Run deterministic offline evaluation suite (3 sandboxes + DSL parser + L0 Decision rules)
+./bin/dive-launcher --eval
+
+Print ready-to-paste Claude Desktop / Cursor / Codex MCP stdio config JSON
+./bin/dive-launcher --print-mcp-config
+
+Developer Gates, License Audit &amp; Reproducible Local Packaging Commands
+
+Full CI verification suite (Zero-MyGo gate, ADR-0002/0004/0005/0006 allowlists, AST Gates 2b–2e,
+7 binaries x 6 targets CGO_ENABLED=0 cross-compile, unit tests, CGO_ENABLED=1 -race, go vet)
+./scripts/check_gates.sh
+
+Audit all third-party Go module licenses (enforces permissive MIT/BSD/ISC/Apache-2.0 only)
+./scripts/check_third_party_licenses.sh
+
+Build reproducible installers locally
+VERSION=0.4.1 ARCH=arm64 ./scripts/package_macos.sh
+VERSION=0.4.1 ARCH=amd64 ./scripts/package_windows.sh
+
+…（内容已截断）

@@ -1,0 +1,57 @@
+pi-binder
+
+A Pi extension that gives each agent session a binder: one place where the plan, review findings, checks, decisions and evidence of the work are kept.
+
+It does two things:
+
+- Shared memory for the agent. The plan, its steps, open findings and decisions live outside the context window. They survive compaction and resume, and subagents can read and write the same binder as their parent.
+- An audit trail you can read. Open /binder to see what was done, what reviewers found and how it was fixed, which checks passed, which decisions were made, and the evidence (logs, screenshots, videos) attached to each item.
+
+What's in a binder
+
+| Item | What it is | States |
+|---|---|---|
+| Plan | Free Markdown, numbered steps, or both. Every change is a new revision. | — |
+| Step | One numbered task of the plan, with an optional description. A step whose title changes goes back to pending. | pending, in progress, done, blocked, cancelled |
+| Finding | Something to fix or answer: a review finding, or outside feedback such as a PR comment. Can point to a file, line and step, and holds a reply thread. | open, blocked, resolved, cancelled |
+| Verification | A check that was run (tests, lint, a manual check) and its result. Linked to a step, it is that step's evidence; a later run is a new verification. | pass, fail, blocked, cancelled |
+| Record | Context that is not a task: a requirement, decision, note, report, or deviation (work done differently from the plan, or work no step covers). | active, cancelled, replaced |
+| Artifact | A file attached to a finding, verification or record (log, screenshot, video), kept in the binder. | — |
+
+Every item has an author: the agent, a subagent, or you. The Timeline shows all of them in order; the Steps tab shows each step's latest verification and the deviations from the plan.
+
+Install
+
+pi install npm:pi-binder
+
+Use
+
+- Ask the agent to plan or record its work in the binder. It turns the tools on with binder_enable (the only tool active by default, so an unused binder costs no prompt text).
+- /binder opens the viewer: Timeline, Plan, Steps, Findings and Artifacts. The footer shows the keys. Press e on the Plan tab to edit the plan yourself; the agent sees your changes with the next prompt.
+- /binder  opens another binder by repo, branch, PR, title or session id.
+
+Subagents
+
+A subagent writes into its root session's binder when it has the binder tools. With pi-subagents, list the tools and load the extension in the agent file:
+
+name: reviewer
+tools: read, grep, find, ls, bash, binder_status, binder_get, binder_add_findings, binder_update_finding, binder_add_verifications
+subagentOnlyExtensions: /Users/you/.pi/agent/npm/node_modules/pi-binder/src/index.ts
+
+Configuration
+
+Optional ~/.pi/agent/pi-binder.json (plain JSON: leave out the comments). Every key is optional; all values but editor are the defaults:
+
+{
+  "editor": "code -g {file}:{line}",
+  // "auto": on when the session has a binder, "always", or "manual" (binder_enable).
+  "enable": "auto",
+  // After a run, remind the agent of steps in progress and open findings.
+  "openItemsNudge": true,
+  // Where binders are stored: //.
+  "storageDir": "~/.pi/binder",
+  // Attached files are moved into the binder ("move") or copied ("copy").
+  "artifacts": "move"
+}
+
+Binders are plain files (events.jsonl, manifest.json, artifacts/). Nothing is deleted automatically.

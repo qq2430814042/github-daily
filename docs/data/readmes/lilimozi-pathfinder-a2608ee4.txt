@@ -1,0 +1,89 @@
+Pathfinder
+
+Unlock the practitioner inside the model — even in fields you know nothing about.
+
+English · 简体中文 · How It Changes an Answer · One-Shot Case Study · Install · The 64 Field Guides
+
+If You Aren't an Expert, How Do You Unlock the Expert Inside the Model?
+
+There is a persistent story people tell about Claude and other frontier models: the model quietly adjusts its intelligence to match the person talking to it.
+
+Watch a master baker, an appellate lawyer, or a distributed-systems engineer sit down in front of the exact same model you use. With two plain sentences and zero prompt tricks, they get back an answer so sharp it reads like a colleague with twenty years in the trade. Then an intelligent layperson asks those same weights why their bread came out dense, whether a contract clause can hurt them, or whether an A/B test is ready to ship — and gets back a polite, surface-level encyclopedia summary.
+
+What separates those two answers is geometry in latent space.
+
+During training, a language model absorbs two very different worlds: millions of casual web pages where people speak loosely, and dense pockets of practitioner discourse — clinical rounds, appellate briefs, engineering postmortems, culinary science. Those two worlds live in different neighbourhoods of latent space, and the framing of your question is the switch between them.
+
+When an expert asks a question, they naturally drop three or four load-bearing concepts:
+
+- A dense loaf of bread turns on hydration, gluten development, proofing, and the windowpane test.
+- A questionable contract clause opens with jurisdiction, void vs. voidable, contract formation, and boilerplate indemnity.
+- A doubled A/B test metric hinges on base rates, absolute vs. relative risk, confidence intervals, and multiple comparisons.
+
+Those terms act as coordinates. They pull attention out of the noisy average of the open web and drop it straight into the specialist manifold — where hard-won distinctions, named methods, and classic failure modes already sit waiting in the weights.
+
+Here is the catch: nobody commands fifty-four disciplines.
+
+A staff engineer still has to sign a commercial lease; an appellate lawyer bakes sourdough on Sunday; a founder has to make sense of a clinical trial. The moment you step off your home turf, you lose the coordinates — and your agent quietly downshifts with you.
+
+Pathfinder is the missing coordinate book.
+
+Before your agent answers an everyday-worded or unfamiliar question, Pathfinder routes it through a 380-word Dewey Decimal map to one to three one-screen field guides (~360 words each) capturing how a real practitioner in that discipline frames problems: the key ideas, the distinctions experts make, the named methods they reach for, and the classic traps outsiders walk into. Your agent reframes the problem inside expert latent space first — and answers you in plain words.
+
+How It Changes an Answer
+
+When a question arrives in everyday words or crosses disciplines, Pathfinder loads only the exact mental models needed before reasoning:
+
+| What you ask in everyday words | Guides loaded | What changes inside the agent's reasoning |
+| :--- | :--- | :--- |
+| "Why does my homemade bread come out dense?" | cooking | Diagnoses hydration and proofing, gluten development (autolyse, windowpane test), and weight vs. volume (grams over cups); checks classic traps like under-kneading or over-proofing. |
+| "Is this contract clause enforceable — and should I sign?" | law, judgment-and-decisions | Splits two distinct fields hidden in one sentence. Under law: asks jurisdiction first, checks contract formation and void vs. voidable, inspects boilerplate indemnity/arbitration clauses, and separates legal information vs. legal advice. Under decisions: weighs reversible vs. irreversible commitment, opportunity cost, and runs a pre-mortem. |
+| "Conversions doubled in our A/B test (p = 0.04). Ship it?" | statistics-and-probability | Separates statistical vs. practical significance and relative vs. absolute risk ("from 1% to 2%" is "doubled"); asks for the confidence interval and effect size; checks multiple comparisons, p-hacking, and regression to the mean. |
+| "Players quit our indie game after twenty minutes." | game-design, software-engineering | Examines the core loop, depth vs. complexity, and difficulty vs. punishment; reaches for silent playtesting and telemetry; checks traps like tutorial walls of text or polishing before the core loop is fun. |
+
+One-Shot in the Wild: One Casual Sentence to a 5,800-Character Short Story
+
+📖 Read the live typeset story in English (*The Same Age*) → · 📖 阅读中文原版《同岁》→
+Raw single-file HTML: English · 中文
+
+The entire prompt was a single unpolished sentence in Chinese — "Write me a damn good short story and put it on my desktop" (帮我写一个非常牛逼的小说放在桌面上) — with zero genre, zero outline, and zero style instructions. With pathfinder active, the agent routed the request through storytelling-and-fiction alongside astronomy and delivered Same Age (同岁), a 5,800-character sci-fi epistolary story typeset as a standalone book-grade HTML page:
+
+- The premise: At twenty-five, a daughter boards a shortcut vessel to Vega, 25 light-years away, leaving her fifty-year-old mother on Earth. Ships take shortcuts; light obeys the speed limit. Because light-mail takes twenty-five years to cross the gap, the letter the mother wrote at twenty-six arrives on the daughter's twenty-sixth birthday — keeping mother and daughter the exact "same age" across fifty-four years of letters, until the mother stops at seventy-nine and the daughter keeps opening her pre-paid letters alone to age one hundred.
+- Practitioner craft unlocked: Goal, conflict, and stakes compress into pure light-speed delay; every early plant — a fountain-pen cap at age one, a crumpled "I hate you" note in a school uniform pocket, two unread syllables mouthed at the boarding gate, a retirement thermos — pays off decades later (setup and payoff); emotion lives in subtext and scene vs. summary pacing, grounded in real astronomical detail (Vega's 25.04-light-year distance and 274 km/s equatorial spin).
+
+Context Economy: 380 Words Instead of 23,000
+
+Stuffing every discipline's mental models into a permanent system prompt would burn tens of thousands of tokens and dilute attention on every turn. Pathfinder uses two-level progressive disclosure:
+
+- Full library on disk: 64 field guides (~23,150 words across 10 classes), kept on disk until needed.
+- Always-loaded routing map (SKILL.md): ~380 words (a single screen).
+- Pulled per task: 1 guide (~360 words on average), or up to 3 guides via Related: bridges when a task spans disciplines.
+
+The Five-Step Workflow
+
+1. Name the underlying field. Look past everyday phrasing to identify the discipline that actually governs the problem.
+2. Pick from the map. Load the closest subdomain guide, falling back to that class's overview.md when no subdomain fits.
+3. Follow Related: bridges sparingly. Cross-disciplinary tasks follow a file's Related: header up to three files total.
+4. Reframe, then reason. Restate the problem internally in the field's terms, apply its distinctions, choose a named method, and check classic traps.
+5. Answer in plain words. Introduce a specialist term only when it carries the answer or gives the reader an exact search handle, explaining it briefly along the way.
+
+Installation
+
+Pathfinder is pure Markdown with zero runtime dependencies and follows the standard SKILL.md directory convention.
+
+Codex, Antigravity, Cursor, OpenCode (~/.agents/skills)
+
+User-wide (available across every project)
+git clone https://github.com/liliMozi/pathfinder.git ~/.agents/skills/pathfinder
+
+Or project-scoped (checked into a single workspace)
+git clone https://github.com/liliMozi/pathfinder.git .agents/skills/pathfinder
+
+Claude Code (~/.claude/skills)
+
+Personal skill
+git clone https://github.com/liliMozi/pathfinder.git ~/.claude/skills/pathfinder
+
+Or project skill
+
+…（内容已截断）

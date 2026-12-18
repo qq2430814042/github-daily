@@ -1,0 +1,40 @@
+屏幕撕裂者 · Screen Ripper
+
+Windows 10/11 x64 中文语音与文字桌面助手，支持打开应用、鼠标操作、键盘输入和音量调节。初次使用保留操作审查，按 Esc 中止任务。当前版本未签名，供私有验收。
+
+GPT 模型的使用体验因人而异，可能不符合你的预期，建议先试用 DeepSeek。
+
+快速开始
+
+1. 登录有权限的 GitHub 账号，从 0.9.2 发布页 下载 ScreenRipper-0.9.2-win-x64.zip，核对 SHA-256。
+2. 完整解压，保留所有子目录。运行 屏幕撕裂者.exe。无需在电脑上安装 Python 或 Conda。
+3. 本机 Codex 通过 CLI 或商店版的 app-server 自动检测 ChatGPT 登录和视觉模型。首次检测不到可用会话会显示 DeepSeek。可以在设置中重新选择 Codex。
+4. DeepSeek 及自定义 API 使用者填写自己的密钥。自定义 API 需兼容 OpenAI Chat Completions、图片输入和工具调用。
+
+Voice
+
+使用内置中文识别时，选择 DeepSeek 或 Codex 和简体中文，Codex 保持外部 Whisper 选项关闭，允许使用麦克风。点“常听”开始，说“你能听到我说话吗”进行本地试麦，说“停止监听”退出。其他连接的语音能力依赖所选模型。可选的 Whisper 服务器使用本机 8178 端口，分发包不含 Whisper 模型。
+
+自动发现应用
+
+按需扫描本机用户及公共桌面、开始菜单，缓存 15 秒。支持普通 EXE 快捷方式和部分已验证的启动参数。部分商店应用、脚本和任意参数不受支持。
+
+首次打开创建 %APPDATA%\屏幕撕裂者\app-aliases.txt。可在偏好设置修改，也可用 UTF-8 编辑文件，下次匹配时自动读取。每行填写一个别名，右侧为快捷方式名，不能填路径或参数。格式错误时忽略该词表。示例见 resources/app-aliases.example.txt。
+
+小千=千问
+工作助手=WorkBuddy
+
+试说“打开小千”“双击打开工作助手”。有多个候选时在 15 秒内说“选第一个”。说“双击这里”操作鼠标所在位置。先点进输入框，再说“输入你好世界”，需要提交时另说“按回车键”。
+
+源码构建
+
+使用 Windows x64、Node.js 22.13+、npm 和 PowerShell 7。语音运行环境从同版本便携包恢复，构建前校验目录摘要。
+
+npm.cmd ci
+./scripts/restore-runtime.ps1 -PortableZip "$HOME\Downloads\ScreenRipper-0.9.2-win-x64.zip"
+npm.cmd run check
+npm.cmd run smoke
+npm.cmd start
+npm.cmd run dist:voice
+
+构建输出在 dist/voice。第三方来源和许可见 NOTICE 与 LICENSE。

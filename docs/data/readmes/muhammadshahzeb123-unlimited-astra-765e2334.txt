@@ -1,0 +1,81 @@
+Workspace Bridge MCP
+
+Let an MCP client read or edit a single project folder on your own computer or server. The client launches a small Python process over standard input/output. No listening port, no cloud service, no API key, no third-party runtime packages.
+
+Local:  Codex CLI ──stdio─────────► Workspace Bridge ──► one project
+Remote: Codex CLI ──private SSH──► Workspace Bridge ──► one project
+
+Python 3.11+ on Linux, including WSL2 with the project on its Linux filesystem. Run as a non-root user. Other POSIX platforms are unverified. No native Windows support.
+
+First run
+
+Extract the source and open a terminal in this directory. Start with a dedicated copy of your project containing no secrets. Keep the server itself outside that folder. These examples use a new demo folder so you can verify the connection safely.
+
+python3 -I -S workspace_bridge.py --version
+DEMO=$(mktemp -d)
+printf 'Hello, bridge!\n' > "$DEMO/hello.txt"
+codex mcp add project-demo -- python3 -I -S "$PWD/workspace_bridge.py" --root "$DEMO"
+codex mcp get project-demo
+
+Start a new Codex session and ask:
+
+Use project-demo's read_file tool to read hello.txt. Tell me its exact content and SHA-256.
+
+Expected content: Hello, bridge! followed by a newline. Only two tools are visible. To test editing, remove the read-only entry, re-add with explicit opt-in, and start a new session:
+
+codex mcp remove project-demo
+codex mcp add project-demo -- python3 -I -S "$PWD/workspace_bridge.py" --root "$DEMO" --write
+
+Use project-demo to read hello.txt, then replace it with "Updated!" followed by a newline, using the SHA-256 from that read. Read it back.
+
+Check with cat "$DEMO/hello.txt". Remove the registration with codex mcp remove project-demo and end open sessions. Delete the demo manually when finished. To use your own folder, register a stable absolute server path and replace "$DEMO" with the absolute physical path to the project, not your home directory. Review generated changes before running any project code.
+
+This is a standard stdio MCP server, not a chat connector URL. It works only with clients that can launch the command. It does not install a model, create agents, or automatically give a hosted assistant or its subagents access to a computer. The client selects its own model and permissions. This server does not limit other tools already available to that client.
+
+Install on a PC or in an existing SSH session
+
+Transfer the reviewed file workspace_bridge.py to the machine that holds the project. In its directory, run this one command as a normal user on Linux:
+
+install -Dm 600 workspace_bridge.py "$HOME/.local/lib/workspace-bridge-mcp/workspace_bridge.py" && python3 -I -S "$HOME/.local/lib/workspace-bridge-mcp/workspace_bridge.py" --version
+
+This copies the single script, replacing a prior copy at that specific path. It does not install a service, modify SSH settings, open a firewall, or change your Codex config. A stdio server starts on demand and exits when its client disconnects. To register the installed copy on the same machine:
+
+codex mcp add my-project -- python3 -I -S "$HOME/.local/lib/workspace-bridge-mcp/workspace_bridge.py" --root /absolute/path/to/project
+
+Append --write only to permit changes. If you prefer packaging, install this reviewed checkout with python3 -m pip install . in a dedicated virtual environment. The entry point is workspace-bridge-mcp --root /absolute/path/to/project. Packaging may fetch build tools; the single-script path above does not need pip.
+
+Remote project through private SSH
+
+Use an existing authenticated SSH connection over a trusted private network. No public MCP endpoint, port forwarding, or new firewall exposure is needed. Do not send anyone SSH passwords or private keys. If your client cannot already reach the remote host, this package does not provide a tunnel or relay.
+
+1. Use a separate, unprivileged remote account with access only to a clean project copy. Do not use root or a production service account. Install the script above outside that copy. Check the remote absolute paths to Python, the installed script and the project. For a managed setup, have the administrator make the server code and account configuration non-writable by the project account.
+2. Have the administrator restrict a dedicated SSH public key to that one command. Example single line for the remote account's authorized_keys; replace all paths and the placeholder with your own public key. Do not change your existing administrator login.
+
+   restrict,command="/usr/bin/python3 -I -S /home/bridge/.local/lib/workspace-bridge-mcp/workspace_bridge.py --root /srv/projects/demo" ssh-ed25519 PUBLIC_KEY_HERE
+
+   This key can start the bridge only. To permit changes, the administrator must intentionally add --write inside the forced command. Review SSH server policy separately. Do not enable password logins or give this account sudo. Keep private keys on the client.
+3. On the client, use a dedicated SSH alias such as project-bridge with the intended user, host and identity. Verify the host key fingerprint out of band and pin it in known_hosts first. Then register:
+
+   codex mcp add remote-project -- ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o ForwardAgent=no -o ClearAllForwardings=yes project-bridge workspace-bridge
+
+   Here workspace-bridge is a label ignored by the forced command. Do not use this example on an unrestricted key. SSH must emit no banners or startup text on stdout. Test with the read-only prompt above, substituting your registered server and filename. To revoke remote access, end sessions, remove the dedicated authorized key, and remove the client registration.
+
+Tool contract
+
+| Tool | Arguments | Behavior |
+| --- | --- | --- |
+| list_directory | optional path, default . | Eligible names in one directory, no recursion. |
+| read_file | path | Returns text and a SHA-256 of the exact UTF-8 bytes. |
+| create_file | path, text | Write mode only. New file, existing parent, never clobbers an existing name. |
+| replace_file | path, text, expected_sha256 | Write mode only. Re-read and reconcile on conflict. |
+
+No shell, arbitrary process execution, file removal, directory creation, network tools or credential management. A replacement can overwrite the entire file, including with empty text. Use a branch or backup, inspect the diff, and keep build/deploy watchers off.
+
+Limits and trust boundary
+
+- Explicit absolute root, no hidden components or symlinks. Relative tool paths only. ASCII names, up to 16 components, 127 characters each and 512 total. Directories over 256 entries are rejected rather than silently truncated. File limit: 64 KiB UTF-8; request limit: 1 MiB per line. Oversized frames close the session.
+- Source, markup and common text extensions only; see EXTENSIONS in the script. Dotfiles, sensitive names, common credential patterns, symlinks, multi-link files, FIFOs, special files and cross-device traversal are filtered. Name and content filters are not reliable secret detection. A directory listing may include an eligible filename whose contents are blocked. Only expose files you are willing to share with your client and its model provider.
+- Uses descriptor-relative operations, no-follow opens, exclusive staging files and same-directory atomic publication. Directory locks serialize cooperating bridge writers. The hash is checked again before replacement, but not atomically against an unrelated writer. Keep the workspace under exclusive control: no untrusted local users, concurrent external writers, bind mounts, network filesystems or nested mounts. This is not a sandbox.
+- Existing files must belong to the bridge account to be replaced. Replacement keeps normal permission bits, not ACLs, extended attributes or prior group metadata. New files use owner-only permissions. File data is synced, but crash recovery is not guaranteed. A hard interruption can leave a hidden staging file.
+
+…（内容已截断）

@@ -1,0 +1,161 @@
+WeduBoard · 写写画画就能出题的教师白板与教研工作台
+
+官网：weduboard.com · GitHub：wy51ai/weduboard · AtomGit：wy51ai/weduboard
+
+老师在无限白板上写例题、画图或贴入题目截图，套索一圈，AI 读懂板书并流式生成可审核的题目草稿，一键保留为题卡；并贯通课堂投屏保护、题目扩展树、AI 确定性作图、全屏组卷工作台、题库文件夹批量导入与知识图谱，支持 Web 端与基于 Electrobun 的轻量桌面端（内置应用内增量热更新）。
+
+开源许可：本项目采用 AGPL-3.0 + 商业双许可（LICENSE / COMMERCIAL-LICENSE.md）。个人学习、教师日常非营利备课与遵守 AGPL-3.0 的开源项目可免费使用；闭源商用、教培机构闭源定制、闭源 SaaS 托管或商业产品集成需获取商业授权（联系 jojo59787231@gmail.com）。
+
+下载桌面客户端
+
+前往官网 weduboard.com 一键下载，或按平台直接获取最新版安装包（桌面端安装后支持应用内自动增量热更新）：
+
+| 平台 | 适用环境 | 直链下载（Cloudflare R2） |
+|---|---|---|
+| macOS (Apple Silicon) | M1 / M2 / M3 / M4 芯片 | macos-arm64-WeduBoard.dmg |
+| macOS (Intel) | Intel 芯片 Mac | macos-x64-WeduBoard.dmg |
+| Windows (64位) | Windows 10 / 11 (x64) | win-x64-WeduBoard-Setup.zip |
+| Linux (x64) | Ubuntu / Debian 等 (x64) | linux-x64-WeduBoard-Setup.tar.gz |
+
+备用发布页：GitHub Releases · AtomGit Releases
+
+核心特性
+
+- 自研无限白板引擎：压感笔锋 / 速度模拟、仅笔书写与防误触策略、框选/套索、几何图形、文本与 KaTeX 公式、插图（EXIF 转正与压缩）、多标签页切换与离线自动同步。
+- 板上圈选出题与核对：套索圈选 → 预览与涂抹遮挡 → AI 识别与画布核对（手绘度量默认不采纳为题设）→ SSE 流式生成草稿题卡 → 逐题审核、编辑、版本回退与继续出题（题目扩展树 & 收起展开）。
+- 学科深度支持（数学 / 物理 / 化学）：分步给分、物理单位与有效数字检查、化学方程式配平（含离子方程式电荷守恒）与 mhchem 排版、内置 K12 知识点目录与多题融合出综合题。
+- 确定性 AI 作图：模型输出受约束的绘图描述 JSON（不执行模型代码、白名单函数求值），由本机几何求解与一致性校验后在 Canvas 渲染，支持几何图形、函数坐标、斜二测立体图、受力与电路图，区分题图与仅教师版可见的解析图。
+- 参考父图　给变式题生成题图或解析图时，可勾选「参考父图」并预览。AI 会按本题条件重画，综合题可以选择不同来源的题图。规则矢量图优先使用父图的绘图描述，照片等图片需要识图能力或支持参考图的生图模型。
+- 手绘草图配图：在题图、解析图或原题的「AI 生图」中勾选「手绘草图」。规则矢量图由识图模型结合题意精修，支持参考图的生图模型直接按草图重绘。也可以在白板上圈选已有笔迹再使用「手绘转图」。生成前请确认草图不含个人信息。
+- 课堂投屏模式：投屏时隐藏编辑抽屉与未审核答案（已核对题可逐题揭示，任意题可按住预览），放大控件尺寸，且投屏中仍可直接圈选出题；桌面端支持双屏独立投屏窗口。
+- 全屏组卷工作台：题源树筛选、大纲拖拽排序与设分、A4/A3/B4/B5/8开/16开 单双栏与密封线实时分页预览，导出学生版（代码级隔离不含答案与审核标记）与教师版 PDF / 整板 PNG。
+- 题库批量导入与知识图谱：支持 Word（.docx 含 OMML 公式与内嵌图）、PDF、Markdown、JSON 及试卷图片批量导入（断点续读、指纹去重、一键回滚）；自动编织力导向知识图谱，关联板书、题卡与知识点。
+- 灵活的模型路由中心与 Token 用量统计：支持在设置面板中配置多个 OpenAI 兼容供应商（OpenAI、通义千问、DeepSeek、智谱、Kimi、豆包、Gemini、Claude、OpenRouter、本地 Ollama / LM Studio 等），API Key 在服务端 AES-256-GCM 加密存储，支持各任务槽位独立路由与 Token 费用估算。
+- 轻量桌面端（Electrobun）：desktop-bun/ 基于 Electrobun 2.0 + 系统原生 WebView，内嵌服务端，支持双屏投屏、全局抓题与本机文件夹直选。
+
+快速开始
+
+环境要求
+
+- Node.js ≥ 22.13（使用内置 node:sqlite，推荐 Node 22/24 LTS）
+- 可选（桌面端）：Bun / Electrobun 2.0
+
+1. 安装与启动 Web 版
+
+根目录一次安装 web 与 server 依赖（npm workspaces）
+npm install
+
+开发模式：同时启动后端 (:8787) 与前端 (:5173)
+npm run dev
+浏览器打开 http://127.0.0.1:5173
+
+生产模式（构建前端后由后端单端口托管）：
+
+npm run build
+npm start
+浏览器打开 http://127.0.0.1:8787
+
+2. 启动轻量桌面端（Electrobun）
+
+开发模式（Vite 热更新 + Electrobun 桌面窗口）
+npm run dev:bun
+
+构建桌面安装包
+npm run dist:bun
+
+更多桌面端说明见 desktop-bun/README.md。macOS 未签名构建首次打开时，如遇系统 Gatekeeper 提示，需在「系统设置 → 隐私与安全性」中手动允许。
+
+3. 配置 AI 模型
+
+无模型配置时，白板书写、题卡管理、投屏、组卷、导出与演示教程均可离线正常使用；未配置模型时服务端不会外发任何请求。
+
+启用 AI 识别与出题有以下两种方式（任选其一）：
+
+- 方式 A（推荐）：点击板书中央的「立即配置 AI」或右上角「设置 → 开通 AI 识图与出题」。选择「用过，自己配置」可自行选择服务商或本机 Ollama。选择「没用过，跟着引导」进入以下三步。
+  1. 登录 DeepSeek 开放平台，查看余额，按需充值。默认使用支持识图和出题的 deepseek-flash，连接测试和后续使用都会按量计费。
+  2. 在 API Keys 页面创建密钥，立即复制完整密钥。不要把密钥发给他人。
+  3. 回到白板粘贴密钥，点击「测试并启用 AI」。测试成功后，密钥会加密保存在服务端。
+- 方式 B（环境变量）：复制配置模板并填写：
+  cp server/.env.example server/.env
+填写 WEDUBOARD_AI_BASE_URL / WEDUBOARD_AI_API_KEY / WEDUBOARD_AI_MODEL 后重启
+
+服务端仅读取 WEDUBOARD_* 及 PORT / HOST 变量，不会读取 OPENAI_API_KEY 等全局环境变量。完整配置项见 server/.env.example 与 docs/MODEL-CALLS.md。
+
+跨平台 OCR 说明：题库图片导入中的「零依赖本机免费 OCR」依赖 macOS 内置 Apple Vision 框架；在 Windows / Linux 上请为「板书/截屏识别（Vision）」槽位配置支持图像输入的多模态模型。
+
+本地检查与测试
+
+npm run typecheck             # server + web TypeScript 类型检查
+npm run build                 # 生产构建
+npm run smoke                 # 接口 smoke 测试（需先启动后端，不调用真实模型）
+npm run check:sqlite          # SQLite 存储、迁移、冲突与离线同步队列
+npm run check:llm             # 模型适配器：流式、超时重试、取消与回退
+npm run check:harness         # 模型路由中心、加密凭据、Token 用量与运行态
+npm run check:bank            # 题库与单题提取
+npm run check:bank-folder     # 文件夹批量导入、断点续读、OCR 版面分析与安全边界
+npm run check:kg              # 知识图谱自动编织与接口
+npm run check:figures         # AI 绘图描述校验、几何求解与渲染
+npm run check:subjects        # 数理化提示词、单位、化学配平与学科校验
+npm run check:ux              # 白板交互、题卡、组卷、投屏与布局逻辑
+npm run check:filenames       # 检查跨平台大小写文件名冲突
+
+目录结构
+
+weduboard/
+├── web/                React + TypeScript + Vite 前端（自研 Canvas 白板、组卷工作台、知识图谱）
+├── server/             Node.js + Fastify + node:sqlite 后端（AI 代理、题库导入、加密设置、本地持久化）
+├── desktop-bun/        Electrobun 2.0 轻量桌面端外壳（双屏投屏、全局抓题、原生集成）
+├── scripts/            开发启动脚本与各模块自动化校验脚本
+├── docs/               详细设计文档（存储、交互、组卷、AI 作图、学科、模型调用等）
+├── LICENSE             GNU AGPL-3.0 协议全文
+├── COMMERCIAL-LICENSE.md 商业授权与双许可说明
+├── CONTRIBUTING.md     贡献指南与 CLA
+└── SECURITY.md         安全模型与漏洞报告说明
+
+详细文档索引：
+- docs/UX.md — 板上出题、检查器、投屏与组卷工作台交互设计
+- docs/STORAGE.md — SQLite 本地持久化、离线同步与备份恢复
+- docs/AI-FIGURES.md — 确定性 AI 作图与一致性检查
+- docs/EXAM-PAPER.md — 组卷、多规格纸张排版与 PDF 导出
+- docs/SUBJECTS.md — 数理化多学科适配规范
+- docs/MODEL-CALLS.md — 模型流式调用、重试与超时策略
+- docs/IMAGES-AND-LINKS.md — 插图处理与连线跟手
+- docs/FIGURES-EXTRA-TREE.md — 题图、额外要求与题目扩展树
+
+数据存储与安全边界
+
+- 本地优先：板书、题卡、试卷、题库、图片资源默认保存在服务端本地 data/weduboard.sqlite（可通过 WEDUBOARD_DB_PATH 修改）。
+- 部署边界：默认仅监听 127.0.0.1。如设 HOST=0.0.0.0 用于教室一体机或局域网访问，务必配置 WEDUBOARD_ACCESS_CODES 体验码；本机文件夹扫描（local_dir）与未鉴权模型设置修改仅限本机回环或桌面端调用。不建议将本服务直接暴露在公网供不可信用户访问。详见 SECURITY.md。
+- 隐私与 AI 免责声明：上传给 AI 前必经预览与遮挡确认；AI 生成的题目、答案、解析与作图可能存在错误，请教师务必人工核对勾选后再用于教学或印发给学生。
+
+关注我与交流群
+
+欢迎交流教学工具、AI 教研工作流与创作想法：
+
+- X (Twitter)：X · WY (@akokoi1)
+- 邮箱 / 商业授权：jojo59787231@gmail.com
+
+      小红书
+
+      扫码关注
+
+      微信公众号
+
+      扫码关注
+
+      加微信
+
+      扫码加好友，加入教学AI交流群
+开源许可与商业授权
+
+Copyright (c) 2026 WeduBoard.
+
+本项目采用 GNU AGPL-3.0 与 商业许可 双重授权：
+
+- 开源使用：请遵守 LICENSE（GNU Affero General Public License v3.0）的全部条款。若您修改了代码并通过网络对外提供服务，须依据 AGPL-3.0 第 13 条公开对应完整源代码。
+- 商业授权：如需用于教培机构闭源定制、商业 SaaS 托管、硬件/软件闭源集成或豁免 AGPL-3.0 开源义务，请参阅 COMMERCIAL-LICENSE.md 并联系 jojo59787231@gmail.com。
+- 贡献代码：提交 PR 前请先阅读 CONTRIBUTING.md 中的贡献者许可协议（CLA）。
+
+主要第三方依赖许可
+
+核心依赖均采用宽松开源协议：React / Vite / KaTeX / perfect-freehand / jsPDF / html2canvas / Fastify / zod / tsx / Electrobun 为 MIT；TypeScript 为 Apache-2.0；DOMPurify 为 Apache-2.0 / MPL-2.0 双许可。白板渲染与交互引擎为自研。

@@ -1,0 +1,99 @@
+Antigravity-ZH
+
+把 Antigravity 桌面客户端（Windows）的界面切换成简体中文。
+
+用的是客户端里自带的官方中文语言包，不是机翻词库，本仓库也不包含任何翻译文件。
+
+非官方工具，与 Google 无关。它会修改客户端安装目录里的文件，不在官方支持范围内，请自行判断是否使用。
+
+Mac 用户：本仓库只支持 Windows。macOS 可看社区独立实验项目 jchen0102/Antigravity-Native-ZH（由 @jchen0102 维护，与本仓库无关；在 Apple Silicon 的 2.41.2 上测试可加载内置中文，少量文案如 Knowledge Work、Software Engineering、Remote 仍可能显示英文）。Windows 用户继续用本仓库即可。
+
+原理
+
+Antigravity 客户端其实已经打包了 16 种语言的界面文案（简体中文 6957 条，与英文一一对应），只是语言切换由一个服务端下发的实验开关 enable-i18n 控制，目前没有对用户开放，所以界面固定显示英文。
+
+语言包和整套界面资源都内嵌在 resources\bin\language_server.exe 里。这个程序本身支持两个启动参数：
+
+- --locale：指定界面语言
+- --web_bundle_path：改用指定目录里的界面资源，而不是内嵌的那份
+
+脚本做的事情就是：
+
+1. 从 language_server.exe 里把官方界面资源抽出来，放到 %LOCALAPPDATA%\antigravity-zh\webui
+2. 在抽出来的 main.js 里改一处，把语言包开关从"跟随实验"改成"开启"
+3. 让客户端启动 language_server 时带上 --locale zh-CN 和 --web_bundle_path
+
+语言包文件本身不做任何修改。
+
+使用
+
+1. 完全退出 Antigravity：关掉所有窗口，再到右下角托盘图标右键 → Quit
+2. 下载本仓库（Code → Download ZIP）并解压
+3. 双击 一键安装中文.cmd
+4. 重新打开 Antigravity
+
+第一次运行可能会有 SmartScreen 提示，点"更多信息"→"仍要运行"。
+
+想换回英文，双击 卸载-恢复英文.cmd。
+
+适用范围
+
+- Windows 10 / 11（64 位）
+- Antigravity 桌面客户端，不是浏览器网页版
+- 在 Antigravity 2.41.1 上测试
+- 不联网，不需要安装 Node.js 或 Python，只用系统自带的 PowerShell
+
+脚本开始时会先做检查。如果当前版本没有中文语言包、不支持所需参数，或者代码结构对不上，会直接停下并提示，不改动客户端。
+
+改了哪些文件
+
+| 位置 | 改动 |
+| --- | --- |
+| resources\app.asar | 解包成 resources\app 目录，原文件改名为 app.asar.orig-zh 作为备份 |
+| resources\app\dist\languageServer.js | 插入一小段代码，给本机的 language_server 加上两个启动参数 |
+| %LOCALAPPDATA%\antigravity-zh\webui | 新建，存放抽出来的官方界面资源 |
+
+不会改动的东西：
+
+- Antigravity.exe 和 language_server.exe（数字签名保持有效）
+- 对话记录、登录状态、项目配置
+- 注册表、启动项、计划任务
+
+卸载脚本会把以上改动全部还原。
+
+已知情况
+
+- 客户端更新后会变回英文：重新双击 一键安装中文.cmd 即可，脚本会按新版本重新抽取语言包。
+- WSL 和远程 SSH 窗口保持英文：参数只加给本机的 language_server，因为界面资源目录在远端不存在。
+- 少量文案仍是英文：官方语言包里约有 600 条与英文原文相同，新版本新增的文案也可能还没翻译。
+- 项目名、模型名、代码、终端输出不翻译。
+- 如果装过别的汉化工具，建议先卸载再装本工具。
+
+安全设计
+
+- 所有文件先在临时目录里生成并校验，最后一步才切换。中途失败会回到运行前的状态，客户端仍可正常启动。
+- 备份始终与当前客户端版本一致：更新后重装会刷新备份；卸载时如果发现客户端已更新，保留新版文件，不用旧备份覆盖。
+- 备份版本与客户端不一致时，安装会拒绝继续。
+- 脚本不联网，不下载任何东西，所有文件都来自你本机已安装的客户端。
+
+目录结构
+
+一键安装中文.cmd
+卸载-恢复英文.cmd
+使用说明.txt
+tools\
+  common.ps1        安装和卸载共用的函数
+  install-zh.ps1    安装
+  uninstall-zh.ps1  卸载还原
+
+也可以直接在 PowerShell 里运行，支持指定安装目录：
+
+powershell -ExecutionPolicy Bypass -File tools\install-zh.ps1 -AppDir "D:\Apps\Antigravity"
+
+致谢
+
+思路和初版脚本来自网友分享，本仓库在其基础上做了改进：备份不再过期、安装失败可回退、不影响 WSL 和远程 SSH、退出检测覆盖托盘后台进程。
+
+免责声明
+
+本工具仅供个人学习和自用。Antigravity 是 Google 的产品和商标，界面文案的版权归 Google 所有。使用本工具造成的任何问题由使用者自行承担。

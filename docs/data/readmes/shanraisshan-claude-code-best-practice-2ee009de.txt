@@ -22,7 +22,7 @@ Visit the How to Use section to take full advantage of this repo.
 | Plugins | distributable packages | Marketplaces · Create Marketplaces · Mods |
 | Settings | .claude/settings.json |   Permissions · Model Config · Output Styles · Sandboxing · Keybindings · Auto Mode Config |
 | Status Line | .claude/settings.json |   |
-| Memory | CLAUDE.md, .claude/rules/, /.claude/rules/, /.claude/projects//memory/ |   Auto Memory · Auto Memory Deep-dive · Rules |
+| Memory | CLAUDE.md, AGENTS.md, .claude/rules/, /.claude/rules/, /.claude/projects//memory/ |   Auto Memory · Auto Memory Deep-dive · Rules |
 | Checkpointing | automatic (file-edit tracking) |  |
 | Sessions | --resume, --continue, /resume, /branch |  |
 | Context Window | /compact, /clear, /context |  |
@@ -36,6 +36,7 @@ Visit the How to Use section to take full advantage of this repo.
 | Feature | Location | Description |
 |---------|----------|-------------|
 | Ultrareview  | /code-review ultra, claude ultrareview target] | [Tasks tracking |
+| Eval Builder  | /eval-builder |  |
 | Devcontainers | .devcontainer/ |  |
 | Channels  | --channels, plugin-based | Reference |
 | No Flicker Mode  | /tui fullscreen, CLAUDE_CODE_NO_FLICKER=1 |  |
@@ -50,6 +51,7 @@ Visit the How to Use section to take full advantage of this repo.
 | Chrome | --chrome, extension |  |
 | Claude Code Web  | claude.ai/code | Routines |
 | Projects  | claude.ai/code, Desktop app |  |
+| Share Sessions | cloud/Remote Control sessions |  |
 | Artifacts | /share, Artifact tool |  |
 | Slack | @Claude in Slack | Claude Tag |
 | Code Review | GitHub App (managed) |  Blog Local /code-review · Claude Ship · PR Steward · Approvals · /ship |
@@ -79,18 +81,18 @@ All major workflows converge on the same architectural pattern: Research → Pla
 
 | Name | ★ | Workflow |  |  |  |
 |------|---|----------|---|---|---|
-| Matt Pocock Skills | 348k |  →  →  →  →  →  →  →  →  | 0 | 0 | 40 |
-| Superpowers | 339k |  →  →  →  →  →  →  →  | 0 | 0 | 15 |
+| Matt Pocock Skills | 351k |  →  →  →  →  →  →  →  →  | 0 | 0 | 40 |
+| Superpowers | 340k |  →  →  →  →  →  →  →  | 0 | 0 | 15 |
 | Everything Claude Code | 324k |  →  →  →  →  →  →  | 75 | 99 | 328 |
 | Spec Kit | 156k |  →  →  →  →  →  | 0 | 9 | 0 |
-| gstack | 144k |  →  →  →  →  →  →  | 0 | 0 | 67 |
+| gstack | 145k |  →  →  →  →  →  →  | 0 | 0 | 67 |
 | agent-skills | 99.7k |  →  →  →  →  →  | 3 | 7 | 21 |
 | OpenSpec | 77k |  →  →  →  →  | 0 | 0 | 17 |
 | Get Shit Done | 64.1k |  →  →  →  →  →  →  →  | 33 | 85 | 0 |
-| BMAD-METHOD | 56.8k |  →  →  →  →  →  | 11 | 0 | 32 |
+| BMAD-METHOD | 57.0k |  →  →  →  →  →  | 11 | 0 | 32 |
 | oh-my-claudecode | 41.4k |  →  →  →  →  →  →  →  →  | 19 | 21 | 85 |
 | Compound Engineering | 26.5k |  →  →  →  →  →  →  | 0 | 1 | 40 |
-| HumanLayer | 13.0k |  →  →  →  →  →  | 0 | 0 | 29 |
+| HumanLayer | 13.1k |  →  →  →  →  →  | 0 | 0 | 29 |
 
 Note: yellow tags are sub-loops — steps that repeat inside a parent step (e.g. per task, per story, or until a verify condition passes).
 
@@ -125,12 +127,12 @@ Repos primarily known as curated libraries of SKILL.md files (distinct from full
 
 | Name | ★ |  |
 |------|---|---|
-| mattpocock/skills | 322k | 27 |
-| anthropics/skills | 193k | 19 |
+| mattpocock/skills | 351k | 27 |
+| anthropics/skills | 209k | 19 |
 | Egonex-AI/Understand-Anything | 67k | 8 |
-| scientific-agent-skills | 57k | 177 |
-| wshobson/agents | 42k | 185 |
-| awesome-agent-skills | 37k | 1,497+ (curated list) |
+| scientific-agent-skills | 61k | 177 |
+| wshobson/agents | 44k | 186 |
+| awesome-agent-skills | 38k | 1,497+ (curated list) |
 | impeccable | 27k | 1 (with 7 design domain references) |
 | agent-skills | 27k | 21 |
 | claude-skills | 15k | 246 (across 9 domains) |

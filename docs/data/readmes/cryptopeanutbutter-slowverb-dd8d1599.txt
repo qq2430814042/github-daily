@@ -1,0 +1,30 @@
+Slowverb
+
+Slow it. Reverb it. Record it. Any tab, live, 100% local.
+
+Features
+- Slowed: 1.00× to 0.50×, pitch drops with it
+- Reverb: 0 to 100%, changes live
+- Record: saves exactly what you hear, as WAV (48 kHz 16-bit) or MP3 (320 kbps)
+- Light and dark
+
+Install
+1. Code → Download ZIP, then unzip it.
+2. Open chrome://extensions and turn on Developer mode.
+3. Click Load unpacked and pick the folder.
+
+Also runs in Edge, Brave and Opera.
+
+Limits
+- Sound generated in code (most browser games) can be reverbed and recorded, not slowed.
+- Browser pages like chrome:// and the Chrome Web Store are off limits.
+
+How it works
+| File | Job |
+| --- | --- |
+| hook.js | Scales the playback rate of the page's players |
+| offscreen.js | Captures the tab and adds the reverb |
+| tap.worklet.js | Limits peaks and feeds the recorder |
+| encoder.worker.js | Writes WAV or MP3 while you record |
+
+MP3 encoding by lamejs (LGPL), bundled in vendor/.

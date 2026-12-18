@@ -1,0 +1,120 @@
+A project by Joy Future Academy
+
+  English &nbsp;·&nbsp; 简体中文
+
+  Any OS. Any device. CUA and RUA. One unified framework.
+
+  Control computers and robots by voice in real time. Interrupt, correct or continue at any point.
+
+https://github.com/user-attachments/assets/124c2957-7669-4ac8-a769-6c9ccf7e65ea
+
+AnyDive project demo · Robot at the keyboard · Verify the Mac installer
+
+Feature comparison
+
+| Feature | OpenSky | Freefall | AnyDive |
+| :--- | :---: | :---: | :---: |
+| Real-time voice control | ✅ | ✅ | ✅ |
+| Streaming action execution | ✅ | ✅ | ✅ |
+| Hold the next input as soon as speech is detected locally | ❌ | ❌ | ✅ |
+| Track characters sent when typing is interrupted | ❌ | ❌ | ✅ |
+| Ask a read-only question and resume the original task | ❌ | ❌ | ✅ |
+| Remote Android control via AndroidWorld | ❌ | ❌ | ✅ |
+| Single-arm and dual-arm simulation · LIBERO & RoboDojo | ❌ | ❌ | ✅ |
+| Replan robot actions mid-motion | ❌ | ❌ | ✅ |
+| Operate a computer through a simulated robot · ROSWorld | ❌ | ❌ | ✅ |
+| Robot trajectory evaluation and scoring | ❌ | ❌ | ✅ |
+
+✅ Supported　·　❌ No equivalent confirmed in the versions compared
+
+Get started
+
+AnyDive brings Computer-Use Agents (CUA) and Robot-Use Agents (RUA) into one framework. Use voice or text to steer a task as it runs, whether the agent works directly across apps or guides a robot at the keyboard.
+
+| What you want to do | Start here | What you need |
+| --- | --- | --- |
+| Control your computer by voice in real time, from quick commands to tasks that span multiple apps | macOS setup · Windows preview | Apple silicon Mac or Windows 11 x64 |
+| Guide simulated robots by voice as they reach, grasp and move objects with one or two arms | RUA ① · LIBERO and RoboDojo | Linux simulation host and a browser |
+| Let a robot operate a computer using a simulated mouse and keyboard, and change its instructions mid-task | RUA ② · ROSWorld | NVIDIA GPU server and a browser |
+
+Desktop builds are available for Apple silicon Macs and, as a preview, Windows 11 x64. The RUA demos run on simulation hosts and are controlled through a browser.
+
+AnyDive for Windows
+
+1. In Releases, open the Windows x64 preview. Download the file ending in -win-x64-Setup.exe and run it to install for your account. The preview is unsigned. Windows may display a publisher warning. Compare the file's SHA-256 hash with the checksum in the release before running it.
+2. Press Ctrl + Space to open the bar. Choose Settings → Connection to configure a vision provider. Keep Preview enabled for the first task.
+3. Open a blank document and select its window in Entire desktop. Try “Type Sample and check the result.” Preview sends the selected image to the provider and shows the plan. Switch to Control and resubmit to run it. Press Esc to pause.
+
+See the Windows guide for microphone setup, capture scope and build instructions.
+
+AnyDive for Mac
+
+1. Download the macOS disk image. Open the disk image and drag AnyDive into Applications. This development build uses an ad hoc signature and has no Apple notarization. macOS may ask for permissions again after an update.
+2. Open Settings → Connection. To use the OpenAI API, select OpenAI-compatible API, set the base URL to https://api.openai.com/v1, and enter your API key and the ID of a vision model you can access. Click Save changes. To switch to Simplified Chinese, go to Preferences → Interface language.
+3. Under Permissions, allow Screen capture so AnyDive can see the screen and Accessibility so it can use the keyboard and mouse. Click Recheck. Only voice commands need microphone access.
+4. Turn on Vision in the floating bar. Preview shows the plan. Switch to Control to run it. Try “Open Calculator and multiply 37 by 16.” You should see 592.
+5. For a conversation, enable OpenAI realtime voice and click the microphone. Speak to interrupt a running action, then say “Multiply by 18 instead” or “Continue.” Press Esc once to pause and again within one second to end the session. Stopping leaves completed actions in place.
+
+When you use a cloud provider, AnyDive sends it your instructions, any screen images needed for the task and, when voice is on, audio. Try it first on a desktop without sensitive information. See desktop setup and source builds.
+
+Set up the AnyDive RUA demos
+
+Clone this branch on the simulation host. The command skips the Mac installer and demo video stored in Git LFS. Start each terminal in the repository root.
+
+GIT_LFS_SKIP_SMUDGE=1 git clone --single-branch --branch main https://github.com/jd-opensource/AnyDive.git AnyDive
+cd AnyDive
+
+- Model access — Set OPENAI_API_KEY in the server terminal or point ANYDIVE_KEY_FILE at an existing key file on the host. Each demo reads its own model configuration and needs its own access to credentials. Check that your account has access to the configured model IDs.
+- Browser — Use Chrome or Edge. The examples use ports 8772, 8773 and 8774 so you can open all three pages at once. If the host is remote, forward the ports you need in VS Code or run the following command on your computer. Replace user@host with your SSH destination and leave the tunnel open.
+
+ssh -N -L 8772:127.0.0.1:8772 -L 8773:127.0.0.1:8773 -L 8774:127.0.0.1:8774 user@host
+
+AnyDive RUA ① · Pick and place objects
+
+LIBERO and RoboDojo share the benchmarks live console. Create a Python 3.11 environment on the Linux host that runs the console, then choose a simulator. For a first run with one arm, follow just the LIBERO section.
+
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements-test.txt
+.venv/bin/python -m benchmarks list
+
+The examples use this vision model configuration. Choose another configuration or replace --model-config and its path with --base-url and --model. Use --voice-model and --transcription-model to select the voice and transcription models separately. If your provider only supports vision, add --no-realtime-voice to use browser speech recognition.
+
+LIBERO · One arm · 8772
+
+LIBERO can run on a CPU with Mesa. On Linux, run the installer with Bash 4.4 or later. It prepares an isolated simulator environment under .rua_work/ and checks that it starts.
+
+bash benchmarks/deploy/libero/install_libero.sh
+
+.venv/bin/python -m benchmarks live \
+  --benchmark libero --split smoke --episode-index 0 \
+  --model-config benchmarks/registry/gpt-6.1-terra.yaml \
+  --reasoning-effort low --port 8772
+
+Open the LIBERO console. When you see the tabletop and wrist views, click Use scene goal, then Send. While the arm moves, say or type “Stop just above the object. Don’t pick it up yet.” Watch the wrist camera to see where it stops.
+
+RoboDojo · Two arms · 8773
+
+RoboDojo needs an NVIDIA GPU and Isaac Sim 5.1. If you already have a trusted HTTP bridge, skip to Terminal B and use the bridge address reachable from your console.
+
+Set up the dual-arm simulator for the first time
+
+Run the asset installer on a Linux host with internet access. Allow enough disk space for the scene assets.
+
+bash benchmarks/deploy/robodojo/install_robodojo_host.sh --with-assets
+
+Mount the repository and .rua_work/ in an Isaac Sim 5.1 container with GPU access. Run the setup script from the repository root inside the container. If the assets are mounted elsewhere, set WORK_DIR to that location for both setup and launch.
+
+bash benchmarks/deploy/robodojo/setup_robodojo_sim_pod.sh
+
+Terminal A — Start the HTTP bridge in the simulator environment. This example assumes the bridge and console share a loopback interface. If they run in separate containers, use a trusted private network and keep the bridge port private.
+
+python3 benchmarks/deploy/robodojo/robodojo_http_bridge.py --host 127.0.0.1 --port 18766 --gpu 0
+
+Terminal B — Check the bridge from the console environment. When it returns OK, start the demo.
+
+curl -fsS http://127.0.0.1:18766/health
+.venv/bin/python -m benchmarks live \
+  --benchmark robodojo --backend http --robodojo-bridge-url http://127.0.0.1:18766 \
+  --split smoke --episode-index 1 \
+
+…（内容已截断）

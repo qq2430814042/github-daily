@@ -1,0 +1,148 @@
+A video-generation acceleration framework: 265× faster DiT inference, and SparkStreamer for streaming audio-visual generation
+
+  English | 简体中文
+
+News
+
+- 2026-12-17: SparkDiffusion is open source again! The project received widespread community attention before we temporarily made the repository private to clean it up and revise its commit history. That work is now complete. When the repository went private, GitHub cleared its stars and detached the existing forks. Thank you for your support, and we’d love to see you star or fork the project again!
+- 2026-12-05: ComfyUI nodes for SparkStreamer: ComfyUI-SparkStreamer, also on the Comfy Registry for ComfyUI-Manager. They run this repository's SparkStreamer inference with the released weights.
+- 2026-12-04: We released SparkStreamer, a unified acceleration framework for streaming audio-visual generation. It turns the 33B MiniMax-H3 into a chunk-by-chunk generator of video with stereo sound (4 denoising steps per chunk), with RoLA sparse attention and MXFP8 QAT trained in as curriculum stages: in our four-GPU Hopper benchmark, a 20 s rollout was 22.0× faster than native H3 (DiT time), and the model also runs on consumer RTX 5090 GPUs. Served on vLLM-Omni. Paper: arXiv:2612.04263; weights: alibabagroup/SparkStreamer-H3-33B-158F-4Step-FP8; see the SparkStreamer README.
+- 2026-10-09: Community contributor hiroki-abe-58 has added ComfyUI support for SparkDiffusion: ComfyUI-SparkDiffusion.
+- 2026-09-25: We released the SparkDiffusion model weights on Hugging Face: alibabagroup/sparkdiffusion.
+
+Overview
+
+SparkDiffusion is a video-generation acceleration framework for Diffusion
+Transformer (DiT) models. It combines sparse low-rank attention (RoLa),
+few-step distillation (CrossDistill), and custom high-performance operators to deliver 200×+ end-to-end inference speedups over the dense multi-step baseline, while preserving generation quality.
+
+The framework targets the Wan 2.1 and Wan 2.2 video diffusion models and provides
+an end-to-end pipeline: sparse-attention finetuning, few-step distillation, and
+optimized single-case T2V/I2V inference. It also ships optional weight-activation
+quantization and self-developed inference operators that require no external
+sparse-attention checkout.
+
+SparkStreamer (sparkstreamer/) extends the same ideas to
+block-causal autoregressive generation: a chunk-causal audio-video generator
+on the MiniMax-H3 33B base that generates and decodes a long clip chunk by chunk,
+conditioned on text, a first frame and a camera trajectory. It trains the student
+through a seven-stage AV curriculum (causal flow matching, RoLA sparse attention,
+causal consistency distillation, SGF / SGF+ with DMD, MXFP8 quantization-aware
+training) and serves it as a vLLM-Omni plugin with streaming decode, KV offload
+and packed MXFP8 kernels.
+See the SparkStreamer README.
+
+Demo
+
+Papers
+
+- SparkDiffusion: arXiv:2609.23153
+- RoLa (sparse low-rank attention): arXiv:2609.06712
+- CrossDistill (few-step distillation): arXiv:2609.14725
+- SparkStreamer (streaming audio-visual generation): arXiv:2612.04263
+
+Model Weights
+
+All released checkpoints are available in the
+SparkDiffusion Hugging Face collection:
+
+| Model Name | Model Link | Resolution | Sparsity | Steps |
+| --- | --- | --- | --- | --- |
+| SparkWan2.1-T2V-1.3B-480P-0.90Sparsity | Huggingface Model | 480P | 0.90 | 4 |
+| SparkWan2.1-T2V-14B-480P-0.90Sparsity | Huggingface Model | 480P | 0.90 | 4 |
+| SparkWan2.1-T2V-14B-720P-0.97Sparsity | Huggingface Model | 720P | 0.97 | 4 |
+| SparkWan2.1-T2V-14B-720P-0.95Sparsity-3Step | Huggingface Model | 720P | 0.95 | 3 |
+| SparkWan2.1-I2V-14B-720P-0.97Sparsity | Huggingface Model | 720P | 0.97 | 4 |
+| SparkWan2.2-T2V-14B-480P-0.95Sparsity | Huggingface Model | 480P | 0.95 | 4 |
+| SparkStreamer-H3-33B-158F-4Step-FP8 | Huggingface Model | 768P | 0.90 | 4 |
+
+SparkStreamer-H3-33B-158F-4Step-FP8 generates 1344x768 video with stereo sound.
+Its sparsity applies from the third chunk on; the first two chunks keep dense
+attention. It is a set of LoRA / RoLA adapters for the MiniMax-H3 base, which is
+not included: obtain the base from its publisher and convert it (see
+Model Weights in the SparkStreamer
+README). The adapters and the base are under the MiniMax H3 Community License,
+which is not Apache-2.0 and includes usage restrictions; review its terms before
+use.
+
+Highlights
+
+- 200×+ inference acceleration through joint sparse attention, low-rank
+  factorization, and few-step distillation.
+- RoLa sparse low-rank attention — an efficient attention design usable for
+  both training (finetuning/distillation) and inference.
+- CrossDistill few-step distillation — trajectory-level hybrid distillation
+  that balances generation quality and diversity.
+- Custom high-performance operators under sparkdiffusion/ops/,
+  self-developed and dependency-free at inference time.
+- Wan 2.1 & Wan 2.2 support for both T2V and I2V, with dense/sparse/distilled
+  checkpoints comparable through the same inference wrappers.
+- Pluggable sparse-attention registry so custom attention variants integrate
+  without touching the core training/distillation/inference code.
+- SparkStreamer for streaming audio-visual generation — chunk-causal audio-video
+  generation with RoLA sparse attention, 4-step distillation, MXFP8 QAT replayed
+  exactly at inference, and a vLLM-Omni serving path from one 32 GB GPU (with the released packed
+  merged transformer) to several GPUs
+  (SparkStreamer README).
+
+Repository Layout
+
+| Path | Purpose |
+| --- | --- |
+| sparkdiffusion/ | Model, sampler, dataset, checkpoint, inference, and operator code |
+| imaginaire/ | Training framework and configuration utilities |
+| scripts/sparse_finetune/ | Wan 2.1/2.2 sparse finetuning launchers |
+| scripts/distill/ | Distillation launchers for supported configurations |
+| scripts/inference/ | Single-case shell wrappers for inference |
+| datasets/distill/ | Local distillation dataset mount point |
+| datasets/rola/ | Local sparse-finetuning dataset mount point |
+| pretrain_weights/ | Local pretrained model mount point |
+| outputs/distill/ | Distillation outputs |
+| outputs/rola/ | Sparse-finetuning outputs |
+| sparkstreamer/ | SparkStreamer: AR trainer (backends/minimax_h3/), CLI, runtime, and the vLLM-Omni serving plugin (serving/) |
+| sparkstreamer/configs/ | SparkStreamer training and inference configs |
+| scripts/sparkstreamer/ | SparkStreamer launchers, inference entry, environment and serving installers |
+| tests/ | SparkStreamer CPU tests (serving tests need vLLM-Omni) |
+| patches/ | The vLLM-Omni patch SparkStreamer serving applies |
+| docs/ | SparkStreamer training, inference and deployment guides |
+
+Weights, datasets, checkpoints, and generated videos are intentionally not
+included in the repository.
+
+Requirements
+
+- Linux with a CUDA-capable GPU
+- Python 3.10 or newer
+- A CUDA-compatible PyTorch installation
+- Triton, flash-attn, and the packages listed in requirements.txt
+
+Clone the repository, install a CUDA-matched PyTorch and a compatible
+flash-attn build, then install the remaining dependencies:
+
+git clone git@github.com:AlibabaResearch/SparkDiffusion.git
+cd SparkDiffusion
+install a CUDA-matched PyTorch and flash-attn here
+pip install -r requirements.txt
+source scripts/env.sh
+
+scripts/env.sh adds the repository to PYTHONPATH, enables offline defaults
+for Hugging Face and W&B, and defines repository-relative data/output roots.
+Override any root when local storage is elsewhere:
+
+PRETRAIN_ROOT=/path/to/pretrain_weights \
+DISTILL_DATA_ROOT=/path/to/distill_data \
+ROLA_DATA_ROOT=/path/to/rola_data \
+DISTILL_OUTPUT_ROOT=/path/to/distill_outputs \
+ROLA_OUTPUT_ROOT=/path/to/rola_outputs \
+source scripts/env.sh
+
+Quick Start
+
+The inference example below uses Wan 2.1 T2V at 480p. After the
+installation above, you need:
+
+- A native Wan 2.1 T2V model repository containing the VAE, T5 encoder,
+  tokenizer, and base DiT assets.
+- A compatible SparkDiffusion checkpoint from the
+
+…（内容已截断）

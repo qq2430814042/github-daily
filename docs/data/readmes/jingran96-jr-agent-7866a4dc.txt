@@ -1,0 +1,151 @@
+jr-agent
+
+官网 jragent.app · X @jingran96 · Buy Me a Coffee · AGPL-3.0
+
+给“一个人同时做好几个网站”的人用的本地工作台：随手记一句话、一张截图，AI 帮你整理成待办；Codex、Claude Code 这些 agent 可以从命令行领待办去做，做完写回记录。按日历回看每天干了什么，每周复盘一次。
+
+所有东西都存在你自己电脑上（data/ 文件夹），服务只在本机开，别的电脑和手机连不上。零依赖，装了 Node 就能跑。
+
+A local-first work journal for solo builders running many sites. Jot things down, let an AI (Codex CLI, Claude Code, Gemini CLI, any OpenAI-compatible API, or none) turn them into tasks, and let coding agents claim tasks and log results through a CLI. Everything stays on your machine. UI is in Chinese for now.
+
+以上截图来自内置示例（jot demo），网站、订单和数据均为虚构。
+
+能做什么
+
+- 随手记：文字、链接、截图都行。记下的原文一字不改，AI 在旁边补上项目、标签和“下一步”
+- 待办：从记录里整理出来，一件一张卡，分成“agent 能直接做 / 缺信息 / 在等 / 只有你能做”。agent 领卡、做完带证据交回，要你亲眼看的会等你点“确认做完了”
+- 经验：agent 写记录时顺手留一句“经验：在…，要…，因为…”，下次别的 agent 在同类站干活时会先看到。你在经验页确认过的排在前面
+- 日历、项目动态、周复盘：每天的 git 提交、Codex / Claude Code 会话、记录放在一起看；每周让 AI 看一遍，挑出可以改进的做法
+- 对话：问“这周 xx 推进到哪了”，AI 会去查你的记录、git 提交和代码（只读）再回答
+- 站点运营那几页（总览、流量、搜索、数据、订单、客服邮件、外链……）：要接上你自己的数据才有东西看，在“接数据”页一步一步接，见下面“接数据”
+
+装
+
+要 Node.js 22 或更新的版本。
+
+git clone https://github.com/Jingran96/jr-agent.git
+cd jr-agent
+npm link        # 可选：装上 jot 命令。不想装就把下面的 jot 换成 node bin/jot.mjs
+jot open        # 开服务并打开窗口
+
+第一次打开会进“设置”：填个称呼、你在做的几个项目名、代码放在哪个文件夹，选一家 AI。之后随时能在侧栏最下面的“设置”里改。
+
+想先看看用起来是什么样：设置页上点“打开示例”，或者终端里打 jot demo。示例是一套编好的数据（五个假的网站，其中三个在卖货、有订单，两周的记录、各种状态的任务卡、经验、站点审查、外链，还有编好的访客、GA4、注册、订单、作品墙、Google 和 Bing 的搜索点击），开在另一个端口，和你自己的数据分开放，随便点、随便改。第一次打开会一步一步带你看每一页是干什么的（左上“示例”那块的“看引导”能再看一遍）；不用了点左上的“关掉示例”。
+
+只想开服务、自己用浏览器打开：npm start，然后访问 。
+
+放到桌面
+
+jr-agent 是一个能“安装”的网页，装好后和普通软件一样有自己的图标和窗口：
+
+- Chrome / Edge：打开 jr-agent，点地址栏右边的“安装”图标（或者设置页里的“添加到桌面”按钮）
+- Safari（macOS 14 及以上）：菜单“文件 → 添加到程序坞”
+- 开机自动开服务：设置页勾上“开机自动在后台开 jr-agent”，或者命令行 jot autostart on（macOS 用 LaunchAgent，Linux 用 systemd 用户服务，Windows 放进“启动”文件夹）。不想要了 jot autostart off
+
+服务没开时点图标，会看到一页提示，照着开服务就好。
+
+选一家 AI
+
+整理记录、对话、周复盘、起草邮件要用模型。四种都行，在设置页选：
+
+| 选哪个 | 要什么 | 说明 |
+|---|---|---|
+| Codex 命令行 | 装好 Codex CLI 并登录 | 用 ChatGPT 订阅，不另外花钱。能联网搜索 |
+| Claude Code 命令行 | 装好 Claude Code 并登录 | 用 Claude 订阅。能联网搜索 |
+| Gemini 命令行 | 装好 Gemini CLI（npm i -g @google/gemini-cli），在终端里打一次 gemini 用 Google 账号登录 | 有免费额度。能联网搜索；暂时看不了截图 |
+| 兼容 OpenAI 的接口 | 一个 API key | OpenAI、DeepSeek、OpenRouter、硅基流动，或者本机的 Ollama / LM Studio。按用量付钱；这条路不能联网搜索 |
+| 不接 AI | 什么都不要 | 记录、待办、日历、命令行都照常用，只是不会自动整理，也不能对话 |
+
+不选的话，jr-agent 会自己找：装了 Codex 用 Codex，没有就找 Claude Code，再没有找 Gemini CLI，都没有就看有没有填 API key。
+
+发给模型之前会先脱敏：记录里像密钥、令牌、密码的东西会被换成占位符；本机 .env 和常见配置文件里的密钥值也会认出来遮掉。认不出字的截图不发。模型只能用 jr-agent 给的只读查询，不能改你的文件、不能跑命令。
+
+让 agent 用 jr-agent
+
+jr-agent 最有用的地方是让 Codex、Claude Code 这些 agent 和你共用一份待办和经验。在你的全局说明里（/.codex/AGENTS.md、/.claude/CLAUDE.md）加一句：
+
+接活、记录做完的事，照 /AGENTS.md 做。
+
+AGENTS.md 写了 agent 该怎么领任务、怎么交回、怎么写经验。常用命令：
+
+jot add "今天把定价页改了"          # 记一条
+jot tasks --ready                  # agent 现在就能做的
+jot task brief T-0042              # 一张卡的执行说明
+jot task claim T-0042 --by codex   # 领
+jot task done T-0042 --by codex --evidence "提交 4f5a904，线上核对过"
+jot lessons --here                 # 在某个站的仓库里：这类站以前踩过的坑
+jot help                           # 全部命令
+
+命令行的输出都脱敏过，可以放心交给云端的助手。接 Grok 这类手机助手见 docs/grok-setup.md。
+
+接数据（站点运营那几页）
+
+总览、流量、搜索、数据、订单、作品、用户、客服邮件、外链、站点审查这些页面，要接上你自己网站的数据才有东西看。
+
+设置 → 接数据（地址 #/connect）一步一步来，每一步填完点“试一下”，当场告诉你读到了什么：
+
+| 第几步 | 要填什么 | 接上以后 |
+|---|---|---|
+| 1. 站点 | 域名（必填）；项目名、代码文件夹、模板、时区可以不填 | 总览、审查、项目页知道你有哪些站、哪个站归哪个项目 |
+| 2. Plausible 访客 | Plausible 的 Stats API 密钥；自己搭的 Plausible 再改一下地址 | 流量页：每个站每天的访客、来源、页面、国家 |
+| 3. Google 搜索 | 上传 Google Cloud 服务账号的 JSON 密钥，再到 Search Console 把它的邮箱加成“受限”用户 | 搜索页的 GSC：点击、展示、排名、查询词。第一次往回补 16 个月，要几分钟 |
+| 4. Bing 搜索 | Bing Webmaster Tools 的 API Key | 搜索页的 Bing：点击、展示、关键词 |
+| 5. GA4 | 不用另填密钥，用第 3 步的服务账号：启用两个 Google Analytics API，再到 GA4 的“账号访问权限管理”把它的邮箱加成“查看者” | 流量下的 GA4：活跃用户、来源、页面、国家、实时在线 |
+| 6. 业务库（注册、付费、生成、订单） | 每个站在 Supabase 的 SQL Editor 里执行页面上复制的 SQL（建只读账号 stats_reader 和统计函数），再粘贴 Session pooler 的连接串 | 数据、订单、用户、作品页，总览和站点总表里注册、付费、生成那几列 |
+| 7. 客服邮件 | 客服邮箱的地址和应用专用密码。Gmail、Zoho、飞书邮箱、腾讯企业邮选一下就行，别的邮箱自己填收信（IMAP）、发信（SMTP）服务器 | 客服邮件页：来信、我们的回信、垃圾邮件，按会话排，在页面上回信。第一次拉最近 90 天 |
+
+每一步怎么在官网上拿到密钥，页面上都写着、带着链接。
+
+- 密钥存在 data/connect/，文件只有你能读；存进去就不再给出来，页面上只看得到“已填，末尾 xxxx”（Google 的只给看服务账号的邮箱，要拿去 Search Console 加用户）。发给 AI 的内容里也会把它们遮掉
+- Google、Bing 的数据存进本机的 data/archive/gsc.sqlite、bing.sqlite：jr-agent 开着时 Google 大约每小时、Bing 每 6 小时在后台拉一次，也可以点“现在同步”。要 Node 22.13 以上（用到自带的 SQLite）
+- jr-agent 只用只读的权限：Plausible 的 Stats API 只能读统计，Google 用 webmasters.readonly，改不了你的站
+- 业务库用的是另建的只读账号 stats_reader：只能调用 SQL 建的统计函数，读不到表、改不了数据，Supabase 管理员的密码不存。连库一定加密；想再核对证书，在卡片上传 Supabase 的根证书（可以不传）。装了订单、新注册、作品那几份 SQL 的站，它能读到客户的名字和邮箱，只在本机页面上看。MkSaaS 模板的库里没有订单金额，订单页看不了这类站
+- GA4 用 analytics.readonly，现查不存，改不了 GA4 的设置
+- 客服邮件用邮箱通用的 IMAP 收信、SMTP 回信，信存进本机的 data/archive/mail.sqlite，开着时每 10 分钟拉一次。收信只读，不会把信标成已读；“试一下”只登录、不发信；回信要你在页面上确认才发。Outlook、Microsoft 365 已经不让第三方程序用密码登录，接不了
+
+外链库是 jr-agent 自己的 data/backlinks.json，用 jot backlink add 记第一条就有了。Vercel 线上报错、飞书付款卡片还要手动接，照 docs/manual.md 里“哪些页要接数据”来。
+
+设置页的“侧栏显示哪些页”会列出每页还缺什么，没接的页先收起来。
+
+数据和隐私
+
+- 记录、图片、待办、设置都在 data/（不进 git）。备份就是复制这个文件夹
+- 服务只监听 127.0.0.1，还会核对请求来自本机页面，别的网页调不动它
+- API key 存在 data/config.json，接数据页填的密钥存在 data/connect/（文件权限都只有你能读），页面上只显示最后 4 位
+
+系统
+
+macOS 上用得最多、最顺。Windows、Linux 能跑，有两点不同：
+
+- 截图里的字：macOS 用系统自带的识别；别的系统要装 tesseract，没装的话截图照样能记，只是搜不到图里的字，也不会发给模型看
+- jot open 在 macOS 上会开一个独立的 Chrome 窗口；别的系统用默认浏览器打开
+
+开发
+
+npm test             # 全部测试，不碰你的真实数据，也不调模型
+npm run icons        # 重新画图标
+
+没有第三方依赖，前端是普通的 JS 和 CSS，不用打包。各页面、各功能怎么实现的见 docs/manual.md。
+
+官网 jragent.app 的代码不在这个仓库，单独放在一个私有仓库里。官网截图用的是这里的 jot demo 示例数据，示例数据要改就在这个仓库里提 PR。
+
+维护说明与联系
+
+这是我自己日常在用的开源工具，目前主要精力在运营自己的网站，不保证及时回复每个 Issue 或合并 PR。欢迎直接 Fork 按自己的需要改造，也欢迎分享你的用法。
+
+- 官网：jragent.app
+- X (Twitter)：@jingran96
+- GitHub：@Jingran96
+- 赞助：Buy Me a Coffee
+
+协议
+
+代码采用 AGPL-3.0 开源（Copyright © 2026 Jingran96，详见 NOTICE）。你可以自由使用、修改、分发；如果把改过的版本放到网上给别人用，也要把源代码公开给他们，并保留原有版权与 NOTICE 声明。
+
+- jr-agent 名称、#/井 图标、官网 jragent.app 上的截图和图片及首页背景画（public/bg/）归作者保留，不随代码协议授予商标权或单独复用权。
+- 如需闭源商用授权，请通过 X @jingran96 或 GitHub 联系作者。
+
+用到的第三方内容：
+
+- public/vendor/model-viewer.min.js：Google 的 model-viewer，BSD-3-Clause（见 public/vendor/model-viewer.LICENSE）
+- public/world.json：由 Natural Earth 的 1:110m 国家边界简化而来（公有领域）

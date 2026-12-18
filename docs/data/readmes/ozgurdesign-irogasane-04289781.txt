@@ -1,0 +1,44 @@
+Irogasane
+
+A native Mac app for building colour palettes from one colour.
+
+Download the latest version · irogasane.com · Sponsor on GitHub
+
+What it does
+
+- Scale turns one colour into shades, tints, tones and hue steps, in the colour space you choose.
+- Pair builds harmonies around it, from complementary to analogous.
+- Compose rolls palettes to a recipe, with locks, history and fine-tuning.
+- Mix blends between colours in rows, with easing and spacing controls.
+- Theme builds a full semantic theme in twelve steps per colour.
+- Contrast checks any pair against WCAG 2 and APCA, with live contrast curves and lightness-only adjustment.
+- Mockups previews your palette across live interface and illustration scenes.
+- Collections keeps your saved palettes alongside traditional Japanese Kasane samples, with multi-palette export.
+
+Palettes hold up to 12 colours, save as you go with undo, and export as ASE, SVG or CSS.
+
+Install
+
+Download Irogasane-.dmg from Releases (macOS 15.5 Sequoia or later, Apple Silicon and Intel), or install via Homebrew:
+
+brew install --cask ozgurdesign/irogasane/irogasane
+
+Updates arrive automatically in the app via Sparkle (Irogasane › Check for Updates…).
+
+The "Source code" links GitHub adds to every release only contain this README and the licence. The app is the .dmg.
+
+Privacy
+
+Your palettes stay on your Mac and nothing is collected. The only network request the app makes is checking irogasane.com/appcast.xml for updates.
+
+Support
+
+Irogasane is free to use for personal and commercial work. If it earns a spot in your dock, you can support development on GitHub Sponsors.
+
+About this repository
+
+This repository hosts releases only. The source code is not public, and issues and pull requests are turned off.
+
+Licence
+
+Irogasane by Oz Gultekin is free for personal and commercial use; redistribution and modification are not permitted. See LICENSE.

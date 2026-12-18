@@ -8,20 +8,21 @@ Unofficial, not affiliated with Microsoft. It uses the same web APIs as the Team
 
 Install
 
-Download the build for your platform from Releases and sign in with your work account.
+Linux and macOS (recommended)
+curl -fsSL https://rusty-teams.app/install.sh | sh
 
-On macOS you can also install it with Homebrew. brew upgrade then picks up new releases:
-
+macOS with Homebrew
 brew tap danieldaeschle/rusty-teams https://github.com/danieldaeschle/rusty-teams
 brew install --cask danieldaeschle/rusty-teams/rusty-teams
 
-The macOS app is not notarized yet (#876), so on the first start macOS blocks it. Allow it under System Settings > Privacy & Security > Open Anyway.
+Nightly build of main
+curl -fsSL https://rusty-teams.app/install.sh | sh -s -- --nightly
 
-- Works in company tenants: just sign in with your work account. Nothing to register, it uses the Teams web app your account may already use.
-- Starts from a local cache, then syncs live over the Teams realtime socket.
-- Never sees your password. The Microsoft session stays in the sign-in browser profile; Google Calendar refresh tokens go to the OS keyring.
+On Windows, run the installer from Releases. Then sign in with your work account: nothing to register, so it works in company tenants too.
 
-Nightly builds of main are pre-releases tagged v-nightly.. A nightly updates to newer nightlies and then to the next release.
+The macOS app is not notarized yet (#876), so macOS blocks the first start. Allow it under System Settings > Privacy & Security > Open Anyway.
+
+A nightly updates to newer nightlies and then to the next release. Homebrew installs update with brew upgrade.
 
 Features
 
@@ -108,6 +109,8 @@ Release builds include an OAuth client. To use your own, paste its client ID and
 How it works
 
 Rusty Teams signs you in through a hidden Teams web page and borrows that page's tokens for its API calls.
+
+It never sees your password: the Microsoft session stays in the sign-in browser profile, and Google Calendar refresh tokens go to the OS keyring. The app starts from a local cache, then syncs live over the Teams realtime socket.
 
 ┌─ Rusty Teams (Rust) ─────────────────────────────────────────────┐
 │                                                                  │

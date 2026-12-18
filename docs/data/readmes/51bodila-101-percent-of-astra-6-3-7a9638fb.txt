@@ -1,0 +1,153 @@
+🚀&nbsp;Install &nbsp;·&nbsp;
+🧭&nbsp;Pick a skill &nbsp;·&nbsp;
+🧰&nbsp;The 16 skills &nbsp;·&nbsp;
+📜&nbsp;Rules &nbsp;·&nbsp;
+🔍&nbsp;Sources &nbsp;·&nbsp;
+🧹&nbsp;Uninstall
+
+⭐ If this saves you tokens, star the repo so others can find it, and follow @0xCodila for more Codex setups.
+
+⚡ What is this?
+
+GPT-6.3 Astra, set up the way OpenAI's own docs and engineers recommend: 16 Agent Skills, one block of AGENTS.md rules and one Codex profile, in one install.
+
+- 🧰 16 skills Codex opens on its own. A table in AGENTS.md tells it which skill fits which task, and you can still call one by name. Trim old prompts, brief a task, plan a big build, run a long task in Persistent mode, push one number overnight, pick the effort, check the result, stop repeat mistakes, keep a project wiki, split work across agents, build a UI, check motion, refactor safely, review with your own rules, test your rules and skills, and find security holes.
+- 📜 19 short hard rules for AGENTS.md, added as one marked block. Your own lines stay.
+- 🧩 A Codex profile: codex -p astra runs gpt-6.3-astra at medium effort. Your config.toml is never touched.
+- 🔍 Every rule has a source in SOURCES.md, with a link. The few rules that are our own are marked OURS there.
+- 🧪 Tested on Ubuntu and Windows on every push, and on macOS 15 (Intel) by hand. Running the installer twice changes nothing, and the uninstaller removes what it added.
+
+Fastest way in: paste the prompt from Install into Codex. It reads the installer before it runs it, then shows you what changed.
+
+🧭 Pick a skill
+
+| You want to… | Type this in Codex |
+| --- | --- |
+| Clean up an AGENTS.md or prompts written for older models | $astra-tune-instructions |
+| Turn a rough request into a clear brief before a real task | $astra-task-brief fix the failing login test |
+| Build something new or big without a mess | $astra-spec-first |
+| Run a long, hard task that checks its own progress | $astra-persistent-mode |
+| Leave Codex working overnight to push one number: speed, size or a score | $astra-overnight |
+| Pick the model, effort and speed, or find out why a task cost so much | $astra-pick-effort |
+| Make sure "done" really means done | $astra-verify-done |
+| Stop Codex from making the same mistake twice | $astra-retro |
+| Make each new chat start with what the last one learned | $astra-wiki |
+| Split a big task across several agents without a mess | $astra-subagents |
+| Build or fix a UI that matches a design | $astra-ui |
+| Make an animation or a video and check it frame by frame | $astra-motion |
+| Refactor or migrate code without breaking it | $astra-refactor |
+| Review a PR with your project's own rules | $astra-code-review |
+| Check that a rule or a skill actually helps | $astra-evals |
+| Find security holes and keep secrets away from the agent | $astra-security |
+
+Always name the skill with $. That is how Codex knows to load it.
+
+🚀 Install
+
+Let Codex do it. Paste this into Codex:
+
+Install the skills from github.com/51bodila/101-percent-of-astra-6.3: clone it to a temporary folder, read install.sh (macOS or Linux) or install.ps1 (Windows) before you run it, run it (on Windows: powershell -ExecutionPolicy Bypass -File install.ps1), and show me what it changed. Don't change anything else.
+
+macOS or Linux:
+
+git clone https://github.com/51bodila/101-percent-of-astra-6.3
+cd 101-percent-of-astra-6.3
+bash install.sh
+
+Windows (PowerShell):
+
+git clone https://github.com/51bodila/101-percent-of-astra-6.3
+cd 101-percent-of-astra-6.3
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+
+-ExecutionPolicy Bypass applies only to this one run. It does not change your settings.
+
+As a Codex plugin (skills only). This adds the 16 skills, without the AGENTS.md rules and the profile:
+
+codex plugin marketplace add 51bodila/101-percent-of-astra-6.3
+codex plugin add 101-percent-of-astra@51bodila
+
+Codex then lists the skills as 101-percent-of-astra:astra-task-brief and so on. Pick one way to install, not both, or Codex lists every skill twice.
+
+Requirements: Codex CLI or the desktop app with access to GPT-6.3 Astra. codex -p astra needs Codex 0.134.0 or newer, which reads the separate profile file this repo installs. /goal needs Codex 0.178.0 or newer. The plugin route was tested with Codex 0.178.0.
+
+💬 Use it
+
+codex -p astra
+
+Then, in Codex:
+
+1. $astra-tune-instructions once, on your existing AGENTS.md and prompts.
+2. $astra-task-brief fix the failing login test for each real task.
+3. $astra-verify-done before you accept the result.
+
+🧰 The 16 skills
+
+tune-instructions
+Trims old rules
+
+task-brief
+Writes the brief
+
+spec-first
+Plans big builds
+
+persistent-mode
+Runs long tasks
+
+overnight
+Pushes a number overnight
+
+pick-effort
+Picks model and effort
+
+verify-done
+Checks the result
+
+retro
+Stops repeat mistakes
+
+wiki
+Keeps the project wiki
+
+subagents
+Splits the work
+
+ui
+Builds the UI
+
+motion
+Checks motion
+
+refactor
+Refactors safely
+
+code-review
+Reviews with rules
+
+evals
+Tests rules and skills
+
+security
+Finds security holes
+
+AGENTS.md rules
+19 short hard rules
+
+| Skill | Use it when | Based on |
+| --- | --- | --- |
+| astra-tune-instructions | Your AGENTS.md or prompts were written for older models. It trims them one group of rules at a time and shows a diff before it changes anything. | OpenAI's GPT-6.3 Astra guide, Codex best practices |
+| astra-task-brief | Before a non-trivial task. It turns a rough request into Goal, Context, Constraints, Done when, a proof command and blocker rules. | Codex best practices, OpenAI's prompting guide, Peter Steinberger's codex-first |
+| astra-spec-first | You are building something new or big. It interviews you, writes a short spec, mocks up UI as HTML, then builds piece by piece. | Thariq Shihipar, Codex best practices |
+| astra-persistent-mode | A long, hard task that can check its own progress. It decides if Persistent mode fits, starts it the right way, and writes the brief. | OpenAI's Persistent mode docs, the Codex 0.178.0 release notes, Codex issue 68489 |
+| astra-overnight | You have one number to push (speed, size, a score) and want to wake up to results. Each try is one commit on its own branch: kept if the number gets better, reverted if not, and logged. | Andrej Karpathy's autoresearch |
+| astra-pick-effort | You are choosing a model, effort or speed, or the cost looks wrong. | OpenAI's launch page, model selection guide and pricing |
+| astra-verify-done | At the end of a task. It runs the proof command, checks each "Done when" item, and reviews the diff. | Codex best practices, OpenAI's Performance Factory and Afterlight write-ups |
+| astra-retro | Codex made the same mistake twice. It adds one short line to AGENTS.md. | Codex best practices |
+| astra-wiki | A new chat doesn't see earlier chats. It keeps a short wiki in docs/wiki that Codex reads first and updates after real changes. | Andrej Karpathy's LLM Wiki idea |
+| astra-subagents | A task splits into parts that can run at the same time: a review, research or a multi-part build. It plans the split, writes one brief per agent, keeps one writer per file and merges on evidence. | Codex subagents docs, OpenAI's Astra prompting guide, Codex's own prompts |
+| astra-ui | You are building or fixing a UI. It settles the look first, builds it, then checks screenshots in the browser at desktop and mobile size. | OpenAI's build-web-apps plugin, OpenAI's frontend guide, Afterlight |
+| astra-motion | You are making an animation, a motion page or a video. It plans the motion, builds it, then checks it frame by frame. | OpenAI's Astra guide, Afterlight, video understanding docs, the game-studio, HyperFrames and Remotion plugins |
+| astra-refactor | You want to refactor or migrate code without breaking it. One theme per pass, a check that passes before and after, and a decision log for migrations. | Codex use cases |
+
+…（内容已截断）
