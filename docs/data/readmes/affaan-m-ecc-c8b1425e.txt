@@ -15,7 +15,8 @@ Language:
   Українська |
   Polski |
   বাংলা |
-  Italiano
+  Italiano |
+  Français
 
 Official sources only. Install ECC only from verified channels: the GitHub repository github.com/affaan-m/ECC, the npm packages ecc-universal and ecc-agentshield, the GitHub App, the plugin slug ecc@ecc, and the project website ecc.tools. Third-party re-uploads and unofficial mirrors are not maintained or reviewed by the project and may contain malware.
 
@@ -64,12 +65,12 @@ Optimize the context window. Persist everything else.
 
 ECC is MIT-licensed open source. It works best with Claude Code today, has native Codex and Qoder plugin paths, and provides capability-limited adapters for Cursor, OpenCode, Gemini, Zed, GitHub Copilot, Antigravity, Qwen, and other harnesses. See the support status matrix before assuming feature parity.
 
-Access to 72 agents, 328 skills, and 99 legacy command shims, plus hooks, rules, memory, continuous learning, and AgentShield security scanning. The agents are specialized for planning, review, build repair, security, architecture, and domain work.
+Access to 72 agents, 329 skills, and 99 legacy command shims, plus hooks, rules, memory, continuous learning, and AgentShield security scanning. The agents are specialized for planning, review, build repair, security, architecture, and domain work.
 
 | Included         |       Count | What it gives you                                                                    |
 | ---------------- | ----------: | ------------------------------------------------------------------------------------ |
 | Agents           |   72 agents | Planning, review, build repair, security, architecture, and domain work              |
-| Skills           |  328 skills | TDD, research, security, docs, frontend, data, ML, operations, and more              |
+| Skills           |  329 skills | TDD, research, security, docs, frontend, data, ML, operations, and more              |
 | Commands         | 99 commands | Convenient entry points while ECC moves to a skills-first surface                    |
 | Hooks and memory |     Runtime | Enforcement, session summaries, continuous learning, instincts, and context controls |
 | Rules            |   Selective | Always-loaded standards you choose by language or project                            |
@@ -96,21 +97,24 @@ If you are new to command-line tools, use this copy-and-paste path:
 3. Confirm that each prerequisite is available:
 
    node --version
+   npx.cmd --version
    git --version
    claude --version
 
 4. Run the guided installer:
 
-   npx ecc-universal@2.2.3 setup
+   npx.cmd ecc-universal@2.2.3 setup
 
 5. For a typical personal setup, choose Global user, choose Standard hooks, and confirm.
 6. Start a new Claude Code session and run /plugin list to verify that ecc@ecc is enabled.
 
-This path does not require cloning the repository. If any prerequisite command is not found, install or repair that prerequisite before rerunning ECC setup.
+This path does not require cloning the repository. The npx.cmd command selects the Windows launcher explicitly because PowerShell can resolve bare npx to npx.ps1, which is blocked when script execution is disabled. If any prerequisite command is not found, install or repair that prerequisite before rerunning ECC setup.
 
 If npm reports a version or cache error, confirm the registry version before retrying:
 
 npm view ecc-universal version
+
+In Windows PowerShell, run npm.cmd view ecc-universal version for the same reason as npx.cmd above.
 
 ECC 2.2 supports the same guided setup through modern package runners:
 
@@ -158,9 +162,5 @@ npx ecc-universal@2.2.3 install --profile minimal --target claude --with capabil
 npx ecc-universal@2.2.3 doctor --target kimi
 
 Do not use npx ecc-install --profile minimal --target claude: ecc-install is a binary name inside ecc-universal, not a separately published npm package.
-
-ECC also ships advanced managed adapters for cursor, antigravity, antigravity-home, gemini, opencode, codebuddy, joycode, qwen, zed, hermes, openclaw, mistral-vibe, and continue. Those targets still use their documented ecc install --target ... paths until each adapter has passed the guided collision, update, repair, and uninstall lifecycle matrix. Neither wizard silently installs into every detected harness.
-
-Pick one path only (per harness)
 
 …（内容已截断）

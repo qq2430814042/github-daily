@@ -1,0 +1,164 @@
+🌐 Playground &nbsp;·&nbsp;
+  ⚡ Quick start &nbsp;·&nbsp;
+  🎬 Video &nbsp;·&nbsp;
+  📈 Markets &nbsp;·&nbsp;
+  💻 Examples &nbsp;·&nbsp;
+  🏦 Exchanges &nbsp;·&nbsp;
+  📡 Data sources &nbsp;·&nbsp;
+  🔌 MCP &nbsp;·&nbsp;
+  🧪 Checks
+
+  Built by @Nekt_0 · Star the repo to find it again · Follow on 𝕏
+
+Quick start
+
+OpenTape lets you query public market data in a browser, a terminal or an MCP client. Pick one of 42 endpoints from 12 providers and see the actual response before writing code.
+
+The providers publish these specific requests without requiring an API key. You can fetch quotes, order books and blockchain data without signing in. Each provider sets its own rate limits, regional access and data terms.
+
+| I want to… | Start here | What I get |
+| --- | --- | --- |
+| Check the latest BTC trade | Coinbase ticker | Last price, bid, ask and trade time |
+| Compare two order books | Spread script | Dollar spreads and basis points |
+| Build a data pipeline | Download the catalog | URLs, response fields and parsing notes |
+| Use a local tool | Connect MCP | Search and fetch data by endpoint ID |
+
+Try a quote immediately with cURL.
+
+curl -fsSL 'https://api.exchange.coinbase.com/products/BTC-USD/ticker'
+
+For the full toolkit, clone the repository and run any of these commands with Node.js 20+. There are no packages to install.
+
+git clone https://github.com/nekt0/free-trading-apis.git
+cd free-trading-apis
+node tape.mjs list futures
+node tape.mjs get funding
+node tape.mjs get depth
+
+Walkthrough
+
+Watch how to go from a chart to a working market data request. Open the BTC chart, switch from Coinbase to Binance, then choose OKX → Futures → Perpetual funding rate. The response shows the rate and the time it applies to.
+
+  ▶ Watch the 26-second video &nbsp;·&nbsp;
+  Open the playground ↗
+
+Try it yourself with OKX funding. Click Run request and find fundingRate in the JSON. Multiply the decimal by 100 to display it as a percentage. Switch between Python, JavaScript and cURL to bring the same request into your code.
+
+Use Copy link to share a whole exchange. Use Share in the request panel for a single endpoint. Bookmarks stay in your browser.
+
+Markets
+
+| Market | Requests | Try it | What to watch for |
+| --- | ---: | --- | --- |
+| Spot | 21 | Candles · Depth | Candle order and timestamp units vary by venue. |
+| Futures | 9 | Funding · Open interest | Compare the contract and period before comparing rates. |
+| On-chain | 5 | Fees · Hashrate | A fee rate in sat/vB needs transaction size to get the total. |
+| DeFi | 3 | Solana · Ethereum | Align observation dates before comparing TVL. |
+| Insights | 4 | Sentiment · EUR/USD | Publication time and retrieval time can differ. |
+
+Examples
+
+1. Measure the spread on two exchanges
+
+The two nearest prices in this Kraken snapshot are ten cents apart. To compare markets with different price levels, divide that gap by the midpoint and multiply by 10,000. That gives the spread in basis points.
+
+node examples/spreads.mjs
+
+View the script · The two books arrive separately. The calculation describes each venue’s displayed spread before fees and slippage.
+
+2. Read perpetual funding
+
+node examples/funding.mjs
+
+| Source | Instrument | Raw field | Interpretation |
+| --- | --- | --- | --- |
+| OKX | BTC-USDT-SWAP | data0].fundingRate | Check the funding time for this contract. |
+| [Deribit | BTC-PERPETUAL | result0].funding_8h | Eight-hour rate from the instrument summary. |
+
+[View the script · Both decimal rates are converted to percentages. The time windows and contract types stay visible.
+
+3. Get the last 24 completed candles
+
+node examples/range.mjs
+
+View the script · The script sorts Coinbase hours, drops the open candle and checks for gaps before calculating the high, low, range and price change.
+
+How candle arrays differ across venues
+
+| Source | Start time | First five fields |
+| --- | --- | --- |
+| Coinbase | Seconds | time, low, high, open, close |
+| Binance | Milliseconds | time, open, high, low, close |
+| Kraken | Seconds | time, open, high, low, close |
+
+Catalog
+
+Pick Exchanges for venue-specific prices and derivatives, or Data sources for on-chain activity, DeFi and economic indicators. All endpoints groups every request by provider. Press / to search across both sections.
+
+Select a provider below to open its workspace, or select a request to jump straight to the code. The JSON catalog includes the source URL, expected field and parsing notes for every request.
+
+Exchanges
+
+| Provider | Requests | Open a request | Reference |
+| --- | ---: | --- | --- |
+| Coinbase | 5 | BTC / USD candles · BTC / USD ticker · Best bid & ask · BTC / USD daily stats · BTC / USD trades | Docs ↗ |
+| Binance | 4 | 24h price change · BTC / USDT hourly bars · BTC / USDT depth · Last ten trades | Docs ↗ |
+| Kraken | 6 | BTC / USD order book · BTC / USD quotes · Hourly OHLC & VWAP · Recent spot prints · Bid-ask history · BTC pair metadata | Docs ↗ |
+| OKX | 7 | Perpetual funding rate · BTC open interest · BTC / USDT candles · Five-level order book · BTC / USDT prints · BTC perpetual mark price · BTC / USDT ticker | Docs ↗ |
+| Deribit | 6 | BTC perpetual summary · BTC historical volatility · Bitcoin index price · Perpetual order book · Perpetual trades · BTC futures contracts | Docs ↗ |
+| Bitstamp | 2 | 48 hourly candles · Last minute of trades | Docs ↗ |
+
+Data sources
+
+| Provider | Requests | Open a request | Reference |
+| --- | ---: | --- | --- |
+| DefiLlama | 3 | TVL by chain · Solana TVL history · Ethereum TVL history | Docs ↗ |
+| mempool.space | 4 | Bitcoin fee estimates · Bitcoin block height · Bitcoin hashrate · Difficulty adjustment | Docs ↗ |
+| Blockstream | 1 | Fees by block target | Docs ↗ |
+| CoinPaprika | 2 | Global crypto market · Bitcoin market cap | Docs ↗ |
+| Alternative.me | 1 | Fear & Greed Index | Docs ↗ |
+| ECB | 1 | EUR / USD reference rate | Docs ↗ |
+
+MCP
+
+Use the local stdio server with an MCP client. Click Connect MCP in the playground and enter your absolute path to tape.mjs to generate the configuration.
+
+{
+  "mcpServers": {
+    "opentape": {
+      "command": "node",
+      "args": "/absolute/path/free-trading-apis/tape.mjs", "mcp"]
+    }
+  }
+}
+
+| Tool | Input | Result |
+| --- | --- | --- |
+| market_list | {"query":"Kraken"} | Matching endpoint IDs, names and categories |
+| market_get | {"id":"depth"} | Provider response, source URL, UTC retrieval time and parsing guide |
+
+Try this after connecting.
+
+Fetch BTC perpetual funding, open interest and mark price on OKX. Include the contract, units, funding time, retrieval time in UTC and all source URLs.
+
+The server only accepts named catalog requests. Arrays over 32 items keep the first and last 16, with truncation recorded in omitted. Use the CLI for complete arrays. [Download SKILL.md for reusable instructions.
+
+Checks
+
+node --test test.mjs
+node tape.mjs check
+
+| Check | What it verifies |
+| --- | --- |
+| Offline tests | Catalog consistency, MCP handshake, search and input handling |
+| Network check | Each URL returns the expected field. Transient connection failures get one retry. |
+
+If a browser blocks a request, try its cURL command to see the provider’s response. If a provider rate-limits you, wait before retrying. The hosted price strip refreshes Coinbase candles every two minutes while the tab is visible. Opening index.html locally starts with a dated snapshot. Run request still calls the selected provider directly.
+
+License & credits
+
+MIT covers the code. Inter uses the SIL Open Font License. The globe uses Natural Earth coastlines. Provider names, marks and market data belong to their respective owners. The charts use Coinbase Exchange data. The order book snapshot comes from Kraken. Credit Alternative.me for its Fear & Greed Index and CoinPaprika for its market figures.
+
+  OpenTape by @Nekt_0
+
+  Follow on 𝕏 &nbsp;·&nbsp; Open the playground &nbsp;·&nbsp; Report a broken endpoint

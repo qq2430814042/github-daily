@@ -1,0 +1,185 @@
+NVIDIA PhysicsNeMo
+
+  Build, train, and scale physics AI models with PyTorch.
+
+  Documentation ·
+  Examples ·
+  Models ·
+  Blog ·
+  Discussions ·
+  Contributing
+
+NVIDIA PhysicsNeMo is an open-source PyTorch framework for physics machine learning
+(physics ML), scientific machine learning (SciML), and AI for science and engineering.
+It provides reusable library components and end-to-end training recipes.
+
+pip install "nvidia-physicsnemocu13]"
+
+For CUDA 12, a basic install, optional features, or source setup, refer to
+[installation options.
+
+PhysicsNeMo in Action
+
+    Aerodynamics
+    Weather Forecasting
+
+    Unified external aerodynamics: train and compare current surface and volume models
+    StormCast: generative regional weather forecasting
+
+    Semiconductor packaging
+    Structural mechanics
+
+    Underfill dispensing: transient epoxy-interface prediction with GeoTransolver
+    Crash dynamics: transient surrogates on deforming meshes
+
+    Geophysics
+    Healthcare
+
+    Diffusion FWI: guided generative full-waveform inversion
+    Cardiovascular flow: reduced-order prediction with MeshGraphNet
+
+    Data-center thermal design
+    Additive manufacturing
+
+    Data-center airflow: real-time temperature and airflow prediction with a 3D U-Net surrogate
+    Metal sintering: graph-based deformation prediction
+
+Every visual above comes from a PhysicsNeMo recipe or workflow.
+
+Why PhysicsNeMo
+
+- PyTorch-native and composable. Use a complete architecture, a layer, a numerical
+  operator, or a data transform without replacing your existing PyTorch workflow.
+- Built for scientific representations. Work with regular grids, meshes, point
+  clouds, graphs, and nested physical fields while preserving their structure.
+- Scale the sample itself. Use ShardTensor domain parallelism to split a single
+  high-resolution sample across GPUs, alongside PyTorch DistributedDataParallel (DDP) or
+  Fully Sharded Data Parallel 2 (FSDP2).
+
+Explore Recipes
+
+Start from a recipe and adapt it to your data, geometry, physics, and deployment
+constraints. Explore by physical domain:
+
+- ✈️ Engineering design and CFD: train and compare current surface and volume
+  models with the
+  unified external-aerodynamics recipe
+  or accelerate data-center airflow.
+- 🌦️ Weather, climate, and water: build global forecasts from the
+  weather recipes
+  or predict floods.
+- 🏗️ Structures and manufacturing: emulate
+  deforming structures.
+- 🌍 Geophysics and subsurface systems: build
+  reservoir surrogates.
+- 🫀 Healthcare: perform
+  brain anomaly detection.
+- ✨ Generative and inverse physics: compose the
+  diffusion toolkit
+  with topology-generation recipes.
+- 🔁 Simulation-data loops: select new simulations with
+  active learning.
+
+Browse the complete example catalog
+for every available recipe.
+
+Explore the PhysicsNeMo Ecosystem
+
+PhysicsNeMo supplies reusable models, training components, and recipes. For a
+domain-focused application layer or data preparation, continue with:
+
+| Need | Continue with |
+| --- | --- |
+| Scientific data preparation | PhysicsNeMo Curator for extract, transform, and load (ETL) pipelines that prepare AI-ready scientific and engineering datasets |
+| Engineering inference and design | PhysicsNeMo CFD for inference, evaluation, benchmarking, and design workflows |
+| Weather and climate | Earth2Studio for building and deploying AI weather and climate workflows |
+| Atomistic simulation | NVIDIA ALCHEMI Toolkit for GPU-first training, inference, and dynamics workflows, with optimized primitives from ALCHEMI Toolkit Ops |
+
+Choose a Model Family
+
+PhysicsNeMo models are ordinary torch.nn.Module objects. Choose a family by the
+representation of your data and the task you need to solve. Model names link to source
+code. The final column links to examples and papers.
+
+Surrogates and Dynamics
+
+| Model family | Data representation | Known uses and starting points |
+| --- | --- | --- |
+| FNO / DPOT | Regular Cartesian grids; DPOT adds a time/history axis | Neural PDE operators and autoregressive dynamics: Darcy flow with FNO, DPOT paper |
+| MeshGraphNet / VFGN | Node-edge graphs over unstructured meshes | Mesh dynamics and reduced-order simulation: vehicle crash, cardiovascular flow, metal sintering |
+| Transolver / FLARE | Point sets and structured or unstructured discretizations | PDE surrogates on large discretizations: Darcy flow, external aerodynamics |
+| GeoTransolver | Point clouds or structured/unstructured grids, with geometry and global context | Geometry-aware CAE: external aerodynamics, underfill dispensing |
+| DoMINO | Geometry points, sampled surface/volume fields, and structured SDF grids | Surface and volume field prediction for automotive aerodynamics: paper |
+| FIGConvNet | Large 3D point clouds represented with factorized 2D grids | 3D CAE field and scalar prediction: external aerodynamics, vehicle crash |
+| GLOBE | Boundary meshes and arbitrary query points | Boundary-driven PDEs and large-geometry CAE: external aerodynamics, paper |
+| AeroJEPA (experimental; API may change) | 3D surface point clouds, operating conditions, and query points | Aerodynamic representation learning and field prediction: tutorial, paper |
+
+Weather and Climate
+
+| Model family | Data representation | Known uses and starting points |
+| --- | --- | --- |
+| AFNO | Regular 2D fields | Global forecasting: unified weather recipe |
+| GraphCast | Latitude-longitude fields and a multiscale icosahedral mesh graph | Global autoregressive forecasting: recipe, paper |
+| Pangu-Weather / FengWu | Multilevel latitude-longitude grids | Global medium-range forecasting: Pangu-Weather recipe, FengWu paper |
+| DLWP / DLWP-HEALPix | Cubed-sphere grids or HEALPix meshes | Global and coupled forecasting: DLWP, DLWP-HEALPix |
+
+Generative and Inverse Models
+
+| Model family | Data representation | Known uses and starting points |
+| --- | --- | --- |
+| Diffusion U-Nets / DiT | 2D fields or patch tokens | Stochastic regional forecasting, downscaling, and inverse problems: StormCast and StormScope, diffusion FWI |
+| TopoDiff | 2D topology fields conditioned on design constraints | Generative topology optimization: recipe, paper |
+
+Refer to the model catalog
+for the full API and configuration details.
+
+Contents of PhysicsNeMo
+
+The framework is layered so high-level workflows can reuse lower-level scientific
+building blocks without forcing those foundations to depend on applications.
+
+flowchart TB
+  apps"Applications and workflows
+Examples · Active learning · Diffusion"]
+  blocks["Physics AI building blocks
+Models · Datapipes · Metrics · Domain parallel · Optim"]
+  base["Reusable foundations
+Mesh · NN · Utils · Distributed · Core"]
+  apps -->|"build on"| blocks
+  blocks -->|"reuse"| base
+  classDef workflow fill:#F5FAEF,stroke:#76B900,stroke-width:2px,color:#111111
+  classDef building fill:#EEF7E1,stroke:#76B900,stroke-width:2px,color:#111111
+  classDef foundation fill:#E8F5D0,stroke:#76B900,stroke-width:2px,color:#111111
+  class apps workflow
+  class blocks building
+  class base foundation
+
+Arrows follow the allowed dependency direction in the
+[import-layer contract.
+The diagram is simplified. Follow the links below for the public surfaces.
+
+- Applications and workflows: runnable
+  examples,
+  restartable active-learning loops,
+  and diffusion
+  schedulers, samplers, guidance, and multi-diffusion.
+- Physics AI building blocks: optimized
+  models,
+  datapipes
+  for readers, transforms, GPU preprocessing, and multi-dataset sampling,
+  metrics,
+  ShardTensor domain parallelism,
+  and optimization.
+- Reusable foundations: Mesh and DomainMesh
+  with GPU topology, spatial queries, remeshing, and differentiable deformation;
+  neural-network layers and numerical functionals
+  for derivatives, interpolation, geometry, sampling, and rendering;
+  utilities for
+  checkpointing, logging, and profiling;
+  distributed primitives
+  including distributed FFTs;
+  and the model lifecycle core.
+
+Experimental modules
+
+…（内容已截断）
