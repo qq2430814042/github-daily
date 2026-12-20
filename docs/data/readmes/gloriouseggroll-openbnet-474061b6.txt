@@ -1,0 +1,149 @@
+OpenBattlenet (openbnet)
+
+An open-source game launcher for Battle.net titles on Linux, written in Rust.
+It talks to the public content-delivery protocols directly and runs the
+Windows builds through umu-launcher
+and Proton, without the official desktop app.
+
+openbnet is an independent project. It is not affiliated with or endorsed by
+Blizzard Entertainment; see NOTICE.
+
+Status
+
+Early. What works today:
+
+- Live build information for every title in the catalog, from the public
+  version service (no account needed).
+- Adopting an existing installation: point openbnet at a game folder made by
+  the official client (or any compatible installer) and it reads the
+  installed product and version from .build.info.
+- Launching through umu with the executable and arguments the build's own
+  product config specifies. Each version of a game has its own umu id, such as
+  umu-fenris. All are started with STORE=battlenet, for which umu keeps
+  one Wine prefix, ~/Games/battlenet. WINEPREFIX=/some/folder %command% in
+  a game's launch options gives it another one. Diablo II and Lord of
+  Destruction share one of their own, ~/Games/umu/umu-d2.
+  While something already runs in the prefix, such as the official client, the
+  game is started with PROTON_VERB=run, as Proton would otherwise wait for
+  that to end. Both must use the same Proton version then.
+  A game counts as ended once none of its own programs run, even if others in
+  the prefix still do.
+- Resolving a build's content metadata (build config, encoding table, install
+  manifest) with every object hash-verified.
+- Showing which installed games have an update (checked every half hour).
+- Installing and updating games without the official client and without umu,
+  one at a time, with a queue that can be paused and survives a restart. This
+  is new and has had little testing.
+- Choosing the Proton version in the settings, under openbnet's icon. The
+  region is the one of the account.
+- Signing in with a Battle.net account, in openbnet's own sign-in window.
+- The library of owned games, read from the account: which catalog titles
+  the account has, and which are free to play.
+- Signing in to World of Warcraft when it starts, on the license you choose.
+- Blizzard's home page, a library with search and collections, and a favorites bar.
+- Game pages with the current artwork, banners and news, World of Warcraft's
+  version tabs, and a choice between several World of Warcraft licenses.
+- The shop and the anniversary page inside the window.
+- Blizzard's notices about maintenance and outages, on the page of the game
+  concerned, and its announcements under "What's New".
+
+Sign-in and the library are new and have had little testing against real
+accounts; see Signing in for how to report a problem.
+
+Everything that uses Blizzard's login server is off until you switch it on:
+friends, their status, chat, groups, the bell, the status friends see, and
+signing games in. See Battle.net's services.
+
+The friends panel looks and folds like the official one, and its account
+menu works: the status, copying the BattleTag, the account's pages and
+logging out. Redeem Code and My Gifts open in the client, signed in as the
+account, at the pages Blizzard's redirection service names for its region;
+Change BattleTag opens the shop's BattleTag Change page, as in the official
+client, and a new BattleTag shows once the page is left. Account Settings
+opens in the browser, signed in with a token the login server makes for
+that one use.
+
+Friends, their status and the bell come over the connection to Blizzard's
+login server that the official client also keeps open while it runs
+(crates/openbnet-social): the friends list with favorites, whether each
+friend is online, away, busy or offline and what they play, and friend
+requests under the bell with its red number of unread ones. A friend in a
+game has the game's icon at the end of their row and, under their name,
+what they do in it ("Character Select"), as in the official client. That
+line comes finished from the second version of the server's presence
+service, which the official client uses and which openbnet follows for
+this alone. Where the server tells none, the older way stands in: the
+friend's status names a text in the game's own list, which comes from
+Blizzard's download server in the language openbnet is shown in; a text of
+that list which the game fills with values is left out, and the game's name
+shows. What was seen
+or dismissed there is kept on this computer, as the official client keeps
+it. openbnet opens a session with the client's own game account, as the
+official client does, so friends see it online on the desktop, with the
+status chosen in it, and says of that game account that it is "In App", as
+the official client's says of itself. What the account does in a game, the
+game tells friends by itself, through its own game account. When the account
+signs in somewhere else, openbnet disconnects and asks whether to reconnect,
+as the official client does: until the user goes online again, nothing signs
+in to the login server by itself.
+
+"Chats and Groups", and Start Chat on a friend's card, open the chat window
+as in the official client: conversations with friends and the account's
+groups with their channels, their messages by day, and a box to write in.
+
+Voice chat works in group channels, in chats of several friends and with one
+friend, through Vivox, the service the official client uses. It is off until
+switched on in Settings › Voice Chat, which downloads Unity's own Vivox
+library for Linux (about 13 MB). That library is not free software and is not
+part of openbnet; see docs/ACCOUNT-SAFETY.md for what using it means. It has
+been tried with the official client in all three.
+
+The keys for muting and push to talk work while one of openbnet's windows has
+the keyboard, and in games where the desktop offers the GlobalShortcuts
+portal (KDE Plasma, GNOME from 48, Hyprland, Tessel). While in voice openbnet asks the desktop
+for them; the desktop decides which keys they are, and Settings › Voice Chat
+says which. Desktops know a program by its installed desktop file, see
+"Desktop integration", with openbattlenet on PATH. Hyprland gives no keys by itself: bind one to the global
+dispatcher with openbattlenet:push-to-talk or openbattlenet:toggle-mute.
+This has been tested with the portal of the Tessel desktop, not yet on the
+others.
+
+Not there yet: GIFs and emoji, creating and joining groups, adding
+friends, and answering friend requests. The first
+version of the install manifest is the only one supported, so products
+with a newer one (scor) cannot be installed. Games with encrypted plain files are untested.
+
+Building
+
+cargo build --release --workspace
+./target/release/openbattlenet
+
+This builds four programs: openbattlenet, the launcher, openbnet-webview, its
+sign-in window, openbnet-webpane, which renders the shop's pages for the
+launcher, and openbnet-voice, which runs the voice library. Keep them in the same directory.
+
+A fifth, openbnet-gamelogin.exe, signs games in. It is a small Windows
+program, because only one can write to the Windows registry of a game's prefix, and
+has to be built separately:
+
+cargo build --release -p openbnet-gamelogin --target x86_64-pc-windows-gnu
+cp target/x86_64-pc-windows-gnu/release/openbnet-gamelogin.exe target/release/
+
+On Fedora this needs rust-std-static-x86_64-pc-windows-gnu, mingw64-gcc
+and mingw64-winpthreads-static. It belongs beside openbattlenet, or in
+../libexec/openbnet relative to it. Without it games still start, and show
+their own login screen.
+
+Requirements:
+
+- A Rust toolchain, 1.92 or newer (the minimum the GUI dependencies accept),
+  and a C compiler.
+- For the sign-in window, the GTK 4 and WebKitGTK 6.0 development files:
+
+  | Distribution | Packages |
+  |---|---|
+  | Fedora | webkitgtk6.0-devel gtk4-devel |
+  | Debian, Ubuntu | libwebkitgtk-6.0-dev libgtk-4-dev |
+  | Arch | webkitgtk-6.0 gtk4 |
+
+…（内容已截断）

@@ -1,0 +1,163 @@
+Enter the Matrix Remastered 2003 v1.0 is out!
+
+Native PC: Ultrawide, 360 fps, full 360° camera, 7000+ HD textures, new shadow system, DualSense support, Quick Saves/Loads, 48 achievements, fixed the original game and much more!
+
+Hi,
+
+I've been working so so hard on this one. I've learned a few lessons after my first build and I began to work on my childhood favs, Enter the matrix, and yes I fixed it even, well most of it for now. Make sure you read this allllllll the way down to the bottom, you are in for a treat Matrix fans.
+
+I loved this game and it never got the version it deserved, so I've been rebuilding the original Xbox game as a native Windows program. It's not an emulator.
+
+Download: Releases page
+
+Recomp Launcher: Submitted, will update soon when approved.
+
+PLEASE READ: STEP-BY-STEP TUTORIAL AT THE BOTTOM
+
+No game files are included. You need your own copy of the game. By Twilight Orchard, made by TheRealAfsan.
+
+Features
+
+A camera you can actually move
+
+The original mostly kept the camera behind you, and the right stick put you in first person. Now the right stick gives you a full 360° third-person camera, on foot, whenever you like.
+
+It pulls in at walls and pillars, swings over the shoulder in tight spaces, and stays out of characters' bodies in fights. Sensitivity and invert are in the launcher. If you want the old camera, press F8 to switch back at any time.
+
+Yes I fixed the camera, full 360 movement, you can now see the front and back of your character, that tank camera was awful but you can get it back with a press of a button!
+
+Modern movement
+
+Push the stick and your character goes that way on screen. No more tank-style turning.
+
+Fight with Seraph
+
+Frame generation, up to 360 fps
+
+Press F3. The game keeps running at its own speed and the port draws new pictures in between, up to your monitor's refresh rate. On my RTX 5080 at 3440x1440 it shows about 360 a second on a 360 Hz screen.
+
+I built it for this game, so health, focus and text are kept out of it and stay sharp. It also spots camera cuts, so it doesn't smear one scene into the next. It's a big help in driving, which the game runs at 30 fps. It adds a little input delay, and it needs Direct3D 12.
+
+Statistics (F4): about 356 fps shown from a game running at 59. Good frames
+
+Real ultrawide, cutscenes and films included
+
+On 21:9 you see more of the world, not a stretched picture. Health and focus move out to the edges, and text, icons and boss names keep their proper shape.
+
+It doesn't stop at gameplay:
+
+- Cutscenes: switch on Ultrawide cutscenes in the launcher and the in-game scenes fill the whole screen too.
+- Story films: the live-action films had black bars baked into them. Those are gone, so they fill a 21:9 screen at the right shape.
+
+Your resolution, refresh rate and screen shape are picked up automatically. There's a 32:9 setting as well, but I don't own one, so tell me how it looks.
+
+Rebuilt shadows
+
+The original worked out shadows from the two nearest lamps, at a tiny 256x256. Walk down a corridor and yours could jump, double up or fade away. I rebuilt them:
+
+- One steady shadow per character. No doubles, no jumping from lamp to lamp.
+- You and up to eight other characters around you cast one at the same time.
+- Six times the resolution, so you can make out arms and legs instead of a blob.
+- They reach further, so people across the room have shadows too.
+- They stay on the floor and no longer land on the wrong side of walls and pillars.
+
+You choose how many characters cast one in the launcher. This is for playing on foot. Driving and cutscenes keep the original shadows.
+
+Same spot, ultrawide off and on
+
+Full ultrawide support for Cutscenes too!
+
+A cutscene, simple ultrawide support. I cannot change the pre rendered scenes though, those are out of my control
+
+New lighting and effects
+
+- Ambient occlusion: soft shading where walls, floors and objects meet, so things look like they're standing on the floor instead of floating (F7)
+- Bloom, sharpening and anti-aliasing
+- Motion blur (F2)
+- 16x texture filtering, so floors stay clear into the distance
+- Colour looks: Original, a green Matrix look, or higher contrast
+- Render scale from 25% to 200%
+
+F6 swaps between Original, Remastered and Ultra while you play, so you can compare on the spot. None of it touches the HUD or menus.
+
+Ambient occlusion off and on (F7)
+
+The three looks (Press F6). Lots of options for all fans!
+
+Play it your way: three sets of controls
+
+1. The Xbox layout, as the game had it.
+2. The PlayStation 2 layout. If you grew up with that version, your thumbs will remember it:
+   - L1 for Focus
+   - R1 to fire
+   - L2 and R2 to strafe, or both together to hold your target
+   - Hold Triangle for your second weapon
+3. Keyboard and mouse:
+   - WASD to move, mouse to look
+   - Left click to fire, hold right click to lock on
+   - Shift for Focus, Space to jump, Q to punch, E to kick
+   - Mouse wheel or Tab for weapons, V for first person
+
+It covers the menus and driving as well.
+
+Full controller support
+
+- DualSense, DualSense Edge and Xbox controllers, with the right button names and icons on screen
+- The DualSense light bar shows your health, from green to red
+- Rumble strength, and optional adaptive triggers
+- Edge back paddles
+- Dead zones for both sticks, if yours drift
+- Steadier aiming and lock-on options
+
+Change every button
+
+The launcher has a Controls page for controller and for keyboard and mouse. Pick an action, press the button you want, done. If that button is already taken, the two swap. It saves, and you can reset it.
+
+Controls page in the launcher, customise to your hearts content. Did I mention M&K support too?
+
+A launcher that does the work for you
+
+The whole thing works from the controller, with music and a little vibration as you move around. You get pages for display, graphics, controls, audio, game, language, saves and mods.
+
+The part I'm most pleased with is loading the game. It tells you exactly which disc you need, checks all 2,140 files on it, then prepares the game, each with its own progress bar. If one file is damaged, it tells you which one. If you give it the PS2 version, it says so.
+
+Press F1 while playing and the launcher opens over the game. Change what you want, close it and carry on.
+
+Pretty launcher with the right theme. Press F1 in game to access this.
+
+Graphics page, lots of settings that uplift your experience.
+
+Mods page to help better your gaming experience, I always struggled with vertigo as a kid. If you know, you know.
+
+Load game file: preparing! Make sure you bring your own purchased disc to the party.
+
+Quick save and quick load
+
+F5 saves and F9 loads. On a controller, hold Create or Back and press L3 to save or R3 to load. You can even load back into an earlier level.
+
+It uses the game's own checkpoints, so you return to the start of that section, not the exact spot where you pressed it.
+
+The quick save message, it's at the top kinda small.
+
+48 achievements
+
+Missions, kills, accuracy, stealth, focus, driving, and playing as both Niobe and Ghost, all with pop-ups. "There Is No Spoon, Only Aim" wants 95% accuracy in a mission. Good luck.
+
+Cheats, if you fancy it
+
+Infinite health (Ctrl+F2), focus (Ctrl+F4) and ammo (Ctrl+F6). There are also optional finished saves for Niobe and Ghost that open the level select without touching your own saves. The normal achievements don't unlock while you cheat.
+
+The same menu lists the cheats: Ctrl+F2 health, Ctrl+F4 focus, Ctrl+F6 ammo. The shortcut menu (H): every key and whether it is on
+
+The small stuff
+
+- H shows every shortcut and whether it's on
+- F4 shows FPS, or full stats: frame time, 1% low, CPU, GPU and memory
+- F11 or Alt+Enter for fullscreen and windowed
+- Skip the start-up logos
+- English, French, German, Italian, Spanish and Korean text (some is still rough)
+- Direct3D 12, with Direct3D 11 and Vulkan as backups (the new effects and frame generation need 12)
+
+🖼️ HD Texture Pack
+
+…（内容已截断）

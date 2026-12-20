@@ -1,0 +1,18 @@
+Handset Store
+
+Android app store and replacement planner built with Kotlin and Jetpack Compose.
+
+Repo layout
+
+- app/ - Android app (browse, scan installed apps, plan replacements, download APKs)
+- catalog-pipeline/ - Python script (build_catalog.py) to build catalog data for the data branch
+
+App downloads go straight to each developer's official GitHub/F-Droid release URL or community build mirrors.
+
+Building
+
+./gradlew :app:assembleRelease
+
+License
+
+GPL-3.0. See NOTICE for third-party credits.

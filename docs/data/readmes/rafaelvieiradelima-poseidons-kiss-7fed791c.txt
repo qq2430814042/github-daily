@@ -1,0 +1,57 @@
+Poseidon’s Kiss
+
+CA: 7VsaA3yN6jss25ryD478qQ7dXqYHeH25qZ7HfutJeNEH
+
+Can a change in toilet bowl geometry keep a splash below the seat?
+
+Drop a disk into two bowls, slow down the impact, and watch the water climb the walls. This browser lab reconstructs the experiment shown in the Poseidon’s Kiss video using a small 2D FLIP/PIC fluid solver.
+
+Open the entry file · Theory · Experiment & data · Film stills · GitHub setup
+
+Try it in one minute
+
+1. Download the repository as a ZIP and extract it. Double-click index.html. The simulator runs offline with no install or build step. GitHub’s file viewer shows the source code.
+2. Open Results, choose trial #008, then select Open in simulator. The same 61.9 mm disk lands 14.7 mm to the right of center in both bowls.
+3. Press Play. Watch the orange line. The wide basin crosses it at a peak of 109.5 mm. The flared base peaks at 64.4 mm. Switch to Velocity to see where the water moves fastest.
+4. Try #042. Both bowls cross the line this time. Change the offset or choose a different profile to run your own comparison.
+
+On a hosted copy, append ?trial=8 to the page URL to open that pair directly.
+
+Six starting shapes, 48 variations
+
+The Six designs view replays a centered drop across the six reference profiles. The paired simulator also includes 48 custom sections. Change the floor width and the flare just above it, and the displaced water takes a different path. The test counts a high splash when at least three water markers reach 97 mm above the original waterline at the same instant.
+
+What happened?
+
+The source video reports 53% fewer high splashes with Custom #18. This reconstruction uses estimated wall profiles, a prescribed disk trajectory and new drop samples. Its results change substantially with grid spacing.
+
+| Source | Wide basin | #18 Flared base | Pairs |
+| --- | ---: | ---: | ---: |
+| Original film | 17 | 8 | 120 |
+| Browser model, 10 mm grid | 3 | 1 | 120 |
+| Additional check, 5 mm grid | 32 | 21 | 120 |
+
+The model does not establish a specific real-world reduction. In the browser run, only two pairs disagree about crossing the line. The finer grid also changes how much water three markers represent. See the paired analysis and limitations.
+
+View the original result shown at 00:25.40
+
+Reproduce the 888 runs
+
+Use Node.js 20 or newer from the project folder. No packages are required.
+
+node --test
+node scripts/experiment.cjs
+node scripts/sensitivity.cjs
+
+The main experiment screens 54 profiles with 12 drops each, then runs two profiles on 120 paired conditions. That gives 648 + 240 = 888 simulations. The last command is an optional, slower resolution study. The repository includes all results, so you can explore the lab immediately.
+
+| Path | Contents |
+| --- | --- |
+| src/solver.js | Fluid grid, moving disk and splash measurement |
+| src/profiles.js | Reference shapes and parametric variants |
+| src/protocol.cjs | Seeded drop samples and paired statistics |
+| results/runs.csv | One row per main simulation |
+| results/fine.csv | The 120 pairs repeated on a finer grid |
+| docs/GALLERY.md | Eight stills from the supplied video |
+
+Someone create a coin on pump.fun this is the contract address for it - 7VsaA3yN6jss25ryD478qQ7dXqYHeH25qZ7HfutJeNEH

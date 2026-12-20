@@ -1,0 +1,40 @@
+宣和瘦金 · Xuanhe Shoujin (V28.0)
+
+宋徽宗趙佶瘦金體統一骨架五字重開源中文字庫 — 「骨力為魂，鋒芒為形，氣韻為神」
+在線試打與展示站：https://shoujin.wangda.today
+
+字重體系與光學規格（共 54,440 字形）
+
+| 字重檔案 | 中文名稱 | usWeightClass | 粗細對比 / 扛肩 | 適用場景 |
+| :--- | :--- | :---: | :---: | :--- |
+| XuanheShoujin-Light | 細體 | 300 | 1.91× / 4.9° | 詩詞引言、大字展陳、雅致副標 |
+| XuanheShoujin-Regular | 常規 | 400 | 1.91× / 4.9° | 書封、標題、18px 以上印刷與螢幕展示 |
+| XuanheShoujin-Text | 正文 | 400 | 1.62× / 4.2° | 12px–18px 長篇正文閱讀（細筆加固、中宮舒朗） |
+| XuanheShoujin-Medium | 中等 | 500 | 1.90× / 4.9° | 導語、章節小標、重點強調 |
+| XuanheShoujin-Bold | 粗體 | 700 | 1.89× / 4.9° | 主標題、海報、品牌字標 |
+
+字符集與 OpenType 特性
+
+- 簡繁雙標 100.0% 覆蓋：每款收錄 10,888 字形（9,834 BMP 漢字 + 40 擴展字），涵蓋 GB2312 6,763/6,763（100.0%） 與 Big5 一級常用字 5,401/5,401（100.0%），含《赤壁賦》《穠芳詩帖》古籍原典用字（穠 泝 嫋 峯 羣）。
+- 完整 OpenType 排印：
+  - calt：高頻字連用異體避重複
+  - ss01：《穠芳詩帖》行楷游絲牽帶
+  - tnum：520u 統一進寬等寬數字
+  - kern：51 組西文光學字偶距
+  - vert / vrt2 / vhal / vpal：古籍豎排標點替換與擠壓
+  - halt / palt：橫排標點半寬與比例擠壓
+- 零缺陷自動質檢：詳見 qa/qa_report_v27.json（0 空字形、0 縱向越界、0 vmtx 偏差、0 西文糊洞）。
+
+網頁快速引入
+
+body { font-family: 'Xuanhe Shoujin Text', serif; font-feature-settings: "calt" 1, "kern" 1; }
+h1   { font-family: 'Xuanhe Shoujin', serif; font-weight: 700; }
+.poem-vertical { writing-mode: vertical-rl; font-feature-settings: "vert" 1, "vpal" 1, "ss01" 1; }
+
+授權協議
+
+- 漢字與中文標點：Arphic Public License (1999)（基於 Make Me a Hanzi 筆畫骨架構建）
+- 西文、數字與符號：Bitstream Vera / Public Domain（基於 DejaVu Serif，無 SIL OFL 1.1 混用）
+- 腳本與網頁代碼：MIT License
+
+协议一句话：汉字 Arphic PL 1999，西文 DejaVu Serif（Bitstream Vera 条款）。嵌入 app 免授权，商用亦可，保留 LICENSE 与版权声明即可。改字体再分发，须同协议开放并注明改动。只用不改，你的 app 代码协议不受影响。

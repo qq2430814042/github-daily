@@ -1,0 +1,139 @@
+BarkLM
+
+BarkLM — a multimodal dog bark translator
+
+bark audio + facial expression → OpenAI GPT-6.3 Astra → a human phrase · on-device bark detection in 18 ms on a Raspberry Pi riding on the dog's back
+
+Signal path ·
+Field log ·
+Datasheet ·
+Results ·
+Quick start ·
+Fleet ·
+Hardware
+
+Dogs don't speak in words — and BarkLM doesn't pretend they do. GPT-6.3 Astra listens to the bark (and looks at the dog's face), then predicts a calibrated distribution over eight communicative intents (alert, play, attention, hunger, outside, anxiety, greeting, pain) and the dog's affective state (arousal / valence). The phrase is a human-readable caption for that prediction, and its intensity follows the dog's arousal. When the model isn't sure, it says so.
+
+▍00 · Signal path
+
+A single bark passes through seven stations. Each one is a separate module with one input and one output, so any of them can be swapped without touching the rest.
+
+What happens at each station
+
+| # | Station | Module | Input → output |
+|:-:|---------|--------|----------------|
+| 01 | Capture | fleet/agent.py | harness microphone → 100 ms chunks |
+| 02 | Detect | audio/detector.py | stream → bark boundaries, F0, HNR, inter-bark interval |
+| 03 | Spectra | audio/features.py | 2 s → 2 × 64 × 201] PCEN log-mel at two scales |
+| 04 | Face | [vision/landmarks.py | 46 face points → ears, eyes, brows, mouth, tongue |
+| 05 | GPT-6.3 Astra | llm/openai_astra.py · models/barknet.py | bark audio + face frame + edge hints → OpenAI gpt-6.3-astra → strict JSON (intent, affect, phrase, cues); BarkNet-Edge on the rig as prior and offline fallback |
+| 06 | Decode | translate/decoder.py | posterior → phrase or an honest "not sure" |
+| 07 | Kennel | fleet/ · serve/ | events, owner feedback, canary releases |
+
+▍01 · Field log
+
+Fig. 1 — first fitting of the prototype rig: Raspberry Pi on the harness, foam-covered mic on the side strap, sensor band under the bandana, cables everywhere.
+Fig. 2 — a recording session with a treat as the trigger; the rig is still tethered by cable. The 1.0 target setup is a LiPo pack and Wi-Fi.
+
+v0.1  │ rig · single USB mic · CNN on a single spectral scale
+v0.4  │ second scale + PCEN — barks stop depending on distance to the mic
+v0.7  │ head-band camera, 46 face points · the model learns when there is no face
+v1.0  │ OpenAI GPT-6.3 Astra core · gated fusion on the edge · Kennel Control · canary rollout
+
+▍02 · Datasheet
+
+| Parameter | Value |
+|---|---|
+| Translation core | OpenAI GPT-6.3 Astra · gpt-6.3-astra · audio + image in, Structured Outputs |
+| On-device model | BarkNet-Edge · 2.77 M parameters · prior + offline fallback |
+| Audio input | 16 kHz · 2 s window · 2 scales (hop 10 / 20 ms) |
+| Video input | 46 face points · 10 fps · optional |
+| Outputs | 8 intents · arousal · valence · dog embedding |
+| Phrases | 3 intensity tiers per intent |
+| Edge latency | ≈ 18 ms per window (2 CPU cores) |
+| Edge | Raspberry Pi 5 · nano config · ONNX |
+| Fleet | SQLite registry · REST · dashboard · canary |
+
+Fig. 3 — station 04: the face track. Ears, brows, eye opening and lip position carry what the sound alone doesn't.
+
+▍03 · Architecture
+
+BarkLM is hybrid. The rig always runs BarkNet-Edge: it finds the bark bout, measures prosody and gives a fast posterior. When the hub has an OPENAI_API_KEY, the 2-second bark window, an optional face frame and those edge hints go to OpenAI GPT-6.3 Astra, which writes the final translation as strict JSON. No key, no network, or an API error — the edge answer is returned and marked barknet-edge.
+
+Straight from notebooks/01_walkthrough.ipynb: one clip, its detected barks and both spectral scales the edge model sees.
+
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#0e1430','primaryTextColor':'#e8ecff','primaryBorderColor':'#7c5cff','lineColor':'#22d3ee','secondaryColor':'#10183a','tertiaryColor':'#070b1c','fontFamily':'monospace'}}}%%
+flowchart LR
+    subgraph RIG"🐕 rig · Raspberry Pi 5"]
+        W["mic · 16 kHz"] --> D["bark detector
+F0 · HNR · IBI"]
+        D --> E["BarkNet-Edge
+2-scale PCEN · Transformer
+gated face fusion"]
+        CAM["camera"] --> L["46 landmarks"] --> E
+    end
+    subgraph CLOUD["☁ OpenAI"]
+        G{{"GPT-6.3 Astra
+gpt-6.3-astra
+audio + image in"}}
+    end
+    D -- "2 s bark window (wav)" --> G
+    CAM -- "face frame (jpg)" --> G
+    E -- "prior: top-3 intents · arousal · prosody" --> G
+    G -- "strict JSON
+intent · confidence · arousal
+valence · phrase · cues" --> O(["“Let's go outside!”"])
+    E -. "no key / offline / API error" .-> O
+
+Inside BarkNet-Edge, the fusion gate is multiplied by has_face. When the camera loses the face, the model mathematically reduces to its audio branch — test_audio_only_equals_gate_closed checks this, and 20 % modality dropout teaches the model to work in that mode. More in [docs/ARCHITECTURE.md.
+
+▍04 · Results
+
+Reference run of the on-device BarkNet-Edge on the synthetic Kennel-Zero dataset (barklm synth --n 100 → 800 clips, 12 "dogs", 8 intents), 12 epochs on CPU. GPT-6.3 Astra is not benchmarked here: synthetic barks say nothing about how a general audio model hears real dogs, so its evaluation waits for the real-recording set described in docs/DATA.md.
+
+Test split (n = 77, single run, seed 63)
+
+| Metric | BarkNet-Edge | audio-only |
+|---|:-:|:-:|
+| Accuracy | 0.961 | 0.974 |
+| Macro-F1 | 0.943 | 0.965 |
+| ECE ↓ | 0.032 | 0.037 |
+| Temperature | 0.75 | 0.60 |
+
+The audio-only ablation (--no-face) is on par with the full model on synthetic data: the gap is one clip out of 77, i.e. within noise. That is expected — in Kennel-Zero the intent is almost entirely encoded in the sound and the synthetic face moves very little. The contribution of vision is only worth measuring on real recordings, which is what the gate is for.
+
+This is an engineering check, not science. The synthetic barks are generated from parametric intent profiles, so high numbers here only mean the pipeline trains and calibrates correctly. An honest evaluation on real dogs needs recordings from ≥ 20 dogs with a by-dog split — see the protocol in docs/DATA.md and limitations in docs/MODEL_CARD.md.
+
+Intent vocabulary — what the model can "say"
+
+| | Intent | calm | engaged | urgent |
+|:-:|---|---|---|---|
+| 🚨 | alert | Someone's out there. | Heads up! A stranger is at the door. | ALERT! Intruder at the door! |
+| 🎾 | play | Wanna play? | Let's play! Throw it! | PLAY! NOW! THROW IT! |
+| 👀 | attention | Look at me. | Give me a minute, please. | I'M RIGHT HERE! Pay attention! |
+| 🍖 | hunger | Looks like dinner time. | I'm hungry. Feed me, please. | FOOD! I haven't eaten in forever! |
+| 🚪 | outside | Maybe a walk? | Let's go outside! | OUTSIDE! URGENT! |
+| 😟 | anxiety | I feel a bit uneasy. | Don't leave me alone. | Come back! I'm really scared! |
+| 👋 | greeting | Oh, hi. | You're home! I missed you! | YOU'RE BACK! BEST DAY EVER! |
+| 🩺 | pain | I don't feel quite right. | It hurts. Please take a look. | It hurts a lot! Help! |
+
+All phrases live in barklm/translate/lexicon.yaml. The tier is picked from predicted arousal, and the phrase within a tier is chosen deterministically by clip hash: the same bark always gets the same translation.
+
+▍05 · Three commands
+
+git clone https://github.com/GudevPatrik/BarkLM-.git && cd BarkLM-
+pip install -e '.all]'          # CPU torch wheels: --extra-index-url https://download.pytorch.org/whl/cpu
+
+make train                       # synth → train the edge model → runs/barklm/best.pt
+export OPENAI_API_KEY=sk-...     # enables the GPT-6.3 Astra core (omit → edge-only)
+barklm translate data/kennel-zero/audio/outside-0000.wav --checkpoint runs/barklm/best.pt
+
+All CLI commands
+
+| Command | What it does |
+|---|---|
+| barklm synth --n 100 | generates Kennel-Zero: wav + face tracks + manifest.jsonl |
+| barklm train --config configs/barklm.yaml | training, early stopping, temperature calibration |
+| barklm train --no-face | audio-only ablation |
+
+…（内容已截断）

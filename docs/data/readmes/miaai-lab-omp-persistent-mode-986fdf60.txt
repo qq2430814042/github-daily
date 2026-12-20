@@ -1,0 +1,173 @@
+omp-persistent-mode
+
+Persistent mode plugin for Oh My Pi (OMP) — keep a lead agent working toward one concrete objective across rounds until it finishes with evidence, stops for your decision, pauses, or reaches its configured budget.
+
+Ported from dsh-persistent-mode and built natively on OMP's ExtensionAPI, session_stop continuation hook, runSubprocess subagent runner, and plugin settings system.
+
+Features
+
+- Autonomous multi-round execution — Automatically queues ` continuations via OMP's session_stop` hook whenever the lead finishes a turn with no pending user messages.
+- Parallel read-only specialists & independent review — Dispatch concurrent fresh-context specialists via persistent_team, strictly locked to read, grep, and glob (restrictToolNames: true, no MCP/IRC/LSP/extension tools, plus a defense-in-depth tool_call guard).
+- Interruptible waits — Pause between checks of external jobs (CI builds, deployments, long commands) with persistent_wait without burning model turns; wakes immediately on new user input or when the timer expires.
+- Hard stop & pause guardrails — Bounded by round cap, wall-clock deadline (enforced even mid-wait and mid-team), consecutive error threshold, max-tokens stop, and Esc/abort cancellation.
+- Human-in-the-loop authority — Only a direct human turn (or /persistent slash command) can start or resume a run. Automated rounds and subagents cannot start or resume persistent mode.
+- Restart-safe session persistence — Persists state snapshots into OMP's session branch history and restores previously active runs as paused (restarted) on restart/resume so autonomous turns never silently resume without your confirmation.
+- Interactive controls — Full /persistent slash command with tab completion and a live TUI status bar indicator.
+- Zero runtime dependencies — Pure TypeScript/ESM, runs directly under OMP's embedded Bun runtime and passes unit tests on Node 22+ or Bun.
+
+How It Works
+
+flowchart TD
+    U"User prompt or /persistent start"] --> S["persistent_start(objective, budgets)"]
+    S --> T["Lead executes a round (edits, tests, persistent_team, persistent_wait)"]
+    T --> Q{"Turn ended"}
+    Q -->|"persistent_finish"| DONE["Done (with verification summary)"]
+    Q -->|"persistent_stop"| STOP["Stopped (handed back to user)"]
+    Q -->|"persistent_pause / Esc / max-tokens / 3 errors / budget hit"| PAUSE["Paused (resumable on human turn)"]
+    Q -->|"Pending user message"| YIELD["Yield to user input"]
+    YIELD --> T
+    Q -->|"Idle & within budget"| NEXT["session_stop injects "]
+    NEXT --> T
+
+Installation
+
+From GitHub (recommended)
+
+omp plugin install github:MiaAI-Lab/omp-persistent-mode
+
+From a local clone
+
+git clone https://github.com/MiaAI-Lab/omp-persistent-mode.git
+cd omp-persistent-mode
+omp plugin link .
+
+Verify the installation:
+
+omp plugin list
+omp plugin doctor
+
+One-off session (without installing)
+
+omp --extension ./index.ts
+
+Reloading & Uninstalling
+
+- If you already have an open omp session, let any running task finish and run /reload (or restart with omp -c). New sessions pick up the plugin automatically.
+- To uninstall:
+
+omp plugin uninstall omp-persistent-mode
+
+Usage
+
+Natural Language
+
+Solo persistent run:
+
+Keep going in persistent mode until the failing tests all pass: run npm test, fix each failure, and verify.
+
+Team run with parallel inspection and independent review:
+
+Use persistent mode with 3 worker attempts. Run two specialists in parallel to inspect the parser and test fixtures. As lead, reproduce the bug, apply the fix, and run the test suite. Then ask a fresh reviewer to check the changed files for regressions before reporting your evidence and any remaining risks.
+
+Slash Command
+
+Control persistent mode directly in interactive sessions:
+
+/persistent status
+/persistent start [--rounds N --agents K]
+/persistent pause [reason]
+/persistent resume
+/persistent stop [reason]
+
+Short flags are also supported: -r (--rounds), -m (--minutes), -a (--agents).
+
+Team Workflow Example
+
+Between batches, the lead owns all edits, commands, and verification:
+
+persistent_start({
+  objective: "Fix parser regressions and verify the test suite passes",
+  max_rounds: 15,
+  max_minutes: 45,
+  max_agents: 3,
+})
+
+// 1. Parallel read-only investigation
+persistent_team({
+  tasks: [
+    { role: "parser", task: "Trace token handling in src/parser.ts with exact file/line references" },
+    { role: "fixtures", task: "Inspect test/ for missing malformed-input test cases" },
+  ],
+})
+
+// 2. Lead verifies findings, edits code, and runs tests...
+
+// 3. Fresh independent reviewer after edits (consumes the 3rd attempt)
+persistent_team({
+  tasks: [
+    { role: "reviewer", task: "Independently review src/parser.ts and test/ for regressions or missing edge cases" },
+  ],
+})
+
+// 4. Lead verifies any findings and finishes with evidence
+persistent_finish({
+  summary: "Fixed off-by-one token slice in src/parser.ts:42, added 4 regression tests, npm test passes (42/42).",
+})
+
+Tools
+
+All 8 tools are registered with loadMode: "essential" on the lead agent and automatically hidden from subagents.
+
+| Tool | Parameters | Purpose |
+|---|---|---|
+| persistent_start | objective, max_rounds?, max_minutes?, max_agents? | Open a persistent run on a direct human turn. Omit max_agents (or pass 0) for solo mode. |
+| persistent_team | tasks: Array | Run read-only specialists concurrently. Returns { needs_attention, agents_left, reports } in assignment order, including denied_tools and failures. |
+| persistent_wait | seconds, reason | Sleep inside the tool call until the timer expires or new input arrives (woke: "timer" \| "inbox"). |
+| persistent_pause | reason | Pause automatic rounds without discarding the objective. The wall clock keeps running. |
+| persistent_resume | (none) | Resume a paused run on a direct human turn if budget remains. |
+| persistent_status | (none) | Return JSON status, objective, round progress, elapsed/remaining budgets, and last team batch. |
+| persistent_finish | summary | Mark the run done with verification evidence and stop continuing after the current turn. |
+| persistent_stop | reason | End the run early (stopped) and hand the decision back to the user. |
+
+Stop & Pause Conditions
+
+A persistent run automatically stops or pauses when any of the following occur:
+
+| Condition | Resulting Status | Reason |
+|---|---|---|
+| Model calls persistent_finish(summary) | done | finished:  |
+| Model calls persistent_stop(reason) | stopped | `` |
+| Model calls persistent_pause(reason) or /persistent pause | paused | `` |
+| Round cap exceeded (round > max_rounds) | paused | round-limit |
+| Wall-clock budget elapsed (checked between rounds and during persistent_wait / persistent_team) | paused | time-limit |
+| Consecutive failed rounds reach maxConsecutiveErrors (default 3) | paused | error |
+| Turn ends on max output tokens (stopReason === "length") | paused | max-tokens |
+| User cancels/aborts the turn (Esc / abort signal) | paused | cancelled |
+| OMP process restarts or session is resumed while active | paused | restarted |
+| Worker cleanup fails during persistent_team | paused | worker-cleanup-failed |
+
+If you send a message while a run is active, persistent_wait wakes immediately and session_stop yields so your message is handled first.
+
+Configuration
+
+Settings are resolved in ascending priority order: defaults → user plugin config → project overrides → environment variables.
+
+Via OMP CLI
+
+omp plugin config set omp-persistent-mode defaultMaxRounds 50
+omp plugin config set omp-persistent-mode defaultMaxMinutes 120
+omp plugin config set omp-persistent-mode maxConsecutiveErrors 3
+omp plugin config set omp-persistent-mode maxParallelAgents 4
+omp plugin config set omp-persistent-mode teamModel inherit
+
+Via Project Overrides (.omp/plugin-overrides.json)
+
+{
+  "settings": {
+    "omp-persistent-mode": {
+      "defaultMaxRounds": 25,
+      "defaultMaxMinutes": 60,
+      "maxConsecutiveErrors": 3,
+      "maxParallelAgents": 4,
+
+…（内容已截断）

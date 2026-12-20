@@ -1,0 +1,171 @@
+小螃蟹跑道 · Crab Runway
+
+装到你已经在用的聊天输入框上：小螃蟹在线上跑，AI 一次调用同时换动作和头顶短句。没有独立网页、没有后台依赖，也不用自己画动作。
+
+逐个看 44 个动图
+
+展开看小螃蟹在输入框上慢慢跑
+
+铺满整条跑道的风景
+
+pet.setState({ action: 'beach', status: '晒太阳' });
+pet.setState({ action: 'rain', status: '听雨' });
+
+安装
+
+下载 crab-runway-1.4.1.tgz，在自己的前端项目里运行：
+
+npm install ./crab-runway-1.4.1.tgz
+
+已有输入框不用替换。请选输入框的外层容器，不要把组件挂到 textarea 自身；这个容器需允许内容向上溢出（例如 overflow:visible）。如果容器是默认的 position: static，挂载时会给它设为 position: relative 以定位跑道。已有定位样式不变。想完全掌控定位，可以自行设置容器的 CSS 后再挂载。
+
+import { mountCrabRunway } from 'crab-runway';
+
+const pet = mountCrabRunway(document.querySelector('#composer'));
+pet.setState({ action: 'sweep', status: '在扫地' });
+
+没有构建工具也可以用：将解包后的 index.js 和 assets/ 一起放到站内目录，从该目录的 index.js 导入。无需 CDN。
+
+让 AI 换动作
+
+下面两份工具定义可直接引用：
+
+- OpenAI 风格：tool-schema.json，参数字段叫 parameters；按所用 API 加上需要的函数外层。
+- Claude：tool-schema.claude.json，参数字段叫 input_schema。
+
+模型调用 set_pet_state 后，从你的后端把工具参数传到对应会话的前端，再调用 pet.setState(args)。工具调用不是聊天消息。组件不读取聊天、不请求模型，也不在浏览器存密钥。
+
+内置 44 个动作：散步、跑步、围观、睡觉、跳舞、扫地、搬东西、父子、追猫、蓝滑板、生气跑掉、杂耍、边跑边哭，以及想你、委屈、得意等心情，还有两张铺满跑道的风景。完整动作编号见 tool-schema.json。状态最多十个可见字符，默认父子动作沿线跑；浏览器启用减少动态效果时显示静帧。
+
+如果你的聊天页有短时回复动作，使用 pet.update({ action: null, cue: 'cry', cueAt: Date.now(), status: '边跑边哭' })。切换聊天时，为每个输入框重新挂载或显式更新状态；移除组件会清理定时器。
+
+代码和随包跑道素材使用 MIT；第三方顶栏动画没有包含在本项目中。
+
+加自己画的动图
+
+页面开发者加一次入口，使用的人以后不用改代码：
+
+import { addCrabActionPicker } from 'crab-runway';
+addCrabActionPicker(pet, document.querySelector('#pet-settings'));
+
+打开「专属动图」选文件，马上就会出现在输入框上。名字可不填，默认使用文件名。支持透明 GIF、WebP、PNG/APNG；单张不超过 1 MB，边长不超过 1024 像素。勾上「让它走起来」，它就会从左走到右；图里的角色请朝右画，脚贴着图片底边。图片存在当前浏览器，不上传、不自动同步其他设备。
+
+想画风景，就画一张宽至少是高 3 倍的图（内置两张是 6:1）。组件读到图的宽高，会自动铺满跑道、贴住输入框，自己不平移，短句放在画面上方；走路、下雨这些动作画在图里。跑道默认沿完整输入区，从左端走到右端，文字始终留在跑道内。爱心、睡觉、喝茶等原地动作不会横移；移动动作按实际距离保持速度。想缩短跑道时可设置宽度：
+
+crab-runway { --crab-width: 490px; }
+
+如果输入区还有待发送图片或表情面板，把跑道挂到包含这些预览的整个输入区外层，而不是仅挂到文字框。让聊天历史为场景高度（跑道宽度 ÷ 图片宽高比）和短状态留出空间，避免大场景遮挡消息或删除按钮。
+
+如果想让整个网站或 AI 都能用同一个动作，把图片放进你的网站，再固定一个动作编号：
+
+pet.registerAction('cloud-wave', {
+  src: '/pets/cloud-wave.webp',
+  still: '/pets/cloud-wave.png',
+  label: '云朵打招呼',
+  speed: 40 // 每秒大约走多少像素，不写就是站在原地
+});
+pet.setState({ action: 'cloud-wave', status: '打招呼' });
+
+自己手工注册的动作可以手动加进工具枚举；要让共享文件夹自动更新，按下方「文件夹新图直接上跑道」接入。浏览器本地上传不会偷偷改你的后端工具定义。若站点限制图片来源，需允许本地上传产生的 data: 图片；站点可只使用同源的共享动作而不启用上传。没有提供静帧的自制动作，在系统打开减少动态效果时不播放。
+
+动图库放在哪里都可以
+
+动图库不是输入框的子组件，设置页、侧栏和聊天旁都能放。默认折叠成「动图库」入口，展开后看 44 个内置动作；传入同一只 pet，用户添加或移除的动图也会马上更新。浏览图库不会改变输入框上的动作。
+
+import { mountCrabGallery } from 'crab-runway';
+const gallery = mountCrabGallery(document.querySelector('#pet-gallery'), { pet });
+// 组件卸载时调用 gallery.destroy()。
+
+只看内置动作时省略 pet。要看服务器上的团队动作，把页面接到你自己的、已鉴权的素材接口：
+
+mountCrabGallery(document.querySelector('#pet-gallery'), {
+  pet,
+  loadActions: async ({ signal }) => {
+    const res = await fetch('/api/pet-actions', { signal, cache: 'no-store' });
+    if (!res.ok) throw new Error('图库暂时不可用');
+    return res.json();
+  }
+});
+
+接口每次返回完整列表，例如 [{ "id":"wave", "label":"打招呼", "src":"/pet-art/wave.webp" }]。展开时读取，打开期间每 8 秒更新；移走文件后下一份清单里就不再显示。Node 后端可选用 import { readCrabActionDirectory } from 'crab-runway/node'，调用 await readCrabActionDirectory('/your/pet-art', { assetBase: '/pet-art/' }) 来列出指定目录。你的应用负责接口和图片文件的登录保护，不要把聊天存储目录当作素材目录。
+
+目录助手保留原文件名和 URL，自动把动作编号转成可注册的格式（例如 Cloud_Wave.gif → cloud-wave）。如果两个文件转成了同一个编号，已用标准编号命名的文件优先，并会提示重名。共享图要直接上输入框跑道，用下面的接法；只做图库可以不接。
+
+文件夹新图直接上跑道
+
+在你自己的网站接一次：每轮开始读取目录 → 把同一份动作工具随正常模型请求发送 → 把工具结果发回当前聊天的输入框。以后新增或移走动图，下一轮的动作选项自动更新。AI 不用先调用另一个工具查清单，也不用手改枚举或重启服务。
+
+后端（Node）：
+
+import { prepareCrabTurn } from 'crab-runway/node';
+
+// 放在现有聊天请求处理器里，每轮重新建立一次。
+const crabTurn = await prepareCrabTurn('/your/pet-art', { assetBase: '/pet-art/' });
+// Anthropic 把 crabTurn.tools.claude 加进 tools；
+// OpenAI Chat Completions 加 { type: 'function', function: crabTurn.tools.openai }。
+
+// 现有工具分发器收到 set_pet_state（args 已解析为对象）时：
+const event = crabTurn.event(args);
+if (event) {
+  sendToThisChat({ type: 'crab-state', event }); // 换成你已有的 SSE / WebSocket / 响应
+}
+// 用你原来的方式回传该工具调用结果给模型，无需额外查清单的调用。
+
+前端（已有的输入框）：
+
+import { mountCrabRunway, applyCrabToolEvent } from 'crab-runway';
+
+const pet = mountCrabRunway(document.querySelector('#composer'));
+// 在你已有的消息接收器里，收到这个聊天的 crab-state 时：
+if (message.type === 'crab-state') applyCrabToolEvent(pet, message.event);
+
+文件夹只放要给当前站点用户看的素材，由你自己的站点同源提供图片。模型只拿到动作编号和简短名称，不拿图片或文件路径。共享动作默认站在原地，想让它走，在 prepareCrabTurn 的选项里写 speeds: { 'cloud-wave': 40 }。素材目录未挂好时保留内置动作；播放时自定义素材取不到且没有静帧，则回到默认的父子动作。
+
+动作表
+
+| ID | 动作 | 使用情景 |
+|---|---|---|
+| love | 冒爱心 | 喜欢得不行、被甜到 |
+| miss | 想你 | 对方不在、心里惦记 |
+| hug | 求抱抱 | 想贴贴、撒娇讨抱 |
+| shy | 害羞 | 被夸、被撩到脸红 |
+| excited | 激动 | 好消息、太期待了 |
+| laugh | 笑翻 | 被逗得直不起腰 |
+| proud | 得意 | 干成了事、等着被夸 |
+| dance | 蹦迪 | 单纯高兴 |
+| comfort | 心疼 | 对方难过、不舒服，想哄 |
+| wronged | 委屈 | 被冤枉、被冷落 |
+| gloomy | 低落 | 提不起劲、心里闷 |
+| cry | 边跑边哭 | 难过得绷不住，或夸张假哭 |
+| jealous | 吃醋 | 对方夸别人了 |
+| sulk | 生闷气 | 不高兴但等着被哄 |
+| angry-run | 生气跑掉 | 气炸了、替对方打抱不平 |
+| guilty | 心虚 | 做错事、被抓包 |
+| puzzled | 懵 | 没听懂、脑子转不过来 |
+| startled | 吓一跳 | 意外、被吓到 |
+| wave | 打招呼 | 刚见面、说再见 |
+| watch | 抬头看 | 认真听对方说 |
+| type | 打字 | 在写东西、干活 |
+| read | 看书 | 在查、在读 |
+| tea | 喝茶 | 闲着、歇会儿 |
+| sleep | 睡觉 | 困了、道晚安 |
+| walk | 走路 | 平平常常聊天 |
+| run | 快跑 | 赶着去办 |
+| sweep | 扫地 | 收拾整理 |
+| carry | 搬箱子 | 送东西、搬东西 |
+| juggle | 杂耍 | 耍宝逗对方 |
+| hop | 蹦蹦跳跳 | 心情轻快 |
+| cartwheel | 翻跟头 | 开心到出格 |
+| skate | 滑板 | 耍帅 |
+| scooter | 骑小电驴 | 出门、在路上 |
+| cart | 推购物车 | 买东西 |
+| umbrella | 打伞 | 聊到下雨 |
+| snowball | 滚雪球 | 下雪、天冷 |
+| balloon | 气球飘 | 轻飘飘、做梦 |
+| paperplane | 坐纸飞机 | 送信、传话 |
+| butterfly | 追蝴蝶 | 贪玩、走神 |
+| chase | 追猫 | 找东西、追着跑 |
+| chick | 带小鸡 | 带着小家伙 |
+| dad-kid | 牵小螃蟹 | 陪小朋友 |
+| rain | 下雨天（风景） | 下雨、想安静待着 |
+| beach | 海边晒太阳（风景） | 放假、歇着、想出去玩 |

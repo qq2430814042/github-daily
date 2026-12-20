@@ -1,0 +1,172 @@
+rattlec
+
+Renamed. This project was called rattle-svm (repository Rattle-Svm). It is a
+compiler, not a virtual machine, so it is now rattlec: the crate, the binary
+and the release archives. Releases up to v0.3.0 ship the binary as rattle-svm;
+from v0.4.0 it is rattlec, and v0.4.0 still ships a rattle-svm that says so on
+standard error and otherwise works the same. The old repository URLs redirect here.
+
+A compiler from Rattle straight to
+Solana sBPF v3: the program format Solana mainnet deploys today. No rustc,
+no LLVM, and no dependencies: .rt source in, a deployable .so out.
+
+Prebuilt binaries for Linux, macOS and Windows, and the WebAssembly
+compiler, are on the releases page.
+
+$ cargo run -- build examples/unlock.rt -o unlock.so
+rattlec: wrote unlock.so (47 instructions, 1200 bytes)
+
+Live on devnet
+
+The examples as compiled by rattlec 0.1.0, deployed on Solana devnet,
+each matching its source byte for byte (see Verify by address):
+
+| Example | Program |
+|---|---|
+| unlock.rt | AFTvzSSvefzUSKLEouedr2RBiitVyoeoAx5h16n6JnkC |
+| counter.rt | 2Nxj6HWnyw6cjD7UMoTQgEgKguBGyoc2o4RMksbqmJPS |
+| amm.rt | BJVFp5v9PL6UNFA9y3cWFicgdS76M1dU7QtN3FMxEPsq |
+| bonding_curve.rt | 9omF6fdqVGj82BwMiZXsLF4191y3AVqG5ZDFUtsR6QQS |
+
+The first deployments, below, were compiled by an earlier version of
+rattlec, before u128, the optimizer and structs; they still run, and
+their transactions show the programs at work, but their bytes no longer
+match today's compiler output.
+
+The unlock program, compiled by an earlier version, on devnet:
+
+* Program: 7cRrQcR4si2sNAsxYuvgzV5FTvnUCaJX5CiYq1d6LQJ8
+* Right code, unlocked: 3Rc7y67d…
+* Wrong code, error 1: 2fhw8RwX…
+
+Program 7cRrQcR4si2sNAsxYuvgzV5FTvnUCaJX5CiYq1d6LQJ8 invoke 1]
+Program log: unlocked
+Program 7cRrQcR4si2sNAsxYuvgzV5FTvnUCaJX5CiYq1d6LQJ8 consumed 164 of 200000 compute units
+Program 7cRrQcR4si2sNAsxYuvgzV5FTvnUCaJX5CiYq1d6LQJ8 success
+
+The counter program, compiled by an earlier version, counting in an 8-byte
+account it owns:
+
+* Program: [5kbvAcXT4Mr9jKdvx5MBMuSC6HCGFb2JvaFtHWKzhHW7
+* Counter account: C7jwQWQ3tCWLpqBrPnwKGaMrsKa183JemgZcVf417KE6
+* Count 1, 2, 3: 3Lt9P6K7…, 4tvAKjhx…, 2b6N9BjN…
+
+A bonding-curve launchpad, in Rattle, on devnet
+
+examples/bonding_curve.rt launches tokens on a
+bonding curve: x · y = k over virtual reserves of 30 SOL and 1.073B tokens,
+793.1M tokens for sale, and a 1% fee for the token's creator. Real SOL moves:
+buyers pay into the curve, and sellers are paid out of it. launchpad/
+is a web page to launch tokens and trade them with a browser wallet.
+
+* Program (compiled by an earlier version; the launchpad page uses it; 0.1.0 build: 9omF6fdq…): DBKYSX2aKV9EXcuYaGiW6xnzzpAiuGwQcyT8dUF4hRre
+* Launch "Rattle": 5q1b4aBD…,
+  buy for 0.5 SOL: 43Ej6wCz…,
+  sell half: 21YqLEYv…,
+  claim fees: 5jATp8MJ…
+
+What harness/tests/bonding_curve.rs checks in Solana's VM:
+
+* It matches a model. Over 150 random buys and sells by three traders,
+  every token amount, every lamport paid and received, and the curve's state
+  match a reference model to the unit.
+* The books balance. After every trade, the curve's lamports are exactly
+  its rent plus its SOL reserves plus unclaimed fees, and tokens held equal
+  tokens sold.
+* No free money. k never falls, a round trip never profits, and selling
+  out refunds the excess exactly.
+* Attacks are refused, and change nothing: selling someone else's
+  tokens; selling without the owner's signature; a position from another
+  curve; a fake curve with the same layout; a curve passed as a position;
+  the same account twice; re-initializing a curve or a position;
+  initializing an account without its signature; buying without paying;
+  selling tokens not held or u64::MAX; selling while SOL sits in the
+  curve; stealing the creator's fees; bad instruction data.
+
+These tests are not an audit, and the contracts in the source haven't been
+run through Rattle's prover. Treat it as devnet software.
+
+A constant-product AMM, in Rattle, on devnet
+
+examples/amm.rt is an x · y = k pool with a 0.3% fee,
+slippage protection, and a 128-bit mul_div written in Rattle itself
+(64 × 64 → 128-bit multiply, then long division), so swaps stay exact far past
+u64. Prices round down, so k never falls. Reserves are virtual in this
+version: it moves no tokens yet.
+
+/// What a swap pays out: the constant-product price, after the fee, rounded
+/// down, so that the product of the reserves never falls.
+#total]
+fn amount_out(amount_in: u64, reserve_in: u64, reserve_out: u64) -> u64
+    requires { reserve_in > 0 ∧ reserve_out > 0 }
+    ensures k_never_falls { (reserve_in + amount_in) * (reserve_out - result) ≥ reserve_in * reserve_out }
+{
+    let fee = amount_in / 1000 * FEE_PER_THOUSAND + (amount_in % 1000) * FEE_PER_THOUSAND / 1000;
+    let in_after_fee = amount_in - fee;
+    mul_div(reserve_out, in_after_fee, reserve_in + in_after_fee)
+}
+
+Live on devnet, with its pool (compiled by an earlier version, before
+u128; the 0.1.0 build is [BJVFp5v9…):
+
+* Program: 9DfNnunAT3s8DGVSPeCqSXyQgEiFgSpXMnKUaqP3WWn7
+* Pool: 4FxXAbfjARRoGobaKrnbX5RhVrKDYmiL4V95P1Qh2thY
+* Init, 1,000,000 X and 5,000,000 Y: 5RGAGLkF…
+* Swap 10,000 X for 49,357 Y (5,000,000 · 9,970 / 1,009,970, rounded down; 6,853 compute units): 4ag2Ce7M…
+* Swap 50,000 Y for 10,068 X: 5AA6xXDf…
+
+In Solana's VM, 300 random swaps match a 128-bit Rust reference to the unit,
+k never falls, and swaps with reserves near u64::MAX stay exact.
+
+Runs in your browser
+
+rattlec has no dependencies, so the compiler itself builds to
+WebAssembly. playground/ is a web page that runs it: write
+Rattle, compile it to an sBPF program for Solana, read the listing, download
+the .so, and deploy it to devnet with your wallet. Nothing is sent to a
+server, and there's nothing to install.
+
+To be clear about what runs where: the compiler runs in the browser as
+WebAssembly. The programs it compiles are still sBPF, for Solana.
+
+Verify by address. Paste a program's address and the page fetches its
+bytes from devnet, compiles the source in the editor, and compares the two.
+A match means the program on chain is exactly that source. rattlec is
+deterministic and has no toolchain to pin, so anyone can do this check in
+a browser tab. When the compiler's output changes, a program matches again
+once it is redeployed, so the examples were redeployed for 0.1.0; the
+earlier ids (7cRrQcR4…, 5kbvAcXT…, 9DfNnunA…, DBKYSX2a…) are
+programs compiled by an earlier version. The compiler has changed since
+0.1.0 and makes smaller, faster code, so the page keeps a copy of the 0.1.0
+compiler (rattle_svm-0.1.0.wasm): when the current one doesn't match, it
+tries 0.1.0 and says which version matched. The check, with 0.1.0:
+
+$ node playground/verify-devnet.mjs
+match    unlock AFTvzSSvefzUSKLEouedr2RBiitVyoeoAx5h16n6JnkC: all 1200 bytes match
+match    counter 2Nxj6HWnyw6cjD7UMoTQgEgKguBGyoc2o4RMksbqmJPS: all 3192 bytes match
+match    amm BJVFp5v9PL6UNFA9y3cWFicgdS76M1dU7QtN3FMxEPsq: all 10200 bytes match
+match    bonding_curve 9omF6fdqVGj82BwMiZXsLF4191y3AVqG5ZDFUtsR6QQS: all 26632 bytes match
+
+Same output, native or WebAssembly. playground/test.mjs
+compiles every example with both builds and checks that the programs are
+byte-identical.
+
+How it fits together:
+
+* compiler/src/wasm.rs: the compiler's interface as
+  WebAssembly, plain C-ABI functions over linear memory, with no bindings
+  generator.
+* scripts/build-wasm.sh: builds playground/rattlec.wasm
+  (about 210 KB; 90 KB gzipped), built for size and run through wasm-opt.
+* playground/rattlec.js: loads it and
+  compiles from JavaScript, in a browser or in Node.
+* playground/deploy.js and verify.js:
+  deploys with the upgradeable loader; fetches and compares deployed bytes.
+
+To run it, serve the repository's root and open /playground/:
+
+python3 -m http.server 8080    # then open http://localhost:8080/playground/
+
+Links can load an example and verify a program: /playground/?example=unlock&verify=AFTvzSSvefzUSKLEouedr2RBiitVyoeoAx5h16n6JnkC.
+
+…（内容已截断）

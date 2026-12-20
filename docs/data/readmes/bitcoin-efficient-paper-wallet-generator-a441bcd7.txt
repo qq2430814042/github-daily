@@ -1,0 +1,41 @@
+Bitcoin Efficient Paper Wallet Generator
+
+A static, client-side paper wallet generator for Bitcoin Efficient (BTCE).
+
+Features
+
+- Generates BTCE keys in the browser using crypto.getRandomValues
+- Creates a BTCE legacy P2PKH address with mainnet version 33
+- Creates a native SegWit P2WPKH address with the btce Bech32 HRP
+- Generates compressed public keys and standard WIF private keys
+- Keeps private keys hidden until explicitly revealed
+- Creates printable public/private wallet sections
+- Does not send keys to a server or persist them in browser storage
+
+Local development
+
+npm install
+npm run dev
+
+Build
+
+npm run build
+npm test
+
+The deployable static site is written to dist/.
+
+Security
+
+Use this application on a trusted device with the latest browser updates. For maximum security, generate wallets on an offline computer, clear the displayed wallet after printing or writing down its secrets, and verify that the BTCE node or wallet supports the generated address format before depositing funds.
+
+Private keys are held only in memory. This project does not include analytics, network calls for wallet generation, or browser storage for generated keys.
+
+Import and usage
+
+1. Use the P2PKH or native SegWit address printed on the public side to receive BTCE.
+2. Reveal, print, or write down the WIF only when the private side is ready to be secured.
+3. Import the WIF into a Bitcoin Efficient wallet and rescan before spending:
+
+bitcoin-efficient-cli -rpcwallet= importprivkey "" "paper-wallet" true
+
+Anyone who obtains the WIF can spend the wallet. Verify the derived address matches the paper wallet and test with a small deposit before moving larger funds.

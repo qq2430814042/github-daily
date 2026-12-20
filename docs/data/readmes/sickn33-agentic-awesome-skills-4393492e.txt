@@ -1,0 +1,176 @@
+Agentic Awesome Skills | AI Skills & AAS Core
+
+&#8201;&#8201;&#8201;&#8201;&#8201;
+
+Agentic Awesome Skills is a library of 3,873+ installable skills for AI coding agents. Each SKILL.md file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
+
+Start here
+
+      Install AAS Core for Codex and ChatGPT ↗
+
+      Find and compare skills without leaving your chat.
+
+      Try “Which skill should I use for an accessibility audit of my website?”
+
+- Browse the catalog by topic or explore the full index on GitHub.
+- Install individual skills with GitHub CLI and pin them to a release.
+- Run AAS Core locally with Codex or Claude Code.
+
+Compatible tools
+
+     Codex
+     Claude Code
+     Cursor
+     Gemini CLI
+
+     GitHub Copilot
+     Antigravity
+     Kiro
+     OpenCode
+
+     Autohand Code
+     Orca
+     Capy
+     T3 Code
+About the project
+
+- Name · Agentic Awesome Skills (AAS), formerly Antigravity Awesome Skills.
+- Official links · GitHub repository · aaskills.tech · Workbench
+- Licenses · MIT for original code, CC BY 4.0 for original writing. Third-party terms apply to imported skills.
+- Research · Explore studies using AAS and cite the corpus.
+- Independence · AAS is community-run and unaffiliated with any company or organization.
+
+Release and distribution details
+
+Current release: V22.8.0. AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. Read the AAS Core preview guide for local MCP setup and exact trust boundaries.
+
+GitHub Releases include AAS Core and its catalog. Prepare a release checkout to run Core locally. npm publication of aas_core is permanently disabled.
+
+This README tracks main. Features listed under Unreleased require a later release.
+
+Table of Contents
+
+- Watch the Introduction
+- Support the Project
+- AAS Core: Agent-First Preview
+- Installation
+- Choose Your Tool
+- Recommended Specialized Plugins
+- Bundles & Workflows
+- Browse 3,873+ Skills
+- Troubleshooting
+- Stable Skills Manifest v1
+- AAS for Researchers
+- Contributing
+- Community
+- Credits & Sources
+- Top Contributors
+- Repo Contributors
+- Star History
+- License
+
+Watch the Introduction
+
+In 50 seconds, learn what a skill is, how AI assistants reuse it, and how AAS Core helps you review which skills to install. Includes English narration and captions.
+
+https://github.com/user-attachments/assets/270cb721-ed1e-40a4-9c53-5d41d50b1a90
+
+Explore the AAS library.
+
+Support the Project
+
+If a skill saved you time, you can help us review new submissions, test the tools, and publish releases.
+
+Sponsor AAS on GitHub
+
+Project supporters
+
+    &nbsp;Codex&nbsp;for&nbsp;OSS
+
+    &nbsp;Snyk
+    &nbsp;BrowserStack
+
+    &nbsp;bf16.ai
+
+Inference supported by bf16.ai (1M-context uncensored LLM API · Zero Data Retention)
+
+Leaflow supports cross-model and defensive testing of AAS skills with API credits and Cyber models.
+
+Security tooling support: Snyk.
+
+AI compute & model credits: Atlas Cloud (supporting media generation workflows via atlas-cloud-media).
+
+Sponsored by Neon. Explore our skills for Neon Postgres (formerly using-neon), branching, egress optimization, Functions, Object Storage, and AI Gateway.
+
+This project is tested with BrowserStack.
+
+AAS Core: Agent-First Preview
+
+Your agent compares skills and explains its choices. Core does not rank or recommend skills.
+
+- Hosted plugin. Install AAS Core for Codex and ChatGPT to search the catalog and compare skills without a local setup. Some entries are available for discovery only. The remote service cannot read your local files or install skills.
+- Local setup. With Codex or Claude Code, every current catalog skill is individually searchable, readable, and available for agent selection. Your agent can inspect the project and choose exact skill IDs.
+
+In a local setup, the read-only compose_stack tool validates the selected IDs and structure in memory. A client or the aas CLI can persist aas-stack.json and optional selection evidence. Each manifest has a technical maximum of 128 skills. Run aas stack validate to check the manifest and aas stack plan to preview changes before installation.
+
+Structural and identity validity does not certify semantic fit, compatibility, setup correctness, operational safety, or safety to apply. Apply and recovery require experimental opt-in and remain outside the supported preview.
+
+Open a stack and its plan in the Workbench to review the files you select in browser memory. See the Core guide for tool contracts, capability coverage, and limits.
+
+Installation
+
+From selection to use
+
+If you already know which skill you want, install it directly. To review a set selected by your agent, prepare a release checkout and follow the Core guide. Review the IDs in aas-stack.json, validate the manifest and preview the plan. Use node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview with that manifest to see what the installer would change.
+
+Install selected skills directly
+
+With GitHub CLI and gh skill available, preview and install one skill from the current release. This example uses Codex at user scope:
+
+gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v22.8.0
+gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v22.8.0
+
+To update a pinned skill, preview it at the newer release tag and repeat the install with that tag. See the installation and update guide for other agents, switching from an npm install, downloading a ZIP, and updating a Git clone.
+
+Choose Your Tool
+
+Some compatible tools use the skills of an underlying agent. For direct installation, these are common gh skill install destinations. Run gh skill install --help for the full list in your version of GitHub CLI.
+
+| Tool | GitHub CLI --agent value |
+| --- | --- |
+| Codex | codex |
+| Claude Code | claude-code |
+| Cursor | cursor |
+| Gemini CLI | gemini-cli |
+| Antigravity 2.0 | antigravity2.0 |
+| Antigravity CLI | antigravity-cli |
+| GitHub Copilot | github-copilot |
+| Kiro CLI | kiro-cli |
+| OpenCode | opencode |
+| AdaL | adal |
+
+For a host without a dedicated flag, check which agent or skill directory it uses. You can pass --dir  instead of --agent and --scope.
+
+Recommended Specialized Plugins
+
+Install a focused pack when you want a ready-made set of skills for a specific job. These packs deliver skill files to Claude Code or Codex. The AAS Core plugin helps you find and compare skills across the catalog.
+
+Browse all packs · Installation guide · Plugin files
+
+Compare specialized packs by task and skill count
+
+| Plugin | Skills | Best for |
+| --- | ---: | --- |
+| AAS Web App Builder | 19 | Frontend and full-stack developers shipping modern web apps. |
+| AAS Product Design Studio | 17 | Builders who want richer UI, brand, portfolio, and visual product work. |
+| AAS Security Engineer | 12 | Authorized security testing, audit, and hardening teams. |
+| AAS Secure App Builder | 12 | Application developers who want security embedded while building features. |
+| AAS Documents & Presentations | 7 | Users creating, editing, converting, and automating office documents. |
+| AAS Data Analytics & Business Intelligence | 16 | Operators, analysts, and builders working with product analytics, SQL, dashboards, and experiments. |
+| AAS Agent & MCP Builder | 17 | Developers building agentic apps, MCP tools, RAG systems, and evaluation loops. |
+| AAS QA & Test Automation | 14 | Engineers and QA teams writing, debugging, and stabilizing test suites. |
+| AAS DevOps & Cloud | 18 | Teams shipping infrastructure, deployments, and operational workflows. |
+| AAS Marketing, SEO & Growth | 17 | Founders and growth teams creating content, SEO systems, experiments, and email campaigns. |
+| AAS Automation Builder | 20 | Teams designing reliable automations across tools, data stores, and communication platforms. |
+
+…（内容已截断）

@@ -1,0 +1,171 @@
+Sculta 是基于 Rattle 的开源三维建模工具。 通过 MCP 设计带圆角型腔和腰形槽的底板，一次生成 STEP 实体、PDF 三视图、分层 DXF、CSV、STL 和 3MF。还可生成参数化零件、定位齿轮干涉、分析凸轮、活塞和四连杆运动并导出动画。通过 MCP 在 3MF 与 OBJ、STL 之间转换闭合网格。在离线 Studio 中查看和转换 GLB、glTF、OBJ、STL、PLY（文本和二进制）、OFF 大模型。
+
+  Sculta is an open-source 3D modeling toolkit built with Rattle. Generate STEP solids, plate drawings, DXF profiles, CSV feature tables, STL and 3MF meshes in one MCP call. Use MCP to design parametric parts with AI, trace gear interference, analyze cams, pistons and four-bar linkages, and export CSV reports and MP4 animations. Convert closed meshes between 3MF and OBJ or STL via MCP. View and convert GLB, glTF, OBJ, STL, ASCII and binary PLY, and OFF meshes offline in Studio.
+
+  性能 · Benchmarks　/　模型 · Gallery　/　宣传片 · Films　/　快速开始 · Quick start　/　迁移 · Migration
+
+性能对比 · Box benchmarks
+
+| 28.1× | −14.9% | 10/10 |
+| :---: | :---: | :---: |
+| 盒体生成吞吐量
+Box throughput | OBJ 批量导出耗时
+Batch export time | 输出逐字节一致
+Byte-identical runs |
+
+Sculta Rattle vs. Sculta 原版 · Original Sculta　/　10 轮中位数 · Median of 10 runs
+
+Sculta Rattle 与原版 Sculta 在同一台 AMD EPYC 9V74 上使用 rustc 1.85.1 编译，表中耗时取 10 轮中位数。
+Sculta Rattle and original Sculta were built with rustc 1.85.1 on the same AMD EPYC 9V74 host. Times are medians of ten runs.
+
+| 每轮任务 · Workload | Sculta | Sculta Rattle | 结果 · Result |
+| :--- | ---: | ---: | ---: |
+| 50 万个盒体 · 500k boxes | 200.33 ms | 7.13 ms | 28.1× throughput |
+| 内存格式化 · Format 30k records | 91.38 ms | 77.25 ms | −15.5% |
+| OBJ 写盘 · Export 30k records | 91.92 ms | 78.20 ms | −14.9% |
+| OBJ 文件大小 · File size | 7,986,056 B | 7,986,056 B | 0 B |
+
+Sculta Rattle 直接把 8 个顶点和 6 个面写进定长数组，省去构建和转换通用网格的开销。加入文本格式化和写盘后，整体导出速度为原版的 1.18 倍。10 轮输出均逐字节一致。
+
+Sculta Rattle writes eight vertices and six faces directly into fixed-size arrays, avoiding general mesh allocation and conversion. Including formatting and disk writes, export runs 1.18× as fast. All ten file pairs matched byte for byte.
+
+296 条原始记录 · Raw data　·　汇总 · Summary　·　环境 · Environment
+
+测量方法与版本 · Method and revisions
+
+原始数据中的 forma 对应原版 Sculta，port 对应 Sculta Rattle，cli 为兼容构建。
+In the CSVs, forma denotes original Sculta, port the adapted Sculta Rattle kernel and cli the compatibility build. Group by test and variant and take the median of ms.
+
+- Linux x86-64, AMD EPYC 9V74, rustc 1.85.1, edition 2021, -O. Shared host with variable CPU frequency. One warm-up and ten timed rounds per variant, rotating order. Savings use unrounded medians.
+- The harness extracts the original make_box and adapts Sculta Rattle’s solid and corners to the same array layout. Both run single-threaded.
+- Each file round concatenates independent OBJ records into one file per variant using a 64 KiB buffer with flush, without fsync. All ten pairs matched byte for byte (7,986,056 bytes per file). File times ranged from 85.92–114.50 ms for Sculta and 72.82–84.11 ms for Sculta Rattle.
+
+动态模型 · Motion gallery
+
+12 段动画均可直接预览。点击模型查看 2160 × 2160 的 MP4。
+Watch all 12 loops here. Select a model to open its 2160 × 2160 MP4.
+
+铠甲 · Armor
+
+| Aureon | Vektor |
+|:---:|:---:|
+|  |  |
+
+机械装配 · Machines
+
+| Kite | Scarab | Bastion |
+|:---:|:---:|:---:|
+|  |  |  |
+
+| Fist | Snap | Pulse |
+|:---:|:---:|:---:|
+|  |  |  |
+
+武器与机关 · Blades and mechanisms
+
+| Ember | Tempest | Meridian | Rime |
+|:---:|:---:|:---:|:---:|
+|  |  |  |  |
+
+2,245 个零件 · 13,470 个四边形面　/　2,245 parts · 13,470 quads
+
+装配脚本用长方体和矩形棱台构建六款机械模型。Grip 包含握拳和响指两段动作。两套铠甲与 Tempest、Meridian、Rime 为扩展作品。
+
+The assembly scripts combine boxes and frusta into six machines. Grip appears twice as Fist and Snap. The two suits, Tempest, Meridian and Rime are additional design studies.
+
+Pulse Squad · 24 秒双语演示 / Original 24-second demos
+
+六款模型的零件数与复现步骤 · Parts and reproduction
+
+Model generator · Renderer · Snap and formation
+
+In Pulse Squad, a mechanical hand sends a signal to five other machines. The click lands at 4.88 seconds in both soundtracks. The two Pulse Squad README loops are silent. The snap is stylized for readability at 25 fps.
+
+The port extends the original Rust box routine with a shared frustum path and CLI.
+The six designs use only the two example meshes.
+
+| Model | Parts | Motion |
+| --- | ---: | --- |
+| Kite | 398 | Wing deployment and arm lift |
+| Grip | 401 | A 14-segment hand snaps its fingers and opens from a fist |
+| Ember | 360 | A two-sided guard unfolds around the blade |
+| Scarab | 350 | Two sets of three legs alternate |
+| Bastion | 370 | Turret swivel and barrel recoil |
+| Pulse | 366 | Opposing rotor spins |
+
+The Python showcase scales, rotates and places each part.
+
+From the repository root on Linux, use Python 3.10+ with NumPy and Pillow 10+.
+Rendering also requires a C++17 compiler, FFmpeg with libx264 and AAC, and
+Debian fonts-noto-cjk and fonts-dejavu-core in the default system locations.
+
+make showcase-test      # regenerate build/*.obj and *.mtl, check exported faces
+make showcase-video     # English MP4 with original music
+make showcase-video-zh  # Chinese MP4
+python3 showcase/preview.py  # README loops from both films
+python3 showcase/pack.py     # OBJ/MTL archive including four hand poses
+
+The motion tests check all 14 finger segments and the stationary palm. They also check fingertip proximity before the snap, separation after release and middle-finger travel.
+Tests verify indices, reverse edge pairs and outward winding per convex part.
+Parts may intersect. This is not a watertight union or a printability test.
+The renderer uses a software depth buffer and screen-space shading.
+
+建模工具 · Modeling tools
+
+让 AI 直接建模 · Local MCP server
+
+在本机克隆仓库后执行以下命令。需要 GNU Make、rustc 和 Python 3.10+。
+Run from the repository root. The server uses local stdio and the compiled Sculta CLI.
+
+python3 -m venv .venv
+.venv/bin/python -m pip install -r tools/requirements-mcp.txt
+make
+.venv/bin/python tests/mcp_stdio.py
+
+在支持本地 stdio 的客户端配置中加入以下条目，将路径替换为实际绝对路径，重启客户端。
+For clients using mcpServers, replace the paths and restart the client.
+
+{
+  "mcpServers": {
+    "sculta": {
+      "command": "/absolute/path/sculta-rattle/.venv/bin/python",
+      "args": "/absolute/path/sculta-rattle/tools/sculta_mcp.py",
+               "--output-dir", "/absolute/path/sculta-models"]
+    }
+  }
+}
+
+用 Sculta 生成外径 24、内径 18、高 30 的空心管，96 段，导出 STL，告诉我保存位置。
+
+The corresponding call is sculta_pipe with {"outer_radius":12,"inner_radius":9,"height":30,"segments":96,"format":"stl"}.
+Other tools: sculta_box, sculta_frustum, sculta_cylinder, sculta_cone, sculta_sphere, sculta_torus, sculta_revolve.
+All eight save unique local files (OBJ by default, binary STL on request) and return the path, byte size, XYZ extents and mesh counts. Output defaults to build/models. Units are chosen by the caller. Open the saved path in Studio for preview. The server can also edit local solids using the following tool.
+
+底板工程图 · Plate drawings
+
+绘制 100 × 80 × 20 mm 底板，四角各一个直径 8 mm 的通孔，孔心距相邻两边各 10 mm。中心开直径 35 mm 的通孔。输出三视图、孔位表和 DXF。
+
+更新依赖后重启 MCP。调用 sculta_plate_drawing，坐标以俯视图左下角为原点，向右为 X 正向，向上为 Y 正向。
+
+{"width":100,"depth":80,"thickness":20,"holes":[
+  {"x":10,"y":10,"diameter":8},{"x":90,"y":10,"diameter":8},
+  {"x":90,"y":70,"diameter":8},{"x":10,"y":70,"diameter":8},
+  {"x":50,"y":40,"diameter":35}
+]}
+
+The A3 PDF uses third-angle projection and a coordinate table. Use the stated dimensions in mm. Crowded views may omit hole labels. The CSV lists holes before pockets. The through-hole example retains the original six columns and OUTLINE and HOLES layers.
+
+混合特征 · Mixed plate features
+
+{"width":160,"depth":100,"thickness":20,"linear_tolerance":0.1,
+ "holes":[
+  {"x":15,"y":15,"diameter":8,"thread_pitch":1.25},
+  {"x":145,"y":15,"diameter":8,"depth":12},
+  {"x":15,"y":85,"diameter":8,"recess":"counterbore","outer":16,"recess_depth":5},
+  {"x":145,"y":85,"diameter":8,"recess":"countersink","outer":16,"recess_depth":4},
+  {"x":80,"y":65,"diameter":36,"depth":8}],
+ "pockets":[{"x":80,"y":24,"width":76,"height":16,"depth":6}]}
+
+所有 XY 为中心坐标。深度从顶面向下量，省略孔深表示贯通。矩形槽默认直角，宽沿 X、高沿 Y。螺纹孔只标公称直径和螺距，THREAD_NOMINAL 图层不能用作底钻尺寸。有螺纹时不估算净体积。线性公差由用户指定，示例值仅供演示。
+
+…（内容已截断）

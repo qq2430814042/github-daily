@@ -1,0 +1,67 @@
+AutoRun
+
+now-on-havoc]: https://havoc.app/package/autorun
+
+[
+
+Keep your everyday apps ready.
+
+简体中文
+
+Compatibility
+
+- iOS 14.0 to 17.0
+- TrollStore
+
+Features
+
+- Startup items: Open apps and URLs, run shortcuts, and pause between them, in your chosen order each time your iPhone restarts.
+- Autostart: VoIP, Hotspot Helper and the widget back each other up to run the startup sequence after a restart.
+- Keep Alive: Reopens apps opened in the background if they quit.
+- Auto Jailbreak: Inject the plugin into your jailbreak app with TrollFools to jailbreak again after each restart.
+- Tools: Restart Device, Restart Userspace, and Manage Hotspot Helper.
+- Startup History and Troubleshooting.
+
+If your iPhone has a passcode, unlock it after restarting. AutoRun can’t enter or bypass it.
+
+AutoRun Lite
+
+AutoRun Lite is a free edition of AutoRun for devices without TrollStore.
+
+|  | AutoRun | AutoRun Lite |
+| --- | --- | --- |
+| Price | Paid, on Havoc | Free |
+| iOS | 14.0 to 17.0 | 16.4 to 27.x |
+| Install | TrollStore | Sign it with your own developer certificate. The provisioning profile must include a valid App Group. |
+| Autostart | VoIP, Hotspot Helper and the widget | iOS 16, 17 and 18: the widget
+iOS 26 and 27: the widget and VoIP |
+| Startup items | Open apps and URLs, run shortcuts, pause | Same |
+| Keep Alive | ✓ | ✓ |
+| Auto Jailbreak | ✓ | ✓ |
+| Restart Device and Restart Userspace | ✓ | – |
+| Manage Hotspot Helper | ✓ | – |
+
+Re-signing
+
+We recommend re-signing AutoRun Lite with LCSign.
+
+Privacy
+
+See the Privacy Policy.
+
+Credits
+
+AutoRun:
+
+- TrollStore by Lars Fröder (@opa334): installation and privileged helpers
+- RebootTools by @DevelopCubeLab: device and userspace restart (Apache 2.0)
+
+AutoRun Lite:
+
+- hotd0g by lost (@lostfnm): sandbox access technique
+- worse_query by Taj (@forcequitOS): sandbox access technique
+- Facet by huami (@huami1314): sandbox access reference
+- WQFiles by Christoph Kolbicz (@kolbicz): sandbox access and LaunchServices reference
+- SDWebImage by the SDWebImage team: App Store icons (MIT)
+
+hotd0g, worse_query, Facet and WQFiles are licensed under GPLv3. AutoRun Lite doesn’t use their code: it reimplements their techniques in a clean-room rewrite, so it isn’t open source.
