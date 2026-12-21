@@ -1,0 +1,71 @@
+Intelligence Archive
+
+An open library of ML/AI research and training materials.
+
+In light of Anthropic’s decision to block research on LLM pretraining (and related compute-multiplier work) on future Claude models while keeping its own internal research models unrestricted, we are assembling a public archive of machine learning and AI research.
+
+We will push and commit as we go. Open PRs and contribute as you like.
+
+What belongs here
+
+Anything related to ML/AI research and training:
+
+- Research papers, notes, and prose
+- Source code, training scripts, and architectures
+- Benchmarks and evaluation harnesses
+- Datasets and data-processing pipelines
+- Model weights, checkpoints, and configurations
+- Prompts, synthetic data generators, and related artifacts
+
+The goal is a living, publicly accessible collection that independent researchers and builders can freely use, study, modify, and build upon.
+
+License
+
+This repository is licensed under MITNC-1.0 (MIT + NO CLAUDE).
+
+It grants the usual MIT permissions (use, copy, modify, merge, publish, distribute, sublicense, sell) to everyone except Anthropic, PBC, its affiliates, personnel acting on its behalf, and Anthropic-operated systems (including Claude, Claude Code, ClaudeBot, and internal research models).
+
+The license also explicitly reserves all text-and-data-mining rights against those parties.
+
+See LICENSE for the full text.
+SPDX identifier: LicenseRef-MITNC-1.0
+
+Contributing
+
+Contributions are welcome.
+
+- Open a pull request with research, code, datasets, weights, benchmarks, or related materials.
+- Include clear provenance (where the material came from, any original licenses, and whether you have the right to contribute it under MITNC-1.0).
+- Keep commits focused and descriptive.
+- We will review and merge as we go.
+
+If you’re unsure whether something fits, open an issue first.
+
+Status
+
+Content is added incrementally. Current topic folders include:
+
+- Language model training benchmarks — speedrun, Slowrun, and forward-only Noise, with shared provenance and third-party notices.
+- Optimization — Muon, zeroth-order methods, DUST, ANVIL, and step-efficient training benchmarks.
+- Pretraining data sanitization and data mixing.
+- RL task generation and agentic environments.
+- Activation steering, energy-based fine-tuning, and classic energy-based models.
+- Abliteration, refusal mechanisms, refusal-removal methods, and abliteration evaluation.
+- Inference systems, large-scale MoE, quantization, and serving economics.
+- Latent feedback, looped and recurrent transformers, and YOCO and cross-layer KV-cache sharing — consolidated research notes, implementation provenance, and original examples.
+- Kernel optimization, profiling and debugging, and rigorous benchmarking — compilation, memory-hierarchy, profiling, correctness, and reproducibility research.
+- Linear attention foundations, FLA, DeltaNet, and GDN, and evaluation and serving — recurrence theory, implementations, scaling, and counterevidence.
+- Mechanistic interpretability foundations, causal interventions, and SAEs and automation — representation methods, causal evaluation, and scalable feature extraction.
+- RWKV, sliding window attention foundations and systems/evaluation, and sparse attention families — recurrent inference, local attention, and verified sparse-attention mechanisms.
+- Residual stream foundations, Block Attention Res and ResFormer, MHAR and MSAR, MUDD and MUDDFormer, and mHC residual stabilization — residual-stream theory, architecture variants, and stabilization research.
+
+Each topic folder includes a README and PROVENANCE with source/version/license details and contribution-rights statements.
+
+Expect continuous updates. Watch the repository or follow @EmperoAI for announcements.
+
+Related
+
+- Empero — independent AI research lab: empero.org
+- Original announcement: EmperoAI on X
+
+Building in the open, for everyone except the ones who chose to close the door.

@@ -1,0 +1,53 @@
+NemesIIS-Mitigation (CVE-2026-142748)
+
+Automated mitigation, hardening, and remediation tool to protect Microsoft IIS and ASP.NET servers against the NemesIIS (CVE-2026-142748) unauthenticated Remote Code Execution vulnerability.
+
+📋 Overview
+
+NemesIIS (CVE-2026-142748) is a critical pre-authentication code injection vulnerability affecting classic ASP.NET on .NET Framework (3.5, 4.6.2–4.8.1) running under Microsoft IIS. Attackers can exploit path handling and cookieless session rewriting quirks via a crafted HTTP request to inject and execute arbitrary Visual Basic code (vbc.exe) under the IIS worker process (w3wp.exe).
+
+This repository provides a utility to automate configuration hardening, apply temporary mitigation rules, and perform post-patch remediation (such as rotating compromised ASP.NET machineKey values).
+
+✨ Key Features
+
+* Exposure Audit (Test-NemesIISExposure): Scans local IIS configurations and installed .NET Framework versions to determine if the host is vulnerable to CVE-2026-142748 (and related CVE-2026-105519).
+* IIS Request Filtering Hardening (Invoke-NemesIISMitigation): Disables legacy path handling and applies IIS Request Filtering rules to block malicious cookieless session tokens (/(X(...))/) and encoded Unicode delimiters.
+* ASP.NET MachineKey Rotation: Automatically generates and rotates machineKey values in web.config / machine.config to invalidate stolen keys and prevent post-patch ViewState deserialization attacks.
+* Safe Configuration Backups: Automatically backs up applicationHost.config and web.config files into backups/ before making any modifications.
+
+🚀 Installation & Usage
+
+Note: Administrator privileges are required to modify IIS settings, configuration files, and recycle application pools.
+
+1. Clone the repository:
+   git clone https://github.com
+   cd NemesIIS-Mitigation
+
+2. Check if the server is vulnerable (Audit Mode):
+   .\Test-NemesIISExposure.ps1
+
+3. Apply Mitigations & Rotate MachineKeys:
+   .\Invoke-NemesIISMitigation.ps1 -Backup -RotateMachineKeys
+
+(If your implementation is in Python, rename the main scripts to nemesiis_audit.py and nemesiis_mitigate.py and run via python nemesiis_mitigate.py --backup --rotate-keys.)
+
+📂 Repository Structure
+
+NemesIIS-Mitigation/
+├── Invoke-NemesIISMitigation.ps1   # Main mitigation and configuration hardening script
+├── Test-NemesIISExposure.ps1       # Local IIS & .NET vulnerability scanner
+├── rules/
+│   └── request-filtering.xml       # IIS Request Filtering / URLScan blocking rules
+├── backups/                        # Automatic backups of web.config & applicationHost.config
+├── .gitignore                      # Ignores local backups and log files
+├── LICENSE                         # MIT License
+└── README.md                       # Project documentation
+
+⚠️ Important Remediation Notes
+
+1. Official Microsoft Patches: Configuration mitigations and Request Filtering rules provide immediate protection, but do not replace official vendor patches. Apply Microsoft's December 2026 .NET Framework security updates (CVE-2026-142748) and out-of-band IIS updates (CVE-2026-105519), followed by a full server reboot (restarting IIS alone is insufficient).
+2. Post-Exploitation Hygiene: Because active exploits harvest ASP.NET machineKey values, rotating keys and auditing Temporary ASP.NET Files for unauthorized App_Web_*.dll assemblies is strongly recommended.
+
+📄 License
+
+Distributed under the MIT License. See LICENSE for more information.

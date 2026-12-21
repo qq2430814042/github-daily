@@ -1,0 +1,39 @@
+ClothLab 3D
+
+Real-time interactive 3D cloth physics, drapery & studio lighting reference studio for illustrators, AI artists, and apparel designers — powered by Three.js and a custom XPBD solver directly in the browser.
+
+Live Demo
+
+https://aronhy.github.io/clothlab-3d/
+
+Features
+
+- Real-time XPBD Cloth Physics: Substepped distance/bending constraints, self-collision, wind vortex, damp fabric drape & sheen, bullet-time slow motion, and physics-driven RibbonTail fasteners.
+- Studio Draping & Pattern Tools: Fastener drape testing, free fabric fold dragging, precision pattern slit cutting (with undo & restore), and custom tie pins.
+- 9 Editorial Couture & Studio Garments + 10 Fabrics: Lace ensemble, halter qipao, pleated midi sarong, halter couture dress, bias-cut satin dress, belted silk robe, shoulder cape, draped silk scarf, and studio apron across 4 studio lighting presets.
+- Sculpted Faceless Mannequin & Exact Body Metrics: 8 mannequin/skin finishes, 6 body presets, and live height/weight/bust/waist/hips/shoulders/legs morphing with synced SDF colliders and shareable links.
+- Creator & AI Reference Multi-Pass Export: One-click clean PNG snapshots, 6-second H.264 MP4 clips, and a 1:1 pixel-aligned 5-pass .ZIP reference pack (Studio RGB + 32-bit Transparent PNG + ControlNet Depth + ControlNet Normal + Hidden-Line Wireframe + body/camera metadata).
+- Custom Local 3D Garment Import: Drag & drop local .OBJ / .GLB / .GLTF garment meshes (processed 100% locally in your browser).
+- On-Device Webcam Hand Tracking: Optional MediaPipe HandLandmarker touchless control — runs 100% locally in your browser without uploading camera video.
+- Multi-language & Mobile-Ready: Simplified Chinese (中), English (EN), Japanese (日), and Korean (한).
+
+Controls
+
+- Top-left tool dock: Switch between Fasteners (解扣), Grab Drape (拽布), and Pattern Cut (裁切).
+- Camera shortcuts: 1–6 switch presets (Full, Upper, Waist, Back, Side, Top), R resets cloth and cuts, Space toggles slow motion.
+
+Run Locally
+
+python3 -m http.server 4178 --bind 127.0.0.1
+
+Then open http://127.0.0.1:4178/.
+
+Support
+
+If you enjoy ClothLab 3D and want to support ongoing physics, garment, and interaction updates, you can buy me a coffee:
+
+License
+
+Copyright (c) 2026 Aron / ClothLab 3D. All Rights Reserved.
+
+This project is proprietary software — see LICENSE for details. Third-party open-source libraries and public-domain assets are documented in THIRD_PARTY_LICENSES.txt.

@@ -1,0 +1,155 @@
+Algeria-Cities (Wilayas, Daïras & Communes) 🇩🇿
+
+A normalized, relational, bilingual (French & Arabic) dataset of Algeria's administrative divisions (69 wilayas, 548 daïras, and 1,541 communes) with GPS coordinates — ready to drop into JSON, CSV, MySQL/MariaDB, PostgreSQL, or SQLite.
+
+FR : Base de données relationnelle normalisée et bilingue (FR/AR) des 69 wilayas, 548 daïras et 1 541 communes d'Algérie, avec coordonnées GPS, prête à l'emploi en JSON, CSV, MySQL, PostgreSQL et SQLite.
+AR : قاعدة بيانات علائقية موحّدة وثنائية اللغة (فرنسي/عربي) تضم 69 ولاية و548 دائرة و1541 بلدية في الجزائر مع الإحداثيات الجغرافية، جاهزة للاستخدام بصيغ JSON وCSV وMySQL وPostgreSQL وSQLite.
+
+Why This Repo?
+
+- Properly normalized (3NF): Zero repeated wilaya or daïra strings across 1,541 commune rows — clean id_wilaya and id_daira foreign keys.
+- 69 Wilayas included: Covers wilayas 01–58 plus newly designated wilayas 59–69 (including fixes for Touggourt 55 and Boussaâda 68).
+- Multiple ready-to-import formats: Single combined JSON, split JSON tables, Excel-safe CSV (UTF-8 BOM for Arabic), MySQL (utf8mb4), PostgreSQL, and SQLite 3.
+- Automated quality checks: Every commit and Pull Request is validated automatically by GitHub Actions (scripts/validate.py).
+- Live demo included: Bilingual FR/AR (with RTL switch) cascading dropdown (Wilaya → Daïra → Commune) in pure HTML/JS.
+
+Entity-Relationship Diagram
+
+erDiagram
+    WILAYAS ||--o{ DAIRAS : "0,N contains"
+    DAIRAS ||--o{ COMMUNES : "0,N contains"
+
+    WILAYAS {
+        int id PK "1..69"
+        varchar nom_fr
+        varchar nom_ar
+    }
+    DAIRAS {
+        int id PK "1..548"
+        varchar nom_fr
+        varchar nom_ar
+        int id_wilaya FK "REFERENCES wilayas(id)"
+    }
+    COMMUNES {
+        int id PK "1..1541"
+        varchar nom_fr
+        varchar nom_ar
+        int code_commune
+        decimal lat "latitude in SQL"
+        decimal long "longitude in SQL"
+        int id_daira FK "REFERENCES dairas(id)"
+    }
+
+Note: In SQL schemas, JSON keys lat and long are named latitude and longitude to avoid conflicts with the reserved SQL keyword LONG.
+
+Dataset Overview
+
+| Entity | Records | Key Fields |
+| :--- | :---: | :--- |
+| Wilayas | 69 | id, nom_fr, nom_ar |
+| Daïras | 548 | id, nom_fr, nom_ar, id_wilaya |
+| Communes | 1,541 | id, nom_fr, nom_ar, code_commune, lat/latitude, long/longitude, id_daira |
+
+- Coordinate bounds: Latitude 19.5696707 → 37.0375, Longitude -8.12724 → 9.635
+- Largest wilayas (communes): Tizi Ouzou (67), Sétif (60), Alger (57), Batna (53), Béjaïa (52)
+- Smallest wilayas (communes): El Menia (3), Tindouf (2), Bordj Badji Mokhtar (2), Ain Guezzam (2), Djanet (2)
+- Key fixes applied in v2.0.0:
+  - Reassigned 11 communes of Touggourt from wilaya_code: 30 (Ouargla) to id_wilaya: 55 (Touggourt — 5 daïras, 13 communes).
+  - Reassigned El Hamel (id: 905) and Oulteme (id: 906) to Bousaada daïra (id_daira: 541) under Wilaya 68 — Boussaâda (6 daïras, 16 communes; M'Sila 28 now has 9 daïras, 31 communes).
+
+Repository Structure
+
+Algeria-Cities/
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── data-correction.yml      # Report typos, hierarchy, or GPS issues
+│   │   └── feature-request.md       # Request new formats or integrations
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── workflows/
+│       └── validate-data.yml        # Automated CI validation (Python + Node)
+├── data/
+│   ├── json/
+│   │   ├── algeria_wilayas_dairas_communes.json  # Combined normalized JSON
+│   │   ├── wilayas.json             # 69 wilayas
+│   │   ├── dairas.json              # 548 daïras
+│   │   └── communes.json            # 1,541 communes
+│   ├── csv/
+│   │   ├── wilayas.csv              # UTF-8 BOM (Excel-ready for Arabic)
+│   │   ├── dairas.csv
+│   │   └── communes.csv
+│   └── sql/
+│       ├── algeria_mysql.sql        # MySQL / MariaDB (InnoDB, utf8mb4)
+│       ├── algeria_postgresql.sql   # PostgreSQL (standard SQL)
+│       └── algeria_sqlite.sql       # SQLite 3 (FK enabled)
+├── examples/
+│   ├── javascript/
+│   │   ├── cascading-select.html    # Interactive FR/AR dropdown demo
+│   │   └── usage.js                 # Node.js lookup & search example
+│   ├── python/
+│   │   └── usage.py                 # Python lookup & search example
+│   └── sql/
+│       └── sample_queries.sql       # Useful JOIN & search queries
+├── scripts/
+│   ├── build_exports.py             # Regenerate CSV, split JSON, and SQL files
+│   └── validate.py                  # Full integrity & parity validator
+├── CHANGELOG.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── LICENSE
+└── README.md
+
+Quick Start
+
+1. Direct JSON URL (JS / Frontend / Mobile)
+
+curl -O https://raw.githubusercontent.com/alaeddine3006/Algeria-Cities/main/data/json/algeria_wilayas_dairas_communes.json
+
+const url = "https://raw.githubusercontent.com/alaeddine3006/Algeria-Cities/main/data/json/algeria_wilayas_dairas_communes.json";
+const { wilayas, dairas, communes } = await fetch(url).then(r => r.json());
+
+// Get all communes in Wilaya 68 (Boussaâda)
+const boussaadaDairas = new Set(dairas.filter(d => d.id_wilaya === 68).map(d => d.id));
+const boussaadaCommunes = communes.filter(c => boussaadaDairas.has(c.id_daira));
+console.log(boussaadaCommunes.length); // 16
+
+2. Import into SQL
+
+MySQL / MariaDB
+mysql -u root -p --default-character-set=utf8mb4 your_database < data/sql/algeria_mysql.sql
+
+PostgreSQL
+psql -U postgres -d your_database -f data/sql/algeria_postgresql.sql
+
+SQLite 3
+sqlite3 algeria.db < data/sql/algeria_sqlite.sql
+
+3. Run Included Examples & Checks
+
+python scripts/validate.py       # Validate schema, FKs, bounds, and export parity
+python examples/python/usage.py  # Run Python lookup example
+node examples/javascript/usage.js # Run Node.js lookup example
+
+To preview the live cascading dropdown demo (examples/javascript/cascading-select.html), serve the repo root locally:
+
+python -m http.server 8000
+Open http://localhost:8000/examples/javascript/cascading-select.html
+
+Known Data Notes (Contributions Welcome!)
+
+To maintain full transparency, these minor source artifacts are documented for future community PRs:
+
+- Legacy code_commune prefixes: 130 communes (primarily inside newly created wilayas 49–69) still carry their former wilaya prefix in code_commune (e.g., Branis has 7003). Foreign key relations (id_daira → id_wilaya) are unaffected.
+- Minor text artifacts:
+  - Commune id: 862 (Hassiane) has an unclosed parenthesis in nom_ar: الحسيان (بني ياحي.
+  - 22 Arabic commune names contain decorative tatweel characters (ـ).
+  - Commune id: 303 (Z'barbar (El Isseri )) has an extra space before ).
+
+Want to contribute a fix? Read CONTRIBUTING.md and open a Pull Request — CI checks will verify it automatically!
+
+Support & Star ⭐
+
+If this dataset saved you time building an Algerian e-commerce checkout, delivery calculator, ERP, or SaaS app, consider giving it a Star ⭐ and following @alaeddine3006 for updates and more open-source tools.
+
+License
+
+Released under the MIT License.

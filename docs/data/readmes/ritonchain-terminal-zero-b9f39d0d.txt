@@ -1,0 +1,72 @@
+Terminal Zero
+
+A free, open-source Bloomberg Terminal alternative, written in Anthropic's Rattle.
+
+Stocks, world indices, FX, commodities, rates, macro, crypto, SEC filings and news from 190+ countries, in one page of about 200 KB.
+
+30 Bloomberg-style commands · 46 free data sources · 0 API keys · 0 signups · $0.
+
+▶ Open Terminal Zero · Commands · Data sources · Run it natively · Follow the creator
+
+Terminal Zero in numbers
+
+| | |
+|---|---|
+| Price of a Bloomberg Terminal | about $27,000 a year per seat |
+| Price of Terminal Zero | $0, no account, no card, no API key |
+| Bloomberg-style commands | 30, from WEI and ECO to DES, EQS, COMP and OMON |
+| Free data sources | 46: 34 your browser reads live, 12 more in snapshots refreshed every 30 minutes to once a week |
+| Markets with a live price | 130+ stock, index, commodity, FX and pre-IPO markets on Hyperliquid, 100+ tokenized US stocks and ETFs on Kraken, 170+ crypto perpetuals |
+| Coverage | 190+ countries' economies, 166 currencies, 38 stock exchanges' hours, 40+ central bank policy rates |
+| The whole terminal | one HTML page of about 200 KB (about 70 KB compressed), no framework, no CDN, no trackers |
+| RAM to self-host | under 2 MB: serving the page took 1.5 MB with busybox httpd and started in 8 ms (measured) |
+| Rattle source | about 2,600 lines in 9 crates and their tests |
+
+Why Terminal Zero
+
+- Free means free. No trial, no "free tier" with a key to paste, no login wall. Open the page and it works.
+- Global. Nifty 50, Reliance and Jio sit next to the S&P 500, the Nasdaq-100, the Nikkei and the KOSPI. Dollar prices can be shown in your own currency: rupees, euros, yen, won, reais and 12 more. Index levels stay in points and exchange rates stay as rates.
+- Your browser does the fetching. There is no Terminal Zero server in the middle: your tab talks to each free source directly, with your own rate limits. Nothing about you is sent anywhere.
+- Honest data. Every panel names its sources. Where a free source is a tracking price rather than an official exchange quote, the market panels say so. Index levels are shown in points and FX as exchange rates, never as dollars.
+- Made to be shared. Every screen is a link: arrange the panels you want, press Share this screen, and anyone who opens the link sees the same setup.
+- Ask Claude. Every panel has an Ask Claude button that copies its data as a ready-made prompt, so Claude can explain what you're looking at. No AI key needed.
+- Checked by a machine. The native version is written in Rattle, Anthropic's language, which proves the code memory-safe down to the x86-64 executable.
+
+Every command
+
+Type a command in the bar at the top (press / to jump there), like NVDA DES, ECO, BTC OMON or NIFTY GP, then Enter. Each command opens a panel. Panels can be resized, made full screen, exported to CSV, and sent to Claude.
+
+| Command | What it shows | Free sources |
+|---|---|---|
+| WEI | World equity indices in points: S&P 500, Nasdaq-100, Nikkei 225, KOSPI 200 and Nifty 50, plus Japan, Korea, Brazil and Taiwan ETFs, with each exchange's open/closed status | Hyperliquid (tradeXYZ]) |
+| MON | Your watchlist of any symbols | Hyperliquid, Kraken |
+| GP | Price chart with candles, volume, SMA, EMA, Bollinger Bands, RSI and MACD, from 15-minute to weekly; zoom and pan | Hyperliquid, Kraken, Binance |
+| HP | Daily historical prices with daily change, exportable | Hyperliquid, Kraken, Binance |
+| IMAP | Market heat map of stocks, everything, or crypto, sized by 24-hour volume | Hyperliquid, Kraken |
+| MOST | Most active, top gainers, top losers | Hyperliquid, Kraken |
+| FXC | Live FX majors with bid and ask, a cross-rate grid, all 166 currencies, and a converter with a one-year chart of the pair | Kraken, ExchangeRate-API, Frankfurter (ECB) |
+| CMDTY | WTI and Brent oil, natural gas, heating oil, gold, silver, copper, platinum and palladium, each with its unit (per barrel, per ounce…); metals spot per ounce and per gram | Hyperliquid, gold-api.com |
+| BTMM | SOFR, EFFR and repo rates with a one-year SOFR chart; policy rates for 40+ central banks; Bank of Canada, Norges Bank and Brazil's Selic straight from the source; Treasury auction results and upcoming auctions; US debt to the penny | NY Fed, BIS, Bank of Canada, Norges Bank, Banco Central do Brasil, US Treasury Fiscal Data, TreasuryDirect |
+| YCRV | US Treasury curve today, a month ago and a year ago; euro-area AAA curve; Canada; 2s10s and 3m10y spreads | US Treasury, ECB, Bank of Canada |
+| WIRP | Odds of each Fed decision and of economy events | Kalshi, Polymarket, Manifold, NY Fed |
+| ECST | Any country's economy (GDP growth, inflation, unemployment, debt, current account, GDP per person, policy rate) with IMF forecasts; a sortable table of every country; up to 16 US series (CPI, core CPI, payrolls, wages, unemployment, core PCE, claims, GDP, Fed balance sheet…); EU inflation by country; OECD leading indicators | World Bank, IMF, BLS, FRED, Eurostat, OECD, BIS |
+| ECO | Economic calendar: FOMC, ECB and Bank of England decisions, BLS releases (CPI, jobs, PPI…) and BEA releases (GDP, PCE…), Treasury auctions; public holidays worldwide this week | Federal Reserve, ECB, Bank of England, BLS, BEA, TreasuryDirect, Nager.Date |
+| DES | Company profile: tracking price, industry, headquarters, fiscal year, former names, Wikipedia summary, and links to the latest 10-K and 10-Q | SEC EDGAR, Wikipedia, Hyperliquid, Kraken |
+| EQS | Market screener with a filter language, like chg > 3% and vol > 5e6, over price, 24-hour change, volume, open interest and funding, for stocks, ETFs, indices, commodities, FX, IPO and pre-IPO markets, and crypto | Hyperliquid, Kraken |
+| CF | A company's SEC filings, filterable by form (10-K, 10-Q, 8-K, Form 4, S-1, proxy, 13D/13G…), with 8-K items in plain words | SEC EDGAR |
+| SI | A stock's short-sale volume ratio for the latest trading day, and the day's highest ratios | FINRA |
+| ECDR | IPO and pre-IPO markets: per-share prices for companies just before and after they list, with volume and open interest. Recent IPOs such as Anthropic (ANT) and SpaceX (SPCX) trade as stocks | Hyperliquid |
+| OMON | BTC, ETH, SOL and XRP option chains with bid, ask, implied volatility, Black-Scholes delta and the volatility smile, in US dollars; DVOL for BTC and ETH | Deribit |
+| CRYPTO | Market cap and dominance, Fear & Greed, Bitcoin fees and hashrate, top 100 coins, funding rates and open interest across exchanges, prices across exchanges, DeFi TVL, stablecoins, DEX volume | CoinGecko, alternative.me, mempool.space, Hyperliquid, Bybit, Binance, Coinbase, Kraken, DefiLlama |
+| N | News: markets stories, central bank and regulator press releases, world news, US rules | Hacker News, Fed, ECB, Bank of England, RBI, Bank of Japan, SEC, CFTC, BIS, GDELT, Federal Register |
+| CN | A company's 8-K filings and the stories that mention it | SEC EDGAR, Hacker News, GDELT |
+| COMP | Compare up to 8 markets: rebased chart, return, volatility, Sharpe ratio, max drawdown, 1-day VaR, beta, and a correlation matrix | Hyperliquid, Kraken, Binance |
+| PORT | Paper portfolio of dollar-priced markets: buys and sells, average cost, value, profit and loss, weights | Hyperliquid, Kraken (prices); kept on your device |
+| ALRT | Alerts on price levels, % moves and funding rates, with browser notifications | Hyperliquid, Kraken (prices); kept on your device |
+| BBXL | Spreadsheet links: pull the snapshot datasets into Google Sheets with IMPORTDATA or into Excel | Snapshots |
+| WETR | Heating and cooling degree days for six US cities; weather in key crop regions | Open-Meteo |
+| HOURS | Open, closed, lunch, weekend or holiday for 38 exchanges, with local time and when that changes | Built in, Nager.Date |
+| SRC | Every data source, whether it loaded, and when each snapshot was last refreshed | All |
+| HELP | Commands, symbols and keyboard shortcuts | |
+
+…（内容已截断）

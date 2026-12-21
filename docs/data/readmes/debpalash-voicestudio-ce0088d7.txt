@@ -1,142 +1,270 @@
 VoiceStudio
 
-  Open-source voice cloning, voice design, video dubbing, dictation, transcription & audiobook creation in 646 languages.
+  AI voice studio. On your device.
+
+  Clone, design, dub, dictate, transcribe and narrate in 646 languages.
+
+  Runs on your laptop, desktop, servers, phone, tablets and more
 
     Website ·
     Download ·
     Get started ·
     Docs ·
-    Discord ·
-    简体中文 ·
-    日本語
-Your voice. Your workflow.
+    VoiceStudio Pro ·
+    VoiceStudio Cloud
 
-| Create | Produce | Connect |
-| :--- | :--- | :--- |
-| Clone a voice or design your own | Dub videos with timed speech | Local API & MCP for agents |
-| Dictate with a floating widget | Stories, audiobooks & batch jobs | Reusable recipes & watch folders |
+    🇬🇧 English · 🇨🇳 简体中文 · 🇯🇵 日本語 · 🇰🇷 한국어 · 🇷🇺 Русский · 🇸🇦 العربية · 🇩🇪 Deutsch · 🇪🇸 Español · 🇫🇷 Français · 🇮🇳 हिन्दी
 
-Start with VoiceStudio (default, powered by k2-fsa/OmniVoice), or choose another engine. Features & engine catalog.
+    🇮🇩 Bahasa Indonesia · 🇮🇹 Italiano · 🇳🇱 Nederlands · 🇵🇱 Polski · 🇵🇹 Português · 🇹🇭 ไทย · 🇹🇷 Türkçe · 🇹🇼 繁體中文 · 🇺🇦 Українська · 🇻🇳 Tiếng Việt
 
-Local workflows run on your hardware. Remote services are optional; usage analytics requires consent.
+    Strategic sponsors
 
-Explore the workspaces · Clone, dub, design & models
+      ·   Special sponsor
 
-  Voice cloningVideo dubbing
+  Demo workspace · Default dark theme · Watch the HD tour
 
-  Voice designLocal models
+What you can do
 
-OmniVoice GGUF source builds can optionally use Vulkan on Windows and Linux;
-see the native engine guide
-for build requirements, CPU fallback, and device overrides.
+Create local instrumental tracks or songs with ACE Music
+in Music → Make Music. See the setup and model terms.
 
-Get started
+      Voice cloning
 
-One-command install (macOS / Linux)
+      Turn a clean reference recording into speech in a familiar voice.
 
-Latest Electron release
+      Video dubbing
+
+      Translate and dub videos with speech timed to the original.
+
+      Voice design
+
+      Describe a voice in words and generate it.
+
+      Local models
+
+      Choose your engines and download only the models you need.
+
+More screenshots
+
+Workspace overview
+
+Model packs
+
+- Dictate & transcribe — A floating dictation widget and local transcription
+- Narrate & batch — Stories, audiobooks and queued jobs
+- Connect & automate — Local API, MCP, reusable recipes and watch folders
+
+Start with VoiceStudio (default, powered by k2-fsa/OmniVoice), or pick from dozens of other engines in the Model Manager. See the features & engine catalog.
+
+Pro and Cloud
+
+Everything above is free, runs on your own hardware and needs no account. Pro and Cloud are optional.
+
+      &nbsp;&nbsp;VoiceStudio Pro
+
+      For paid client work across more than one machine.
+
+        A Commercial License for VoiceStudio's code in your client work, emailed to you
+
+        One user on up to 3 devices at once
+
+        Send jobs to your other GPUs while your projects stay local
+
+        New features and fixes first
+
+      Closed-source build, account required, 7-day full refund. The AGPL-3.0 app stays free, including commercial use under its terms. Neither licence covers model weights: the default OmniVoice weights are non-commercial (CC-BY-NC), so check each model's licence in the Model Manager before client work.
+
+      See Pro plans →
+
+      &nbsp;&nbsp;VoiceStudio Cloud
+
+      A hosted voice and dubbing API, coming soon. No GPU needed.
+
+        Speech, voice design and voice cloning with consent
+
+        Dubbing, transcription and audiobooks
+
+        Usage and credits by day or project
+
+        Long jobs that run on their own
+
+      Not available yet: join early access for free usage credits. The desktop app stays free and local.
+
+      Join Cloud early access →
+Platforms
+
+Experimental Windows ROCm setup supports selected RDNA 2 RX 6000 GPUs with targets gfx1030, gfx1031 or gfx1032; RX 6500 XT (gfx1034) is excluded. GPU transcription uses a CTranslate2 build with native
+gfx1031 kernels that this repository builds from upstream source and pins by
+hash, and setup checks actual GPU kernel execution. RX 6700 XT tests also cover native Torch speech generation and
+PyTorch Whisper. ROCm 10 faster-whisper uses a separate inference process to
+preserve safe CPU selection and fallback. Other cards and workloads retain the qualification limits in the guide.
+Performance presets validate changed engine selections in an offline child
+process before saving them, preserving fallback when an installed runtime fails.
+
+Choose your system, then expand an installation method.
+
+Native GGUF engines additionally support engine-specific Vulkan acceleration on AMD, Intel and NVIDIA GPUs (OmniVoice, CosyVoice). OmniVoice GGUF selects its GPU and model size automatically on Windows and Linux. Vulkan discovery retries a stalled hidden probe with a native summary; Windows and Linux desktop builds fail rather than silently ship without their Vulkan module.
+
+ macOS · Homebrew · DMG · installer
+
+Stable · Apple Silicon
+macOS 13.3+ · Apple Silicon: local engines with Metal (MPS).
+
+brew tap debpalash/tap
+brew trust --cask debpalash/tap/voicestudio
+brew install --cask debpalash/tap/voicestudio
+
+DMG
+
+Download the DMG for your Mac, open it and drag VoiceStudio into Applications.
+
+Download · Guide
+
+One-command installer
+
 curl -fsSL https://voicestudio.sh/install | sh
 
-A specific published Electron release (replace X.Y.Z)
-curl -fsSL https://voicestudio.sh/install | sh -s -- --version X.Y.Z
+Intel Mac · remote backend · Limited
 
-Build current main and install the desktop app
-curl -fsSL https://voicestudio.sh/install | sh -s -- --main
+The app UI runs on Intel; connect it to a VoiceStudio backend on another computer.
 
-Uninstall the app, keeping your data
-curl -fsSL https://voicestudio.sh/install | sh -s -- --uninstall
+Guide
 
-On Windows, run irm https://voicestudio.sh/install | iex in PowerShell.
+On macOS, "VoiceStudio is damaged and can't be opened" means Gatekeeper blocked the app, not that the download is broken. See the Gatekeeper fix.
 
-If voicestudio.sh/install is unreachable or returns 404, run the same script
-straight from the repository, or clone it and run scripts/install.sh:
+ Windows · PowerShell · EXE
 
-curl -fsSL https://raw.githubusercontent.com/debpalash/VoiceStudio/main/scripts/install.sh | sh
+Stable · x64
+Windows 10/11 x64 · NVIDIA CUDA · AMD ROCm (opt-in) · CPU.
 
-Release downloads require curl and a SHA-256 tool. --main requires Git,
-Node.js 22+, Bun, Rust/Cargo, and platform build tools; see
-installer prerequisites and behavior.
-The installer preserves your settings, projects, and models. Older versions
-must contain Electron packages; it never falls back to archived Tauri builds.
+irm https://voicestudio.sh/install.ps1 | iex
 
-Or download from Releases (macOS .dmg, Windows .exe, Linux .AppImage or .deb, Android .apk, iPhone .ipa; or sudo snap install voicestudio on Linux) and follow your platform guide:
+Download the Windows installer · Guide · AMD ROCm
 
-macOS · Windows · Linux · Docker · Android and iPhone
+Windows on ARM · experimental
 
-| Hardware | Support |
-|---|---|
-| NVIDIA GPU (Windows / Linux) | CUDA acceleration |
-| AMD Radeon / supported Ryzen AI (Windows) | CPU by default; opt-in Windows ROCm setup for AMD's Windows 11 hardware matrix. Setup distinguishes package repair from host failures; install the VC++ runtime manually first. Optional engines have separate limits; Vulkan engines retain their own runtime. |
-| Apple Silicon (M1–M5) | Metal (MPS) acceleration |
-| AMD GPU | Opt-in native CosyVoice GGUF can use Vulkan when the community runtime is built with Vulkan; verified on RX 6700 XT (setup) |
-| No dedicated GPU (Intel/AMD integrated graphics, older PCs) | Fully usable on the CPU, slower; setup installs the small CPU build of PyTorch (about 5 GB free disk) |
-| Windows on ARM (Snapdragon X etc.) | Experimental, validation pending: native ARM64 app, x64 Python backend under emulation, CPU only |
-| Intel Mac | App UI only; connect to a remote backend (why) |
-| Android phones (Android 10+) | Preview: models run on the phone, offline once downloaded (install) |
-| iPhone and iPad (iOS 17+) | Preview: models run on the device; sideload the IPA with your Apple ID (install) |
+Native app UI; the x64 Python backend runs under emulation on the CPU.
 
-Open Voice cloning, choose a voice or add a clean reference recording, enter your text, and generate. Install the required model when prompted. Hardware needs vary by engine; see performance.
+Download · Guide
 
-Install with prompt
+ Linux · AUR · Snap · DEB · AppImage · Nix
 
-Paste into your coding agent (Claude Code, Codex, Cursor, …):
+Stable · x64
+Linux x64 · NVIDIA CUDA · CPU · Vulkan for supported GGUF engines.
 
-Install the VoiceStudio Electron app on this device and verify it works, following
-https://github.com/debpalash/VoiceStudio/blob/main/docs/install/agent.md
+One-command installer
 
-The agent guide covers hardware detection, reusing existing
-data, asking before model downloads, and a test generation. Agents that support skills
-can also run npx skills add debpalash/VoiceStudio.
+curl -fsSL https://voicestudio.sh/install | sh
 
-Run the Electron preview from source
+Arch / Manjaro / EndeavourOS · AUR
+
+yay -S voicestudio-bin
+
+Also available through paru -S voicestudio-bin.
+
+Development sources · yay -S voicestudio-git
+
+Build from AUR and install with pacman
+
+sudo pacman -S --needed base-devel git
+git clone https://aur.archlinux.org/voicestudio-bin.git
+cd voicestudio-bin
+makepkg -s
+sudo pacman -U ./voicestudio-bin-*.pkg.tar.zst
+
+Ubuntu / Debian / Linux Mint · DEB
+
+Download the .deb into the current folder, then install it:
+
+Download
+
+sudo apt install ./VoiceStudio-*-linux-x64.deb
+
+Snap · Ubuntu, Fedora, openSUSE and more
+
+With snapd installed:
+
+sudo snap install voicestudio
+
+To enable microphone access:
+
+sudo snap connect voicestudio:audio-record
+
+Any Linux distribution · AppImage
+
+Download the AppImage into the current folder, then launch it:
+
+Download
+
+chmod +x VoiceStudio-*-linux-x64.AppImage
+./VoiceStudio-*-linux-x64.AppImage
+
+Nix / NixOS · source environment
+
+Enter the repository’s FHS development environment, then run from source:
 
 git clone https://github.com/debpalash/VoiceStudio.git
 cd VoiceStudio
-bun install
-bun run setup:api  # prepare Python dependencies before starting Electron
+nix develop .#fhs
 bun run dev
 
-See Electron setup for prerequisites and backend configuration.
+Guide
 
-Use bun run smoke-test to build and launch an isolated packaged Electron app.
-Add -- --install for the networked managed-runtime installation check.
+Guide
 
-Electron is the only desktop app and web UI. Version 0.5.3 was the final Tauri release. Existing Tauri users must install Electron separately. The retired Tauri shell and legacy UI entry points have been removed.
+ Docker · GHCR · Docker Hub
 
-Documentation
+Stable images · CPU · NVIDIA CUDA · AMD ROCm.
 
-| Need | Start here |
-|---|---|
-| Setup help | Troubleshooting · Model downloads |
-| Models & audio quality | Engine guides · whisper.cpp ASR · Benchmarks |
-| Integrations | Local API · MCP · Examples |
-| Phone apps (preview, run offline) | iOS and Android |
-| Development | Contributing (CLA signing guidance for your first PR) · Electron · Changelog |
+Run locally on the CPU (Bash)
 
-Agent skills: npx skills add debpalash/VoiceStudio — choose voicestudio for audio workflows or voicestudio-maintainer for repository maintenance.
+export OMNIVOICE_API_KEY="$(openssl rand -hex 32)"
+docker run -d --name omnivoice \
+  -p 127.0.0.1:3900:3900 \
+  -e OMNIVOICE_API_KEY \
+  -e OMNIVOICE_DATA_DIR=/app/omnivoice_data \
+  -v omnivoice-data:/app/omnivoice_data \
+  ghcr.io/debpalash/voicestudio:stable
+printf 'API key: %s\n' "$OMNIVOICE_API_KEY"
 
-Team
+Open http://localhost:3900 and use the API key printed below.
 
-Core team
+NVIDIA, AMD ROCm and Compose instructions
 
-Palash Debnath
-Creator and Core Team
-palash.dev · GitHub · X
+Docker Hub mirror: palashdeb/omnivoice-studio:stable
 
-Shimul Debnath
-Core Team
-shimul.me · GitHub · X
+ Android · APK · Obtainium · F-Droid repository
 
-Contributors
+Android 10+ · Preview · On-device, offline after model download.
 
-Thank you to everyone who has sent code, reports, translations and ideas. See all contributors · Contribute
+Download APK · Guide
 
-Sponsors
+F-Droid · VoiceStudio repository
 
-Sponsorship funds maintainer time, development tools, release infrastructure and test hardware; it buys recognition, not features.
+Add this repository in an F-Droid-compatible client; verify the fingerprint in the guide.
 
-GitHub Sponsors · Ko-fi · PayPal · Tiers and recognition · Ask for recognition
+https://debpalash.github.io/VoiceStudio/fdroid/repo
 
-License & responsible use
+Guide
 
-AGPL-3.0 covers the application, including commercial use under its conditions. Model weights, tokenizers, voices and generated-output conditions are separate; a paid app licence does not grant those rights. Clone voices only with permission. Model Manager now shows versioned model-source notices, evidence links and unresolved review gaps from the shared inventory. Its optional reviewed-file preview does not enforce ordinary downloads or certify commercial permission. See license details.
+Obtainium · GitHub releases
+
+Add this source in Obtainium, or import the provided configuration.
+
+https://github.com/debpalash/VoiceStudio
+
+Import configuration
+
+Install over USB with adb
+
+adb install -r VoiceStudio-*-android.apk
+
+ iPhone / iPad · App Store · IPA
+
+iOS / iPadOS 17+ · Preview · On-device, offline after model download.
+
+Install from the App Store, or download the IPA and follow the signing and sideloading instructions.
+
+App Store · Download IPA · Guide
+
+…（内容已截断）

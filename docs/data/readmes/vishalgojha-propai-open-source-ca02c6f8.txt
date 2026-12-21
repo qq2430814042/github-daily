@@ -1,0 +1,127 @@
+PropAI
+
+PropAI is a search engine for WhatsApp broker groups. It captures property messages from real-estate groups, parses them into structured listings and requirements, and makes the whole pool searchable — by locality, BHK, budget, furnishing, building — through a web app and an API that an AI assistant can call.
+
+It was built for the Mumbai resale and rental market, where brokers post inventory and requirements into dozens of WhatsApp groups a day and everything is lost in scroll.
+
+Status: archived product, working code
+
+PropAI ran from July 2026 to December 2026. It works. What it never had was distribution: a handful of brokers connected, most never captured a message, and the selling sat on one person who was also the one building it. There were real conversations: a few replies, one call the same night with actual requirements, just not enough of them to matter. It was wound down in December rather than kept running at a loss. Shortlisted among the top 25 at India PropTech Demo Day 2026, Bengaluru.
+
+It is published now because the code is more useful in the open than sitting idle: the ingestion → extraction → search pipeline, the WhatsApp message parser, the tenant model and the assistant-facing API are all real and tested against real traffic. If you run a broker group, a different vertical with the same shape (car dealers, builders, recruitment), or you just want a worked example of turning chat messages into a searchable index, this is a starting point.
+
+No support is offered and no roadmap exists. Issues and pull requests may go unanswered.
+
+What it does
+
+your WhatsApp channel ──> API webhook ──> raw messages (Postgres)
+                                              │
+                                     extraction workers
+                                              │
+                             typed listings / requirements
+                                              │
+                        search API + MCP ──> assistant or web app
+
+- Ingest. An HTTP webhook accepts WhatsApp Cloud API payloads, plus an email ingest path and a generic JSON endpoint. The release also includes the unofficial WhatsApp Web client the product ran on, in services/whatsmeow-ingestor/, behind a compose profile so it never starts by accident: docker compose --profile ingest up -d --build ingestor. It is an unofficial client, which is against WhatsApp's terms of service. Reading and ingesting group messages is the low-risk use, and what it was built for; the risk is in sending, where bulk or cold messages, or a new number that messages a lot, is what gets numbers blocked. If you would rather not run an unofficial client at all, use the webhook with your own channel instead.
+- Extract. Messages are parsed into structured records — building, locality, BHK, carpet area, price, furnishing, transaction type, contact — with a deterministic parser first and an LLM only for what the parser cannot place. Rules for price plausibility, duplicate reposts, job ads and locality normalisation live in extraction.py, price_.py and registry/.
+- Search. Full-text and structured search over the pool, scoped per tenant, exposed at /api/external/v1/... with a written contract the calling assistant reads first, and over MCP for Claude, ChatGPT and similar.
+- App. A Next.js broker workspace: search, saved requirements, client matching, inventory, a public listings site, and admin screens for users and usage.
+
+Stack
+
+| Part | What | Where |
+|---|---|---|
+| API | FastAPI (Python 3.11+) | app.py, routers/, storage/, services/ |
+| Database | Postgres (built against Supabase) | supabase/migrations/ |
+| Broker app | Next.js 16 | frontend/ |
+| Public site | Next.js 16 | apps/www/ |
+| MCP server | Node + TypeScript | apps/mcp/ |
+| Workers | Python | extraction_worker.py, worker.py, scheduler.py, matching/, semantic_embedding_worker.py, building_enrichment_worker.py |
+
+Quickstart: clone to first search
+
+Ten minutes, no accounts, no API keys, no model. You need Docker and git. Every
+command below was run against a fresh clone and an empty database before it was
+written down.
+
+git clone https://github.com/vishalgojha/propai-open-source
+cd propai-open-source
+docker compose up -d --build          # first build takes a few minutes
+curl -s http://localhost:8000/health  # {"status":"ok"}
+
+If you would rather pull than build, tagged releases publish both images:
+
+docker compose -f docker-compose.yml -f docker-compose.images.yml pull
+docker compose -f docker-compose.yml -f docker-compose.images.yml up -d --no-build
+
+The database starts empty, so two rows are yours to create: the WhatsApp
+connection the ingest route checks, and the market scope it uses to decide which
+localities the workspace covers. Use your own number and your own localities.
+
+docker compose exec -T db psql -U propai -d propai .txt" --broker-id propai-import
+
+Create the propai-import connection row first, as above. Each message keeps its
+original timestamp, media placeholders are skipped, and a few thousand messages
+land in a few minutes. docs/SELF_HOSTING.md
+covers the four export shapes it reads.
+
+Connect Claude Desktop
+
+Claude Desktop starts a local server from a JSON file and talks MCP over stdio.
+The file is ~/Library/Application Support/Claude/claude_desktop_config.json on
+macOS, %APPDATA%\Claude\claude_desktop_config.json on Windows, and
+~/.config/Claude/claude_desktop_config.json on Linux. Add this, with the
+absolute path to your clone, then quit and reopen the app:
+
+{
+  "mcpServers": {
+    "propai": {
+      "command": "docker",
+      "args":
+        "compose",
+        "-f", "/absolute/path/to/propai-open-source/docker-compose.yml",
+        "run", "--rm", "-i", "mcp", "node", "dist/stdio.js"
+      ]
+    }
+  }
+}
+
+Ask it: "search PropAI for Sample Residency". It calls market_search and
+answers from the card you just ingested. The stdio server takes its identity
+from the environment, which docker-compose.yml already sets for the mcp
+service; that is why the command goes through compose rather than node
+directly.
+
+Two things worth knowing, both from the current client documentation rather than
+from memory: Claude Desktop launches stdio servers only, so a remote server has
+to be bridged (the community mcp-remote does that) or added as a connector; and
+the app reads this file at startup, so quit it fully before editing.
+
+ChatGPT
+
+ChatGPT does not start a local server. It connects to a public HTTPS MCP
+endpoint (/mcp, streaming HTTP or SSE) or to a private one through Secure MCP
+Tunnel, added from Plugins → + → Add custom MCP server, with OAuth, no
+authentication, or mixed. This profile has no sign-in, so its HTTP transport
+refuses tool calls and there is nothing for ChatGPT to connect to yet: use
+Claude Desktop, or any other stdio client, against the command above. Making the
+HTTP transport work behind your own proxy and auth is the piece to add if you
+need ChatGPT.
+
+Run it
+
+The fastest way to see it work, with no Supabase account and nothing to configure:
+
+docker compose up
+
+That brings up Postgres, PostgREST, the API and the MCP server, applies a small plain-Postgres schema. The database starts empty: nothing is captured until you post a message to the ingest route or run the client. The same stack ingests: post the bundled client's payload to /api/selfhost/ingest and a broadcast becomes listing cards you can search, with no model key. It is one workspace with no pairing flow and no conversation-state model, not the whole product; [docs/SELF_HOSTING.md says exactly what it does and does not include.
+
+The full product needs Supabase. That path is docs/SELF_HOSTING_SUPABASE.md, and the short version is:
+
+python3.11 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env          # fill in Supabase URL, service key, JWT secret
+supabase link --project-ref  && supabase db push
+uvicorn app:app --reload --port 8000
+
+…（内容已截断）

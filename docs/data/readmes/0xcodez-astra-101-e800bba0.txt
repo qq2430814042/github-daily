@@ -1,0 +1,162 @@
+🚀&nbsp;Install &nbsp;·&nbsp;
+🧭&nbsp;Pick a skill &nbsp;·&nbsp;
+🔁&nbsp;The loop &nbsp;·&nbsp;
+🧰&nbsp;Skills &nbsp;·&nbsp;
+🤖&nbsp;Team &nbsp;·&nbsp;
+💬&nbsp;Prompts &nbsp;·&nbsp;
+📖&nbsp;Playbook &nbsp;·&nbsp;
+🔍&nbsp;Sources
+
+⭐ Star it so you find it again next week, and follow @0xCodez for the next Codex setup.
+
+⚡ What is this?
+
+99% of people use GPT-6.3 Astra like it's still 6.2: they paste a 400-line AGENTS.md written for weaker models, type one vague line, flip Persistent mode on for everything and burn a week of limits by Sunday.
+
+OpenAI's own people do the opposite. They delete old rules, say what done looks like, give Astra time, make it watch its own work, and steer it from inside the run. This repo packs exactly that into one install for Codex:
+
+- 🧰 15 Agent Skills that each do one job, from pruning your old AGENTS.md to running a blind-judge loop. On a small task Codex opens none of them.
+- 🤖 A 5-seat agent team as Codex custom agents: scout (Luna), builder (Sol), tracer (Astra), eyes (Terra), judge (Astra). One writer per file, summaries back to you.
+- 📜 One short AGENTS.md block with the three lines OpenAI published from its own Codex system prompt, plus a time-budget rule and hard limits. Your own lines stay.
+- 🧩 3 Codex profiles: codex -p astra (medium), codex -p astra-deep (high), codex -p sol (everyday). Your config.toml is never touched.
+- 💬 46 copy-paste prompts and 5 /goal templates, many word for word from OpenAI engineers: Thomas Ricouard's Afterlight starter, Dominik Kundel's 6-hour renderer, Tibo's time budgets.
+- 🔍 Every rule has a source with a link in SOURCES.md and field notes. Our own additions are marked as ours.
+
+Fastest way in: paste the install prompt below into Codex. It reads the installer before it runs it, then shows you what changed.
+
+🧭 Pick a skill
+
+| You want to… | Type this in Codex |
+| --- | --- |
+| Clean up an AGENTS.md or prompts written for older models | $astra-prune-instructions |
+| Turn a rough ask into Goal, Context, Output, Boundaries, Verify | $astra-write-brief fix the flaky login test |
+| Get interviewed, then start a /goal with a check that can fail | $astra-plan-then-goal |
+| Run a long task in Persistent mode without burning your limits | $astra-persistent-run |
+| Change direction mid-run without restarting | $astra-steer-run |
+| Make Astra watch and listen to its own render before it says done | $astra-watch-own-work |
+| Feed it a call, a screen recording or a whiteboard video | $astra-media-input |
+| Build a photoreal world or game you can walk around in | $astra-build-world |
+| Design a page from audience and feeling, then screenshot and fix | $astra-design-brief |
+| Build two options side by side and pick with evidence | $astra-two-options |
+| Improve until it beats a reference, judged blind | $astra-blind-judge |
+| Audit what was just built like you own it in production | $astra-self-audit |
+| Hand it a batch before bed and wake up to a report | $astra-overnight |
+| Choose model, effort and mode, or find out why it cost so much | $astra-pick-seat |
+| Split work across the five agents | $astra-team |
+
+Four skills (watch-own-work, media-input, build-world, design-brief) can open on their own when the task fits. The other eleven load only when you call them by $name.
+
+🚀 Install
+
+Let Codex do it. Paste this into Codex:
+
+Install github.com/0xCodez/astra-101: clone it to a temporary folder, read install.sh before you run it, run it, and show me what it changed. Don't change anything else.
+
+macOS, Linux, WSL or Git Bash:
+
+git clone https://github.com/0xCodez/astra-101
+cd astra-101
+bash install.sh            # add --dry-run to see what it would do
+codex -p astra
+
+As a Codex plugin (skills only, no agents, profiles or AGENTS.md block):
+
+codex plugin marketplace add 0xCodez/astra-101
+codex plugin add astra-101@0xCodez
+
+Pick one route, not both, or every skill shows up twice.
+
+Requirements: Codex CLI or the ChatGPT desktop app with access to GPT-6.3 Astra. Profiles need Codex 0.134.0+. /goal on its own and /persistent need Codex 0.178.0+ (Dec 15, 2026). Persistent mode in the desktop app: Settings › General › Persistent mode, then ∞ in the model picker.
+
+🔁 The 101% loop
+
+Your first evening:
+
+1. codex -p astra, then $astra-prune-instructions on your main repo. Apply the safe cuts.
+2. Rewrite your next real task with $astra-write-brief. Give it a time budget.
+3. Drop one recording or screen video in with $astra-media-input.
+4. Turn on Persistent mode and start one goal from goals/ that has a test-based check.
+5. Steer it once from your phone. Read the morning report.
+
+The long version is in the Playbook.
+
+🧰 The 15 skills
+
+Prune
+Cuts old rules
+
+Brief
+Writes the brief
+
+Goal
+Plan, then /goal
+
+Persistent
+Runs ∞ right
+
+Steer
+Redirects mid-run
+
+Watch
+Checks its renders
+
+Media
+Hears and watches
+
+World
+Afterlight method
+
+Design
+Feeling over CSS
+
+Two options
+Builds both
+
+Judge
+Blind loop
+
+Audit
+Owner's audit
+
+Overnight
+Morning report
+
+Seat
+Model + effort
+
+Team
+5 agents
+
+| Skill | Use it when | Built from |
+| --- | --- | --- |
+| astra-prune-instructions | Your AGENTS.md or prompts were written for older models. Cuts one rule per pass, retests, keeps security rules. | OpenAI's 6.3 guide, Eric Lim |
+| astra-write-brief | Before a non-trivial task. Goal, Context, Output, Boundary, Verify and a time budget. | OpenAI prompting docs, Tibo, Kundel |
+| astra-plan-then-goal | The outcome is fuzzy. /plan interview, then a /goal whose Verification can fail. | Long-running work docs, Codex 0.178.0 |
+| astra-persistent-run | A long staged task with a self-check. Fit test, how to start it in app, CLI and API, the brief. | Long-running work docs, Jason Liu, Thomas Ricouard |
+| astra-steer-run | A run is going and something changed. Steer vs queue, small concrete steers, batch feedback. | Prompting docs, Afterlight, Kundel |
+| astra-watch-own-work | Anything seen or heard. Motion between frames, contact, sync, recheck from the same view. | OpenAI animation guidance, Afterlight, launch video |
+| astra-media-input | You have a recording, screen video or whiteboard clip. Find the moment, then zoom in. | Audio/video guides, Thariq, steipete, Ricouard |
+| astra-build-world | A 3D scene, game or interactive film. Place and feeling, one room first, link early. | Afterlight blog post |
+| astra-design-brief | A page or app screen. Audience, feeling, one reference, Playwright desktop + mobile. | Launch post (855 sites), Pavel Rabtsevich |
+| astra-two-options | You're torn between two approaches. Two worktrees, same criteria, side by side. | Pavel Rabtsevich, subagents docs |
+| astra-blind-judge | You want to beat a reference. Improve, judge blind, keep only wins, with a budget. | Matt Shumer's gauntlet loop, Karpathy's autoresearch |
+| astra-self-audit | End of a feature. Top 10 issues with evidence, fix the top 3. | Matt Shumer's review, OpenAI Task completion |
+| astra-overnight | You'll be away for hours. Priorities, deadline, subagents, safe defaults, morning report. | Dominik Kundel's launch-video night |
+| astra-pick-seat | Choosing Astra vs Sol vs Terra vs Luna, effort and mode, or a run cost too much. | Subagents docs, launch post, Tibo |
+| astra-team | Parallel work across the five agents. Work orders, one writer per file. | Subagents docs, Codex orchestrator prompt |
+
+🤖 The team
+
+Five custom agents installed to ~/.codex/agents/. Call them by name:
+
+Fix the checkout total drift. tracer finds the root cause first. Then builder fixes it
+in the files tracer names, with a regression test. eyes checks the cart page at desktop
+and mobile. Don't merge until all three report green.
+
+Subagents use more tokens than one agent, and they inherit your sandbox and approval settings. "Do not edit" in an agent file is an instruction, not a separate sandbox.
+
+💬 Prompts and goals
+
+46 prompts in prompts/, grouped by job: setup, everyday, Persistent, steering, audio and video, worlds and 3D, design, agent teams, overnight. A taste:
+
+…（内容已截断）

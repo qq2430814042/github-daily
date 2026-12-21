@@ -1,0 +1,96 @@
+AI Security Fundamentals
+
+A standalone, offline study and reference app for securing, governing, risk-managing and auditing AI. It covers:
+
+- ISACA AAISM (Advanced in AI Security Management)
+- ISACA AAIR (Advanced in AI Risk)
+- ISACA AAIA (Advanced in AI Audit)
+- ISACA AAIG (Advanced in AI Governance; launches 2 February 2027)
+- IAPP AIGP (AI Governance Professional)
+- ISC2 AI Security certification (pilot exam; final name and launch to be announced)
+- CompTIA SecAI+ (exam CY0-001, live since 17 February 2026)
+- CSA TAISE (Trusted AI Safety Expert certificate, Cloud Security Alliance with Northeastern University, live since 22 October 2025)
+- EC-Council C|RAGE (Certified Responsible AI Governance & Ethics, exam 612-51, launched 10 February 2026; ANAB-accredited under ISO/IEC 17024)
+- OWASP Top 10 for Agentic Applications (2026) and OWASP Top 10 for LLM Applications (2025 and 2026)
+
+All facts were first checked against primary sources on 19 December 2026, and the whole app was re-verified on 20 December 2026. Each framework page and case study links to its source.
+
+This is an independent study aid. ISACA, IAPP, ISC2, CompTIA, the Cloud Security Alliance, EC-Council, OWASP and MITRE have not endorsed it and it has no affiliation with them. All quiz questions are original practice items, not real exam questions. The tools are learning aids, not legal advice.
+
+Quick start
+
+1. Open ai-security-fundamentals.html in any modern browser (Chrome, Edge, Safari or Firefox).
+2. That's it. There is no install and no server, and it makes no network calls.
+
+Prefer to read offline or print? ai-security-fundamentals.pdf (211 pages, with bookmarks) and ai-security-fundamentals.epub (for Apple Books, Kobo and other e-readers) hold the same reference content: credentials, modules, OWASP lists, frameworks, MITRE ATLAS in summary, case studies, drills, all 335 practice questions with an answer key, and the glossary. Mock exams, flashcards and the interactive tools work only in the app.
+
+Your progress is saved only in that browser, in local storage. To move it to another device, use About & sources → Export progress, then Import progress on the other device.
+
+What's inside
+
+| Area | Contents |
+|---|---|
+| Dashboard | Your progress, all nine exam outlines with domain weights and subdomains, exam facts and exam-day tips |
+| Learning modules | 16 modules from AI foundations to deployment, each tagged by cert, with an "exam lens" box |
+| OWASP Agentic Top 10 | ASI01–ASI10 with scenarios, mitigations, LLM Top 10 mapping and a least-agency control checklist |
+| OWASP LLM Top 10 | 2026 edition side by side with 2025 |
+| Threats & controls | Attack classes (NIST AI 100-2 E2025 taxonomy) with the matching controls |
+| MITRE ATLAS matrix | The full ATLAS knowledge base (release 2026.11): 16 tactics, 137 techniques, 98 sub-techniques, 44 mitigations and 85 case studies. Search and filter by platform and maturity, then click through to descriptions, how each mitigation applies, and step-by-step attack procedures. ATLAS IDs anywhere in the app link into it |
+| Framework library | 28 source-linked pages covering laws, risk frameworks, ISO standards and security frameworks. Each page has its issuer, status, structure, the certs that use it and the date it was checked |
+| Cert crosswalk | Where each theme appears in AAISM, AAIR, AAIA, AAIG, AIGP and ISC2 AI Security, plus a NIST AI RMF / ISO 42001 / EU AI Act mapping |
+| Case studies | 10 verified real-world incidents, each mapped to OWASP, ATLAS and framework items |
+| Architecture diagrams | An LLM app that retrieves documents and calls tools, and a multi-agent system. Both mark trust boundaries and number each threat point |
+| Data flow builder | The AIGov AI governance data flow builder. Draw an AI system's components, flows and zones (personal data, trust boundary, high-risk, human oversight), or start from a template. The Review tab flags gaps with citations to the EU AI Act, GDPR, ISO/IEC 42001 and 27001, NIST AI RMF, OWASP and Canadian privacy law. Saves, opens and exports (governance report, SVG, PNG, JSON). Desktop and tablet; on phones, use Open full screen |
+| Interactive tools | EU AI Act classifier, AI risk scenario builder (heat map plus a register with CSV export), and a checklist for new AI uses |
+| Flashcards | 165 glossary terms with spaced repetition (1, 3, 7, 14 and 30-day intervals) |
+| Practice quiz & mock exams | 335 scenario questions. Practice mode and exam mode, plus timed mock exams for each cert, weighted by domain, with a score per domain |
+| Scenario drills | 12 hands-on drills: indirect injection with image exfiltration, refund-tool abuse, MCP tool poisoning, a confused-deputy HR bot, a coding agent running a shell command, memory poisoning, a multi-agent payment fraud, system-prompt leakage, RAG poisoning, training-data poisoning, model extraction and denial of wallet. Find where the attack enters and where harm happens in a simulated agent trace, pick up to three controls, then replay the attack. The debrief scores you out of 5, labels each control as deterministic, probabilistic or detective, and maps the drill to OWASP and MITRE ATLAS |
+| Hands-on tasks | 5 performance-based tasks in the style of CompTIA SecAI+: read AI gateway logs, configure a gateway policy, match attacks to compensating controls, order an AI incident response, and choose protections for a training data set. Scored with explanations |
+| Weak areas | Your quiz and mock results grouped by the exam domains of any cert, with your weakest topics and links to the module, targeted questions and drills |
+| What's changed | The app changelog, plus a watch list of upcoming changes (AAIG outline, ISC2 launch, SecAI+ retirement, ATLAS and OWASP releases, EU AI Act milestones) |
+| Printable handbook | Every module, exam outline, OWASP list and glossary term on one page, ready to print or save as PDF (about 44 pages) |
+| Study plans & cheat sheets | A six-week plan and a printable one-page cheat sheet for each cert, with an eligibility warning up front for certs that have a prerequisite (for example, AAISM needs an active CISM or CISSP) |
+| Glossary | A searchable version of the 165 terms |
+
+Frameworks covered
+
+- Laws and regulation:
+  - EU AI Act, as amended by the Digital Omnibus, Reg. (EU) 2026/1744
+  - GDPR
+  - EU Product Liability Directive 2024/2853
+  - Council of Europe AI Convention
+  - Canada, including OSFI E-23 and Québec Law 25
+  - US federal and state, including Colorado SB 26-189
+  - Asia: Korea, China and Japan
+- Risk and governance:
+  - NIST AI RMF, all 19 categories
+  - NIST AI 600-1
+  - OECD AI Principles
+  - Model risk management
+  - IIA AI Auditing Framework
+  - Singapore Model AI Governance Framework for Agentic AI
+- Standards: ISO/IEC 42001 (including all 38 Annex A controls), 22989, 23894, 42005, 42006 and 27090.
+- Security:
+  - NIST AI 100-2
+  - MITRE ATLAS (release 2026.11; full interactive matrix)
+  - OWASP LLM and Agentic Top 10s
+  - NIST Cyber AI Profile and SP 800-53 overlays
+  - NIST SP 800-218A
+  - CSA AI Controls Matrix v1.1
+  - CSA MAESTRO
+  - Google SAIF
+  - NCSC/CISA secure AI guidelines
+  - ETSI EN 304 223 (formerly TS 104 223)
+  - AI Data Security guidance (May 2025)
+
+Keyboard shortcuts
+
+| Where | Keys |
+|---|---|
+| Anywhere | / or Ctrl/⌘ + K search the whole app · ↑ / ↓ choose · Enter open · Esc close |
+| Flashcards | Space flip · ← / → move · K know it · L still learning |
+| Quiz and mock exams | 1–4 answer · Enter next |
+
+Notes and limitations
+
+…（内容已截断）

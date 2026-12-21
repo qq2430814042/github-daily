@@ -1,0 +1,155 @@
+Vidu S3 Avatar — one photo and one voice clip become a talking video
+
+**Lip-synced talking avatars with expressions and body movement, directed by a text prompt.
+Try it in the browser, call it from code in three lines, or run it on your own GPUs.**
+
+Input: one portrait + 6 s of speech
+
+Output: Vidu S3 Avatar Mini
+
+→
+
+A real output from the official example inputs, shown as a GIF (lower frame rate, no sound).
+Watch it with sound on the demo page · MP4 file
+
+What it does
+
+- Avatar. Animates a single portrait with lip sync, facial expression and body movement. You direct it with text, change the action on a timeline, and can bring in up to three reference images for props, clothing or backgrounds.
+- Editing. Transforms a recorded video or a live camera feed from a text prompt, reference images or both.
+- Real time. The full system streams 1080p on several GPUs, with a director service that listens to speech and stages the next action.
+
+This fork focuses on the fastest route to a result: Avatar through an API, with no GPU on your side.
+
+Quick start
+
+No GPU, no weights to download. This calls Avatar Mini on a public demo Space.
+
+pip install gradio_client
+
+from gradio_client import Client, handle_file
+
+client = Client("hugging-apps/vidu-s3-avatar")
+
+video_path = client.predict(
+    image=handle_file("portrait.png"),      # first frame
+    audio=handle_file("speech.wav"),        # 1 to 10 seconds of speech
+    prompt="A woman in a blue sweater talks to the camera with a warm smile.",
+    duration=6,
+    seed=42,
+    api_name="/generate",
+)
+print(video_path)                           # a 24 fps MP4 with your audio
+
+Or run the bundled example with the official portrait and audio:
+
+git clone https://github.com/zhu-j-faceonlive/Vidu-S3 && cd Vidu-S3
+python examples/avatar_api.py --duration 6 --output avatar.mp4
+
+In my tests a 6 second clip came back in about 50 seconds, and a 1 to 2 second clip in 20 to 30 seconds.
+
+Integration guides
+
+| Guide | Best for | You get |
+| --- | --- | --- |
+| Python | Scripts, notebooks, backend jobs | gradio_client call, parameters, error handling, using your own GPU quota |
+| JavaScript | Web apps and Node services | @gradio/client call, queue progress, cancel, converting browser audio to WAV |
+| REST / cURL | Any other language | The two HTTP requests, the event stream format, file upload, a complete shell script |
+| MCP | AI assistants and agents | The MCP server URL, client configuration, the tool's arguments |
+| Prompting | Better, more controlled clips | Plain prompts, JSON timelines, the seven-section format, reference images |
+| Self-hosting | Private data, long clips, Pro model, editing, real time | Install, weights, CLI commands, hardware, licence checklist |
+
+Runnable examples
+
+| File | Run it |
+| --- | --- |
+| examples/avatar_api.py | python examples/avatar_api.py --image me.png --audio hello.wav --prompt "She smiles and talks." |
+| examples/avatar_api.mjs | node examples/avatar_api.mjs me.png hello.wav "She smiles and talks." out.mp4 |
+| examples/avatar_api.sh | bash examples/avatar_api.sh   "She smiles and talks." out.mp4 |
+
+All three were run against the live API and produced a playable MP4.
+
+The demo page
+
+huggingface.co/spaces/Zhu-FaceOnLive/Vidu-S3-Avatar
+
+Sample video with sound
+Studio: upload or record speech, add a portrait and a prompt
+
+It is a static page (source in web/) that sends generation to the public hugging-apps/vidu-s3-avatar Space. It adds microphone recording, in-browser conversion of any audio format to WAV, prompt-timeline validation, queue status and cancel. Host it anywhere that serves files:
+
+npx serve web
+
+How it works
+
+The portrait fixes identity and scene, the speech drives the lips, and the prompt directs actions and camera. A backbone generates the motion in half-second chunks, a refiner doubles the resolution, and a VAE decodes the frames.
+
+| Component | Architecture | Avatar | Editing |
+| --- | :---: | --- | --- |
+| Pro backbone | Mixture of experts | 132.8B total, 23.6B active | 125.0B total, 15.8B active |
+| Mini backbone | Dense | 19.2B | 12.8B |
+| Refiner | Dense | 12.9B | 6.5B |
+
+Which option should I use?
+
+| You need | Use | GPU on your side |
+| --- | --- | --- |
+| A quick result or a prototype | The demo page or the API | None |
+| A feature inside your app, moderate volume | The API with each user's own Hugging Face quota (JavaScript guide) | None |
+| Production traffic without running GPUs | Shengshu's hosted Avatar API | None |
+| Private media, clips over 10 s, Pro model, editing | Self-hosting with the offline CLI | 4 NVIDIA GPUs |
+| A live avatar you can talk to | S3-Studio | 8 NVIDIA GPUs |
+
+Limits of the demo API
+
+- It is a shared, best-effort service run by a third party, with no uptime promise.
+- Each anonymous visitor gets only a few free GPU runs per day. In my testing the anonymous allowance ran out after four short clips. A Hugging Face token gives a larger allowance.
+- Clips are 1 to 10 seconds, Avatar Mini only.
+- Files you send are uploaded to that Space for processing.
+- It applies its own prompt safety filter.
+
+FAQ
+
+Is the video in this README real?
+Yes. It is the output of the API for the official example portrait, audio and prompt, re-encoded for size.
+
+What audio formats work?
+The server reads WAV, FLAC, OGG and MP3. The demo page converts anything your browser can play to WAV before sending it.
+
+Can I use my own face and voice?
+Yes. Use only a face and a voice you have the right to use.
+
+Can I use it commercially?
+The licence allows commercial use with conditions, including a revenue threshold and territorial limits. Read the section below and the licence itself.
+
+Are outputs marked?
+Yes. Each video carries a faint "AI-generated" mark in the bottom right corner. The licence does not allow removing it.
+
+Responsible use and licence
+
+- Do not create content that impersonates a real person or misleads others about who said or did something. The acceptable use policy in the licence prohibits this, along with harassment, fraud and other harmful uses.
+- Do not remove the AI-generated mark, and label clips as AI-generated where the law or a platform requires it.
+- Do not disable or work around the safety filters.
+
+Vidu S3 is released under the Vidu S3 Community Model License Agreement. Points that matter before you build on it:
+
+- It grants rights only within its "Applicable Territory", which excludes the European Union, the United Kingdom, the United States and the Republic of Korea unless Shengshu gives separate written permission.
+- Redistribution must include the licence, keep the notices, state modifications, and carry the sentence "This product is based on Vidu S3."
+- Commercial products must show "Vidu S3" in the user interface, and need separate authorization above USD 1,000,000 of annual revenue from products built on the model.
+- Outputs may not be used to train other AI models.
+
+This summary is not legal advice and does not replace the licence text. See also NOTICE and THIRD_PARTY_NOTICES.md; the T5Gemma text encoder is under the Gemma Terms of Use.
+
+Repository layout
+
+engine/ director/ studio/ scripts/ configs/   upstream Vidu S3 code, unchanged
+assets/                                       upstream example inputs and figures
+.agents/skills/                               upstream prompt-writing skills for agents
+guides/                                       integration guides (added in this fork)
+examples/                                     runnable API examples (added in this fork)
+web/                                          source of the demo page (added in this fork)
+docs/media/                                   sample video and screenshots for this README
+README.upstream.md                            the original README: install, CLI, Studio
+
+Credits and citation
+
+…（内容已截断）

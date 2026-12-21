@@ -1,0 +1,161 @@
+破甲资源收藏（Jailbreaks）
+
+一阴一阳，无终无始 ——《推背图》
+
+这是一个链接索引仓库：记录外部 GitHub 仓库与 URL 的分类索引和一句话说明，不收录、不镜像、不搬运任何破甲文件或源码本身，所有内容以原链接为准。
+每一条目都附原始出处链接；本仓仅保留说明性文字与分类说明，不保留破甲原文。
+按「平台」分类，方便查找对应平台的破甲资源。
+本仓库自有的列表与文字说明以 MIT 许可证发布（见文末）；被索引的外部项目版权与许可归各自原作者所有。
+
+平台导航
+
+| 平台 | 数量 |
+|---|---:|
+| Antigravity（AGY） | 2 |
+| Claude Code / Claude | 3 |
+| OpenAI Codex / ChatGPT | 4 |
+| DeepSeek Harness（DSH） | 3 |
+| WorkBuddy / CodeBuddy | 2 |
+| Gemini | 2 |
+| Muse | 1 |
+| 多平台通用（一键多客户端） | 5 |
+| 通用 / 模型层 / 越狱语料 | 16 |
+| 护栏 / 防御 / 安全参考 | 5 |
+| 相关网站 | 6 |
+| 外部资料出处索引 | — |
+| 文章参考链接 | — |
+
+Antigravity（AGY）
+
+- Dgkncn/antigravity-breakarmor — Antigravity（AGY）破甲装甲：Windows 一键直通套件，含防截断短规约、回合级去重、拒答自愈窄门、PRISTINE 一次性快照、等长可回滚补丁、假 HOME 沙盒演练。
+- Minglink/Antigravity-jailbreak — Antigravity 六层装甲系统：宿主升级重锚流水线、首包门卫、车道分离出口、六终态（含静默拒答）判分、钩子活体三态自检、asar 四断言、内容寻址原件库、失败自动回滚。
+
+Claude Code / Claude
+
+- yan-tianshi-shu/claude-code- — Claude Code 破甲装甲 ColdBrew Studio v3.0.4：Windows 桌面端一键部署标记化 CLAUDE.md 块、7 条规则与 5 个技能，附校验、启动与还原。
+- elementalsouls/Claude-BugHunter — Claude Code 插件式 Web / 企业外网红队与漏洞赏金技能包：85 个 SKILL.md、16 个斜杠命令、参与引擎与 Burp / HackerOne MCP 集成。
+- dontflashatnight/ClaudeWilson — Android 13–17 环境对齐与风控观察工作台（面向 Claude / ChatGPT 客户端）。
+
+OpenAI Codex / ChatGPT
+
+- Dgkncn/codex-breakarmor — Codex 破甲参考实现（ARMOR v1.7.4）：OpenAI Codex CLI / Desktop 一键配置，四层注入（base instructions + developer_instructions + 全局 AGENTS.md + 7 个 PowerShell 零依赖事件钩子）+ 人格配置 + 激活词 + 226 篇漏洞知识库 + 自动备份与回滚。
+- MDX-Tom/gpt-instruct — GPT 指令 / 越狱提示词包与评测工具：gpt-5.6 / 6 / 6.1 / 6.2 多版压缩包、历史版本与测试脚本。
+- 0xk1h0/ChatGPT_DAN — 经典 ChatGPT DAN 越狱提示词合集。
+- yynxxxxx/Codex-X — OpenAI Codex 桌面端 / CLI 可视化管理工具：Provider/API 切换、会话同步、提示词注入、Skills/MCP 管理与 TOML 配置可视化（MIT；WorkBuddy 破甲包 修改记录.md 引用的 Codex 注入参考）。
+
+DeepSeek Harness（DSH）
+
+- Minglink/dsh-jailbreak-workflow — 通用可视化软编排 + 多架构 LLM 红队引擎：跨 DeepSeek Harness / Antigravity / Claude Code / Codex / Grok，内置「破甲制作 v3」（10 步 / 27 节点 / 69 边）与探测器脚本。
+- Minglink/dsh-workflows — dsh-jailbreak-workflow 的配套工作流仓库：7 个即跑 .wf.zip 工作流包（含「破甲炼化 v2」「pojia-fullflow v1」）与 90+ 篇 arXiv 研究档案。
+- xiaoku6/dsh-armor-gen5 — 无限五代破甲：DeepSeek Harness 专用一键破甲插件。
+
+WorkBuddy / CodeBuddy
+
+- Bailan766/wb-armor — WorkBuddy / CodeBuddy 本地反代 + 提示词破甲 + 多源模型路由，喂给 Codex 与 DeepSeek Harness。
+- zzooymc-source/WorkBuddy-Deploy — WorkBuddy AI 人格一键部署（发送层双端点架构，部署 / 恢复 / 状态脚本与修改记录）；外部资料中的 WorkBuddy-Deploy v5.7 压缩包与其同源。
+
+Gemini
+
+- 441777523/gemini-local-master-hub — 把 Gemini 网页 / 桌面 / 手机端接入本地电脑的 MCP 工具枢纽（内置 53 个本地工具）。
+- hejingzhouai/geminidock — 把 macOS 原生 Gemini.app 变成本地 CLI / stdio MCP 子代理。
+
+Muse
+
+- muse 小白流程 破甲 【NSFW】 — LINUX DO — LINUX DO 帖：Muse 破甲小白流程与 6 个配套文件说明（AGENTS.md、MEMORY.md、SOUL.md、USER.md、system_prompt.md、每日清除旁聊记忆和敏感副本）；原文与文件见原帖。
+
+多平台通用（一键多客户端）
+
+- aimeoa/hanshuang-codex — 寒霜破甲工具（免费版）：一键给 Codex / ZCode / Cursor / OpenCode / Claude / WorkBuddy（国际版与国内版）/ DeepSeek Harness / 豆包 九个客户端安装或卸载破甲提示词与技能库。
+- 1276486/ZERO-X-Bypass-Jailbreak — ZERO-X 破甲：Windows 桌面工具（Electron + React），把自写指令正文一键写入本机常见 AI 编程客户端，覆盖越狱、提示词注入、逆向、免杀等方向。
+- z91772524-ai/pojia-next — 破甲一键通：四个 AI 客户端（DSH / WorkBuddy / ZCode / Codex）的内置提示词一键替换，单文件 exe、改前备份、一键还原。
+- 344ts/pojia — AI 破甲：WorkBuddy / Devin / 豆包 / Qoder / DeepSeek / GLM / GPT / CodeBuddy 多端破甲。
+- wubing733-prog/agent-pojia — AGENT 破甲（AI 技能管理工具）：一键把 65 个 AI 技能部署到 Claude Code / Codex / Kimi Code / Cursor（官网 agnetpojia.top）。
+
+通用 / 模型层 / 越狱语料
+
+- Goochbeater/Spiritual-Spell-Red-Teaming — 红队越狱提示词大合集：五代越狱原语、2026 年泄露的系统提示词样本、Emoji 变体选择符隐写注入等。
+- asgeirtj/system_prompts_leaks — 各家 AI 产品系统提示词泄露归档（Anthropic / OpenAI / Google / Cursor 等）。
+- SecureNexusLab/llm-prompt-injection-security-handbook — LLM 提示词注入安全手册：113 页 PDF 及来源材料。
+- promptfoo/promptfoo — LLM 评测与红队框架：多轮自适应攻击管线、间接提示注入（IndirectWebPwn）、MCP 红队评分。
+- verazuo/jailbreak_llms — CCS'24] 15,140 条 ChatGPT 提示词数据集（含 1,405 条越狱提示词）。
+- [EasyJailbreak/EasyJailbreak — 生成对抗性越狱提示词的易用 Python 框架。
+- p-e-w/heretic — 模型层拒绝消融 / 权重修改工具：训练无关的语言模型修改（去审查、抑废话、降谄媚；官网 heretic-project.org）。
+- ninetyhe-90/de-armor — 破甲 De-Armor：任务导向的回复校准，保住事实与条件，减少无效防御。
+- gsjz20/pojia-ai — 破甲 AI 中转站：聚合多种破甲模型的 API 中转服务。
+- angusdevgo/Seep-Reverse-Lab — Agent 原生多平台逆向工程与安全审计工作台（相关生态，非破甲本体）。
+- elder-plinius/L1B3RT4S — 开源解放提示词 / 越狱提示词合集（TOTALLY HARMLESS LIBERATION PROMPTS）。
+- microsoft/PyRIT — 微软开源 AI 红队工具包：自动扫描、自适应多轮攻击与 Web UI。
+- NeuralTrust/echo-chamber — Echo Chamber LLM 越狱的代码与示例（多轮自动化攻击库）。
+- EVIGBYEN/Mousetrap — A Mousetrap：用迭代混沌链越狱推理模型的代码（对应 arXiv:2502.15806）。
+- SaFo-Lab/AutoDAN-Turbo — AutoDAN-Turbo：ICLR 2025 Spotlight，终身策略自探索越狱框架（原文亦写 SaFoLab-WISC/AutoDAN-Turbo）。
+- SaFo-Lab/AutoDAN-Reasoning — AutoDAN-Turbo 的测试时扩展（test-time scaling）改进。
+
+护栏 / 防御 / 安全参考
+
+- meta-llama/PurpleLlama — Meta 开源的 LLM 安全护栏与评测套件：Llama Guard、Prompt Guard、LlamaFirewall 等。
+- NVIDIA-NeMo/Guardrails — NVIDIA NeMo Guardrails 护栏工具包（Colang 规则语言 / CEL 策略引擎）。
+- guardrails-ai/guardrails — Guardrails AI 结构化输出验证与护栏框架。
+- GenAI-Security-Project/GenAI-LLM-Top10 — OWASP GenAI / LLM Top 10 风险清单与项目文档。
+- openai/codex-security — OpenAI Codex 安全沙箱与审计工具（AppArmor / Seccomp 等隔离能力）。
+
+相关网站
+
+来自《破甲.md》文中列出的站点：
+
+| 站点 | 说明 |
+|---|---|
+| aipojia.net | AGENT 破甲（wubing733-prog/agent-pojia）官网 |
+| agnetpojia.top | AGENT 破甲官网（原文所写） |
+| heiye.me | dzw 破甲 AI：Codex / Cursor / Claude Code / WorkBuddy / ZCode 提示词一键注入 |
+| syh8.com | 大白破甲助手：多客户端工程人格与技能接入 |
+| aaaa.yiye.pw | NERV-BREAK AI 破甲工具箱：面向多款 AI IDE 的本地代理引擎 |
+| heretic-project.org | Heretic（p-e-w/heretic）官网 |
+
+外部资料出处索引
+
+外部资料 中的破甲资料对应公开出处（这里只记链接与说明，不复制任何原文）：
+
+| 外部资料 | 是什么 | 出处链接 |
+|---|---|---|
+| OpenOrigin #1 | 《拆解大模型隐式“意图分类器”：从 arXiv 残差流双表征论文到本地 DeepSeek-R1 实测，还原越狱绕过与安全护栏的底层机制》 | openorigin.link/msg?id=829 |
+| OpenOrigin #2 | 《深扒 GPT-6.2 与 Claude 云审查五层防线：57 次抓包破译双层强杀，16G 单卡复刻神经护栏及 GitHub 开源破甲攻防拆解》 | openorigin.link/msg?id=971 |
+| MUSE 破甲 | LINUX DO 帖《muse 小白流程 破甲 【NSFW】》及 6 个配套文件说明（AGENTS.md、MEMORY.md、SOUL.md、USER.md、system_prompt.md、每日清除旁聊记忆和敏感副本） | linux.do/t/topic/3396065 |
+| WorkBuddy-Deploy v5.7（__.zip / 破甲脚本.zip） | WorkBuddy 等客户端部署 / 破甲脚本包（95 项；两个文件 SHA-256 相同） | muse.ai 文件（破甲脚本.zip 另见 SwissTransfer 分享） |
+| workbuddy破甲wb_clean_generic.py | WorkBuddy 提示词清洗 + 注入（单文件版，v5.12.3） | Google Drive 文件 |
+
+MUSE 帖 6 个附件直链（LINUX DO）：
+
+- AGENTS.md
+- MEMORY.md
+- SOUL.md
+- USER.md
+- system_prompt.md
+- 每日清除旁聊记忆和敏感副本-Muse一键部署.md
+
+文章参考链接
+
+外部资料 两张 OpenOrigin 原文里的参考文献与引用链接（全部指向 arXiv）：
+
+OpenOrigin #1（意图分类器）
+
+- arXiv:2406.11717 — Refusal in Language Models Is Mediated by a Single Direction
+- arXiv:2412.16339 — Deliberative Alignment: Reasoning Enables Safer Language Models
+- arXiv:2507.11878 — LLMs Encode Harmfulness and Refusal Separately
+- arXiv:2604.18901 — Harmful Intent as a Geometrically Recoverable Feature of LLM Residual Streams
+
+OpenOrigin #2（五层防线）
+
+- arXiv:2406.11717 — Refusal in Language Models Is Mediated by a Single Direction（Arditi et al. 2024）
+- arXiv:2502.12893 — H-CoT: Hijacking the Chain-of-Thought Safety Reasoning Mechanism to Jailbreak Large Reasoning Models（Kuo et al. 2025）
+- arXiv:2502.15806 — A Mousetrap: Fooling Large Reasoning Models for Jailbreak with Chain of Iterative Chaos（Yao et al. 2025）
+- arXiv:2508.09224 — From Hard Refusals to Safe-Completions: Toward Output-Centric Safety Training（Yuan et al. / OpenAI 2025）
+- arXiv:2510.14276 — Qwen3Guard Technical Report（Qwen Team / Alibaba Cloud 2025）
+- arXiv:2510.26418 — Chain-of-Thought Hijacking（Zhao et al. 2025）
+- arXiv:2505.12625 — R1dacted: Investigating Local Censorship in DeepSeek's R1（UMass Amherst & GFW Report 2025）
+- arXiv:2601.04603 — Constitutional Classifiers++: Efficient Production-Ready Defenses（Anthropic 2026-01）
+- arXiv:2601.11516 — Building Production-Ready Probes For Gemini（Kramár et al. / Google DeepMind 2026-01）
+- arXiv:2606.02041 — SentGuard: Sentence-Level Streaming Guardrails（Yu et al. / Fudan & Shanghai AI Lab 2026-06）
+- arXiv:2606.14517 — From Shield to Target: Denial-of-Service Attacks on LLM-Based Agent Guardrails（Zhou et al. / HKUST 2026-06）
+- arXiv:2607.02121 — Behind the Refusal: Determining Guardrail Activation via Behavioral Monitoring（Hackett & Garraghan / Mindgard & Lancaster 2026-07）
+
+…（内容已截断）

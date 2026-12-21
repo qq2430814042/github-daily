@@ -1,0 +1,116 @@
+OpenHack
+
+OpenHack is a local AI security scanner. It reviews source code, and it pentests running web apps you are authorized to test. Pick a project or a target, connect your AI provider, and review findings in a browser dashboard or your terminal.
+
+OpenHack does two things:
+
+- Source scans map your codebase, assign focused source reviews, challenge each candidate finding, and judge the evidence. A confirmed finding comes with a proof of concept to run yourself.
+- Pentests test a running web app from the outside in a Docker sandbox, have each finding reproduced by a separate agent, and write and run a proof of concept. See Pentests and the benchmarks.
+
+Scan history, findings, notes, and configuration stay in your local workspace. No account is needed. The selected AI provider processes the source excerpts or requests needed for each review.
+
+Install
+
+On macOS or Linux:
+
+curl -fsSL https://install.openhack.com | sh
+
+The installer currently selects v2.1.1. It detects your OS and processor, downloads the matching GitHub release archive, verifies its SHA-256 checksum, and installs openhack in /.local/bin. License notices are preserved in /.local/bin/openhack-licenses. It needs no sudo, does not modify shell profiles, and does not start the app automatically. If needed, add the directory to your current terminal's PATH:
+
+export PATH="$HOME/.local/bin:$PATH"
+openhack
+
+To select a version or installation directory:
+
+curl -fsSL https://install.openhack.com | sh -s -- --version 2.1.1 --install-dir "$HOME/.local/bin"
+
+Release status: v2.1.1 is available for macOS and Linux. Both macOS builds are Developer ID signed and Apple notarized. Windows downloads are deferred until publisher signing is ready. Earlier releases use the previous harness and are not installed by this script.
+
+To install manually, use the standalone downloads on GitHub Releases. Choose the archive matching your operating system and processor:
+
+| Operating system | Processor | Archive suffix |
+| --- | --- | --- |
+| macOS | Apple Silicon | darwin-arm64.tar.gz |
+| macOS | Intel | darwin-x64.tar.gz |
+| Linux | ARM64 | linux-arm64.tar.gz |
+| Linux | x64 | linux-x64.tar.gz |
+
+The standalone executable includes the Bun runtime, dashboard assets and the pentest engine. It requires no separate Bun, Node.js, Python, or package installation; pentests also need Docker (see Pentests). Linux archives target glibc systems; Alpine/musl is not supported by these builds.
+
+Extract the archive, then run openhack. You can place the executable in a directory on your PATH to run it from any terminal. Archives also include licenses and a build manifest; a separate SHA-256 checksum file accompanies each download.
+
+An AI provider is required to scan. API-key mode needs no additional provider software. To use a Codex or Claude Code subscription, install and sign in to that provider's official CLI.
+
+Start your first scan
+
+openhack
+
+OpenHack opens the dashboard at http://127.0.0.1:6969. The inline setup walks you through four steps:
+
+1. Connect a provider. Use an existing Codex or Claude Code login, save an API key (OpenAI, Anthropic, Morph, or a hosted service such as OpenRouter, Together AI, Fireworks AI, Groq, DeepSeek, Mistral AI, xAI or Cerebras), or add another OpenAI-compatible endpoint.
+2. Choose a model. Pick one the provider lists, or type a model ID.
+3. Choose a project. Browse with the native folder chooser or enter a directory path. On systems without a native chooser, use the built-in folder browser. You can skip this and scan later.
+4. Start the scan. Review the settings and follow the scan's progress.
+
+After setup, Run scan opens a page where you pick a project you scanned before or another folder, and the provider and model for that scan.
+
+The dashboard runs in the background. Closing the browser leaves it running; running openhack again reopens it. Use openhack --no-open to start it without opening a browser, or openhack --port 6970 to choose another port.
+
+Providers
+
+| Provider | Authentication | Billing |
+| --- | --- | --- |
+| OpenAI API | OpenAI API key | Your API account |
+| Anthropic API | Anthropic API key | Your API account |
+| Morph | Morph API key | Your Morph account |
+| Hosted OpenAI-compatible services | An API key for OpenRouter, Together AI, Fireworks AI, Groq, DeepSeek, Mistral AI, xAI or Cerebras | That service's account |
+| Custom endpoint | Any other OpenAI-compatible API (Chat Completions or Responses), with a bearer key, a key in another header, or no key | Wherever the endpoint bills |
+| Codex | Official Codex CLI login | ChatGPT plan limits or API billing, depending on the login |
+| Claude Code | Official Claude Code CLI login | Your Claude plan's usage limits |
+
+Connect a provider in Settings or use environment variables for API access:
+
+export OPENAI_API_KEY='your-api-key'
+openhack scan /path/to/project --openai
+
+export ANTHROPIC_API_KEY='your-api-key'
+openhack scan /path/to/project --anthropic
+
+export MORPH_API_KEY='your-api-key'
+openhack scan /path/to/project --provider morph
+
+A custom endpoint is set up in Settings · Provider: its name, base URL (usually ending in /v1), API (Chat Completions for most gateways and model servers, Responses for OpenAI and Azure OpenAI), and how it takes its key. It works with gateways such as OpenRouter or LiteLLM and with model servers on your machine such as vLLM, Ollama or LM Studio. When the endpoint cannot list its models, type the model ID in Settings; scans and the assistant refuse to use an endpoint that has no model and say so. Scans need a model that supports tool calling.
+
+Source scans work with every provider above. Pentests need OpenAI, Morph, or an OpenAI-compatible endpoint (hosted or custom); a Codex or Claude Code subscription cannot run a pentest yet.
+
+For existing subscriptions:
+
+codex login
+openhack scan /path/to/project --codex
+
+claude auth login
+openhack scan /path/to/project --claude-code
+
+OpenHack keeps control of the scanning workflow and source tools. Subscription adapters invoke the provider CLI in an isolated temporary directory with its native execution tools disabled. They reuse the CLI's authentication without copying its login tokens.
+
+Use a current provider CLI that supports OpenHack's isolation flags. Model access and usage limits depend on your provider account. Subscription requests can be slower because each tool round invokes the CLI again.
+
+Select a provider and model in Settings or from the terminal:
+
+openhack providers
+openhack config set provider codex
+openhack config set model gpt-6-sol
+openhack config set reasoning high
+
+Switching the saved provider chooses its default model. A model supplied for an individual scan applies only to that scan. Resumed scans retain their original provider, model, and configuration.
+
+Dashboard
+
+- OpenHack Assistant: the home page. Ask about your projects and findings in plain language, or tell it to start a scan, resume one, triage a finding, or set up a pentest. Creating, editing, deleting or starting a pentest is shown as a Run / Cancel card you approve first; API keys never pass through the chat.
+- Dashboard: project overview, open findings, severity counts, and recent scans.
+- Scans: all projects, live activity, agent tasks, coverage, findings, estimated cost, and controls to stop or resume scans.
+- Findings: code and pentest findings in one inbox: source or request/response evidence, validation, proof of concept, remediation guidance, notes, and manual open/resolved/dismissed status. A Validated filter hides everything that was not confirmed, and Copy for agent hands a finding to a coding agent.
+- Pentests: engagements against running web apps, their runs with live progress, a graph of the routes found and how findings connect, and what each run found. See Pentests.
+- Projects: every folder you have scanned, with its scans and open findings.
+
+…（内容已截断）

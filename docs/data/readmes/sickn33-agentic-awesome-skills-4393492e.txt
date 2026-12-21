@@ -1,8 +1,12 @@
 Agentic Awesome Skills | AI Skills & AAS Core
 
+&#8201;&#8201;
+
+&#8201;&#8201;
+
 &#8201;&#8201;&#8201;&#8201;&#8201;
 
-Agentic Awesome Skills is a library of 3,873+ installable skills for AI coding agents. Each SKILL.md file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
+Agentic Awesome Skills is a library of 3,882+ installable skills for AI coding agents. Each SKILL.md file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
 
 Start here
 
@@ -15,6 +19,8 @@ Start here
 - Browse the catalog by topic or explore the full index on GitHub.
 - Install individual skills with GitHub CLI and pin them to a release.
 - Run AAS Core locally with Codex or Claude Code.
+
+💬&nbsp;Join&nbsp;AAS&nbsp;Discussions&nbsp;· Introduce&nbsp;yourself&nbsp;· Ask&nbsp;a&nbsp;question&nbsp;· Share&nbsp;your&nbsp;project
 
 Compatible tools
 
@@ -42,7 +48,7 @@ About the project
 
 Release and distribution details
 
-Current release: V22.8.0. AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. Read the AAS Core preview guide for local MCP setup and exact trust boundaries.
+Current release: V22.9.0. AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. Read the AAS Core preview guide for local MCP setup and exact trust boundaries.
 
 GitHub Releases include AAS Core and its catalog. Prepare a release checkout to run Core locally. npm publication of aas_core is permanently disabled.
 
@@ -57,7 +63,7 @@ Table of Contents
 - Choose Your Tool
 - Recommended Specialized Plugins
 - Bundles & Workflows
-- Browse 3,873+ Skills
+- Browse 3,882+ Skills
 - Troubleshooting
 - Stable Skills Manifest v1
 - AAS for Researchers
@@ -71,9 +77,9 @@ Table of Contents
 
 Watch the Introduction
 
-In 50 seconds, learn what a skill is, how AI assistants reuse it, and how AAS Core helps you review which skills to install. Includes English narration and captions.
+In under a minute, learn what a skill is, how AI assistants reuse it, and how AAS Core helps you review which skills to install. Includes English narration and captions.
 
-https://github.com/user-attachments/assets/270cb721-ed1e-40a4-9c53-5d41d50b1a90
+https://github.com/user-attachments/assets/79fe60fd-2096-4e0d-81ad-b8159612f976
 
 Explore the AAS library.
 
@@ -127,8 +133,8 @@ Install selected skills directly
 
 With GitHub CLI and gh skill available, preview and install one skill from the current release. This example uses Codex at user scope:
 
-gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v22.8.0
-gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v22.8.0
+gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v22.9.0
+gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v22.9.0
 
 To update a pinned skill, preview it at the newer release tag and repeat the install with that tag. See the installation and update guide for other agents, switching from an npm install, downloading a ZIP, and updating a Git clone.
 
@@ -171,6 +177,5 @@ Compare specialized packs by task and skill count
 | AAS QA & Test Automation | 14 | Engineers and QA teams writing, debugging, and stabilizing test suites. |
 | AAS DevOps & Cloud | 18 | Teams shipping infrastructure, deployments, and operational workflows. |
 | AAS Marketing, SEO & Growth | 17 | Founders and growth teams creating content, SEO systems, experiments, and email campaigns. |
-| AAS Automation Builder | 20 | Teams designing reliable automations across tools, data stores, and communication platforms. |
 
 …（内容已截断）
