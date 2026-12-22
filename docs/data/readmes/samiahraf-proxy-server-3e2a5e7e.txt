@@ -1,0 +1,172 @@
+proxy-server
+
+A self-contained free proxy collector, health-checker, and API server.
+Pure Python stdlib, zero pip dependencies.
+
+It scrapes 500+ public proxy list sources (GitHub repos, HTTP APIs, HTML
+table sites), extracts and dedupes the proxies, then runs a two-stage
+health check (TCP connect, then real HTTP GET through the proxy) and
+serves the live results through a REST API and a web dashboard.
+
+What's in the box
+
+| File | What it does |
+|------|-------------|
+| pipeline.py | One-shot scrape + extract + dedupe. Run it to build the pool. |
+| checker.py | Health checker. TCP then HTTP verification, stores results in SQLite. |
+| scheduler.py | Cadence-aware scraper. Re-fetches sources at their own update intervals. |
+| api.py | GET-only REST API (/proxies, /grab, /dead, /stats). |
+| web.py | Web dashboard (inline HTML) with live grab, pool browser, source schedule, activity log. |
+| console.py | Launcher for the React-based console (replaces web.py's built-in dashboard). |
+| console/ | React + Vite + TypeScript source for the redesigned console UI. |
+| filters.py | CLI filter tool for the deduped pool (by protocol, port, country, etc). |
+| sources_*.txt | Source lists: us, mix, extra, web (one URL per line). |
+| data/ | Output directory: SQLite DB, proxy JSON/txt dumps, scrape state. |
+
+Quick start
+
+1. Build the proxy pool (2-3 minutes)
+python pipeline.py
+
+2. Seed the health-check DB
+python checker.py sync
+
+3. Run the first health check
+python checker.py recheck --batch 20000 --workers 300
+
+4. Start the API + dashboard
+python api.py --host 127.0.0.1 --port 8899
+python web.py --host 127.0.0.1 --port 8901
+
+Then open http://localhost:8901 in your browser.
+
+React console (optional)
+
+There's a redesigned React + TypeScript console in console/ that
+replaces the built-in HTML dashboard. Same backend, same API routes,
+nicer UI with charts, protocol distribution, and a sources view.
+
+Build the frontend (needs Node.js 22+)
+cd console
+npm ci
+npm run build
+
+Serve it using the existing web.py backend
+cd ..
+python console.py --host 127.0.0.1 --port 8901
+
+console.py loads the built single-file HTML and serves it through
+the same web.py handlers. All routes, the database, and CLI options
+are identical. See console/README.md for details.
+
+Live demo
+
+Live demo: https://samiahrafnirob.com/proxy-server/
+
+A standalone demo of the console UI, no backend needed:
+
+- Overview with metric cards, sparklines, activity chart, protocol donut
+- Proxy pool browser with search, filter, pagination, export
+- Live grab, sources table, activity log, user guide
+- Dark/light theme toggle
+
+All data is sample/demo data baked into app.js.
+
+How it works
+
+sources_*.txt --> pipeline.py --> data/proxies_all.json (the raw pool)
+                                    |
+                                    v
+                        checker.py sync + recheck
+                                    |
+                                    v
+                        data/proxydb.sqlite (alive/dead status)
+                                    |
+                                    v
+                    api.py (/grab = live-verify on demand)
+                    web.py (dashboard + management)
+
+Source format
+
+Each line in sources_*.txt:
+
+kind|protocol|url
+
+- kind: lines (plain text ip:port), json (JSON API), geonode
+  (geonode-style API), html (table site)
+- protocol: http, https, socks4, socks5, or auto (detect
+  from the data)
+- url: the source URL
+
+Health check stages
+
+1. TCP - raw connect to ip:port. Fast, filters obviously-dead
+   proxies. A single fail is retryable (tcp-fail); 3 consecutive
+   fails = dead.
+
+2. HTTP - real GET through the proxy to ip-api.com. Confirms it
+   actually works, gets country + latency. Only run on TCP-alive
+   proxies. Working proxies with US country = alive; working but
+   non-US = alive-nonus.
+
+The /grab endpoint
+
+Returns only proxies that pass a live HTTP check at that moment.
+It selects candidates from the DB, re-verifies each one, and returns
+only the passers. This is the endpoint you want for getting fresh
+working proxies on demand.
+
+Scheduling
+
+The scheduler re-fetches sources at their own learned intervals
+(stale repos once a day, active ones every few hours). Run it every
+15 minutes:
+
+schtasks /Create /TN "proxyfarm-scheduler" /TR "python scheduler.py run" /SC MINUTE /MO 15 /RL HIGHEST /F
+
+Or with cron:
+
+*/15 * * * * cd /path/to/proxy-server && python scheduler.py run
+
+Each run also syncs the pool into the DB and rechecks a batch.
+
+API usage
+
+Get 50 alive US proxies
+curl "http://localhost:8899/proxies?limit=50&format=txt&key=YOUR_KEY"
+
+Get 10 live-verified proxies right now
+curl "http://localhost:8899/grab?limit=10&format=txt&key=YOUR_KEY"
+
+Pool stats
+curl "http://localhost:8899/stats?key=YOUR_KEY"
+
+Security
+
+- The API and web console default to 127.0.0.1 (local only)
+- To serve the network, pass --host 0.0.0.0 --key YOUR_SECRET
+- Always restrict by firewall/allowlist, don't leave ports open
+
+Data files
+
+The data/ folder contains:
+
+- proxydb.sqlite - the health-check database (WAL mode)
+- proxies_all.json / proxies_all.txt - the full deduped pool
+- proxies_us.json / proxies_us.txt - US-only deduped pool
+- proxies_alive_us.txt - alive US proxies (latency-sorted)
+- proxies_dead.txt - dead proxies
+- schedule_state.json - last-fetch timestamps per source
+- source_update_freq.json - learned update intervals per source
+
+Large JSON files (>100MB, like the full worldwide pool) are not
+included in the repo - run pipeline.py to regenerate them.
+
+Requirements
+
+- Python 3.11+
+- No pip packages. Stdlib only.
+
+License
+
+MIT

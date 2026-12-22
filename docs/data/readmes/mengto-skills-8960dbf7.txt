@@ -1,0 +1,99 @@
+Agent Skills
+
+These are the skills I open sourced from my landing pages, games and films. Give a linked SKILL.md to Codex, Claude Code or Cursor with the page or scene you want to build.
+
+At DesignCode, I teach courses on using AI tools to build apps and games.
+
+Skills from the cover
+
+| Try the page | How I made it | Open-source skills |
+| --- | --- | --- |
+| Exuvia | I used GPT-6.2 Astra on Extra High to code a 3D robot that follows the cursor and scans the interface. Rain collects on the glass buttons and drips off. | Project Scan UI · Rain on Controls |
+| Folvra | I designed the ledger with Seedream 5.0 Pro, then used Seedream 5.5 for transparent PNG layers. The layers let me animate the drawings and reveal their ink on hover. | Animate Ink Landscapes · Reveal Ink on Hover |
+| Saltmere | A coastal field station with 3D instruments, a crane that dissolves into particles and interactive terrain maps. I had a working prototype in 30 minutes. The finished page took about 20 hours of agent time over four days. | Hover Particle Dissolve · Interactive Topography |
+| Cloud Pass | I built an endless Three.js motorcycle ride over a few days. Short stretches of road repeat while the distant hills move slowly. A scroll-controlled fisheye widens the view around the rider. | Endless Riding Parallax · Scroll Fisheye Dolly Zoom |
+
+Rain Hollow
+
+I built Rain Hollow, an old-school Diablo-inspired game with procedural dungeons, using Astra 6.3. I used Muse Video 2 to study how the bosses move, then rebuilt the attacks in Three.js.
+
+1. Game Bosses — Give the Keywarden a chain you can dodge, block or stop with a gate. Build four fights with different ways to win.
+2. Video to Animations — Turn a five-second clip into a playable throw. Keep the grip on the chain and stagger the Rogue’s seven knives.
+3. Procedural Dungeons — Generate five kinds of floors and test every path, including the second bridge across a flooded cave.
+
+How I built Rain Hollow · Install all three and replay the fight
+
+Room 07 · Five Three.js skills
+
+Explore Room 07 or install all five skills together. Each skill includes a scene from the room and a working code example.
+
+1. Build a cyberpunk room — Light the desk with a warm lamp and the cool glow of a passing train.
+2. Build readable 3D books — Pick up a book and turn its pages without stretching the print.
+3. Inspect a game cartridge — Lift a cartridge from the shelf, rotate it 360° and put it back in its slot.
+4. Model retro consoles — Recreate worn plastic, curved controller cables and a beige Pentium PC with a CRT monitor.
+5. Animate the sign above the bed — Sweep between Japanese lettering, Tokyo weather and air quality on a glowing sign.
+
+Alderford game skills
+
+I spent 7 days building Alderford, an isometric ARPG. These are the three skills behind the spells, the characters and the work it took to make the world feel real.
+
+1. Game VFX — Study a spell in Muse Video 2, then build it in three.js. Make lightning travel through water and hit only the creatures touching it.
+2. Character Rig — Rig Tripo3D characters in separate parts. Keep a sword in its grip, fit a troll’s armor and plant eight spider feet on a staircase.
+3. AAA Realism Persistence — Play the same encounter, compare frames and fix what still looks wrong. Check the camera, lighting, rain, trees and water on the way back.
+
+From project history to a YouTube tutorial
+
+Alderford was already playable when I made the first Git commit. To show how I got there, I went back to my first prompt and the correction I sent when the game looked blurry on my Retina display.
+
+1. Create Project History · Save the prompts, corrections, tools, models, assets and sources in a private HISTORY.md. The example keeps two identical prompts because they refer to different screenshots.
+2. Plan a YouTube Tutorial · Turn those decisions into a Tutorial.MD with five hands-on chapters, three-screen previews from real captures and spoken dialogue. Try the 30-minute timing example.
+
+Halcyon pixel game skills
+
+Three skills from Halcyon, a 2D pixel art souls-like I built in the browser. Each one includes a starter you can open and play with no install. Its art is drawn in code.
+
+1. Pixel game — Roll, parry and riposte an enemy that warns you before it swings, with hit pauses, stamina and damage numbers.
+2. Pixel game shaders — Send a ripple through the wall when a player picks a class, then add bloom, lens bends and a light map.
+3. Animated pixel backgrounds — Bring a still scene to life with rain, reflections, swaying ivy and lightning.
+
+Tideworks game skills
+
+Three techniques from Tideworks · Last Tram, with a frame from the game and a working example in each skill.
+
+1. Build a Japanese driving town — Lay out a port, tram street and hillside temple along a driveable route.
+2. Build a custom car garage — Preview paint and wheels, save a build per car and take it onto the road.
+3. Animate a liquid-chrome wordmark — Turn three beads of metal into supplied lettering with a distance-field shader.
+
+Cinder Flight landing page skills
+
+Five techniques from the portrait hero, each with a frame from the finished page and a reusable implementation.
+
+1. Black Liquid Glass — Refract the moving scene through dark buttons and let ink pool on their top edges.
+2. Sculpt Wax Seals — Press a mark into wax with a rolled rim that moves and catches backlight.
+3. Stage 3D Portraits — Fit the hand, fan and eyelids for a shoulder-cropped character with limited orbit.
+4. Light Shallow-Focus Groves — Frame the subject with real trees, canopy shadows and depth-aware lens blur.
+5. Fold Origami Lettering — Trace folded-paper letters, preserve open counters and animate individual creases.
+
+Recently added
+
+- Dec 10 · Kyoto Machiya Tea-Loft. Start a 3D scene as a 1:1 archival floorplan that reveals in wet ink and folds up into the live room, pair it with a hand-painted dry-brush calligraphy heading, and scroll through each part of the 3D scene as the time of day shifts. 3D Floorplan Intro · Ink Brush Heading · Scroll 3D Scene Tour
+
+- Dec 7 · Weekly Project Roundup. Reuse four launch videos in a 4K60 grid and write one post with a live demo link for each experiment. Weekly Project Roundup
+
+- Dec 5 · Bellwater. Cast from shore, grow crops and cook what you bring home. Each skill includes a small JavaScript example with tests. Fishing · Farming · Cooking
+- Dec 5 · Exuvia. Bend a moving scene through wet glass, give falling snow depth, and time a robot’s eye beam to the reveal of an inspection panel. Refract Rain Glass · Render Depth Snow · Project Scan UI
+- Dec 5 · Techniques Short. Turn a finished project into a vertical “how I made this” video. Show each technique on the working demo, with the original prompt and captions timed to the narration. Techniques Short
+- Dec 4 · Stillhertz. Relight a portrait on hover, send a ripple through a photo grid or draw a map in wet ink as it scrolls into view. Relight Windblown Portraits · Create Photo Grid Ripples · Paint Ink on Scroll
+- Dec 4 · Brackenmere. Build first-person sword and spell controls, then show the player’s position on an illustrated map. First-Person Spellblade · Elemental Spells · Wayfinder HUD
+- Dec 4 · What the Hand Remembers. Animate a hand gripping a prop, stage a first-person camera move and carry a cut through a reflection. Eight procedural filmmaking skills
+- Dec 2 · Folvra. Draw a landscape in ink, then reveal the linework under a painted illustration as the pointer moves. Animate Ink Landscapes · Reveal Ink on Hover
+
+Browse all skills by category · Runnable demos and recreation prompts · Screenshot gallery
+
+Earlier capture and prompting workflows
+
+1. Video to Super Prompt
+   Turns a screen recording of a design, landing page, or animation into a super detailed prompt that Fable 5 can use to one-shot HTML.
+2. HTML to Interaction Prompts
+
+…（内容已截断）

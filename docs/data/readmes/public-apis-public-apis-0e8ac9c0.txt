@@ -61,11 +61,13 @@ Model Context Protocol servers let AI agents call APIs as tools. You install one
 | Data and APIs | Search, read and call 125+ data APIs: sanctions, barcodes, IP intelligence, companies, holidays | apiKey | HTTP | – |
 | Disban | Check if a signup email is disposable, free, an alias, testing, parked or unknown | apiKey | stdio, HTTP | Glama · MCP Registry |
 | Dispola | Same-day appointment openings at Quebec salons and clinics: hair, nails, massage, physio | No | HTTP | Glama · MCP Registry |
+| ebbr | Search published in-stock VPS availability and monthly prices | No | HTTP | Glama |
 | Edgepedia | Search and read Edgepedia, a free and growing encyclopedia with citations | No | HTTP | Glama |
 | EU ETF Check | EU retail eligibility (PRIIPs) of tickers and UCITS alternatives to US ETFs | No | HTTP | MCP Registry · Glama |
 | EU Nordic Open Data | EU tenders, sanctions, VIES VAT, ECB FX, ENISA EUVD, GLEIF LEI and Finnish/Norwegian registries | No | stdio | npm · MCP Registry · Glama |
 | European Financial Data | European listed-company financials from ESEF filings, short positions, insider trades and holdings | apiKey | HTTP | – |
 | Filesystem | Read/write local files | No | stdio | – |
+| FilmeeAi | Turn a story idea into a narrated anime video, or auto-edit a talk video with subtitles and BGM | OAuth | HTTP | Glama · MCP Registry |
 | FindIP MCP | IP lookups and FindIP Shield risky-event checks for agents | apiKey | stdio | Glama · MCP Registry |
 | FMCSA Carrier Intelligence | FMCSA carrier authority, insurance and identity data; free MC lookup, paid per-call records | No | HTTP | MCP Registry |
 | Geo Govoy | Spanish address geocoding, departure-time travel matrices, DGT traffic and AEMET weather on routes | apiKey | HTTP | Cursor · Glama |
@@ -77,6 +79,5 @@ Model Context Protocol servers let AI agents call APIs as tools. You install one
 | iGaming Tools | Online slot specs, RTP variants, providers, regulators, news, jobs and search demand | No | HTTP | – |
 | Inbox eSIM | Find and buy travel data eSIMs for 195 countries, compare eSIM prices across brands, check a phone | No | HTTP | Glama · MCP Registry |
 | IndiaInsurances | Indian insurance policy wordings read clause by clause, with verbatim quotes | No | HTTP | – |
-| InferIndex MCP | LLM API prices by provider: cheapest offer, comparison, history and cost estimates | No | HTTP | MCP Registry |
 
 …（内容已截断）

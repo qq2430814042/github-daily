@@ -1,0 +1,50 @@
+RingScope
+
+RingScope reads an enrolled Oura Ring directly over Bluetooth and stores the history on the iPhone. It has no Oura login, cloud sync, HealthKit dependency or web server. Cracked Oura works with data exports. RingScope uses a separate SwiftUI and CoreBluetooth implementation.
+
+Connect an Oura Ring 4
+
+We tested a Ring 4 running firmware 2.9.8 with a powered, buttonless charging dock and an iPhone running iOS 27.3. The owner had never paired this ring with the Oura app. We kept the original firmware and connected without an Oura account.
+
+Bluetooth pairing and RingScope registration are separate steps. Bluetooth lets the iPhone discover the ring and read its firmware. The ring also needs to accept a local app key before it shares protected readings. RingScope creates that key on the iPhone and keeps it in the device’s Keychain. Cloning this repository or importing a history export does not transfer the key.
+
+Pair with the current app
+
+1. Install on a physical iPhone. Follow Building and testing. For an existing installation, update in place with the same signing team and bundle ID. If the dashboard already opens and syncs, keep the pairing as it is.
+2. Prepare the ring. Plug in the matching dock, align the ring’s dimple with the dock light, and keep the unlocked iPhone close. Enable Bluetooth. Close other apps that might connect to the ring and stop any Mac test session.
+3. Connect from RingScope. Tap Connect to ring. On iOS 18 or later, choose your ring in Apple’s accessory picker. Allow Bluetooth access or confirm pairing if iOS asks. If several rings appear, choose yours. Keep the app open.
+4. Check the first replies. A firmware version confirms that the ring answered. If battery and heart rate both show Locked, the Bluetooth connection worked. Continue with the appropriate key option below.
+
+| What you see | What to do |
+| --- | --- |
+| Set up this ring | For your own new, unclaimed Ring 4, tap once. The app saves a key, asks the ring to register it and verifies it. If the prompt expires, tap Check again. |
+| Read with saved key | Try this first if this iPhone already has a key for the ring, including after a connection dropped during registration. This action checks the existing key. |
+| A dashboard with existing history | Tap the refresh arrow. RingScope checks the ring’s identity and authenticates with its saved key automatically. |
+| Registration declined | The ring declined the key. Keep the app installed. See the reset and recovery steps before deciding whether a reset is appropriate. |
+
+Verify the connection. Look for a battery percentage, a completed sync and a rising count under Raw records as new events arrive. Ring settings → Bluetooth session should show Local authentication succeeded. Put the ring on your finger, reopen the app and sync again. We verified that the saved key still worked off the charger. A heart rate reading can take time to appear even after authentication succeeds.
+
+How we recovered our test ring
+
+These were the extra steps we took when the initial registration failed. A factory reset erases data stored on the ring. Sync and back up anything you want to keep first. If you already have RingScope history, choose Raw records → Export complete database. Skip this procedure for a working ring.
+
+1. Release the Mac connection. We first used the Mac Bluetooth checker to confirm the ring was discoverable. The iPhone then found the ring but stalled at Connecting. We stopped the Mac checker and removed only the test pairing for Oura Ring 4 in System Settings → Bluetooth on the Mac. A Mac connection is optional and can be skipped on a fresh setup.
+2. Retry on the phone. We lifted the ring off its powered dock, reseated it, kept the iPhone awake beside it and retried the connection. Reseating alone did not resolve the problem. Once connected, the phone could read firmware but battery and heart rate were locked. The first Set up this ring attempt saved a key on the iPhone, but the ring declined registration.
+3. The dock attempt failed. We closed RingScope and tried the community dock procedure. About two seconds after reseating the ring, we turned the ring and dock upside down together. The reported sequence was upside down for blue, upright for red, upside down for purple, then upright for yellow, waiting for each color in turn. Our dock stayed white on both attempts. We saw no confirmation of a reset from those attempts.
+4. Confirm the reset in the earlier app. The owner confirmed the erase prompt in a temporary RingScope development build. The current build has no erase command. If you need a reset now, follow Oura’s factory reset instructions if you have access to the paired Oura app, or contact Oura Support. Resetting a charging case is a separate operation.
+5. Wait two minutes. We left the ring off the dock, lying still on a flat surface, then returned it to the powered dock. The light blinked blue. Oura’s dock guide identifies blinking blue as ready for Bluetooth pairing. The light alone does not verify app registration.
+6. Clear the stale iPhone pairing. In Settings → Bluetooth → My Devices, tap ⓘ beside the old Oura Ring 4 entry and choose Forget This Device. Skip this if the old entry is absent. Leave RingScope installed so the saved key is available.
+7. Pair again and register the saved key. With the ring on the dock, reconnect in RingScope and accept the new iOS pairing prompt. In the current app, run Check again if needed. Once a completed check shows Read with saved key, open the sliders button and choose Ring settings → Set up after a factory reset. RingScope checks that the hardware matches. Tap Register saved key when prompted. This registers the previously saved key with the reset ring. It does not erase the ring. If this iPhone has no saved key and the ring is unclaimed, use Set up this ring instead.
+8. Verify a second sync. We confirmed local authentication, read the battery and saved sensor events, then wore the ring and reconnected. Later, we accepted Apple’s one-time accessory migration for background access. That preserved the key and history. New installations use the accessory picker directly on supported iOS versions.
+
+Recording after setup
+
+We verified automatic daytime and resting heart rate, then enabled workout heart rate, step tracking, overnight blood oxygen and optical pulse recording in Ring settings. Optional switches depend on the firmware. We turned on Auto-sync every minute, Sync while locked and Live heart rate, then allowed notifications for the 20% battery alert. These options are independent of pairing. See Using the app for the controls and battery tradeoffs.
+
+Using the app
+
+- Refresh at the top starts a sync. The same button cancels a running sync. During live monitoring it saves the latest records and restarts monitoring. Once paired, you can also leave Auto-sync on to read the ring roughly every minute while RingScope is open. A new run waits for the preceding run to finish. Reopening the app catches up on stored events. The iPhone may lock unless you turn on Keep screen awake for the current visit.
+- Tap Heart rate or any signal to open its chart. Switch measurements with the Signal menu. Drag across a plot to inspect an interval. Select a range from 15 minutes to one year and use the arrows to page through earlier periods. The overview uses a recent pulse window and falls back to a longer range if necessary. Other dashboard rows summarize the last 24 hours, apart from the latest battery level. The Duo sidebar opens the same charts and remembers the selected period and recording while the display changes.
+- Each small preview fits the recorded part of the day to its own width. A short session can use finer intervals. Bars combine adjacent intervals when needed. Tap the row for the full time axis and gaps between observations.
+
+…（内容已截断）

@@ -1,0 +1,148 @@
+luci-app-sidestore-loopback
+
+A native LuCI app for OpenWrt 25.12+ (fw4 / nftables / APKv3) that reflects traffic sent to 10.7.0.1 back to the device that sent it. This lets iOS sideloading and developer-tunnel apps such as SideStore and Locus work without running localdevVPN on the iPhone. With localdevVPN no longer needed, the iOS VPN slot stays free for a real VPN such as WireGuard.
+
+The loopback runs on the router, so it works for any iPhone or iPad on your home Wi-Fi (br-lan), and also for devices connected through a WireGuard tunnel back to your router (see Using it over VPNs like WireGuard).
+
+About the .apk file: OpenWrt 25.12 replaced opkg (.ipk) with Alpine's apk-tools v3 (APKv3). Its packages are .apk files in the ADBd binary container format. They are not Android APKs, and they are not the older .ipk archives.
+
+Contents
+
+1. How it works
+2. How to use it
+3. Using it over VPNs like WireGuard, and the Wi-Fi requirement
+4. Firmware upgrades (sysupgrade) and owut
+5. Repository layout · Credits · License
+
+1. How it works
+
+The problem
+
+SideStore, Locus, and similar apps talk to iOS's developer-pairing service, remotepairingd, which listens on TCP port 49152. iOS only accepts these connections when they look like they come from outside the device, over the network. An app on the same iPhone can't simply connect to its own 127.0.0.1/localhost.
+
+localdevVPN works around this by running a local packet-tunnel VPN on the iPhone. It gives the phone a fake "remote" address, 10.7.0.1, and reflects packets sent to that address back into the phone, so iOS treats them as coming from the network. The downside is that localdevVPN takes the one VPN slot iOS allows at a time, so you can't use your real VPN (WireGuard, etc.) at the same time.
+
+The router-side fix
+
+This package moves that reflection off the phone and onto your OpenWrt router, so no VPN app is needed on iOS:
+
+1. The iPhone sends its pairing traffic to 10.7.0.1, the same address localdevVPN used, so the apps need no changes.
+2. The packet reaches the router (over Wi-Fi on br-lan, or through a WireGuard tunnel on wg0).
+3. A single stateless nftables rule in the prerouting hook, at priority -350, matches packets that arrive on a configured interface and are addressed to 10.7.0.1.
+4. The rule swaps the source and destination IPv4 addresses: the destination becomes the iPhone's own address, and the source becomes 10.7.0.1.
+5. The router sends the packet straight back to the iPhone it came from. The iPhone receives it as a connection from 10.7.0.1 to its remotepairingd on port 49152, which is exactly what localdevVPN produced.
+
+The rule runs in a filter chain rather than a nat chain because nftables requires nat chains to have a priority above -200, and this rule has to run very early, before the normal firewall routing decisions. notrack keeps connection tracking out of the way, and because the rule keeps no state, it doesn't matter which direction or how many connections are involved.
+
+Packet-flow example
+
+iPhone (10.0.0.23 on Wi-Fi, or 10.4.11.101 on WireGuard)
+     │
+     │  (1) SideStore/Locus → remotepairingd
+     │      src 10.0.0.23:65261  →  dst 10.7.0.1:49152
+     ▼
+ ┌──────────────────────── OpenWrt router ────────────────────────┐
+ │  nftables: table ip sidestore, prerouting hook, priority -350   │
+ │                                                                │
+ │  (2) match:  iifname { "br-lan", "wg0" }  ip daddr 10.7.0.1     │
+ │  (3) swap:   ip daddr ← ip saddr   (dst becomes 10.0.0.23)      │
+ │              ip saddr ← 10.7.0.1   (src becomes 10.7.0.1)      │
+ │              notrack                                           │
+ └────────────────────────────────────────────────────────────────┘
+     │
+     │  (4) reflected back to the same iPhone
+     │      src 10.7.0.1:65261  →  dst 10.0.0.23:49152
+     ▼
+  iPhone remotepairingd accepts it as an "external" pairing connection
+     │
+     │  (5) replies go back to 10.7.0.1 and are reflected the same way
+     ▼
+  SideStore / Locus tunnel established, with no localdevVPN and the iOS VPN slot free
+
+The actual rule, as installed by /etc/init.d/sidestore-loopback:
+
+table ip sidestore {
+    chain prerouting {
+        type filter hook prerouting priority -350; policy accept;
+        iifname { "br-lan" } ip daddr 10.7.0.1 counter ip daddr set ip saddr ip saddr set 10.7.0.1 notrack
+    }
+}
+
+A real capture from a WireGuard client shows the swap happening on the router: the original SYN arrives, and microseconds later the reflected SYN goes back out with the addresses swapped.
+
+IP 10.4.11.101.65261 > 10.7.0.1.49152: Flags SEW] ...   ← from the iPhone
+IP 10.7.0.1.65261 > 10.4.11.101.49152: Flags [SEW] ...   ← reflected by OpenWrt
+
+2. How to use it
+
+Step 1: Install the package (OpenWrt 25.12+)
+
+Option A: download directly on the router (SSH in as root)
+
+wget -O /tmp/luci-app-sidestore-loopback-1.0.0-r2.apk \
+  https://github.com/taney/luci-app-sidestore-loopback/releases/latest/download/luci-app-sidestore-loopback-1.0.0-r2.apk
+apk add --allow-untrusted /tmp/luci-app-sidestore-loopback-1.0.0-r2.apk
+
+Stock OpenWrt ships uclient-fetch as wget. If wget is missing or fails, use:
+
+uclient-fetch -O /tmp/luci-app-sidestore-loopback-1.0.0-r2.apk \
+  https://github.com/taney/luci-app-sidestore-loopback/releases/latest/download/luci-app-sidestore-loopback-1.0.0-r2.apk
+
+Option B: copy it from your computer with scp
+
+on your computer
+scp luci-app-sidestore-loopback-1.0.0-r2.apk root@:/tmp/
+ssh root@ 'apk add --allow-untrusted /tmp/luci-app-sidestore-loopback-1.0.0-r2.apk'
+
+--allow-untrusted is needed because this package isn't signed by a key in the router's trusted key list. To check the download first, compare its hash with SHA256SUMS.txt from the [v1.0.0-r2 release:
+
+sha256sum /tmp/luci-app-sidestore-loopback-1.0.0-r2.apk
+
+If SideStore Loopback doesn't appear in the LuCI menu right away, clear the LuCI cache:
+
+rm -f /tmp/luci-indexcache.*; rm -rf /tmp/luci-modulecache/; /etc/init.d/rpcd reload
+
+Step 2: Configure it in LuCI
+
+1. Open Services → SideStore Loopback in the LuCI web interface.
+2. Tick Enable Loopback. The package installs with it disabled, so this step is required.
+3. Target IPv4 Address: leave it as 10.7.0.1 unless your app uses a different tunnel address.
+4. Interfaces: keep br-lan for home Wi-Fi. If you also use WireGuard, add your WireGuard interface (for example wg0).
+5. Click Save & Apply.
+
+Step 3: Verify
+
+Show the active rule and its packet counter:
+
+nft list table ip sidestore
+
+You should see something like this:
+
+table ip sidestore {
+        chain prerouting {
+                type filter hook prerouting priority -350; policy accept;
+                iifname { "wg0", "br-lan" } ip daddr 10.7.0.1 counter packets 14 bytes 704 ip daddr set ip saddr ip saddr set 10.7.0.1 notrack
+        }
+}
+
+Open SideStore or Locus on the iPhone, then run the command again. If the packets counter goes up, the router is seeing and reflecting the app's traffic.
+
+To watch the reflection live (install with apk add tcpdump if needed):
+
+tcpdump -ni br-lan host 10.7.0.1
+
+Uninstall
+
+apk del luci-app-sidestore-loopback
+
+This removes the package, deletes the nftables table, and removes its entries from /etc/sysupgrade.conf.
+
+3. Using it over VPNs like WireGuard, and the Wi-Fi requirement
+
+It works over WireGuard
+
+When your iPhone is connected to your home router through WireGuard, for example from cellular or another Wi-Fi network, its traffic arrives on the router's WireGuard interface instead of br-lan. The same reflection rule works there too, as long as three things are set up:
+
+1. Add the WireGuard interface in LuCI. Go to Services → SideStore Loopback → Interfaces and add your WireGuard interface name, for example wg0. Check the name with wg show interfaces. Then click Save & Apply.
+
+…（内容已截断）

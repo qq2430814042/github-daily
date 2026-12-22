@@ -27,6 +27,16 @@ Vibe-Trading: Your Personal Trading Agent
   🎮 What if you ran the central bank? Set interest rates, fight inflation, and avoid a recession in Twelve Months at the Bank, built with Game-Anything.
 
 📰 News
+- 2026-12-22 🧭 Follow a backtest in chat and jump straight to the results. Chat highlights each stage as the engine checks your configuration, runs the simulation and collects results. Stage labels are available in all 11 languages. When the answer has at least three headings, open the table of contents to jump straight to a section such as trading costs or drawdown.
+  - Research workspace. New illustrations mark empty views in Reports, Compare, Portfolio and Scheduled Research. If you cancel while the model is starting, you can ask another question in the same chat immediately.
+  - Error messages and trading safeguards. The agent masks sensitive details before saving failure reasons. In the interactive CLI, type yes to confirm /resume. If another global trading halt takes effect while you’re deciding, your confirmation leaves it in place.
+
+- 2026-12-21 📊 Web UI improvements across research and trading. Improved backtest reports, interactive charts, strategy comparisons, paper trading, portfolio management and settings. Charts preserve zoom when switching indicators, long backtests show the full equity curve period, and financial data displays with greater precision. Also fixed chat session handling, CLI error reporting and backend startup overhead.
+
+- 2026-12-20 🎨 Web redesign — a new home page, sidebar and chat interface. Start a research question in the centered message box, try a sample prompt, or find a past conversation in the collapsible sidebar. You can switch models mid-chat without changing your default. Direct links respect your saved language, charts update when you switch languages, and your time zone preference stays in sync across tabs. Token usage tables in backtest reports are easier to read on phones.
+
+Earlier news
+
 - 2026-12-19 🚀 v0.1.21 — A rebuilt research and trading engine. pip install -U vibe-trading-ai==0.1.21
   - The cleanup is complete. External pull requests are welcome again.
   - Paper reviews and IBKR fill corrections — Compare two project reviews to see how many trading sessions Paper confirmed between them. If earlier records changed, the comparison flags the difference and keeps both snapshots intact. Query IBKR with --include-executions and an order filled in three parts shows three IDs. A correction lists the latest revision and the IDs it replaced. Two simultaneous confirmations of the same live trading proposal can activate only one mandate.
@@ -34,8 +44,6 @@ Vibe-Trading: Your Personal Trading Agent
 - 2026-12-18 📈 Alpha Zoo V2 and Backtest V2, from rankings to fills — Pick two factors in Alpha Zoo, rank six US stocks each week and hold the top two. In a daily backtest, signals from the close drive orders at the next open. Cap each order at 5% of average daily volume over the past 20 sessions, then compare target positions with simulated fills, fees and slippage. Check out-of-sample returns in Research Lab before starting a Paper account with the same strategy.
 
 - 2026-12-17 📊 Portfolio weight alerts and slippage tests — Set a three-percentage-point alert for AAPL. If its weight rises from 10% to 13% between snapshots, open the alert in your research inbox and compare accounts. Replay the same prices in Research Lab with five extra basis points of slippage to see how net return and maximum drawdown change. Run vibe-trading connector list --evidence to check which broker data requests succeeded without granting order permissions.
-
-Earlier news
 
 - 2026-12-16 🔔 Get results after closing the browser and export the exact report you reviewed
   - Notifications — With the server running, send results and failures to Telegram, Discord or email. Follow the notification back to the task.
@@ -53,7 +61,5 @@ Earlier news
 - 2026-12-13 📊 Paper trading and shadow accounts — Ask the agent to turn your trade journal into a strategy, replay past trades under its rules and backtest it across markets. Start a paper account to see how the strategy performs going forward, or a shadow account to compare it with your own trades as you update the journal. With automatic settlement enabled, routine daily updates use zero model tokens. The agent diagnoses exceptions. No orders go to a broker.
 
 - 2026-12-12 🔬 Desk preview for multi-agent research — Start a study with /desk run and keep chatting while it runs. A lead agent assigns work to specialists, cites the evidence behind the report and flags gaps. The lead and specialists with compute access can backtest buy-and-hold and moving-average crossovers in isolation. They share one token budget, with a portion reserved for the final report. The preview has yet to pass the release checks.
-
-- 2026-12-11 🛠️ SEC fundamentals, options, attribution and agent-loop fixes — SEC fundamentals no longer combine figures a company filed in two currencies: a fiscal Q4, trailing-twelve-month total, growth rate or ratio whose inputs mix currencies is left empty instead of computed (one filer's revenue growth read 30% from dividing dollars by euros). A fiscal Q4 estimated from the 10-K stays in point-in-time history when the direct Q4 is only filed a year later, diluted share counts follow the quarterly or annual span asked for, and growth is available from the first day of a short request. In options backtests each leg fills on its own underlying's next bar, so a day only another underlying traded no longer fills it at a stale price, and a signal dated such a day is recorded as a reject with its reason. Brinson attribution counts the benchmark's opening bar and no longer weights the invested sleeve by exposure twice (a 10% return at 50% exposure had read 5%). Risk X-Ray annualizes intraday bars by the number of bars in a session, a benchmark whose first close is negative is kept, and the opt-in loader cache keeps intraday and whole-day requests for the same date apart. In the agent loop, a read placed after a write in the same batch now runs after the write, a response that repeats a tool-call id is requested again, swarm nodes stop reusing reads after their own writes, PostToolUse hooks see returned tool errors as errors, a follow-up that repeats the original prompt survives a restart, and the handoff summary of a long session is no longer collapsed. Also: inline cash flows are checked against the declared currency, dotted US share classes such as BRK.B get their own news search, archived backtests in nested folders are listed again, oversized tool results are saved where read_file finds them, and BYMA runs replay in Research Lab. #2542 · #2532 · #2547 · #2549 · #2529
 
 …（内容已截断）

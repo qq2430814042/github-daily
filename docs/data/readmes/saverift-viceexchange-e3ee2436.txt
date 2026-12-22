@@ -1,0 +1,117 @@
+ViceExchange by XenoRift is a free, browser-based editor for GTA VI story saves on PS5 and Xbox X|S. Open a save and step into Leonida. On your computer you get a desktop with a browser and a taskbar. On your phone, swipe up to unlock a home screen with your chapter, progress and bank balance.
+
+Find a ride at Port Leonida Exchange, give it a custom plate and top up Lucia’s wallet at Night Deposit. Every app works on the same save. Review the changes together, undo anything you don’t want and send the finished save back to your console.
+
+Explore the Exchange
+
+  Choose a tile to open that screen or view all 12 still screenshots. Both devices use sample saves.
+
+Open a story save
+
+| Start here | What you need |
+| --- | --- |
+| Xbox X\|S | Choose Xbox, sign in with Microsoft and select a story save from the cloud. |
+| PS5 | Open vice.exchange on Windows, choose PlayStation and connect SaveRift Bridge 0.2.42 or later. Use Find my PS5 to load from the console or Previous saves for a copy on this PC. |
+| Manual import | Open a decoded Xbox or PS5 ZIP up to 32 MB. Keep the matching original for the return transfer. |
+
+Keep your PC and PS5 on the same network. Sign in to PlayStation, open the PS5 home screen and select Load from PS5 in ViceExchange. The transfer uses GarlicSaves for file conversion.
+
+If you already use Bridge on another site, update it from the PlayStation import screen and connect it once on vice.exchange. Your existing account still works. The Windows installer is unsigned.
+
+Keep a backup before you send. A PS5 transfer can replace all GTA VI saves for the selected player. On Xbox, choose an empty slot when available to keep your original.
+
+Send your changes
+
+Expand Your changes to check the edits and destination. If you imported a ZIP, connect the destination account and provide the matching original when prompted.
+
+Xbox — Quit GTA VI, including Quick Resume, and let cloud sync finish. Check the destination slot, confirm Send to Xbox and wait for cloud verification.
+
+PS5 on Windows — Keep the bridge running. Return to the PS5 home screen, choose Send to PS5 from Your changes, review the destination and follow the Data Transfer prompts.
+
+PS5 on a phone — Choose Continue on PC → Save edited copy. On Windows, sign in to vice.exchange with the same linked account and choose PlayStation. If you see Resume editing, choose Browse saves. Select Continue from phone and check the copy against the original before sending. This also works for older drafts that still show Continue on PC.
+
+On your phone
+
+To control a PS5 copy from your phone, open vice.exchange/bridge on your Windows PC. Scan the QR code or enter the six-digit code on your phone. You can also open Stored saves on the phone without starting a new console transfer.
+
+Open the App Store in ViceExchange. For iPhone, open the link in Safari and choose Share → Add to Home Screen. On Android, use Chrome’s Install app or Add to Home screen. The Google Play link is for enrolled testers. The interface is in English.
+
+Around Leonida
+
+Open All apps to see apps first and websites below. Search by name or type a .vice address in ViceNet. Hold an icon to move it. On a phone, swipe up on an empty part of Home to open the list, then pull down from the top to close it.
+
+A new car, from the Port to your garage
+
+1. Open Garage and search your cars by name or plate. Check who owns the car and where it’s parked.
+2. Follow the link to Port Leonida Exchange. Compare models and named Standouts. Select a compatible build and check the preview.
+3. Choose a free slot and set the plate text where supported. Check the placement before adding the vehicle.
+4. Return to Garage to check the pending delivery. Open Your changes at the bottom to review it alongside your other edits.
+
+Want a quick test? Stage a refuel in Garage, open Night Deposit and change one balance. Expand Your changes and remove the refuel. The balance stays staged.
+
+What else can I do?
+
+Money and bank repairs · Night Deposit and Fix Line
+
+Compare the current and proposed amounts for Jason’s wallet, Lucia’s wallet and the shared bank. Stage just the balances you want. If the save needs a shared bank repair, review the repair separately before sending.
+
+Weapons and supplies · Lock &amp; Stock and Sahara Supplies
+
+Check owned weapons, compare named variants and add compatible models in Lock & Stock. In Sahara Supplies, switch characters and recharge a single stack or refill eligible stacks together. Add missing supplies separately.
+
+Progress, maps and trophies · The Record, Waypoint and The Laurels
+
+Check the chapter, game-reported save time, completion and vehicle count in The Record. Look up locations in Waypoint and review Clear fog of war if available. Pins stay local. Use The Laurels as a personal checklist for hidden goals. Checking an item doesn’t unlock a console trophy.
+
+Characters and looks · Pulse, FaceSwap and After Hours
+
+Open Pulse to review character health and armour. Try a different model in FaceSwap and see how it looks with wardrobe choices in After Hours. On linked saves, these model and outfit previews stay in the editor.
+
+Find a save or pick up a draft · Save Vault
+
+Open Save Vault to change saves or start a manual import. If you have a draft, check the platform, chapter and save time before resuming. To bring in newer PS5 progress, use Load from PS5 on the PC instead of reopening an older copy.
+
+Available edits depend on the platform and save. Open Guide to check a feature’s status or try a sample save before signing in.
+
+Troubleshooting
+
+My Xbox save is out of date or a send is still pending
+
+Close GTA VI completely, let Xbox sync and refresh the save list. Compare the game-reported times. If a previous send has an unresolved result, check its status before starting another transfer. Cloud readback confirms the stored copy. The console still needs to sync it.
+
+My PS5 or a previous copy is missing
+
+Check that you’re using the same linked PlayStation account on both devices. On your phone, choose Refresh stored saves. For a copy held on a PC, open vice.exchange on that computer and check Previous saves.
+
+If the console is missing, check that SaveRift Bridge is running on the Windows PC and that both devices are on the same network. Verify PlayStation sign-in on the console, return to its home screen and select Find my PS5 on your PC.
+
+How do I report a problem?
+
+Sign in to ViceExchange and open Settings → Report a bug. Include the platform, the action you took and the error code. Review any diagnostics before submitting. Keep save files, pairing codes and account information out of public issues and Discord.
+
+Install an app · Run the playground · Connect an assistant · Contribute
+
+Install an app
+
+A community app is a small JSON file. It tells ViceExchange which values to display and which edits to offer. You choose what it can do.
+
+1. Open Settings → Developer Mode. Enter the app’s public GitHub repository as owner/repository and choose Inspect app.
+2. Review the revision and permissions. Choose an icon, a .vice address and where it appears under Show in.
+3. Choose Install on this device. Find it in All apps or search for its address in ViceNet.
+4. Review the action and select Stage change. You can remove it from Your changes before sending.
+
+If two apps can refuel your vehicles, drag your preferred one higher in App load order. The other app keeps its unrelated permissions. How permissions and conflicts work →
+
+Installed apps stay on the revision you inspected. To update one, remove it and inspect the repository again.
+
+Run the playground
+
+Build your first app with Road Trip. The playground uses sample data and works offline with Node.js 22.12+. No dependencies, sign-in or console required.
+
+Start the playground from the repository root.
+
+npm run demo
+
+Open the playground. Change "coast" to "sunset" and add "funds" to metrics. Choose Refuel all vehicles → Stage action, then select Staged · Remove to undo it.
+
+…（内容已截断）

@@ -1,0 +1,171 @@
+AIChat
+
+Enterprise AI Agent Customer Service, Lead Conversion & Human-in-the-Loop Platform
+开源、自托管的企业级多站点 AI Agent 智能客服、营销获客与人机协同系统。
+一套中台同时驱动 Shadow DOM 网页悬浮挂件、独立域名双栏 AI 对话页 与 多站点 SEO 友好 FAQ 帮助中心，贯通 pgvector 混合检索（Hybrid RAG）、双模式 AI 回复（客服解答 + 营销留电）、AOP 自然语言业务流程、无损人工接管 与 AI 原生 CLI 零停机热发布。
+
+在线体验
+
+- 线上体验入口：https://www.liekan.com
+  可直接访问官网体验 AI Agent 实时流式接待、企业知识问答、业务咨询与留资转化交互效果。
+
+为什么做 AIChat？
+
+传统在线客服与早期知识库机器人在真实业务落地中普遍面临四大断层：
+
+1. “只会机械答疑”与“重营销打扰”两极分化：普通 RAG 机器人不会主动识别高意向访客引导留资；传统营销弹窗又生硬索要手机号导致高跳出率。AIChat 内置 纯客服 / 营销获客 / 客服+营销双模引擎，先基于知识库专业解答建立信任，再按轮次与意图自然引导留电，并由 AI 自动完成线索清洗、摘要与意向评级。
+2. 单一小浮窗难以覆盖全渠道咨询场景：400px 页内浮窗适合 SaaS 与文档站边看边问，但在 B2B 官网、搜索/信息流广告落地页、公众号与二维码推广场景缺乏品牌背书空间。AIChat 原生提供 页内 Shadow DOM 浮窗 + 1080px 双栏独立对话页 + 独立域名 FAQ 门户 三大触点，后台按站点一键切换打开方式或双端分流，并支持浮窗对话中途一键无损放大至独立页续聊。
+3. AI 幻觉难控、人工接管断层：企业客服既要求回答有据可查，又要求关键时刻人工能无缝介入。AIChat 采用 pgvector 向量语义检索 + 全文检索 + 已发布 FAQ 联合召回，配备 Agent 提示词管理中心、置信度护栏、AOP 自然语言业务流程（Procedures）；转人工时完整保留上下文与访客轨迹，支持 AI Copilot 辅助回复、无状态验签实时同步与会话自动质检。
+4. 多站点运维繁琐、前端/话术迭代周期长：AIChat 原生内置 omnidesk CLI 与配套 Agent Skill（skills/omnidesk-admin），管理员在 Claude Code / Codex / Cursor 等 AI 工作台中通过 6 位配对短码即可授权接管全量站点运维，并支持前端三端（console / widget / faq-portal）与服务端系统代码的 在线零停机热更新与秒级回滚。
+
+系统全景架构
+
+flowchart TB
+  subgraph Channels"C 端全渠道触点层"]
+    W["页内悬浮挂件 (omnidesk.js)
+Shadow DOM 样式隔离 / 主动迎宾 / 浮窗一键放大"]
+    CP["独立 AI 客服对话页 (chat-page.js)
+SSR 首屏直出 / 品牌名片轮播 / 常驻极速留电条"]
+    FP["多站点 FAQ 帮助中心 (faq-portal)
+Handlebars SSR / JSON-LD / 独立 CNAME 域名"]
+    DL["零代码直链 & 推广二维码
+广告落地页 / 公众号菜单 / 官网 CTA"]
+  end
+
+  subgraph Edge["Nginx 边缘分流网关 (infra/nginx)"]
+    GW["多域名硬件级分流 ($is_console_host)
+SSE 零缓冲流式代理 / 静态热发布产物挂载
+非管理台域名严格封禁后台 SPA 与管理接口"]
+  end
+
+  subgraph Backend["核心业务与实时网关 (apps/api · NestJS 11 + Socket.IO)"]
+    SITE["多站点与双域名中心
+接入遥测诊断 / 独立客服域名 / 独立 FAQ 域名"]
+    CHAT["会话状态机与人机协同
+SSE 流式对话 / 一次性接力票据 / syncToken 同步"]
+    LEAD["营销留资与归因中心
+7 大采集渠道 / 5 类入口归因 / AI 线索清洗导出"]
+    FAQM["FAQ 工作流与提示词中心
+修订审核发布 / 行业场景 Prompt 模板编排"]
+    REL["CLI 授权与零停机热发布引擎
+6 位短码永久令牌 / 三端页面与系统代码热更新"]
+  end
+
+  subgraph AIEngine["统一 AI Agent 运行时 (apps/ai-engine · FastAPI)"]
+    LLM["多供应商动态模型网关
+OpenAI 兼容 / DeepSeek / Claude / 按场景路由"]
+    RAG["Hybrid RAG & 文档解析管线
+PDF/DOCX/MD 语义切片 / pgvector + 全文 + FAQ 联合召回"]
+    AGENT["双模式 Agent & AOP 流程护栏
+客服解答 + 自然留电引导 / 置信度阈值 / MCP & REST 工具"]
+    QA["自进化闭环引擎
+线索结构化清洗 / 会话自动质检 / 知识缺口挖掘生成 FAQ"]
+  end
+
+  subgraph Storage["数据与存储基座"]
+    PG[("PostgreSQL 16 + pgvector
+多租户站点隔离 / 向量索引 / AES-256-GCM 密文存储")]
+    RD[("Redis 7
+域名路由缓存 / 速率限制 / 60s 一次性接力票据")]
+    S3[("MinIO (S3 兼容)
+品牌素材只读代理 / 知识库原始文档")]
+  end
+
+  W --> GW
+  CP --> GW
+  FP --> GW
+  DL --> GW
+  GW --> SITE
+  GW --> CHAT
+  GW --> FAQM
+  GW --> REL
+  CHAT --> AGENT
+  CHAT --> LEAD
+  AGENT --> LLM
+  AGENT --> RAG
+  LEAD --> QA
+  FAQM --> QA
+  SITE --> PG
+  CHAT --> PG
+  CHAT --> RD
+  SITE --> S3
+  RAG --> PG
+  LLM --> PG
+
+核心特性
+
+1. 全渠道三形态访客触点（浮窗 SDK + 独立对话页 + FAQ 帮助中心）
+- 零污染嵌入挂件（apps/widget/src/omnidesk.js）：单行异步脚本接入任意官网、SaaS 控制台、文档站或商城；采用 Shadow DOM 彻底隔离宿主样式，支持 SPA 路由追踪、URL 停留时长主动迎宾、HMAC-SHA256 登录用户身份验签。
+- 高转化双栏独立对话页（apps/widget/src/chat-page.js + SSR /chat/:siteKey）：
+  - 后台按站点自由切换 页内悬浮窗、点击跳转独立对话页（支持新标签页 / 居中独立窗 / 当前页，内置浏览器拦截自动降级）或 PC/移动双端智能分流。
+  - 左侧主对话区支持置顶公告、富文本 ==重点高亮== 欢迎语、SSE 真流式逐字输出、快捷提问胶囊条与 常驻极速留电条；右侧品牌名片栏支持 1–5 张海报轮播、企业简介、官方热线一键复制/拨号、微信二维码与热门 FAQ 联动。
+  - 跨端无损会话接力：访客在页内小浮窗沟通数轮后点击顶栏「独立大窗打开」，通过 60 秒 Redis GETDEL 一次性安全票据无缝迁移在途对话上下文，并保留原始落地页 sourceUrl 与 entry_channel 转化归因。
+  - 免 SDK 获客物料：后台直接生成独立咨询直链、免 SDK 按钮 HTML 代码，并支持纯前端一键导出高清推广二维码 PNG，以及绑定客户自有客服域名（如 kf.brand.com）。
+- 多站点独立域名 FAQ 门户（apps/faq-portal + packages/faq-engine）：
+  - 基于安全沙盒化 Handlebars 的服务端 SSR 帮助中心，内置搜索、分类导航、Markdown 自动目录（TOC）、阅读反馈、客服联动 CTA 以及对搜索引擎与 AI 搜索（GEO/SEO）友好的 FAQPage JSON-LD 结构化数据。
+  - 支持每个站点绑定独立 FAQ CNAME 域名（如 help.brand.com），自动签发 TLS 放行校验。
+
+2. 双模式 AI Agent、提示词中心与混合检索（Hybrid RAG）
+- 三种业务接待模式：站点可按业务阶段切换 纯客服答疑（service）、客服 + 营销双模（hybrid） 或 高转化获客模式（marketing），精细控制留电卡片弹出时机、频次上限与已留资访客免打扰逻辑。
+- Agent 提示词管理中心（Prompts Center）：集中管理全局与站点级人设、语气护栏、行业场景模板（企业软件、工业制造、教育咨询、电商零售等）、留电引导话术与在线联调沙盒。
+- 知识库 + FAQ 联合混合召回：支持上传解析 PDF / DOCX / Markdown / TXT 文档、站点网页抓取与 API 同步；语义分块后写入 PostgreSQL pgvector，对话时融合向量余弦相似度、关键词全文匹配与已发布 FAQ 联合排序，并支持按站点范围（全局共享或指定站点私有）严格隔离。
+- 多模型供应商与按场景路由：后台支持可视化接入 OpenAI 兼容网关、DeepSeek、Anthropic Claude 等多家模型供应商（API Key 采用 AES-256-GCM 主密钥加密落库），按「意图路由 / 深度推理对话 / 向量 Embedding / 线索清洗 / 自动质检 / FAQ 生成」独立指派最优模型。
+
+3. 人机协同工作台、营销线索池与自进化质检
+- 实时人机协同工作台（Inbox）：多站点会话聚合、AI 置信度与引用溯源展示、坐席一键接管（Takeover）与交回 AI（Handback）、内部私密备注（internal_note 绝不下发访客端）、AI Copilot 智能回复草稿；坐席回复通过 syncToken 验签在 3 秒内推送至访客浮窗与独立对话页并触发柔和 Web Audio 提示音。
+- 全渠道线索管理与 AI 清洗（Leads）：覆盖内联留电卡、对话自然语言自动提取、独立页常驻留电条、快捷按钮、文本粘贴解析、手动录入与 Webhook 等 7 类采集渠道；AI 自动提取姓名、电话、微信、邮箱、公司、需求摘要与意向评分，支持去重归并、跟进状态流转与 CSV 导出。
+- 自动质检与自进化 FAQ（Auto QA & FAQ Mining）：自动对历史会话进行准确性、服务态度与解决度质检打分，识别高频未命中知识缺口，一键由真实对话提炼生成标准 FAQ 草案，经版本修订审核后发布上线并同步回流向量库。
+
+4. AI 原生 CLI 技能化运维与零停机热发布
+- 永久设备配对与细粒度权限域：内置 @omnidesk/cli（omnidesk 命令）与 skills/omnidesk-admin 技能包；通过 OMD-XXXXXX 6 位配对短码在后台审批签发设备令牌（支持 read、ops:write、web:deploy、auth:admin 权限域与随时一键吊销）。
+- 零停机热更新与秒级回滚：支持通过 CLI 或后台在线热发布 console（管理中台）、widget（浮窗挂件 + 独立对话页）、faq-portal（帮助中心主题）以及 system（服务端全栈代码），所有版本均保留快照与 SHA-256 校验，支持秒级回滚。
+
+仓库目录与代码结构
+
+本项目采用 npm workspaces + Python FastAPI 全栈 Monorepo 架构：
+
+AIChat/
+├── apps/
+│   ├── api/                        # 核心业务与实时网关 (Node.js 22 + NestJS 11 + TypeScript + Socket.IO)
+│   │   └── src/
+│   │       ├── common/             # 全局鉴权守卫 (JWT + CLI Token)、AES-256-GCM 加密与 SSRF 防护、审计与异步任务
+│   │       ├── db/                 # PostgreSQL 连接池、自动幂等 SQL 迁移器 (002~012) 与种子数据
+│   │       ├── infra/              # Redis 客户端、MinIO/S3 对象存储服务、FastAPI 内部 RPC 客户端
+│   │       ├── lib/                # 独立对话页配置消毒、Prompt 默认模板库、安全 Markdown/TOC 渲染、Origin 校验
+│   │       ├── realtime/           # Socket.IO 坐席工作台实时事件网关
+│   │       └── modules/            # 24 个核心业务控制器与领域服务 (站点/挂件/独立对话页/会话/线索/知识库/FAQ/提示词/AI路由/热发布/CLI等)
+│   ├── ai-engine/                  # 统一 AI Agent 运行时引擎 (Python 3.10+ + FastAPI + psycopg)
+│   │   └── app/
+│   │       ├── main.py             # 双模式流式对话编排、AOP 护栏、Copilot 建议、自动质检与接口入口
+│   │       ├── gateway.py          # 多供应商 LLM / Embedding 动态解密调用网关与 30s 运行时配置缓存
+│   │       ├── rag_and_docs.py     # PDF/DOCX/MD 解析、语义分块与 pgvector + 全文 Hybrid RAG 检索
+│   │       ├── lead_cleaner.py     # 营销线索非结构化文本提取、去噪清洗与意向评分管线
+│   │       ├── faq_pipeline.py     # 会话知识缺口挖掘与标准 FAQ 自动生成管线
+│   │       └── crypto_utils.py     # 跨语言 AES-256-GCM 密钥解密与 PII 隐私脱敏工具
+│   ├── console/                    # 运营、坐席与超级管理员中台 (React 19 + Vite 6 + TanStack Query)
+│   │   └── src/
+│   │       ├── pages/              # 15 个核心业务页面 (总览/工作台/线索池/多站点/提示词中心/知识库/FAQ/关键词/AI供应商/流程质检/沙盒/CLI发版/账号等)
+│   │       └── components/         # 全局布局、数据可视化图表、独立对话页可视化编辑器、FAQ 门户配置面板
+│   ├── widget/                     # C 端访客触点前端构建工程 (零框架原生高性能 JS/CSS)
+│   │   └── src/
+│   │       ├── omnidesk.js         # Shadow DOM 网页悬浮挂件 SDK (支持 3 种打开模式、主动触发、跨端票据接力)
+│   │       ├── chat-page.js        # 独立域名双栏 AI 客服对话页前端交互引擎 (SSE 流式、极速留电条、轮播与提示音)
+│   │       ├── chat-page.css       # 独立对话页响应式样式表 (桌面居中大窗 / 全屏模式 / 移动端 dvh 自适应)
+│   │       └── preview.html        # 本地独立挂件调试预览页
+│   ├── faq-portal/                 # 多站点独立域名 FAQ 帮助中心主题工程
+│   │   └── themes/default/         # 默认响应式主题模板 (layout / home / list / detail / unavailable + 静态资源)
+│   └── cli/                        # 管理员全量运维与热发布命令行工具 (@omnidesk/cli -> omnidesk.mjs)
+├── packages/
+│   ├── faq-engine/                 # 安全 Handlebars 模板编译、CSS/URL 消毒、JSON-LD 构建与主题冒烟测试引擎
+│   ├── shared/                     # 跨端共享 TypeScript 领域模型与协议类型定义
+│   └── ui-tokens/                  # 统一视觉设计令牌 (CSS Variables)
+├── skills/
+│   └── omnidesk-admin/             # 开箱即用的 AI 工作台管理员 Skill (含 CLI 执行体、安装脚本与运维参考手册)
+├── infra/
+│   ├── nginx/default.conf.template # 多域名分流、SSE 零缓冲流式转发与热发布静态资源网关配置
+│   ├── postgres/init/              # PostgreSQL 16 初始化脚本 (pgvector / pg_trgm 扩展与基础核心表结构)
+│   ├── baota/                      # 宝塔面板 / 多站点宿主机零冲突高位端口自动避让启动脚本与反代模板
+│   └── systemd/                    # Linux 宿主机混合部署 systemd 守护进程单元模板
+├── prototype/                      # 零依赖纯静态高保真交互原型 (无需后端即可在浏览器完整体验设计交互)
+
+…（内容已截断）

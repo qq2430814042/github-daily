@@ -6,7 +6,7 @@ Agentic Awesome Skills | AI Skills & AAS Core
 
 &#8201;&#8201;&#8201;&#8201;&#8201;
 
-Agentic Awesome Skills is a library of 3,882+ installable skills for AI coding agents. Each SKILL.md file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
+Agentic Awesome Skills is a library of 3,899+ installable skills for AI coding agents. Each SKILL.md file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
 
 Start here
 
@@ -18,6 +18,7 @@ Start here
 
 - Browse the catalog by topic or explore the full index on GitHub.
 - Install individual skills with GitHub CLI and pin them to a release.
+- Choose skills for a project or compare writing and marketing workflows.
 - Run AAS Core locally with Codex or Claude Code.
 
 💬&nbsp;Join&nbsp;AAS&nbsp;Discussions&nbsp;· Introduce&nbsp;yourself&nbsp;· Ask&nbsp;a&nbsp;question&nbsp;· Share&nbsp;your&nbsp;project
@@ -43,12 +44,12 @@ About the project
 - Name · Agentic Awesome Skills (AAS), formerly Antigravity Awesome Skills.
 - Official links · GitHub repository · aaskills.tech · Workbench
 - Licenses · MIT for original code, CC BY 4.0 for original writing. Third-party terms apply to imported skills.
-- Research · Explore studies using AAS and cite the corpus.
+- Research · Catalog statistics and downloadable data · Studies using AAS and citation guide.
 - Independence · AAS is community-run and unaffiliated with any company or organization.
 
 Release and distribution details
 
-Current release: V22.9.0. AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. Read the AAS Core preview guide for local MCP setup and exact trust boundaries.
+Current release: V23.0.0. AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. Read the AAS Core preview guide for local MCP setup and exact trust boundaries.
 
 GitHub Releases include AAS Core and its catalog. Prepare a release checkout to run Core locally. npm publication of aas_core is permanently disabled.
 
@@ -63,7 +64,7 @@ Table of Contents
 - Choose Your Tool
 - Recommended Specialized Plugins
 - Bundles & Workflows
-- Browse 3,882+ Skills
+- Browse 3,899+ Skills
 - Troubleshooting
 - Stable Skills Manifest v1
 - AAS for Researchers
@@ -90,6 +91,10 @@ If a skill saved you time, you can help us review new submissions, test the tool
 Sponsor AAS on GitHub
 
 Project supporters
+
+      Thordata - Web Data APIs for AI Agents
+
+      Give your AI agents access to live web data and search results with Thordata's Web Scraper API, SERP API, and MCP Server. Explore&nbsp;Thordata&nbsp;→
 
     &nbsp;Codex&nbsp;for&nbsp;OSS
 
@@ -133,8 +138,8 @@ Install selected skills directly
 
 With GitHub CLI and gh skill available, preview and install one skill from the current release. This example uses Codex at user scope:
 
-gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v22.9.0
-gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v22.9.0
+gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v23.0.0
+gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v23.0.0
 
 To update a pinned skill, preview it at the newer release tag and repeat the install with that tag. See the installation and update guide for other agents, switching from an npm install, downloading a ZIP, and updating a Git clone.
 
@@ -174,8 +179,5 @@ Compare specialized packs by task and skill count
 | AAS Documents & Presentations | 7 | Users creating, editing, converting, and automating office documents. |
 | AAS Data Analytics & Business Intelligence | 16 | Operators, analysts, and builders working with product analytics, SQL, dashboards, and experiments. |
 | AAS Agent & MCP Builder | 17 | Developers building agentic apps, MCP tools, RAG systems, and evaluation loops. |
-| AAS QA & Test Automation | 14 | Engineers and QA teams writing, debugging, and stabilizing test suites. |
-| AAS DevOps & Cloud | 18 | Teams shipping infrastructure, deployments, and operational workflows. |
-| AAS Marketing, SEO & Growth | 17 | Founders and growth teams creating content, SEO systems, experiments, and email campaigns. |
 
 …（内容已截断）

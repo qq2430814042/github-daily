@@ -1,0 +1,149 @@
+A security agent for your terminal. Give it a target that's in scope and it does the work itself: recon, web
+testing, CTF challenges. It runs real commands, reads what comes back and keeps going. Every command runs in a
+sandbox, and it works with any model: Claude, GPT, Gemini, OpenRouter, or one running on your own machine.
+
+Only point osm at systems you are allowed to test: your own, a bug bounty program's scope, a CTF.
+
+  A real session: a local model on a practice target. osm loads two lessons it learned from earlier wins, follows
+  robots.txt to a leaked backup, and proves the flag.
+
+What you get
+
+- An agent that acts. It runs shell commands, sends HTTP requests, reads, writes and edits files, starts long
+  scans in the background and hands sub-tasks to a helper with its own context.
+- A context that stays small. Every step sends the whole conversation again, and old scan output is most of
+  it. Past half the window (at most 32K tokens), old tool outputs are cut to their first 200 characters and the
+  newest 4 stay whole. It cuts in batches, so the model server's prompt cache keeps working in between. The full
+  output stays in the run folder. If the window still fills, the history is replaced by a summary of the findings.
+- A sandbox for every command. Your files are read-only, your home folder is hidden, and only the folder you
+  started osm in can be written. Network access is off until you name a target in scope, and then reaches only the scope.
+- A scope. Commands and requests that name a host outside your scope are blocked before they run.
+- You decide what runs. Four modes: run everything, ask before anything that changes something, ask before
+  every command, or plan only.
+- Proof, not claims. A flag counts only when a command's real output contains it: ✓ proven, ✗ not.
+- A terminal UI built for this. Command output streams live. Click ▸ to open or close any output. Edits show
+  as colored diffs and code is highlighted. Ctrl+F searches the whole session, right-click copies, and wide
+  terminals get a side panel with the agent's tasks, findings and files.
+- Playbooks for 87 bug and CTF classes ship with it (SQLi, SSRF, IDOR, JWT, request smuggling, pwn, crypto…,
+  see agent/skills). The agent loads the one that fits.
+- It learns from its own wins. After a proven flag or a finished report it offers to save how it got there as a
+  lesson: secrets and hosts are masked first, and the next run loads it when the signs match. Two lessons ship in
+  agent/lessons; how it works: agent/docs/lessons.md.
+- Memory between sessions: your own playbooks, the lessons, and notes.
+- Plugs into your tools through MCP: Burp, IDA and others.
+
+Lean on tokens
+
+osm keeps what it sends the model small: short instructions and 4 tools, about 1.1K tokens of overhead per request. As a
+session grows, old tool output gets cut. Here is osm against OpenCode on the same task, the same model and
+the same server:
+
+| Median of 3 runs | osm | OpenCode |
+|---|---|---|
+| Solved | 3/3 | 3/3 |
+| Input tokens sent for the task | 24.6K (2.4× fewer) | 58.3K |
+| Sent with every request before any work (instructions + tools) | 1.1K | 7.3K |
+| Prompt tokens the server had to process | 5.1K | 9.0K |
+| Model compute time | 8.3 s (about ⅓ less) | 12.6 s |
+
+On a paid API, fewer input tokens means a smaller bill. On a local model, a smaller prompt means faster answers.
+The task: an IDOR on a local practice API, with Muse Glimmer 1.5 30B on llama.cpp at medium effort. End-to-end
+time was about the same on a task this short. The method, every run, and the caveats are in
+agent/docs/benchmark.md.
+
+Requirements
+
+- Linux. The sandbox is bubblewrap, which is Linux-only.
+- Go 1.22 or newer to build it (go.dev/dl).
+- A model that can call tools: an API key for a hosted model, or a model server on your machine (see below).
+- The tools you want the agent to use (curl, nmap, ffuf, sqlmap, nuclei, python3, …). It uses whatever is
+  installed on your machine.
+- Optional: wl-copy, xclip or xsel, so copies reach your system clipboard.
+
+Install
+
+git clone https://github.com/Limbo0x01/osm.git
+cd osm/agent
+./setup.sh
+
+setup.sh installs bubblewrap, prlimit, passt and nftables if they're missing. On Ubuntu 24.04 and later it also adds the AppArmor
+rule bubblewrap needs there; this affects only bubblewrap. Then it builds osm, links it as ~/.local/bin/osm and
+copies the bundled playbooks to /.osm/skills and lessons to /.osm/lessons, never over one you already have. It asks for sudo only for the system-wide parts, and it is safe to run again.
+
+Or by hand
+
+sudo apt install bubblewrap util-linux passt nftables   # or dnf / pacman
+cd osm/agent && ./build.sh                    # builds ./osm
+ln -s "$PWD/osm" ~/.local/bin/osm
+mkdir -p /.osm && cp -rn skills lessons /.osm/   # playbooks + lessons, yours kept
+osm -version
+
+On Ubuntu 24.04+, if bwrap --ro-bind / / true fails with "Operation not permitted", run ./setup.sh once: it
+adds /etc/apparmor.d/bwrap.
+
+To update: git pull && ./setup.sh in osm/agent (it also installs what a new version needs and adds new playbooks, keeping your edits). Restart any osm that's already open to get the new version.
+
+Pick a model
+
+Start osm and connect a provider once. osm saves it in ~/.osm/config.json:
+
+/connect anthropic      paste your key, or press Enter to use $ANTHROPIC_API_KEY
+/models                 pick the model (it lists what each provider serves)
+
+Known providers: anthropic, openai, openrouter, gemini, deepseek, mistral, xai, groq,
+cerebras, together, fireworks. For any other OpenAI-compatible API, run /connect and choose your own name,
+base URL and key.
+
+Local models show up in /models by themselves when they are running on their usual port:
+
+| Server | Port |
+|---|---|
+| llama.cpp llama-server | 8090, 8001 or 8080 |
+| Ollama | 11434 |
+| LM Studio | 1234 |
+| vLLM | 8000 |
+
+llama-server -m model.gguf --jinja -c 32768 --port 8090    # --jinja turns tool calling on
+
+Don't start llama-server with --tools. That lets anything on your machine run commands through it, so osm
+refuses web jobs while it is on.
+
+The model has to support tool calling. Small local models work for simple tasks; real targets need a strong model.
+
+Use it
+
+Start osm in the folder you want the agent to work in. That folder is the only place it can write.
+
+mkdir -p /hunts/acme && cd /hunts/acme
+osm
+
+/scope app.acme.test,api.acme.test      what it may touch (default: this machine only)
+/mode auto                              ask me before anything that changes something
+find the login flow on https://app.acme.test and test it for auth bypasses
+
+Type normally to give it a task, and follow up the same way. Press Esc to stop a job. Type !cmd to run a
+command yourself; its output joins the conversation. (!cmd runs in your own shell, not in the sandbox.)
+
+A hunt, start to finish
+
+1. Check the setup, the first time: /doctor. jail and network should both show ✓.
+2. Set the scope from the program's rules (see below).
+3. Pick a mode: /mode auto on a live target, or /plan  to see the plan before anything changes.
+4. Give it a task that names the target: "test https://app.acme.test/orders for IDOR, my account is user 41".
+   Say what you know: accounts, headers, what the program forbids. One bug class at a time works best.
+5. Watch and steer. Output streams live. Esc stops a job, your next message corrects it, /btw asks something on
+   the side. Long scans run in the background: /jobs, /jobs stop 1.
+6. Check what it proved: /findings. Read the evidence yourself before you report anything.
+7. Write it up: /writeup idor-report.md. osm then offers to save a lesson for next time: y or n.
+8. Next target: /new, and set the scope again. /resume brings an old conversation back.
+
+Scope and network
+
+/scope alone shows the scope. /scope  replaces it, and it stays set the next time you start osm.
+
+| Write | Covers |
+|---|---|
+| app.acme.test | that host only, not its subdomains |
+| 10.10.11.5, 10.10.11.0/24 | an address, a network |
+
+…（内容已截断）

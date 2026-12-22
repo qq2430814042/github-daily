@@ -13,15 +13,18 @@ its associated perception stack.
 
 Our roadmap includes releasing a comprehensive suite of statistical models
 complemented by perception and analysis technology. Our open-source release
-currently includes GNM Head, our high-fidelity statistical 3D model of the
-human head, and GNM Prediction, our monocular inference and fitting suite.
+currently includes GNM Shape (GNM Head, our high-fidelity statistical 3D
+model of the human head, and a preview of GNM Body, our unified 3D model of
+the full human body, head, and hands) and GNM Head Prediction, our monocular
+inference and fitting suite.
 
 The ecosystem is released under the Apache 2.0 permissive license suitable for
 both non-commercial and commercial applications.
 
 News
 
-  - [2026-12-17]: ❄️🎄 The GNM Ecosystem keeps growing just in time for the holidays! Say hello to [GNM Prediction, the very first release in our perception stack — explore it and more on our webpage!
+  - [2026-12-21]: 🧍🏃🧘 We are proud to release a preview of the human body model! Check it out on our [webpage and start building now with the GNM Body guide!
+  - 2026-12-17]: ❄️🎄 The GNM Ecosystem keeps growing just in time for the holidays! Say hello to [GNM Prediction, the very first release in our perception stack — explore it and more on our webpage!
   - 2026-07-28]: Official [technical report for the GNM Head released! 🚀🚀🚀
 
 GNM Ecosystem Packages
@@ -30,12 +33,13 @@ Here we list all the available GNM packages:
 
 | Package | Description | Status | Teaser |
 | :---: | :--- | :---: | :---: |
-| GNM Head  | Parametric 3D statistical human head and face geometry model providing fine-grained, disentangled control over identity, expressions, and head pose. The model contains controllable internal anatomy including eyeballs, teeth and tongue. Includes multi-framework backend support for NumPy, JAX, PyTorch, and TensorFlow, along with semantic parameter sampling.
+| GNM Shape | Parametric 3D statistical human shape models covering GNM Head (head and face geometry with controllable skin, eyeballs, teeth, and tongue, plus semantic parameter sampling) and GNM Body (Preview) (unified full body, head, and hands geometry with decoupled skeletal and soft-tissue identity, facial expressions, and articulated pose). Includes multi-framework backend support for NumPy, JAX, PyTorch, and TensorFlow.
 
-Technical report: GNM Head: A Generative aNthropometric Model of the human head |
+Technical report (GNM Head): GNM Head: A Generative aNthropometric Model of the human head |
 
- |   |
-| GNM Prediction | Inference and optimization suite for the GNM Ecosystem, which converts unconstrained RGB images and monocular video into expressive 3D GNM Head meshes. |
+ |
+ |
+| GNM Head Prediction | Inference and optimization suite for the GNM Ecosystem, which converts unconstrained RGB images and monocular video into expressive 3D GNM Head meshes. |
 
  |  |
 
@@ -43,7 +47,7 @@ Repository Structure
 
 gnm/
 ├── gnm/
-│   ├── prediction/         # GNM Prediction inference and optimization suite
+│   ├── prediction/         # GNM Head Prediction inference and optimization suite
 │   └── shape/              # GNM Shape parametric 3D human model library
 ├── assets/readme/          # Ecosystem documentation assets
 ├── docs/                   # Project website (GitHub Pages)

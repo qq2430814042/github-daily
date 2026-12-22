@@ -1,0 +1,35 @@
+WebM to WAV Converter
+
+WebM to WAV Converter extracts an editable WAV file from a saved WebM video. Open the Audio Extractor extension in Chrome to prepare the soundtrack of a screen capture, a browser recording, or a presentation for an audio editing project.
+
+Download: https://chromewebstore.google.com/detail/audio-extractor-from-vide/gihfgfnkcmnlcockcjnackjddblpocjk?utm_source=github
+
+A WAV track for the next editing step
+
+WAV is useful when the extracted track will go into an editor for cutting, arranging, or combining with other recorded material. A single WAV file lets you work with the sound while keeping the video outside that audio session. Export the relevant section of a tutorial or the voice track of a recorded demonstration.
+
+The extension writes uncompressed 16-bit PCM and preserves the source sample rate. Audio is exported in stereo. Re-encoding compressed WebM audio as WAV provides an uncompressed editing file, but it cannot recreate information removed during the original recording.
+
+Export WebM audio as WAV
+
+1. Install Audio Extractor from the Chrome Web Store and click its toolbar icon.
+2. Select the saved WebM video from your computer in the extension workspace.
+3. Choose WAV as the output format.
+4. Keep the full track, or enable the time range and enter start and end times.
+5. Select Extract audio. The finished audio file downloads automatically.
+
+Output settings
+
+WAV size depends on duration, sample rate, channel count, and bit depth. A 48 kHz stereo 16-bit export uses about 11.52 MB per minute. Ten minutes is roughly 115.2 MB, which makes selecting a useful section practical for long screen recordings. The extension estimates output size before extraction and checks the finished output against its size limit.
+
+Recording compatibility
+
+A WebM video needs a readable audio stream. Files can contain different codecs, and an interrupted recording may be incomplete. Chrome’s preview and the extraction engine have separate codec support. Use the preview when it is available to locate the passage, then enter its time range in the export controls.
+
+Before importing the WAV into an editor, check its duration and listen at the beginning and end. Keep the same sample rate in the receiving project when your workflow requires the exported timing to stay aligned.
+
+Local processing and limits
+
+For a long screen capture, check both the video size and the intended WAV duration. Each input is limited to 128 MiB and each output to 256 MiB. A shorter passage reduces WAV size. Processing stays on your device and works offline after installation, one video at a time. Save the editing file before closing the workspace.
+
+Open Audio Extractor in the Chrome Web Store

@@ -1,0 +1,35 @@
+WebM to MP3 Converter
+
+WebM to MP3 Converter turns the soundtrack of a saved WebM video into an MP3 listening file. Use the Audio Extractor Chrome extension for a browser screen recording, a recorded presentation, or a short video you already have on your computer.
+
+Download: https://chromewebstore.google.com/detail/audio-extractor-from-vide/gihfgfnkcmnlcockcjnackjddblpocjk?utm_source=github
+
+Screen recordings you can listen to anywhere
+
+A WebM recording often combines a useful conversation with a screen you only needed during the meeting. Saving the audio as MP3 gives you a listening copy for reviewing the explanation later. The MP3 contains the existing soundtrack, including any voices, system audio, and background sounds mixed into that track.
+
+Choose the whole recording when you want continuous playback. For a reference clip, enable the time range and enter the beginning and end of the useful passage. A range is especially helpful for a training recording with an introduction, a demonstration, and a long question period.
+
+Export WebM audio as MP3
+
+1. Install Audio Extractor from the Chrome Web Store and click its toolbar icon.
+2. Select the saved WebM video from your computer in the extension workspace.
+3. Choose MP3 as the output format. Choose one of the available bitrates.
+4. Keep the full track, or enable the time range and enter start and end times.
+5. Select Extract audio. The finished audio file downloads automatically.
+
+Output settings
+
+MP3 bitrate choices are 128, 192, 256, and 320 kbps. Start with 128 or 192 kbps for a spoken screen recording, then listen to a short export before converting the full track. Higher settings use more space and cannot recover detail already missing from the WebM audio. At 128 kbps, ten minutes of audio is approximately 9.6 MB before small file overhead.
+
+Recording compatibility
+
+WebM is a container, so conversion depends on the audio codec and the condition of the recording. Preview playback uses Chrome’s playback support, while extraction uses the extension’s bundled engine. If the preview cannot play a file, an extraction attempt may still work. A damaged or unfinished recording can produce a readable error.
+
+For a screen recording, check the first few seconds of the exported MP3 and a point near the end. That quick listen helps you confirm that the selected range covers the explanation you wanted.
+
+Local processing and limits
+
+A long screen recording must still fit the 128 MiB input limit before you select a passage. Extract one video at a time. The installed engine processes it locally and works offline without an account. If the MP3 would exceed 256 MiB, lower its bitrate or shorten the range. Download your listening copy before closing the workspace and clearing its session.
+
+Open Audio Extractor in the Chrome Web Store

@@ -1,0 +1,78 @@
+Papero Engine
+
+The TypeScript behind Papero. It takes a scan or a photo of a page and returns a new canvas with straighter text, more even margins and fewer shadows. It runs in your browser, with no network calls or machine learning models.
+
+Try the demo · Download the source · Read the entry point
+
+| Original | Restored |
+| :--: | :--: |
+|  |  |
+|  |  |
+
+Both examples use the defaults. The paper keeps its color. You can turn up contrast or reduce yellowing separately.
+
+Try it locally
+
+Download and unzip the repository. Open index.html in a browser, choose Open image, and drag the divider. You can disconnect from the internet first. When opened directly from disk, the two built-in examples use saved results because browsers restrict reading neighboring files. Images you choose always run through the engine.
+
+Restore a page
+
+Copy src into a TypeScript project with a bundler. Start with a readable, opaque 2D canvas. The original stays intact.
+
+import { restorePage } from './src/index'
+
+const restored = restorePage(original)
+document.body.append(restored)
+
+For a plain HTML page, load the included engine.js with a script tag and call Papero.restorePage(original). There are no runtime dependencies.
+
+// Tone controls use a 0–100 scale. These are optional.
+const brighter = restorePage(original, { contrast: 30, deyellow: 45 })
+
+// A manual correction replaces the measured angle and horizontal shift.
+// Positive angles rotate clockwise. Positive shifts move the print right.
+const adjusted = restorePage(original, {}, { angle: -0.8, shift: 2 })
+
+See defaults for the complete settings. Angles are in degrees and shifts use a percentage of the page width.
+
+Match margins across pages
+
+A title page and a page of running text need different treatment. Measure each scan first so the engine can group similar pages and pick a common layout.
+
+import { analyzePage, defaults, register, restore } from './src/index'
+
+// pages is an array of HTMLCanvasElements.
+const measurements = pages.map(analyzePage)
+const sizes = pages.map(({ width, height }) => ({ width, height }))
+const layouts = register(measurements, sizes)
+
+const results = pages.map((page, i) =>
+  restore(page, measurementsi], defaults, {}, layouts[i])
+)
+
+For large jobs, keep the measurements and reload one original at a time for rendering. These calls are synchronous. The demo limits its working canvas to 2,048 pixels on the long edge.
+
+How it works
+
+1. Find the paper. [Paper sampling estimates the color, texture and lighting of the sheet. On a desk photo, sheet detection looks for the four edges.
+2. Find level. Alignment tries small rotations on a copy up to 1,440 pixels wide or tall. Edges along rows of type line up most strongly near the correct angle. Printed rules and illustration frames provide other clues.
+3. Set the margins. Registration compares pages with similar proportions and print areas. It uses the middle measurements of each group and reserves room for marks outside the main text block.
+4. Render from the original. Restoration places the page. Projection corrects perspective, cleanup softens shadows and tone controls adjust the ink and paper.
+
+The engine works best on one flat page at a time. A cropped edge, a curved spread or a full-bleed illustration can leave too few clues. Check the review flag returned by analyzePage when deciding which results to inspect. Keep the originals. Cropping is not redaction.
+
+Scope and source
+
+This repository covers page restoration. Papero also handles PDF decoding, worker scheduling, the editor and PDF export. To use the engine with a PDF, render each page to a canvas first.
+
+Please open an issue with a description of any problem. Only attach pages you have permission to share.
+
+To rebuild the optional browser script from source with esbuild installed, run
+
+esbuild src/index.ts --bundle --format=iife --global-name=Papero --target=es2022 --outfile=engine.js
+
+Credits
+
+Code © 2026 Josh Puckett, released under the MIT license.
+
+The examples use public domain scans from Wellcome Collection, The Floral Album by Benjamin Maund and The Butterfly Vivarium by Henry Noel Humphreys. Each pair shows a resized scan and the engine’s output.
