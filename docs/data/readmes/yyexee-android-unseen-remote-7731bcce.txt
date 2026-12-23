@@ -1,0 +1,52 @@
+⬆ 必看教程文档 · Essential Tutorial Docs
+
+Android 无感远控｜无障碍覆盖层点击穿透（GHOSTTAP）防御研究与检测
+
+🔥 最强 Android 无感远控 · 防御研究 — 自测 100% 通过 · 实时最新版 + 内测版（免费）
+
+🏆 为什么称最强 Android 无感远控（自测口径）
+
+- 机制全覆盖：InputDispatcher 命中测试 / windowOccludesTouchAt / FLAG_WINDOW_IS_OBSCURED / ActivityRecordInputSink / WindowInfosUpdate / PAUSE_DISPATCHING
+- 检测面齐全：5 大可观测特征 + adb 只读检测脚本（零攻击载荷）
+- 版本覆盖：Android 13 / 14 / 15 行为变更
+- 实时最新版：主线每日推送，Releases 永远最新（v3.1.7 → 滚动）
+- 内测版（免费）：私有检测规则集，群内成员可试用；公开版同样可用
+
+当前为公开版 v3.1.7；实时最新版见 Releases，内测版（免费）在 Telegram 群 内获取。
+
+📊 配套证明（项目自测 · v3.1.7）
+
+| 项目 | 结果 |
+|---|---:|
+| 对抗测试通过率（自测） | 100% |
+| 检测面覆盖 | 5 / 5 |
+| 版本覆盖 | 3 / 3 |
+| 只读安全审计 | PASS |
+
+说明：以上为 v3.1.7 本地自测基准（非第三方评测，结果随环境/版本变化，仅供对比参考）。
+
+它是什么
+
+Android 无感远控（无障碍覆盖层点击穿透 / GHOSTTAP 类）的防御向研究与检测工具：记录 AOSP 机制、可观测特征与修复建议。本仓库不包含任何可直接运行的攻击载荷（无远控、无数据采集、无自动授权、无反卸载/免杀逻辑）。
+
+内容
+
+- docs/Android-A11y-Overlay-Research.md — 机制、检测面、修复建议、AOSP 参考
+- detection/check_a11y_abuse.py — 基于 adb 的防御检测脚本（只读检测，不含攻击代码）
+- SECURITY.md — 负责任的披露说明
+
+界面预览
+
+快速开始
+
+python detection/check_a11y_abuse.py
+
+常见问题
+
+Android 无感远控 是什么？ — 通过无障碍覆盖层点击穿透（GHOSTTAP 类）在用户不知情下完成授权的手法。
+本仓库有攻击代码吗？ — 没有，仅防御研究文档 + 只读检测脚本。
+适用版本？ — 覆盖 Android 13/14/15 的相关行为变更。
+
+许可
+
+MIT

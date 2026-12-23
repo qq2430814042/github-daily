@@ -1,0 +1,112 @@
+MLoc
+
+模拟本机定位，供 App 开发与测试使用。
+仅用于你自己拥有并控制的设备。
+
+定位方式
+
+应用通过 WlocTunnel.appex 走 gs-loc MITM（CVE-2026-114015）：
+
+- WlocTunnel 扩展把 gs-loc.apple.com / gs-loc-cn.apple.com 的 HTTPS 请求交给扩展内的 Go 代理（127.0.0.1:19090）
+- TLS 握手发送「畸形叶子证书（仅 TBSCertificate）+ 实时拉取的真 Apple 证书链」：BoringSSL 用畸形叶子的公钥完成握手，Security 校验 index 1 的真 Apple 证书，从而通过 locationd 的 Apple CA 校验
+- 解析客户端 ARPC 请求并合成 gs-loc 响应（没有 WiFi 设备的粗定位请求回退到上游响应改写）
+- 固定位置、收藏、快捷指令、路线模拟、跑步环线、GPX / 手绘路径和摇杆全部走这条链路
+- 应用只保留「本机隧道 + gs-loc MITM」这一条路径；配对、虚拟外设、MFi 与开发者模拟代码已全部移除
+- 生效范围：iOS/iPadOS 27.3.1 之前、18.7.13 之前、17.7.12 之前（本工程部署目标 iOS 26.0；界面依赖 iOS 26 Liquid Glass）。修复版本上 locationd 会拒绝畸形证书链，表现为 TLS 握手失败
+- 不需要安装旧的本地根证书，也不需要注入 MFi 凭据
+
+App 启动和开始模拟前都会按 CVE 上游修复版本做运行时检查；在已修复系统上会直接提示「系统版本不支持」，不会尝试启动代理。
+
+定位生效与自动刷新
+
+gs-loc 结果生效依赖系统重新查询网络定位，locationd 的缓存有时会继续返回旧位置，因此 App 会主动判断并在后台自动刷新：
+
+- 模拟位置：开始或更新目标后，用 CoreLocation 对比系统回报坐标与目标点（500 米内视为生效）。卡片显示「正在等待系统采用模拟位置」，生效后变为「模拟位置已生效」
+- 后台自动刷新：系统仍返回旧位置时，App 在后台自动触发刷新，无需任何操作——iOS 26+ 用系统持续任务（BGContinuedProcessingTask），不可用时回退画中画续命
+- 停止模拟：停止后继续监控真实定位是否恢复；15 公里内等容易命中缓存的情况如果一直停在模拟点附近，同样会自动刷新切回真实定位
+- 兜底引导：自动刷新多次仍不生效时，可从卡片 / 灵动岛手动触发一次引导（按提示关闭「定位服务」约 10 秒再打开，App 自动确认结果）
+
+构建
+
+环境要求：macOS、Xcode 27、Go 1.22+。
+
+1. 编译扩展内的 Go gs-loc MITM 代理
+cd WLocMitmGo
+SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+CC=$(xcrun --sdk iphoneos -f clang)
+GOOS=ios GOARCH=arm64 CGO_ENABLED=1 CC="$CC" \
+  CGO_CFLAGS="-arch arm64 -miphoneos-version-min=15.0 -isysroot $SDK" \
+  CGO_LDFLAGS="-arch arm64 -miphoneos-version-min=15.0 -isysroot $SDK" \
+  go build -trimpath -ldflags="-s -w" -buildmode=c-archive \
+  -o ../WLocMitm/libwloc_mitm.a .
+cd ..
+
+2. 构建未签名归档
+xcodebuild clean archive \
+  -project RoamControl.xcodeproj \
+  -scheme RoamControl \
+  -configuration Release \
+  -sdk iphoneos \
+  -destination 'generic/platform=iOS' \
+  -archivePath "$PWD/build/MLoc.xcarchive" \
+  CODE_SIGNING_ALLOWED=NO \
+  CODE_SIGNING_REQUIRED=NO \
+  CODE_SIGN_IDENTITY="" \
+  CODE_SIGN_ENTITLEMENTS="" \
+  DEVELOPMENT_TEAM="" \
+  ROAMCONTROL_BUILD_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+3. 打包未签名 IPA
+mkdir -p build/Payload
+cp -R build/MLoc.xcarchive/Products/Applications/RoamControl.app build/Payload/
+(cd build && zip -qry MLoc.ipa Payload)
+
+自签说明：
+
+- 应用必须包含 WlocTunnel.appex，并给主 App 和扩展都注入 packet-tunnel-provider；主 App 还需 allow-vpn（见 Configuration/RoamControl.entitlements、Configuration/WlocTunnel.entitlements）
+- 免费 Apple ID 无法启用 Network Extension 权限，需要使用具备该权限的证书签名安装
+- 用 CODE_SIGN_ENTITLEMENTS="" 产出的未签名 IPA 本身不带 entitlements，靠签名工具注入
+
+使用
+
+1. 打开 MLoc，确认「设置 → 关于 / 连接状态」里 WLOC 可用（系统版本在修复前且扩展已内置）
+2. 在地图上选点或搜索地点
+3. 点「开始位置模拟」，首次会请求添加 VPN 配置，允许后状态栏出现 VPN 图标
+4. 观察底部卡片：「正在等待系统采用模拟位置」→「模拟位置已生效」（绿色）。系统缓存旧定位时，App 会在后台自动刷新，无需操作
+5. 打开 Apple 地图验证蓝点
+6. 停止模拟后 App 会自动判断并切回真实定位；个别情况下自动刷新多次仍不生效时，可按卡片 / 灵动岛的兜底引导手动刷新一次
+
+距离较近（例如 15 公里以内）时，locationd 可能继续使用缓存中的网络定位；此时以 App 卡片状态和灵动岛引导为准。
+
+日志排查
+
+设置 → 设备 → WLOC 日志。
+
+关键日志（时间为 UTC，+8 小时为本地时间）：
+
+- wloc-mitm] started on 127.0.0.1:19090 (CVE-2026-114015 malformed leaf)：Go 代理已启动
+- [wloc-mitm] target enabled=true ...：目标坐标已下发
+- [mitm] gs-loc.apple.com TLS ok: TLS 1.3 ... alpn="h2"：locationd 接受了畸形证书链
+- [wloc] synthetic response ...：已返回合成的 gs-loc 响应
+- [wloc] patched upstream ...：没有 WiFi 设备的请求已改写上游响应
+- [mitm] TLS handshake failed：系统已修复 CVE（27.3.1 / 18.7.13 / 17.7.12+）或该连接未信任证书
+
+日志页面右上角支持刷新、分享和清空。
+
+致谢
+
+- [Roam Control（MIT）：基础工程
+- LocalDevVPN（StosVPN License，Copyright (c) 2025 SideStore Team）：内置隧道基于其 PacketTunnelProvider 实现（原作者 Stossy11），许可原文见 ThirdParty/StosVPN-LICENSE.txt
+- Locus（MIT）：摇杆、GPX、手绘路径的设计思路
+- CVE-2026-114015：gs-loc MITM 使用的 BoringSSL 叶子证书校验绕过（畸形叶子证书 + 真 Apple 证书链）
+- Open-Meteo：天气数据（CC BY 4.0）
+- OpenStreetMap：地名数据（ODbL）
+- Rios_vv：配套快捷指令
+
+许可
+
+本项目以 AGPL-3.0 发布，见 LICENSE。
+
+- 基础代码来自 Roam Control，原版权归 Roam Control contributors，按 MIT 许可，见 ThirdParty/Roam-Control-LICENSE.txt。
+- 本机隧道基于 LocalDevVPN 的 PacketTunnelProvider 实现，许可原文见 ThirdParty/StosVPN-LICENSE.txt。
+- 其他第三方许可见 ThirdParty/。

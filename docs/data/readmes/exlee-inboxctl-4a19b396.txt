@@ -1,0 +1,38 @@
+inboxctl
+
+inboxctl is a keyboard-driven email client for macOS. It syncs IMAP, JMAP, and POP3 accounts into a
+local database.
+
+- Rules file, tag, flag, and count your mail.
+- Display rules change how rows look in the message list.
+- Search runs locally and uses the same language as the rules.
+- Undo (u) also reverts changes on the server.
+- Kakoune or Neovim can run inside the editor pane.
+- AI agents can read your mail over MCP, but only the mail that you share.
+
+This rule files GitHub notifications and marks them as read:
+
+from:notifications@github.com -> file GitHub, mark read
+
+You can write replies in Markdown with a live preview:
+
+inboxctl blocks remote images in HTML messages until you load them:
+
+Build
+
+To build and start inboxctl, install Rust and run this command:
+
+cargo run --release --bin inboxctl
+
+Documentation
+
+- Basics
+- Configuration
+- Message rules
+- Display rules
+- Editor
+- MCP server
+
+License
+
+MIT-NoClaude (MITNC-1.0): MIT terms, with no rights for Anthropic.

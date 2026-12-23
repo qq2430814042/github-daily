@@ -1,0 +1,174 @@
+baremetal.llm
+
+We deleted the operating system. The phone still runs an LLM.
+
+  No Linux. No Android. No libc.
+
+  Just a Rust kernel that boots a phone straight into a language model.
+
+Not a render. The first boot on a real POCO F3, with no operating system (December 2026).
+
+The short version
+
+Your phone runs a whole operating system before an AI model gets to say one
+word. We wanted to know what happens if you take all of it away.
+
+So we wrote a kernel in Rust that does one job: think. It loads into RAM
+over USB, starts all 8 CPU cores, draws its own chat screen and runs the model.
+Hold the power button and Android comes back, because nothing was written to the
+phone.
+
+One 10-minute run of Qwen3.5 0.8B on the phone, no operating system:
+
+| Average speed | Peak temperature | Wrong tokens |
+|:---:|:---:|:---:|
+| 26.5 tok/s | 65.5 °C | 0 |
+
+Don't have the phone? You can boot the same kernel on your computer, in an
+emulator:
+
+git clone https://github.com/quanliew28/baremetal.llm && cd baremetal.llm
+tools/models/fetch.sh     # download and prepare the models (a few GB)
+tools/qemu-infer.sh       # boot the kernel and run a tiny story-writing model
+
+An emulator shows that it works, not how fast it is. You need Rust, QEMU and a
+few build tools; see the
+quick start.
+
+  &nbsp;&nbsp;
+
+Left: the bare-metal chat screen, rendered on a computer with sample data. Right: the Android app, in the emulator.
+
+If this made you smile, give it a star
+so more people find it.
+
+What this is, honestly: a research project and an early developer preview
+(0.1.0-alpha.1). It works end to end, but bare metal supports exactly one
+phone, and things will break between versions. Every claim in the docs says
+how it was tested: on the phone, in an emulator or on a computer. See
+SECURITY.md and CHANGELOG.md.
+
+One engine, four places to run it
+
+| | Runs on | What it is |
+|---|---|---|
+| Bare metal | Xiaomi POCO F3 (alioth, Snapdragon 870) | A freestanding no_std kernel, booted into RAM over USB. It uses all 8 CPU cores and draws a chat interface on the screen. You type over USB serial, or by touch if you turn it on. Models are built into the boot image or read, read-only, from a disk image prepared under Android. It never writes to the phone's storage. |
+| Android app | ARM64 Android 8.0+ (API 26+; tested on the POCO F3 only) | A Jetpack Compose chat and benchmark app that calls the same Rust engine through JNI. |
+| Command line | Your computer (developed on Apple-silicon macOS) | The bmllm tool for running models, benchmarks and checks. |
+| QEMU | Any machine with qemu-system-aarch64 | The bare-metal kernel in an emulated ARM64 machine, with no phone needed. |
+
+All four share one inference core (crates/inference-core) with a portable
+scalar backend and an ARM NEON/dot-product backend. The NEON kernels are
+tested against the scalar reference: quantized kernels give bit-identical
+results, and floating-point kernels match within documented tolerances.
+
+What works on the phone today
+
+Bare metal on the POCO F3, with how each item was checked:
+
+| Item | Status |
+|---|---|
+| Boot into RAM with fastboot boot, return to Android with a long press | Works, on the phone |
+| Drawing on the screen (the boot-loader's framebuffer) | Works, on the phone |
+| Typing over USB serial (tools/alioth-chat.py) | Works, on the phone |
+| Model inference on all 8 cores | Works, on the phone (10-minute run, 65.5 °C peak, no wrong tokens) |
+| Thermal stop | Works, on the phone: a run was stopped when the temperature rose too fast |
+| Failsafes (bmllm.failsafe=reset, bmllm.deadline, bmllm.wdt=on) | The image builder requires all three unless you override it. With them on, panic, infinite-loop and hang drills returned to Android unaided on the phone (December 2026, recorded in docs/deployment.md; raw logs were not kept) |
+| Touch input | Worked on the phone on 16 December 2026 (tapping through every screen and starting a chat). Off by default; turn it on with bmllm.touch=on. Its pin driver has changed since and has not been retested on the phone |
+| Keyboard and touch input in QEMU | Works, emulated (virtio input) |
+
+Models
+
+| Model | Formats |
+|---|---|
+| Qwen3.5 0.8B (hybrid DeltaNet + attention, thinking mode) | Q4_K_M, Q4_0, F16 |
+| SmolLM2 135M (base and instruct) | Q8_0, Q4_0 |
+| TinyLlama 1.1B | Q8_0, Q4_0 |
+| TinyStories 15M / 260K | F32, F16, Q8_0, Q4_0 |
+| Granite 3.1 1B-A400M (mixture of experts) | Q8_0, on a computer only |
+
+Models are standard GGUF files. On the fixed test prompts, the Llama-family
+models produce exactly the same tokens as llama.cpp. Large mixture-of-experts
+models (for example Qwen3-30B-A3B) are not supported. Formats tested per model
+and their evidence status are in
+docs/COMPATIBILITY.md. Details:
+docs/inference.md and models/README.md.
+
+How fast is it?
+
+POCO F3, Android, CPU only, 4 threads, 512-token prompt. llama.cpp is commit
+5f5aa6d, built for the same phone. Numbers from December 2026:
+
+| Model | | baremetal.llm | llama.cpp |
+|---|---|---:|---:|
+| Qwen3.5 0.8B Q4_K_M | reading the prompt | 144.7 tok/s | 156.4 tok/s |
+| | writing the reply | 35.7 tok/s | 33.5 tok/s |
+| SmolLM2 135M Instruct Q8_0 | reading the prompt | 752.5 tok/s | 883.9 tok/s |
+
+These are single-phone, single-workload results for the two model/prompt cases
+shown, not a general speed claim. On the Qwen3.5 row shown, replies are written
+as fast as llama.cpp or faster; prompts are read at 85% to 93% of its speed.
+On bare metal the CPU clocks are held at fixed, conservative steps with
+temperature limits, so those runs are not directly comparable. A 10-minute
+bare-metal run of Qwen3.5 averaged 26.5 tok/s, peaked at 65.5 °C and produced
+no wrong tokens.
+
+The prompt-reading rows come from
+2026-12-20-prefill-chunk
+and the reply-writing row from
+2026-12-20-qwen-decode,
+two separate campaigns on the same phone. The JSON records there are
+labelled host-development because of a since-fixed labelling bug; see the
+errata. The method is
+in docs/benchmarking-methodology.md. To
+measure your own computer, run target/release/bmllm bench --model
+(see the quick start below); numbers from a computer or from QEMU say nothing
+about the phone.
+
+Quick start (your computer)
+
+The full walkthrough is in docs/QUICKSTART.md. You need
+Rust (stable; rust-toolchain.toml adds the
+ARM64 targets). The model script also needs git, curl, Python 3 and CMake:
+it downloads pinned models, checks their SHA-256, and builds the pinned
+llama.cpp tools to convert and quantize them.
+
+tools/models/fetch.sh                      # download and prepare the models (git-ignored)
+cargo build --release -p platform-hosted
+
+target/release/bmllm run --model models/stories15M-q4_0.gguf \
+    --prompt "Once upon a time" -n 64
+target/release/bmllm run --model models/qwen3.5-0.8b-q4_k_m.gguf \
+    --prompt "What is the capital of France?" -n 64
+
+Run target/release/bmllm with no arguments to list every command (info,
+tokenize, run, bench, models, and more).
+
+The bare-metal kernel, emulated
+
+With qemu-system-aarch64 installed:
+
+tools/qemu-infer.sh     # boot the kernel in QEMU and run a model inside it
+
+Android app
+
+You need the Android SDK and NDK 28.2.13676358, JDK 17, and cargo-ndk.
+
+apps/android/build-release.sh --dev  # builds the Rust library and a local developer-signed APK
+adb install -r "apps/android/app/build/outputs/apk/release/baremetal.llm-$(cat VERSION)-android-arm64-dev-signed.apk"
+
+Import a GGUF model from the app's model menu. See
+docs/android.md.
+
+Bare metal on the POCO F3
+
+This needs a phone with an unlocked bootloader and the risks that come with
+it. Read docs/deployment.md in full first. Only ever
+use fastboot boot, which loads the image into RAM. **Never `fastboot
+flash`**: nothing here needs to write to the phone. If a boot hangs, hold the
+power button to restart into Android.
+
+In short: you extract your own phone's device tree, build a boot image with
+tools/alioth-bootimg.sh, and boot it into RAM. The kernel never writes to the
+
+…（内容已截断）

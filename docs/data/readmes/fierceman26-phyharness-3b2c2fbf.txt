@@ -1,0 +1,80 @@
+PhyHarness
+
+  English | 简体中文
+
+A Solver-Agnostic, Physics-Hardened Layered Contract Graph (LCG) Multi-Agent Harness for Wireless, Power-Electronics & Multi-Physics Hardware Engineering.
+Teaching AI Agents to respect Maxwell's equations, power-conversion & magnetics physics, 3D electro-thermal laws, and real fab boundaries — built on a 100% open-source solver ecosystem.
+
+User Guide & Demos: User Guide (EN) · 用户使用文档 (中文) · Demo Videos (140W GaN Charger & 60 GHz mmWave Radar)
+Architecture Deep Dives: 2D IPD Async Matrix · Formal SMT/MUS Pre-Check, 4-Tier Backtracking & Constitutional Arbitration · Node & Solver Plugin SDK
+
+- Architecture Reference & IP Boundary: This repository is provided as an architecture reference implementation for engineers and researchers exploring deterministic multi-agent hardware harnesses. Approximately 20% of the full production stack — including granular proprietary tool invocations, custom solver orchestration glue, and internal business workflow integrations — is intentionally withheld for intellectual property (IP) protection.
+- Build Your Own Flow: We strongly encourage you to use this framework together with open-source tools to build and run simulations for your own hardware projects.
+- Real-World Scope & Collaboration: The simple simulations in our examples are only a drop in the bucket compared to real-world product engineering challenges (where antennas, power, heat, EMI, enclosure, and manufacturing tolerances are tightly coupled), and open-source solvers still have much room to improve. If you have a strong real-world project need requiring rigorous industrial-grade simulation, reports, or root-cause diagnosis, feel free to reach out via email at foxmax025424@gmail.com to explore collaboration.
+
+Who It Is For
+
+PhyHarness helps you build your own multiphysics simulation flow, even if you have never run one.
+
+| If you... | Start here |
+|---|---|
+| do not see yet why simulation is worth it | See the same copper at DC and at 5.5 GHz |
+| do not know how to simulate | Follow one board from zero to a finished report |
+| have no solver, environment or flow | Run a simulation on GitHub's machines |
+| do not know how to read or write a report | Generate one that explains itself |
+| have a real product that needs rigorous simulation | Work with us |
+
+Multi-Physics Simulation Coverage & Roadmap
+
+PhyHarness focuses on multi-physics hardware simulation orchestration. Below is the current status of supported and planned physics domains:
+
+| Stage | Status | Physics Domain | Scope & Notes |
+| :--- | :---: | :--- | :--- |
+| Current | ✅ Covered | PCB-Level EM Simulation | Planar 2.5D/3D full-wave PCB extraction, ODB++ EM round-trip verification, passivity/reciprocity gates |
+| Current | ✅ Covered | Power Electronics Module Simulation | Planar magnetics & Faraday shielding, GaN switching hot-loops, CISPR 32 EMI & coupled 3D electro-thermal CFD |
+| Current | ✅ Covered | Planar Antenna & Radiation / Far-Field Simulation | Planar arrays, radome-loaded matching, radiation pattern & far-field closure |
+| Next | 🚧 Planned | Signal Integrity (SI) Simulation | Dedicated high-speed channel SI workflows (differential channels, crosstalk, eye/channel margins; expanding baseline wired_sipi hooks) |
+| Next | 🚧 Planned | Power Integrity (PI) Simulation | Dedicated PDN target impedance, decoupling optimization & full-board transient PI workflows (expanding baseline burst-IR PVT checks) |
+| Mid-Term | 🔭 Upcoming | Optical Simulation | Optical waveguides, coupling efficiency & photonic link physics |
+| Mid-Term | 🔭 Upcoming | Electrical-Optical-Electrical (EOE) Simulation | End-to-end EOE co-simulation for high-speed optical transceivers & interconnects (e.g., 800G / 1.6T) |
+| Long-Term | 🧭 Exploratory | Structural & Mechanical Equations | Thermo-mechanical stress, PCB warpage, potting/enclosure mechanics & vibration coupling |
+
+What "covered" means today: the in-repo nodes are closed-form L1 estimates. L2/L3 results require you to attach a real solver through adapters/; the open-source solver adapters are interface stubs that do not run yet.
+
+1. Why Software "Vibe Coding" Breaks Down in Real Hardware
+
+In software engineering, a Coding Agent can miswrite a line, recompile in 1 second, and recover instantly. In wireless, high-density power electronics, and multi-physics AI hardware (BLE, Wi-Fi, 60 GHz mmWave radar, 140W GaN isolated power modules, and robotics 48V power trees), prompting an LLM to directly draw schematics and PCBs collides with three hard realities:
+
+1. LLMs cannot "mental-math" coupled electromagnetics, magnetics, or 3D heat transfer: Drop a wireless module into a compact enclosure and its antenna detunes; push 8 W of continuous converter loss into a tiny sealed shell and IEC 62368-1 touch temperature (77 °C) becomes thermodynamically impossible; omit recessed Faraday shields in a planar transformer and inter-winding C_ps blows CISPR 32 Class B EMI; leave a power plane un-antipadded around an HV via and a 4-layer board dead-shorts at 0 Hz.
+2. "DRC-Clean yet Fatal" Silent Hallucinations: General-purpose agents fabricate IC footprints from memory, select OBSOLETE parts or $200+ sample-pack traps, route staircase traces or post-filter SMPS feedback loops that collapse phase margin, under-rate secondary synchronous rectifiers (100 V MOSFET on a 154 V node), or overstress single snubber resistors — all while passing basic EDA DRC with 0 Errors.
+3. Physical iteration is brutally expensive: Every blind board spin, EMC chamber fail, potted thermal teardown, or rework cycle burns weeks of schedule and thousands of dollars.
+
+PhyHarness is NOT a "one-prompt-to-full-PCB" toy demo.
+It is a deterministic engineering harness bridging Multi-Agent Orchestration with Open-Source Physics Solvers (KiCad, ElmerFEM/FEMM, openEMS/Palace, ngspice/Xyce, OpenFOAM, FreeCAD/build123d) — locking primary-source datasheet verification, formal mathematical feasibility contracts, OpenUSD-style non-destructive composition, and multi-fidelity verification directly into a strongly-typed state machine so fatal defects are eliminated before the very first prototype spin.
+
+2. Core Architecture: Physics-Hardened Layered Contract Graph (LCG)
+
+Most multi-agent frameworks rely on conversational group chats (multiple LLM personas debating in natural language). In hardware engineering, free-form agent chat breeds hallucination resonance and wastes tokens.
+
+PhyHarness v0.3 combines a 「Physics-Hardened Layered Contract Graph (LCG) + 7-Domain Typed Physical Blackboard + 2D IPD Asynchronous Gate Graph + Multi-Physics T-O-V Neuro-Symbolic Nodes」:
+
+ Human Architect / Mobile Async Control Plane (e.g., Bot / CLI) ]
+                                        ▲
+                                        │ Escalates ONLY on MUS physical deadlocks, fab jumps, or DCP sign-off
+┌───────────────────────────────────────┴───────────────────────────────────────┐
+│        Physics-Hardened Layered Contract Graph (LCG) & Physical Blackboard    │
+│  • OpenUSD Opinion Stack: L0 Sacred > L3 Bench/VNA Cal > L2 Domain > L1 Stub  │
+│  • Sub-ms Formal SMT/MUS Pre-Check (IR-Drop, Chu-Harrington, Thermal Touch,   │
+│    Isolated 80% Voltage Derating & Hot-Ferrite Anti-Saturation)               │
+│  • Git-Style MVCC Branches + 3D Coupling-Halo Content-Addressed Merkle Cache  │
+│  • Bit-Identical Frozen Golden-Zone Locks (SHA-256) + 7-Domain Hardware IR    │
+└─────▲──────────────▲──────────────▲──────────────▲──────────────▲─────────────┘
+      │Async R/W     │Async R/W     │Async R/W     │Async R/W     │Async R/W
+ [ERC & SI/PI 3D Magnetics  3D Thermal CFD (openEMS/skrf) (ElmerFEM/FEMM) (Palace/ngspice) (OpenFOAM CHT)
+      └──────────────┴──────────────┴───────┬──────┴──────────────┘
+                                            ▼
+      G0–G5.5 Deterministic Gates: Forensic + 12 Pathology Hooks + 3D Critics + ODB++ EM ]
+
+What's New in v0.3.0 (Full Multi-Physics Expansion)
+
+…（内容已截断）

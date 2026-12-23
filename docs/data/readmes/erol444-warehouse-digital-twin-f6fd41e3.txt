@@ -1,0 +1,74 @@
+Warehouse digital twin
+
+Follow people and forklifts across overhead fisheyes as the video arrives. The demo streams the two-minute warehouse shift at playback speed or takes calibrated RTSP / RTSPS feeds. Roboflow Cloud Streaming runs RF-DETR. The local client fuses observations, matches identities with OSNet and updates Rerun during inference.
+
+The GIF shows the original Camera Lab visualization of the simulated warehouse. The live client uses Rerun. An operator can inspect the whole floor, six annotated camera panes and the same track ID in overlapping views.
+
+Tracking benchmarks · Camera setup · Keypoint models · Detector weights · Tracking data
+
+Run the recorded warehouse live
+
+Install uv, Git and Blender 5.1. Put Blender on PATH or set BLENDER to its executable. The standard macOS application path also works. Allow several GB of free space. No Hugging Face login is required.
+
+git clone https://github.com/Erol444/warehouse-digital-twin.git
+cd warehouse-digital-twin
+uv python install 3.11
+uv sync --frozen
+uv run --frozen warehouse --prepare-only
+
+Preparation verifies all 36 videos, checks the shared fisheye lens, matches SIFT features across views, refines poses with bundle adjustment and builds the Blender scene. The original Opus 5.6 brief asked for matching and bundle adjustment. Opus chose SIFT and wrote the reconstruction scripts. This repo runs the adapted scripts locally using the first frame of each video and a prior layout for this warehouse. No Claude API key is required.
+
+The calibration sweep tested 69 configurations. Preparation now uses the winning circle + 13-recall settings for these full 180° images. The demo automatically rebuilds older caches. F10, F16 and F27 depend on architectural priors. Inspect run/quality.json. The fixed-site demo registers earlier Shift 02 calibration to the new floor using estimated camera centers. Use --fresh-rig to evaluate the new fit alone. No reference tracks are loaded by the live client.
+
+Cloud previews are metered, including startup. The 36-camera default requests eight Small jobs, about 0.0267 credits for two minutes of processing plus startup and shutdown. Check rates and limits. Use a private workspace key with permission to run previews. The first --deploy also needs project creation and model upload permissions. It installs the checksum-verified RF-DETR Nano fine-tune once and keeps the model private. Conversion can take several minutes. Skip the export if your key is already set.
+
+export ROBOFLOW_API_KEY="$(uv run --frozen python -c 'import getpass; print(getpass.getpass("Roboflow API key: "))')"
+uv run --frozen warehouse --deploy
+
+Subsequent runs can omit --deploy. To bring an existing two-class model, pass --model-id WORKSPACE/MODEL with class names person and forklift. These commands start new previews.
+
+uv run --frozen warehouse --cameras F19 F35 --seconds 15
+uv run --frozen warehouse --gpu small --sessions 4 --seconds 120 --no-viewer
+
+The viewer smooths positions and holds a missing camera annotation for up to 160 ms or a world marker for up to 200 ms. These display estimates never enter the tracker or scores.
+
+Rerun opens before the first workflow result. Wait for all workflows to warm up. Use the live timeline to follow tracks, or pause and scrub. Blue skeletons show people, amber points show trucks and mint arrows show heading. A dot indicates a confirmed identity without a fitted pose. With --no-viewer, the client streams to run/live.rrd. Reopen it with uv run --frozen rerun run/live.rrd without spending more credits. Each run replaces the previous outputs. Press Ctrl+C once for graceful shutdown.
+
+Fast three-camera live view
+
+This is the camera selection and inference configuration used for the native Rerun shot. The video used a portrait viewer layout. The repository opens the interactive warehouse layout. Three jobs each receive one full circular view. These are recorded videos processed at playback speed.
+
+uv run --frozen warehouse --cameras F19 F35 F15 --seconds 18 --start 12 --gpu small --detector rfdetr --poses forklifts
+
+On the test Mac we matched 29.94 predictions per second per camera and updated global tracks 29.50 times per second. The exported six-second clip had 22.5 distinct map updates per second on average. The labels on people use global track IDs. This mode skips human skeleton fitting to keep up.
+
+Switch to CCTV or UniFi Protect
+
+Use raw circular overhead fisheye feeds. Copy site.example.json outside the repo and supply the actual resolution, intrinsics, distortion, camera centers and either a floor homography or measured floor correspondences. Camera setup includes a local connection check. Put URLs in environment variables named in the file.
+
+export WAREHOUSE_F00_URL="$(uv run --frozen python -c 'import getpass; print(getpass.getpass("Camera RTSP(S) URL: "))')"
+uv run --frozen warehouse --site /path/to/site.json --seconds 120
+
+This skips the Hugging Face downloads and Blender scene, shows a calibrated floor with your cameras, and writes under run/site/. The local relay opens the feeds over TCP and sends video to Roboflow. Camera URLs stay local. Use only authorized footage. The reader uses the latest decoded frame at each tick, so match your camera clocks and network delays. The example model was trained on simulated fisheyes. Pinhole cameras, panoramas and virtual PTZ crops need a different projection. Verify detection and calibration on your own footage.
+
+How many sessions?
+
+For the complete array use eight Small previews. The best measured live IDF1 used two jobs per publisher as described below. For a lower-cost run use four Small previews with --sessions 4. In that mode each WHIP connection carries a synchronized 3×3 grid. The workflow slices it into nine separate 448×448 fisheyes before detection, then maps the results back to the original camera pixels. Every grid contains all nine views at once. There is no round-robin frame selection. For subsets of fewer than 36 cameras the default is up to four jobs. With four or fewer cameras each gets its own 640×640 stream by default. Choose fewer jobs with --sessions 1 through --sessions 4, up to nine cameras per job.
+
+The workspace rejected a fifth outstanding temporary publisher grant. This limit applies to temporary publishers, not to all Roboflow camera deployments. These are bounded previews, up to 3,400 seconds for a custom site. Use persistent connectors for unattended operation.
+
+At standard rates, four Small jobs cost 0.4 credits/hour together, about 0.0133 credits for two minutes plus startup and teardown. Medium costs twice as much and Large four times as much. The 30 FPS target is a cap. Use the measured counts for your machine and network.
+
+Five cameras per job
+
+The full demo uses eight concurrent jobs on four publishers. Each publisher sends a 1920×768 frame with two rows. One job crops the top five views, the other crops the bottom four. Both slice their row into native circular views at 384×384 for RF-DETR. Each returns its own frame numbers and predictions, which the client converts to the original camera coordinates. The jobs share the source clock but can drop frames independently.
+
+uv run --frozen warehouse --sessions 8 --gpu small --seconds 120
+
+Cloud Streaming assigns each job one source and one GPU size. This layout groups views before publishing. It doesn't require a separate publisher per physical camera. It changes the detector input resolution, so the comparison with four jobs is not an isolated GPU benchmark. Eight Small jobs cost 0.8 credits/hour at standard rates. Eight Large jobs (--gpu large) cost 3.2 credits/hour. Our eight-Large test timed out after only three jobs returned results in the 135-second startup window. All jobs were cancelled. Allocation depends on service capacity.
+
+Cloud keypoints for people and forklifts
+
+Download both ONNX models · PyTorch checkpoints · Run on one image · Live benchmark data
+
+…（内容已截断）

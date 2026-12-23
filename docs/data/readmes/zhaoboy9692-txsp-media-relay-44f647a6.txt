@@ -1,0 +1,59 @@
+Media Relay (Go) — 腾讯视频 / 云视听极光中转版
+腾讯的小伙伴看见，赶紧修复把。
+免责声明与合法使用声明（Disclaimer）
+1. 本项目仅用于个人网络协议学习、HTTP 中继架构研究与本地技术交流测试，不提供任何第三方平台账号、会员凭据、版权内容或预编译商业客户端。
+2. 严禁将本项目用于任何违反当地法律法规、侵犯他人合法权益、规避版权保护或违背第三方平台服务协议的用途，亦严禁用于任何形式的商业盈利、账号倒卖、黑灰产或公开分发服务。
+3. 使用者下载、编译、部署或二次开发本项目的行为即视为已充分知晓并同意自行承担全部法律与合规责任，项目作者及贡献者不对任何直接或间接后果承担任何法律责任。
+4. 若本项目内容无意中涉及您的合法权益，请通过 GitHub Issue 联系，我们将在核实后第一时间处理或下架。
+
+面向 腾讯视频（Android App / HarmonyOS HAP）与云视听极光（TV 正式版 / 极速版） 的轻量取流中转服务（Go 实现），核心特性：
+
+1. 零登录态透传：stealth 模式下仅在取流/鉴权接口注入池内 VIP 账号，响应强制剥离 Set-Cookie，客户端不持有、不展示池内会员账号。
+2. 双端口物理隔离：
+   - :8600：管理控制台 (/panel)、用户与设备自助授权 (/user, /auth)、公开状态页 (/status)
+   - :8601：统一业务中转入口（/_p/txsp///...）
+3. 自动票据保活与跨端降档：
+   - 支持 App 端 pbaccess.video.qq.com (Account/Refresh) 与 Web 端 WebLoginTrpc/NewRefresh 票据自动续期。
+   - 支持普通 VIP 服务 TV 端时自动限制画质上限（defn=fhd 1080P），SVIP 账号放行超清/杜比。
+4. 广告与升级检测拦截：内置腾讯系贴片广告接口（lives.l.qq.com、adsmind、/livemsg 等）与升级/热补丁检查拦截。
+5. 原签名还原（SigKiller）：提供 SigKiller JNI/Smali 源码与 txspcurl Hook 源码，兼容 Android 重打包后绕过签名校验与原生 libcurl 取流重定向。
+
+快速运行与测试
+
+go test -v ./cmd/... ./internal/...
+go build -o bin/media-relay ./cmd/relay
+BIND=0.0.0.0 DATA_FILE=./data.json ./bin/media-relay
+
+默认环境变量：
+- BIND：监听地址（默认 0.0.0.0）
+- ADMIN_PORT：管理端口（默认 8600）
+- RELAY_PORT：业务中转端口（默认 8601）
+- DATA_FILE：数据文件路径（默认 data.json）
+
+客户端占位符替换与 Native Hook 编译
+
+开源占位符包与 C 源码中统一使用以下占位符：
+- 中转地址占位符：YOUR_RELAY_HOST（15 字节）
+- 中转密钥占位符：rk_00000000000000000000000000000000（35 字节）
+
+使用 scripts/repoint_txsp.py 一键替换为你的服务器地址与 Relay Key：
+
+python3 scripts/repoint_txsp.py \
+  --input txsp_tv_placeholder.apk \
+  --output txsp_tv_mine.apk \
+  --new-host 1.2.3.4 \
+  --new-key rk_your_32hex_relay_key_here
+
+- sigkiller/jni/txspcurl.c 与 sigkiller/jni/sigkiller.c 替换占位符后可用 Android NDK 编译对应 ABI 的 .so（arm64-v8a / armeabi）。
+
+文档与工具脚本
+
+- docs/txsp-yst-implementation.md：腾讯视频 App & 云视听极光 TV 实施手册
+- scripts/repoint_txsp.py：一键替换占位符 APK / HAP 中的中转 Host 与 Relay Key 并重签名
+- scripts/inject_sig_killer.py：提取原版 APK 签名证书并注入 SigKiller smali
+- scripts/fast_dex_patch.py：增量 DEX 重打包与签名脚本
+- scripts/build_apks.sh：apktool b + zipalign + apksigner 批量回编重签脚本
+
+开源协议
+
+本项目基于 MIT License 开源，使用前请务必阅读并遵守上方免责声明与合法使用声明。

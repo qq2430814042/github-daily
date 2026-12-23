@@ -6,7 +6,7 @@ Agentic Awesome Skills | AI Skills & AAS Core
 
 &#8201;&#8201;&#8201;&#8201;&#8201;
 
-Agentic Awesome Skills is a library of 3,899+ installable skills for AI coding agents. Each SKILL.md file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
+Agentic Awesome Skills is a library of 3,913+ installable skills for AI coding agents. Each SKILL.md file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
 
 Start here
 
@@ -19,6 +19,7 @@ Start here
 - Browse the catalog by topic or explore the full index on GitHub.
 - Install individual skills with GitHub CLI and pin them to a release.
 - Choose skills for a project or compare writing and marketing workflows.
+- Connect a remote MCP client in Cursor, VS Code, Claude Code or Codex for read-only access to the full catalog.
 - Run AAS Core locally with Codex or Claude Code.
 
 💬&nbsp;Join&nbsp;AAS&nbsp;Discussions&nbsp;· Introduce&nbsp;yourself&nbsp;· Ask&nbsp;a&nbsp;question&nbsp;· Share&nbsp;your&nbsp;project
@@ -49,7 +50,7 @@ About the project
 
 Release and distribution details
 
-Current release: V23.0.0. AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. Read the AAS Core preview guide for local MCP setup and exact trust boundaries.
+Current release: V23.1.0. AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. Read the AAS Core preview guide for local MCP setup and exact trust boundaries.
 
 GitHub Releases include AAS Core and its catalog. Prepare a release checkout to run Core locally. npm publication of aas_core is permanently disabled.
 
@@ -64,7 +65,7 @@ Table of Contents
 - Choose Your Tool
 - Recommended Specialized Plugins
 - Bundles & Workflows
-- Browse 3,899+ Skills
+- Browse 3,913+ Skills
 - Troubleshooting
 - Stable Skills Manifest v1
 - AAS for Researchers
@@ -122,7 +123,7 @@ Your agent compares skills and explains its choices. Core does not rank or recom
 - Hosted plugin. Install AAS Core for Codex and ChatGPT to search the catalog and compare skills without a local setup. Some entries are available for discovery only. The remote service cannot read your local files or install skills.
 - Local setup. With Codex or Claude Code, every current catalog skill is individually searchable, readable, and available for agent selection. Your agent can inspect the project and choose exact skill IDs.
 
-In a local setup, the read-only compose_stack tool validates the selected IDs and structure in memory. A client or the aas CLI can persist aas-stack.json and optional selection evidence. Each manifest has a technical maximum of 128 skills. Run aas stack validate to check the manifest and aas stack plan to preview changes before installation.
+In a local setup, the read-only compose_stack tool validates the selected IDs and structure in memory. A client or the aas CLI can persist aas-stack.json and optional selection evidence. Each manifest has a technical maximum of 128 skills. Run aas stack validate to check the manifest structure. For imports, verify the pinned catalog and every skill ID with aas stack validate --catalog or MCP inspect_stack. Run aas stack plan to preview changes before installation.
 
 Structural and identity validity does not certify semantic fit, compatibility, setup correctness, operational safety, or safety to apply. Apply and recovery require experimental opt-in and remain outside the supported preview.
 
@@ -138,8 +139,8 @@ Install selected skills directly
 
 With GitHub CLI and gh skill available, preview and install one skill from the current release. This example uses Codex at user scope:
 
-gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v23.0.0
-gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v23.0.0
+gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v23.1.0
+gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v23.1.0
 
 To update a pinned skill, preview it at the newer release tag and repeat the install with that tag. See the installation and update guide for other agents, switching from an npm install, downloading a ZIP, and updating a Git clone.
 
@@ -177,7 +178,5 @@ Compare specialized packs by task and skill count
 | AAS Security Engineer | 12 | Authorized security testing, audit, and hardening teams. |
 | AAS Secure App Builder | 12 | Application developers who want security embedded while building features. |
 | AAS Documents & Presentations | 7 | Users creating, editing, converting, and automating office documents. |
-| AAS Data Analytics & Business Intelligence | 16 | Operators, analysts, and builders working with product analytics, SQL, dashboards, and experiments. |
-| AAS Agent & MCP Builder | 17 | Developers building agentic apps, MCP tools, RAG systems, and evaluation loops. |
 
 …（内容已截断）

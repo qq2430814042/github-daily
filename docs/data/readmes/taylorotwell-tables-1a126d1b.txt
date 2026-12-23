@@ -1,0 +1,30 @@
+Tables
+
+Tables is a minimal, native spreadsheet app for macOS. It's like Apple Notes for Excel.
+
+- Over 100 of the functions you already know, from SUM and IF to XLOOKUP.
+- Currency, percent and date formats, text styles, and cell colors.
+- Sorting, filling, and undo.
+- CSV import and export.
+- Tables kept on your Mac, or in Dropbox, iCloud Drive or any other folder you choose.
+- A built-in MCP server, so you can modify tables from Claude or ChatGPT.
+
+Tables is written in Rust with Rune.
+
+Installing Tables
+
+Download Tables, unzip it, and move it to your Applications folder. It requires a Mac with Apple silicon.
+
+Connecting Your Agents
+
+Tables speaks MCP, so an agent can read, create and edit your tables while you watch. Command-Z takes back an agent's edits one step at a time, and agents can't delete a table.
+
+To add Tables to Claude Code:
+
+claude mcp add --scope user tables -- /Applications/Tables.app/Contents/MacOS/Tables mcp
+
+To add Tables to Codex:
+
+codex mcp add tables -- /Applications/Tables.app/Contents/MacOS/Tables mcp
+
+Then ask for something like "Make a table comparing these three quotes". Tables opens by itself if it is closed.

@@ -1,0 +1,129 @@
+weight-xray v0.5.0
+
+Deterministic 7-scan forensic health suite, dead-weight scanner, and lossless pruner for open-weight LLMs without downloading full shards. Every number with a receipt.
+
+Built by Aktor Lab (@AktorLab): Lasse (@lasse_ai / Maxrio9) and Niklas Lenz (@niklaslenz_ai / Nipale-ai).
+
+1-Command Install (Beginner Friendly)
+
+No GPU, no torch, no Hugging Face login needed for public models, and zero giant shard downloads (only numpy + Python 3.10+).
+
+Fastest (zero install, macOS / Linux / Windows):
+Open Terminal (macOS / Linux) or PowerShell (Windows) and paste:
+
+uvx --with pillow --from git+https://github.com/aktor-lab/weight-xray weight-xray audit mistralai/NemoChonk-Nano-95B-A7B-Preview --out ./audit-out --mode quick --max-gb 0.3
+
+(No uv yet? Install uv in 1 line: macOS/Linux curl -LsSf https://astral.sh/uv/install.sh | sh | Windows PowerShell powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex".)
+
+Or install permanently with pip:
+
+pip install "weight-xray[viz] @ git+https://github.com/aktor-lab/weight-xray.git"
+
+Then run your first check. On NemoChonk-Nano-95B-A7B-Preview, audit streams  GGUF note: GGUF dead-neuron percentages are column estimates from evenly distributed sampled complete rows (never quant-block counts). Zero quant blocks are reported separately as zero_quant_blocks / zero_quant_block_pct` and are not counted as dead neurons.
+
+Deterministic 7-scan forensic health suite over HTTP Range (zero shards saved)
+Emits health_summary.json & HEALTH_REPORT.md (outliers, MoE routers, quant corruption,
+norm gammas, effective rank, MTP/vision aux modules, header-only VRAM & 128K card fit)
+weight-xray health  --out ./health-out --mode quick --max-gb 0.5
+
+Prune-before-quantize on a local BF16/F16/F32 checkpoint with streaming sharded output
+weight-xray prune ./model --out ./model-pruned --mode exact --layout uniform --max-shard-gb 5.0 --dry-run
+weight-xray prune ./model --out ./model-pruned --mode exact --layout uniform --max-shard-gb 5.0
+weight-xray verify ./model ./model-pruned --samples 32
+
+Or use per-layer / ragged layouts when outlier experts block uniform trimming
+weight-xray prune ./model --out ./model-pruned-per-layer --mode exact --layout per-layer --align 128
+weight-xray prune ./model --out ./model-pruned-ragged --mode exact --layout ragged --target-format nvfp4 --align 16
+
+Prune notes:
+- --out must be a separate directory (not the source, inside it, or its parent).
+- Supports both separate gate_proj/up_proj/down_proj and fused gate_up_proj
+(dense [2I, H], 2D routed experts, and 3D MoE [E, 2I, H]).
+- Streams layers sequentially into HF-sharded model-00001-of-000NN.safetensors
+files (controlled by --max-shard-gb, default 5.0) plus model.safetensors.index.json
+and SHA-256 weight_xray_prune_receipt.json without holding full models in RAM.
+- --prune-shared is opt-in (default off); shared experts stay untouched unless enabled.
+- verify checks checkpoint shard/index/config structure plus sampled MLP/MoE expert
+blocks on synthetic Gaussian and sparse-Laplace probes. Pass --full-logits (when
+optional torch + transformers are installed) for CPU end-to-end CausalLM logit parity.
+- Packed MXFP4 (--allow-reblock) outputs are decoded with sibling scales during
+verify; FP8-quantized sources are refused because block scales would go stale.
+MXFP4 re-blocking is near-lossless (see Honest Catch 6), so ragged verify can
+report > 1e-5 relative L2 and fail the strict exact gate by design.
+
+Compare a base checkpoint against a candidate (HF HTTP Range or local) under a shared byte cap
+weight-xray diff   --out ./diff-out --mode quick --max-gb 0.5 --fail-on regression
+
+Launch the Polar Studio Light local Web UI (zero Node/npm)
+weight-xray ui --port 8765
+
+(For local development from a clone: git clone https://github.com/aktor-lab/weight-xray && cd weight-xray && pip install -e ..)
+
+CI Policy Gates (--fail-on) & GitHub Actions Example
+
+weight-xray uses a standardized 3-way exit code contract across health, audit, scan, and diff:
+
+- 0: completed and passed policy gates (or no gate requested)
+- 2: completed cleanly, policy gate failed
+- 1: runtime, network, gated/not-found, invalid threshold, or --max-gb budget error
+
+| Command | Policy Gate Flags |
+|---|---|
+| health | --fail-on fail (exits 2 on FAIL) or --fail-on warn (exits 2 on WARN or FAIL) |
+| audit / scan | --fail-on-dead , --fail-on-near-zero , --strict-measurable (exits 2 when dead neurons are not measurable) |
+| diff | --fail-on regression (exits 2 on any PASS->WARN/FAIL or WARN->FAIL health regression, or dead/near-zero increase > --max-dead-delta , default 0.0) |
+
+Copy-pasteable GitHub Actions CI step (CPU-only, zero full shard downloads):
+
+name: model-checkpoint-gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_model:
+        description: "Base Hugging Face repo ID"
+        required: true
+      candidate_model:
+        description: "Candidate Hugging Face repo ID"
+        required: true
+
+jobs:
+  weight-xray-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: astral-sh/setup-uv@v5
+      - name: Run weight-xray regression and health gate
+        env:
+          CUDA_VISIBLE_DEVICES: ""
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          BASE_MODEL: ${{ inputs.base_model }}
+          CANDIDATE_MODEL: ${{ inputs.candidate_model }}
+        run: |
+          uvx weight-xray health "$CANDIDATE_MODEL" \
+            --out ./health-out --mode quick --max-gb 0.5 --fail-on fail --quiet
+          uvx weight-xray diff "$BASE_MODEL" "$CANDIDATE_MODEL" \
+            --out ./diff-out --mode quick --max-gb 0.5 --fail-on regression --max-dead-delta 0.5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: weight-xray-ci-reports
+          path: |
+            ./health-out/
+            ./diff-out/
+
+Inference Engine Compatibility
+
+| Prune Layout | Engine Changes Needed? | Output Format & Compatibility |
+|---|---|---|
+| --layout uniform (default) | None (0 changes) | Computes global_uniform_width = max(layer_uniform_widths), updates config.json (intermediate_size / moe_intermediate_size), streams standard HF shards (model-00001-of-000NN.safetensors + model.safetensors.index.json), and copies tokenizer/generation/custom files unchanged. Loads directly in stock Hugging Face Transformers, vLLM, SGLang, Basalt, TensorFold, Hyperflare, and GGUF converters. |
+| --layout per-layer | Engine support required | Keeps uniform tensors inside each layer (u_w_L), writes weight_xray_per_layer_manifest.json with per-layer widths so differing layer depths do not collapse to a single global width. Requires an inference engine that reads per-layer widths from the manifest. |
+| --layout ragged | Engine support required | Packs each MoE expert independently into neuron-major tensors (experts_ragged.*) with weight_xray_ragged_manifest.json (offsets, widths, alive_indices), preserving 97-99% of theoretical savings when outlier experts block uniform trimming. Requires an engine kernel that indexes experts via offsets and widths. |
+
+- Source-weight requirement: Scanning (health, audit, scan) works over HTTP Range with zero full shard downloads, while pruning (prune) requires local BF16 / F16 / F32 source weights (packed MXFP4 requires explicit --allow-reblock; FP8 is refused so block scales never go stale).
+- Fused gate_up_proj: Dense ([2I, H]), 2D routed MoE, and 3D MoE ([E, 2I, H], e.g. Qwen3.5 / Qwen4-35B-A3B / Llama-4 style) checkpoints are split, pruned symmetrically across gate and up halves, and re-concatenated cleanly.
+
+Real-World Findings (Aktor Lab Audits)
+
+Every figure below was produced using the same bit-exact +0.0/-0.0 detection, HTTP Range slicing, and layer-weighted unbiased aggregation implemented in weight-xray.
+
+…（内容已截断）

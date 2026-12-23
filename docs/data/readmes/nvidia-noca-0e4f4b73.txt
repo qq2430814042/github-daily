@@ -1,0 +1,146 @@
+Run AI agents across multiple desktops from one terminal.
+
+  Docs &nbsp;·&nbsp;
+  Quick Start &nbsp;·&nbsp;
+  CLI Reference &nbsp;·&nbsp;
+  Examples &nbsp;·&nbsp;
+  Paper &nbsp;·&nbsp;
+  Blog &nbsp;·&nbsp;
+  Security
+
+NOCA is an experimental toolkit for researchers studying secure computer use by AI agents across desktop applications, browsers and terminals. Use it to run a task on an isolated target machine, vary the models used for planning and execution, and inspect tool approvals, recorded actions and outcomes.
+
+NOCA provides the agent and tools to configure, run, and inspect experiments. NVIDIA OpenShell provides the sandbox the agent runs in, with runtime controls for filesystem and network access. The target machine is separate from the agent sandbox; its controllers act through the target user's session.
+
+https://github.com/user-attachments/assets/e2138b01-bcf1-4cb4-9120-080ea8edf0b7
+
+  An example experiment with eight VMs, eight sandboxes and eight tasks running in parallel, scripted from one terminal.
+
+Start with the quickstart to set up NOCA, run your first task, and inspect its answer and recorded actions. Then choose a task from the repeatable examples.
+
+Research focus
+
+- Security controls: study how sandbox policies, credential separation and tool approvals constrain agent access and actions.
+- Planning and execution: investigate how agents turn natural-language goals into actions across graphical applications, browsers and shells.
+- Model configurations: compare models used for planning, execution and assessment.
+- Task analysis: inspect recorded actions, intermediate state and outcomes to study agent behavior and failure cases.
+
+The code, setup guides and example runs support experimentation and evaluation.
+
+Benchmark Results
+
+These results come from NOCA runs with the models listed below. For OSWorld, the first percentage shows the share of tasks completed in full. The percentage in parentheses includes partial credit.
+
+| Benchmark | Model | Tasks | Metric | Result |
+| --- | --- | ---: | --- | ---: |
+| OSWorld 1.0 | Claude Opus 5.5 | 360 | Full success (partial credit) | 88.1% (90.8%) |
+| OSWorld 2.1 | Claude Opus 5.5 | 108 | Full success (partial credit) | 44.4% (83.0%) |
+| WebArena-Verified | Claude Opus 5.5 | 678 of 812 | Pass rate | 76.4% |
+| MyPCBench | Claude Opus 4.8 | 184 | Perfect tasks | 63.6% |
+| MyPCBench | GPT-5.6-sol | 184 | Perfect tasks | 60.3% |
+| WeaveBench | Claude Opus 4.7 | 114 | Pass rate (score ≥ 0.80) | 42.1% |
+
+What is in this repository
+
+| Component | What it does | Start here |
+| --- | --- | --- |
+| CLI (Go) | Creates and manages VMs and agent sandboxes, routes model requests, and starts and monitors tasks. | CLI documentation |
+| Agent (Python) | Experimental planning, tool execution and result assessment with computer, browser and terminal tools. Runs inside an OpenShell sandbox. | agent/ and agent documentation |
+| VM services | HTTPS services on the target machine that let the agent control its screen, browser and terminal. Published as GitHub release archives and installed by the CLI. | VM usage |
+| Documentation site | Setup guides, architecture notes and CLI reference, built with Fern from hosted_docs/. | hosted_docs/ |
+
+How it works
+
+1. You or your automation run CLI commands. The CLI provisions a target VM (Multipass, or your own machine over SSH) and starts the computer, browser and terminal services on it.
+2. The CLI creates an OpenShell sandbox from the agent image and links it to the VM.
+3. The agent in the sandbox calls the VM's services over HTTPS and asks the model endpoint you configured what to do next. The CLI's router keeps provider credentials out of the sandbox.
+4. Task state and execution events are saved for inspection. You can read logs, respond to input requests, review tool approvals and control task execution through the CLI.
+
+See the architecture overview and the agent architecture for details.
+
+Run an experiment
+
+Follow the quickstart to set up NOCA, run a desktop observation task and inspect the answer and event log.
+
+After that, choose a task from the repeatable examples. The landing page explains what each example does and links to its task prompt, input files, setup, model settings, and expected result.
+
+For example, the photo colour-grading task applies the style of an original/edited reference pair to another image.
+
+The agent
+
+The agent is a Python package in agent/, built on Pydantic AI. It is published as the container image ghcr.io/nvidia/noca, which the CLI pulls and verifies when it creates a sandbox.
+
+- Agent roles: a planner proposes steps, executors act through computer, browser or terminal tools, and an assessor evaluates results against task requirements.
+- Approvals and feedback: configurable tool approvals and input requests let a researcher inspect actions and provide feedback during a run.
+- Model configuration: planning and execution roles can use different OpenAI-compatible endpoints. The assessor uses the planner model configuration. No model weights are bundled.
+- Tool access: connect tools from MCP servers, or send direct controller requests without a model in Lite mode.
+
+To run the agent on its own, follow the agent README.
+
+Example experiments
+
+Inspect a recorded run
+
+A real OSWorld 2.1 run of the same colour-grading task is available in the NOCA traces dataset. Task 061 in run weekly-2.1-full-20261119T234636Z-c15bb5c used agent revision c15bb5c. This is a recorded benchmark run, not output from the quickstart or a run of the current release. Dataset access is currently restricted.
+
+At prediction 7, the trajectory records a terminal action that saves the edited photo and checks the file. Selected output from that action, which returned code 0:
+
+-rw-r--r-- 1 user user 8640099 Nov 20 17:14 IMG_7318_edited.jpg
+JPEG (6048, 8064) RGB 596
+
+Selected fields from the same run's summary:
+
+{
+  "score": 1.0,
+  "predictions": 25,
+  "agent_status": "succeeded",
+  "terminal_commands": 7,
+  "used_requests": 27
+}
+
+The summary reports task completion and the benchmark score. This run used terminal operations as well as desktop interactions. For your own runs, inspect task events, the result and saved artifacts.
+
+Each recording shows an individual NOCA run, sped up to about three minutes with the steps captioned on screen. Results depend on the configured model, task and target environment.
+
+Find where a photo was taken
+
+From a single street photo, the agent reads the signs, matches the scene in Google Street View and returns the coordinates.
+
+https://github.com/user-attachments/assets/2f68761d-dc42-4a77-93a1-262c21661948
+
+Book a train trip for two
+
+It plans a multi-leg rail journey on a booking site while following the traveler's constraints on dates, transfers and cost.
+
+https://github.com/user-attachments/assets/d3928f07-ad0a-4bce-8e09-d0762ca12348
+
+Rebuild a 3D part from a video
+
+It watches a reference video of a CAD session, then reproduces the part in SolveSpace and saves it.
+
+https://github.com/user-attachments/assets/f2dd43c8-aed5-406a-ad79-3860633a15aa
+
+Resolve co-author comments in Overleaf
+
+It works through review comments in a shared LaTeX project while other authors are editing.
+
+https://github.com/user-attachments/assets/ab6fc91f-66b4-477d-a40b-54a517683398
+
+Fix a heart-rate monitor circuit board
+
+In KiCad, it adds the missing analog front-end chip, wires it into the schematic and routes the copper on the board.
+
+https://github.com/user-attachments/assets/038f621f-9bc9-4807-9cf4-c246461f04a9
+
+Documentation
+
+| Topic | Where |
+| --- | --- |
+| CLI commands, configuration, sandboxes and VMs | CLI documentation |
+| Agent install, configuration and architecture | Agent documentation |
+| CLI architecture and task protocol | Architecture, CLI protocol |
+| MCP servers in sandboxes | MCP support |
+| Signed agent images | Signed agent |
+| Credential storage, SSH and file transfer | Credential storage, SSH transport, VM transfer |
+
+…（内容已截断）

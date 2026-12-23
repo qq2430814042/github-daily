@@ -1,0 +1,129 @@
+Splork
+
+Splork is a secondary-development proof of concept built on top of
+lostfnm/hotd0g (commit 74196365).
+It follows the same derivative-PoC model as
+rooootdev/blobswap: independent
+project name, GPL-3.0 license, and explicit upstream credit.
+It keeps the upstream hotd0g reach demonstrations and adds a unified
+MobileGestalt cache read/write path on iOS 27.0.1 and iOS 27.3+ using
+only an ordinary signed App Group — no system-groups or other private
+entitlements are required.
+
+For security research and testing on devices you own. This project is
+licensed under GPL-3.0; see License.
+
+LiveContainer
+Splork includes the same App Group protection as GestaltX 1.2.3:
+- iOS 27.2 and earlier: uses LiveContainer's active App Group only for the legacy Library/Caches-only swap; the container root, preferences and certificate are untouched.
+- iOS 27.3 and later: only uses an additional non-active, empty App Group (for example, LiveContainer's default SideStore + AltStore pair when the inactive one is empty, or an extra unused App Group). The active LiveContainer App Group, certificate plist and any non-empty/LC container are refused.
+- If no safe empty extra group exists, MG access is blocked safely. For a one-group LiveContainer, use GestaltX 1.2.3 with the standalone GestaltXHelper token flow, or install Splork standalone.
+Container-root swaps are crash-recoverable with a deterministic backup, and the destructive verify-miss container-orphan path has been removed.
+
+What it adds over upstream hotd0g
+
+Upstream hotd0g reaches /private/var/mobile/{Containers,Media,Library}.
+This PoC extends the chain to the SystemGroup MobileGestalt cache:
+
+/private/var/containers/Shared/SystemGroup/
+  systemgroup.com.apple.mobilegestaltcache/Library/Caches
+
+The target sandbox extension is always the same type3 directory scope:
+
+com.apple.app-sandbox.read-write
+/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches
+
+iOS 27.0.1 and older
+
+1. A signed App Group is used to symlink the group container's
+   Library/Caches to the MobileGestalt Caches directory.
+2. containermanagerd is queried with class 7 / part 3 and flags
+   0x8100000000 (type3 + includePath).
+3. On the manual hotd0g route, hotd0g first obtains read-write access to
+   /private/var/mobile/Containers/Shared/AppGroup (PhotosFileProvider
+   traversal or direct bookmark resolve), then the same legacy query issues
+   the MobileGestalt token.
+
+iOS 27.3+
+
+-canonicalURLForPart:partDomain:error: canonicalizes the data root, so the
+legacy Library/Caches symlink no longer redirects the scope. Instead:
+
+1. hotd0g grants read-write access to
+   /private/var/mobile/Containers/Shared/AppGroup.
+2. A single-App-Group race runs a class 7 / part 3 query with flags
+   0xA300000000 (type3 + includePath + includeInfo + includeCreator),
+   swapping the App Group container root to a symlink to the MobileGestalt container
+   after verification and before token encoding.
+3. The issued type3 token points at the MobileGestalt Caches directory. No
+   partDomain, class13 mkdir, or hardlink step is needed.
+
+UI actions
+
+- Upstream hotd0g: reach Containers / Media / Library and inspect identity.
+- Read cache info: reads the MobileGestalt plist and prints size, CacheUUID,
+  CacheExtra count, region, and product type.
+- Test cache R/W (reversible): opens the real MobileGestalt plist with O_RDWR, writes
+  the original bytes back, flips the first byte and verifies the change, then
+  restores the original bytes and verifies the readback. The cache is left
+  unchanged.
+- Write region code (persistent): updates CacheExtra region key
+  h63QSdBCiT/z0WU6rdQv6Q, verifies readback, and saves the original plist to
+  the app's Documents/MGPoC-original.plist before the first write.
+- Restore original MobileGestalt backup: writes the saved original plist back and
+  verifies it byte-for-byte.
+
+Signing requirements
+
+- A provisioning profile carrying at least one App Group
+  (com.apple.security.application-groups).
+- For the hotd0g connection on iOS 27.3+: com.apple.developer.siri or the
+  VoiceShortcuts mach-lookup exception. Without it, the 27.3 parent grant
+  fails (as expected).
+- Change the bundle identifier and signing team to match your own profile.
+  The Xcode project defaults to com.example.hotd0g with an empty team.
+- The gated getVoiceShortcutsWithCompletion: control call is skipped in
+  Hotd0gShim.m; sideloaded builds can still call the ungated
+  resolveBookmarkData: method.
+
+Build
+
+xcodebuild -project splork.xcodeproj \
+  -scheme splork \
+  -configuration Release \
+  -sdk iphoneos \
+  -destination 'generic/platform=iOS' \
+  ARCHS=arm64 \
+  CODE_SIGNING_ALLOWED=NO \
+  -derivedDataPath /tmp/splork-poc-build \
+  build
+
+The unsigned app is at:
+
+/tmp/splork-poc-build/Build/Products/Release-iphoneos/Splork.app
+
+Package it as Payload/Splork.app inside an .ipa, then sign it with your
+own certificate and provisioning profile using your preferred signer.
+
+Layout
+
+hotd0g/
+  Hotd0gApp.swift        SwiftUI app entry
+  ContentView.swift      upstream reach buttons + MobileGestalt cache actions
+  Hotd0gShim.h/.m        upstream hotd0g XPC/bookmark/Photos/fid backend (modified)
+  CacheTokenAccess.h/.m  unified MobileGestalt cache token + read/write helpers
+hotd0g.xcodeproj/        Xcode project (file-system-synchronized group)
+LICENSE                  GPL-3.0
+
+Credits
+
+- lostfnm/hotd0g — upstream hotd0g PoC
+  and XPC/bookmark/FileProvider research (Simon Münch, GPL-3.0).
+- forcequitOS/worse_query — App
+  Group container query / legacy symlink technique (Taj C, GPL-3.0).
+- huami1314/GestaltX — unified
+  MobileGestalt token route and hotd0g integration (GPL-3.0).
+
+License
+
+GPL-3.0-only. See LICENSE.

@@ -1,0 +1,43 @@
+Squirrel View
+
+squirrel_view.mp4 is a 30-second, 1920 × 1080, 30 fps film: an oak wood seen through the eyes of a red squirrel.
+
+Everything in it is made by the code in src/. There are no photos, scans, downloaded models, stock sounds or generative video/image models.
+
+What happens
+
+| Time | |
+|---|---|
+| 0.0 | Eyelids open inside a tree hollow, a sniff, paws on the rim, out through the hole |
+| 3.6 | Run along a mossy limb to its tip |
+| 8.0 | Look down, judge the distance, crouch |
+| 9.6 | The leap, in slow motion, and the landing |
+| 12.8 | Down a trunk, across the forest floor, over a log |
+| 17.3 | An acorn: sniffed, picked up and turned in the paws |
+| 21.3 | A hawk's shadow, a look up, and the sprint home |
+| 26.0 | Up the oak, into the hollow, the acorn joins the hoard |
+| 28.2 | One last look out, and the eyes close |
+
+How it is made
+
+1. Assets: Python/NumPy scripts write the oak bark, leaves with veins, trees, moss, ferns, mushrooms, acorns, litter and the furred paws as meshes, hair curves and textures.
+2. Performance: film.py bakes the squirrel's 30 seconds: eye path, gaze, focus, pupil, eyelids, footfalls and the acorn.
+3. Picture: Blender's Cycles path tracer renders each frame from that eye with a 100° fisheye lens, depth of field, motion blur and a physical sky. Output is linear EXR.
+4. Finish: post.py averages out render noise along the known camera path, then adds the light shafts, dust in the air, glare, eyelids, tone curve and grain.
+5. Sound: audio.py synthesises the whole track from the same baked performance, so every footfall lands on its frame.
+
+Rebuild
+
+./make.sh runs every step in order and overwrites squirrel_view.mp4. It needs Blender 5.1, ffmpeg and Python 3.13 with NumPy, SciPy, Numba, OpenCV, OpenEXR and scikit-image. Set PY to that Python if it is not the default python3.
+
+The picture takes about 16 seconds a frame on an M3 Pro, roughly 4 hours in all. It can be stopped and started again: finished frames are kept in build/. Delete that folder to start from nothing.
+
+In long runs on this Mac, Cycles sometimes drew the squirrel's limbs as black shapes. I did not find the cause; the GPU running short of memory is my best guess. So render.py renders at most 50 frames per Blender process and checks every frame for black holes. If it finds one, it throws that run away and make.sh starts it again.
+
+In a rebuild the acorns and the straw in the hollow lie a little differently, because this film's pile was made before my last changes to the hollow and the acorn.
+
+Only source code is included. Run the build locally to generate the assets, frames, audio and final video.
+
+License
+
+This project is licensed under the MIT License.

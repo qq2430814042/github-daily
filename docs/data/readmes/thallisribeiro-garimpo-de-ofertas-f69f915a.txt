@@ -1,0 +1,109 @@
+Garimpo de Ofertas
+
+Acha o que já está vendendo na Biblioteca de Anúncios da Meta, dá nota pelo que você procura e ajuda a montar a sua página e os seus anúncios.
+
+Roda no seu computador. Sem conta, sem senha, sem mensalidade e sem chave de IA.
+
+Começar
+
+1. Instale o Node.js 22.13 ou mais novo.
+2. Tenha Chrome, Edge ou Brave no computador.
+3. Baixe este projeto, abra a pasta no terminal e rode:
+
+npm start
+
+O painel abre no navegador e faz as perguntas. Não precisa de npm install: o projeto não usa nenhuma biblioteca de fora.
+
+Quer só ver como é? Este comando abre com 20 ofertas inventadas, sem acessar a Meta:
+
+npm run exemplo
+
+O que ele faz
+
+1. Pergunta o que você quer. Caixa rápido, negócio que dura, renda todo mês, modelar quem já vende ou fugir da concorrência. Depois prazo, verba, o que sabe fazer, o que não quer vender e quanta prova exige. São 19 perguntas, e dá pra pular.
+
+2. Procura. As respostas viram buscas na Biblioteca de Anúncios, uma por vez, com pausa. Ele junta os anúncios do mesmo vendedor, abre a página de venda e guarda os criativos que ficam no ar.
+
+3. Dá nota. A mesma oferta tem nota diferente pra quem tem 15 dias e pra quem quer assinatura. Cada nota vem com o motivo.
+
+4. Mostra o mercado. Quais assuntos todo mundo repete, quais quase ninguém usa, preço do meio, funil mais comum e a primeira frase de quem está vendendo.
+
+5. Monta a página. Você conta o que vende uma vez e baixa um de sete modelos já preenchidos, num arquivo HTML só. O celular, os documentos e a capa do livro saem com o nome e as entregas do seu produto. Os personagens 3D foram feitos pra este projeto e são de uso livre; a sua foto, se você puser, entra no lugar deles. A estrutura veio do estudo de páginas que vendem bem, com desenho e texto feitos do zero.
+
+| Modelo | Quando usar |
+|---|---|
+| App por assinatura | app, ferramenta, IA |
+| Consulta grátis primeiro | a pessoa calcula o próprio prejuízo antes do preço |
+| Kit de arquivos | planilha, documento, material pronto |
+| Entrada barata | primeira compra pequena |
+| Oferta depois da compra | segunda oferta, logo após o pagamento |
+| Quiz com resultado | produto que serve de jeitos diferentes |
+| Página de história | curso, método, público desconfiado |
+
+6. Dá três ideias de anúncio. Diferentes em assunto, formato e nível de consciência, com roteiro e jeito de gravar. Se você disse que não quer aparecer, nenhuma pede o seu rosto.
+
+Com o Claude Code (opcional)
+
+Abra o Claude Code nesta pasta. O projeto traz quatro comandos:
+
+| Comando | O que faz |
+|---|---|
+| /ler-ofertas | lê a fundo as melhores ofertas e troca a nota estimada por uma nota de leitura |
+| /criar-pagina | adapta o modelo ao seu público |
+| /criar-criativos | escreve mais ideias de anúncio |
+| /melhorar-pagina | melhora uma página pronta e confere que nada sumiu |
+
+Usa a assinatura que você já tem. Sem o Claude, o painel funciona igual, com notas estimadas.
+
+Como a nota funciona
+
+| Critério | De onde vem |
+|---|---|
+| Prova de que vende | dias no ar, variações e anúncios novos |
+| Se paga na 1ª venda | preço contra o custo provável de uma venda |
+| Tamanho da dor, volta a usar, fácil de fazer, custo por cliente | estimativa pelo texto, trocada quando alguém lê a oferta |
+| Espaço no mercado | quantos vendem a mesma coisa |
+
+O peso de cada um depende do seu objetivo. Quem quer caixa rápido dá 35% pra prova e 25% pra se pagar na primeira venda. Quem quer renda todo mês dá 35% pra pessoa voltar a usar. Os pesos estão em src/perfil.js.
+
+Isto não é certeza de venda. A biblioteca não mostra faturamento. Anúncio no ar há muito tempo, com muitas variações, é um bom sinal, e só. Teste com o dinheiro que você pode perder.
+
+Comandos
+
+| Comando | O que faz |
+|---|---|
+| npm start | abre o painel em http://localhost:4860 |
+| npm run exemplo | abre com ofertas inventadas |
+| npm run garimpar -- 20 | lê 20 buscas sem abrir o painel |
+| npm run ler -- exportar 10 | separa 10 ofertas pra leitura a fundo |
+| npm run ler -- importar | traz as respostas |
+| npm test | roda os testes |
+
+Tudo o que ele acha fica na pasta dados/, no seu computador. Pra recomeçar do zero, feche o painel e apague essa pasta. Os criativos guardados param em 10 GB.
+
+Antes de usar
+
+- Os termos da Meta restringem coleta automática. A biblioteca é pública e o programa lê devagar, sem login e sem disfarce, mas a decisão e o risco de usar são seus. Se a Meta pedir pausa, ele espera 40 minutos. Não tire as pausas.
+- Aproveite a ideia, não copie. Texto, imagem, vídeo e marca dos anúncios são de quem fez. O que foi guardado serve pra estudo.
+- Não invente prova. Os modelos escondem a seção de prova e a de urgência quando você não preenche.
+- Os modelos não são consultoria jurídica. Confira garantia, rodapé e política de privacidade do seu caso.
+
+Projeto independente, sem vínculo com a Meta.
+
+Por dentro
+
+| Pasta | O que tem |
+|---|---|
+| src/ | coleta, notas, servidor local, modelos e ideias |
+| painel/ | a tela, em HTML, CSS e JavaScript puros |
+| modelos/ | as sete páginas, os desenhos do produto e os personagens 3D de uso livre |
+| docs/ | guia de copy e guia de criativos |
+| .claude/skills/ | os quatro comandos do Claude Code |
+
+O painel só responde ao próprio computador e recusa pedido vindo de outro site. As páginas de venda são abertas num perfil de navegador separado e descartável.
+
+Achou erro ou tem ideia? Abra uma issue.
+
+Licença
+
+MIT. Use, mude e venda o que fizer com ele.

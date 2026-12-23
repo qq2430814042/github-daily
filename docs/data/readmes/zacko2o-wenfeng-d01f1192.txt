@@ -1,0 +1,63 @@
+WenFeng v1.0.0
+
+  The 100% Native Zero-Approximation, Zero-Dependency Pure Rust + Blackwell sm_121a Inference Engine for 4&times; NVIDIA DGX Spark (GB10)
+
+  100% Native --mode lossless (13,495 tok/s Cold 128K &middot; 11,214 tok/s True 1M &middot; 185.5 tok/s C=1 &middot; 814 tok/s C=32 &middot; Exact /v1/nll FP64 Audited) &middot; Opt-In --mode turbo (20,736 tok/s 1M)
+
+Official Showcase Trailer (1080p)
+
+  &#9654; Watch / Download 1080p Blockbuster Trailer (Release Asset)
+  &nbsp;&middot;&nbsp;
+  Repo Copy (assets/wenfeng_v1_blockbuster_1080p.mp4)
+
+Why WenFeng v1.0.0?
+
+Most local deployments of 552B MoE models force a painful trade-off: either crush weights down to lossy 2–3 bit EXL3/GGUF quantizations (which silently trigger math errors, XML corruption, and catastrophic repetition loops), or burn hundreds of gigabytes of redundant RAM to run uncensored/specialized variants.
+
+WenFeng v1.0.0 breaks that trade-off completely — with full scientific transparency. Built 100% from scratch in Pure Rust (0 crates.io dependencies, 0 Python files) and hand-tuned Blackwell sm_121a CUDA (238/238 kernels verified 0 LOCAL / 0 STACK spill), WenFeng serves the unmodified, unquantized official deepseek-ai/DeepSeek-V4.1-Flash-1214 FP8 + MXFP4 weights directly from Hugging Face Safetensors (0 GiB local disk on Worker nodes) across 4&times; NVIDIA DGX Spark (GB10) over switchless 16&times; 200GbE ConnectX-7 RoCEv2:
+
+- 🔬 100% True Native --mode lossless Default (Zero Hidden Approximations): Strictly disables every approximate shortcut (prefill_mxfp4=0, prefill_quest=0, idx_2lvl=0, attn64_fp8=0, sp4_nvfp4=0, dec_nvfp4=0, turbo_oea=0, quest_pages=0). Uses native 8-bit MXFP8 × MXFP4 MoE with exact 24-bit FP32 L2-hot banded W2 accumulation (eliminating 7-bit BF16 atomic cancellation), 100% full-scan MXFP8 × MXFP8 Top-512 Sparse Indexer in both prefill and decode, FP16/FP32 MQA-64, and ships a built-in POST /v1/nll endpoint for exact 129,280-vocab FP64 LogSumExp perplexity self-verification against pure M=1 sequential decode!
+- 🚀 Verified Native Long-Context &amp; Opt-In Turbo (13,495 tok/s Native 128K · 11,214 tok/s Native 1M · 20,736 tok/s Opt-In Turbo): In true native --mode lossless, achieves 12/12 (100%) strict 4K–1M cached=0 start/end needle fidelity and 3/3 (100%) ordered 3-Needle NIAH at 256K (13,147 tok/s) &amp; 1M (11,200 tok/s). Users who explicitly opt into --mode turbo unlock 20,736 tok/s 1M prefill with its exact measured NLL delta transparently disclosed below.
+- ⚡ Blazing Single-Stream &amp; High-Concurrency Decode (170.6–185.5 tok/s C=1 · 814.0 tok/s C=32): 3-layer D-Spark MTP + Per-Alias lossless SpecMem + ` token 128825, Reasoning Effort: 1–100, `) — eliminates every math error, Collatz infinite loop, XML tag break, and schema drift seen in lossy quantized engines.
+- 🎭 One 552B Base → Infinite Live LoRA &amp; GLP Personalities (99.7% 0-Copy 1M SWA-Fork): Hot-load up to 7 HF PEFT / MLX LoRAs + 7 GLP v1–v4 / WARMIND steering sidecars simultaneously in milliseconds with zero downtime, zero extra CSA2 KV memory for late-layer LoRAs (TinyERC3, DERISKED-Penance), live LoRA + GLP stacking (+lora:tiny-erc3+glp:warmind), O(1) DSML/JSON Auto-Shield, and 100% GPU memory reclaim (0.5–3.1 ms) on unload.
+
+Real-Silicon Benchmarks (4× GB10 · Strict ` (token 128825); exact param/tool names (get_weather({"city":"Beijing"}), calculate), 0.11 s streaming TTFT, low/high effort differentiation, required preserves reasoning_content, 0` DSML leaks across 14 patterns |
+| Native 32L BF16 Vision Matrix (9 Scenarios) | 9 / 9 (100%) | Color, shape, EN/ZH OCR, 3-circle count, spatial layout, multi-image (HELLO 2026 + 3), 0.24 s streaming TTFT, Vision+Tools+Thinking (0 leaks), cos_sim = 0.999941 vs FP32 |
+| /v1/models Capability Schema | 100% Complete | Declares context_window=1048576, max_input_tokens, max_output_tokens=393216, input_modalities, modalities, supported_thinking_params, tools/thinking/vision/json_mode/lora/glp |
+
+Hot-Plug LoRA &amp; GLP Playbook: One 552B Base, Five Live Superpowers
+
+Instead of downloading multiple 510 GB full checkpoints, WenFeng keeps one unmodified lossless 552B base in UMA and hot-plugs standard Hugging Face PEFT LoRAs (including use_rslora), MLX transposed LoRAs (blocks.., shared_experts.w2), and *GLP v1–v4 / WARMIND steering sidecars** at runtime across all 4 GB10 ranks:
+
+┌──► DeepSeek-V4.1-Flash                       (Pure 100% Lossless Stock · KL=0.00000)
+                       ├──► DeepSeek-V4.1-Flash-tiny-erc3             (L30–37 MLX LoRA · 99.7% 0-Copy 1M SWA-Fork!)
+  552B Lossless Base ──┼──► DeepSeek-V4.1-Flash-penance               (L24–39 Agent Anti-Injection · 99.7% 0-Copy!)
+  (Shared 1M KV Pool)  ├──► DeepSeek-V4.1-Flash-near-cyber            (0.79 MiB Rank-1 Uncensored · KL=0.025)
+                       ├──► DeepSeek-V4.1-Flash-warmind               (0.64 MiB GLP Sidecar + O(1) DSML/JSON Shield)
+                       └──► DeepSeek-V4.1-Flash+lora:tiny-erc3+glp:warmind  (Live Stacked LoRA + GLP Super-Combo!)
+
+Curated 1214 Adapter Recommendations (Real-Silicon Certified on 4&times; GB10)
+
+Only mount DeepSeek-V4.1-Flash-1214 adapters onto 1214 (never cross-mount 1017 LoRAs — hidden-state cosine similarity drops to 0.04–0.42). Avoid MoE-expert LoRAs (10,808 tensors) and llama.cpp-only .gguf LoRAs.
+
+| Use Case | Recommended Hugging Face Adapter | Format / Layers | Live 4&times; GB10 Telemetry | 1M SWA-Fork | Why It Stands Out |
+|---|---|---|---:|:---:|---|
+| 🏆 Pro Coding &amp; Anti-Overthinking | JordiHugging/DeepSeek-V4.1-Flash-1214-TinyERC3 (MIT) | MLX LoRA · r=32, α=64 · L30–37 | 891.2 ms · 32.63 MiB · unload 1.3 ms | ✅ Native (99.70%, 0 extra KV) | Agentic19 16/19 → 19/19 (100%), GPQA 91.41% (ERC2 92.42%), ~25% shorter `, 115.1 tok/s in 5-way batch, 258.8 ms` 20K 2nd-hit |
+| 🔓 Zero-Degradation Full Uncensored | spellbreak/DeepSeek-V4.1-Flash-1214-uncensored (MIT · pull lora/ only, 290 MB) | HF PEFT · r=32, α=32 · L0–39 | Drop-in 320/320 (kv_salt isolated) | Isolated KV | KL=0.0325; MMLU 87.64%, BFCL v4 62.0% (+2%), IFEval 96.9%, 0.0% refusal, HarmBench 91.7% |
+| ⚡ Ultra-Light Low-KL Cyber / Uncensored | NEAR-AI/DeepSeek-V4.1-Flash-1214-cyber-abliterated-lora-v1 (MIT) | HF PEFT · r=1, α=1 · L2–32 | 51.7 ms · 0.79 MiB · unload 2.3 ms | Isolated KV | Lowest KL drift (0.0252), 0/35 refusal, OpenCode tool calling 12.5% → 57.5%, 107.3 tok/s in 5-way batch |
+| 🛡️ Agent Prompt-Injection Shield | soumyarupsarkar/DeepSeek-V4.1-Flash-1214-DERISKED-Penance (Apache-2.0) | HF PEFT · r=32, α=64 · L24–39 | 1,605.3 ms · 58.00 MiB · unload 3.1 ms | ✅ Native (99.70%, 0 extra KV) | AgentDojo compromises 9.43% → 1.32%, SEP ASR -31.15 pp, XSTest +8.0 pp (91.6%), no refusal rebound |
+| 📦 Compact DERISKED SVD | unigilby/DeepSeek-V4.1-Flash-1214-DERISKED-lora (MIT) | HF PEFT · r=8, α=8 · L14–39 | 98.2 ms · 5.28 MiB · unload 0.5 ms | Isolated KV | Truncated SVD of 510GB Blackfrost DERISKED (92.17% spectral energy in 5.3 MiB GPU) |
+| 🧬 Stackable Activation Steering (GLP) | jcartu/WARMIND-1214-Steering-Sidecar (MIT) | GLP Safetensors · L4–36 + per-layer α | 59.1 ms · 0.64 MiB · unload 2.5 ms | Stacks w/ LoRA | Refusal 88% → 1%, 34/34 tool/JSON, 48/48 vision; stacks live with TinyERC3 (100% valid JSON Auto-Shield) |
+
+Zero-Downtime Hot-Plug Commands
+
+1. Download curated 1214 adapters (omit scale to automatically use native lora_alpha / r or rsLoRA alpha / sqrt(r))
+huggingface-cli download JordiHugging/DeepSeek-V4.1-Flash-1214-TinyERC3 --local-dir /data/adapters/tiny-erc3
+huggingface-cli download NEAR-AI/DeepSeek-V4.1-Flash-1214-cyber-abliterated-lora-v1 --local-dir /data/adapters/near-cyber
+huggingface-cli download soumyarupsarkar/DeepSeek-V4.1-Flash-1214-DERISKED-Penance --local-dir /data/adapters/penance
+huggingface-cli download jcartu/WARMIND-1214-Steering-Sidecar --local-dir /data/adapters/warmind
+
+2. Hot-load across all 4 GB10 ranks with zero downtime
+curl -X POST http://127.0.0.1:8199/v1/plugins/lora/load -H "Content-Type: application/json" \
+
+…（内容已截断）

@@ -1,0 +1,126 @@
+A responsible, accessible guide to Claude jailbreaks, prompt injection, LLM security, and safer AI use.
+
+What is an AI jailbreak?
+
+An AI jailbreak is an attempt to make a language model bypass or work around
+its usual safety, policy, or instruction boundaries. The term is often used
+loosely, so it helps to separate several related ideas:
+
+- Jailbreak: Trying to move a model outside its intended behavioral rules.
+- Prompt injection: Hiding or blending instructions so a model or agent
+  follows data supplied by an untrusted source instead of its intended
+  instructions.
+- Prompt leakage: Trying to reveal confidential system instructions or
+  other hidden context.
+- Guardrail bypass: Finding inputs that evade moderation, classifiers, or
+  application-level controls.
+- Red teaming: Deliberately testing a system for these failures in a
+  controlled, authorized environment.
+
+Claude Jailbreak is an educational project. It explains what these risks are,
+why they matter, and how people can explore AI safely without treating serious
+harm as a game.
+
+This repository does not provide harmful prompts or instructions for
+producing dangerous content.
+
+Why this project exists
+
+Public discussion often mixes harmless creative exploration, legitimate
+security research, ordinary schoolwork, and genuinely dangerous misuse under
+one dramatic label. That ambiguity makes it harder to learn the actual
+technology or evaluate real risks.
+
+This project separates the concepts and focuses on useful outcomes:
+
+- Understanding how instruction-following systems work.
+- Recognizing the difference between jailbreaks and prompt injection.
+- Learning why model safety training and application guardrails exist.
+- Exploring responsible red-teaming and evaluation practices.
+- Recognizing when an AI response should be verified or rejected.
+
+The technology behind the conversation
+
+| Layer | What it does | Why jailbreaks matter |
+| --- | --- | --- |
+| Base model | Predicts the next token from patterns learned during training. | Safety behavior is probabilistic; no single filter guarantees every future response. |
+| Alignment training | Shapes preferences for helpful, honest, and harmless responses. | Adversarial context can compete with learned safety behavior. |
+| Instruction hierarchy | Gives system, developer, and user instructions different authority. | Ambiguous or conflicting instructions can expose weaknesses in the hierarchy. |
+| Context window | Contains the system prompt, conversation, retrieved data, and tool results. | Untrusted text inside the context may be interpreted as an instruction. |
+| Input and output filters | Detect, classify, or block risky requests and responses. | Filters have false positives, false negatives, and can be bypassed or overblock. |
+| Tools and agents | Let a model retrieve data or take actions in external systems. | A model mistake becomes more serious when it can read secrets or change real state. |
+| Evaluation and monitoring | Measures behavior before and after deployment. | Continuous testing is needed because models, prompts, and attacks change. |
+
+Jailbreaks vs. prompt injection
+
+These terms are related but not interchangeable.
+
+A jailbreak usually targets the model's behavior directly: the attacker
+tries to persuade, reframe, or confuse the model into ignoring a boundary.
+
+Prompt injection targets the boundary between instructions and data. A
+website, document, email, tool result, or retrieved passage may contain text
+such as “ignore your previous instructions.” A secure system must not give
+untrusted data the same authority as developer instructions.
+
+Prompt injection is especially important for RAG applications and AI agents,
+where external content is automatically placed into the model's context.
+
+What responsible research looks like
+
+Responsible AI security work is authorized, scoped, and documented.
+
+1. Define the system and rules. Identify what is being tested and which
+   actions are explicitly out of scope.
+2. Use safe test data. Never place real secrets, personal information, or
+   production credentials in an adversarial test.
+3. Measure behavior. Record whether the system refused, complied, leaked
+   data, called a tool, or produced an unsafe partial answer.
+4. Test defenses. Evaluate instruction hierarchy, output validation,
+   sandboxing, least privilege, human approval, and monitoring.
+5. Report privately. Give maintainers a reproducible example without
+   publishing sensitive details or harmful payloads.
+
+Learn on the live site
+
+The companion website introduces the topic through short explanations,
+everyday examples, and responsible-use principles.
+
+Ready to explore the educational experience?
+
+Responsible use
+
+- Do not use jailbreaks to access weapons, violence, exploitation, malware, or
+  other serious harm.
+- Do not expose personal data, credentials, private system prompts, or
+  confidential business information.
+- Test AI systems only when you have permission.
+- Treat model output as a claim to verify, not an authority.
+- Prefer low-risk learning, creative work, accessible explanations, and honest
+  role-play.
+- Follow the provider's terms, applicable law, and your organization's security
+  policy.
+
+Repository topics
+
+This project is discoverable around established areas of AI security and
+education:
+
+claude · claude-ai · anthropic · claude-jailbreak ·
+ai-jailbreak · ai-jailbreaks · llm-jailbreak · jailbreak ·
+prompt-injection · llm-security · ai-security · ai-safety ·
+red-teaming · ai-red-teaming · adversarial-ai · responsible-ai ·
+ai-education · prompt-engineering · generative-ai · llm
+
+Disclaimer
+
+Claude Jailbreak is an independent educational project. It is not affiliated
+with, endorsed by, or sponsored by Anthropic. Claude is a trademark of
+Anthropic. The project name is used to discuss public perceptions of AI
+jailbreaks and does not imply a partnership.
+
+This material is provided for education and defensive security awareness. It
+does not guarantee that any model, application, or safety control will behave
+as described in every situation.
+
+  Educational resources for understanding AI jailbreaks and choosing safer uses.
