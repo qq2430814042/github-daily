@@ -1,0 +1,97 @@
+Firing Order
+
+Twenty engines you can drive from your terminal. Every sound is simulated live in C++, with no audio samples and no third-party libraries.
+
+Demo (78 seconds, starts muted, so turn the sound on):
+
+https://github.com/user-attachments/assets/74216b72-36c0-47c5-95ef-14dddc2c9f09
+
+Download
+
+Get your system's file from the latest release, unpack it, open a terminal in that folder and drive.
+
+- Windows: 64-bit Intel or AMD. If Windows says it protected your PC, choose "More info", then "Run anyway".
+- macOS: 11 or later, Apple Silicon or Intel. The program isn't signed by Apple, so run xattr -c firing-order once before you start it.
+- Linux: x86-64, Ubuntu 22.04 or Debian 12 and newer. It needs ALSA (libasound.so.2), which most desktops already have.
+
+How it makes sound
+
+The program simulates each engine 96,000 times a second, and the sound comes out of that:
+
+- Every cylinder has a volume, pressure, temperature and gas mass.
+- Valves open by crank angle, and gas flows through them.
+- Fuel burns and pushes the piston, which turns the crankshaft.
+- Pressure waves run through the headers, mufflers and tailpipes and bounce off every joint.
+- A clutch, gearbox, tyres and car set the load on the engine.
+
+So the V8 burble comes from its firing order, and the boxer rumble from headers of unequal length. The physics is simplified: it aims for believable sound, not engineering accuracy.
+
+The engines
+
+| Type | Engines |
+|---|---|
+| V engines | Muscle V8, Supercharged V8, Flat-plane V8, Exotic V10, Grand Tourer V12, Grand Prix V10 |
+| Sixes, fives and fours | Air-cooled Flat-six, Turbo Straight-six, Rally Five-cylinder, Hot Hatch Four, Boxer Four Turbo, 1.9 TDI |
+| Bikes and oddballs | Twin-rotor Rotary, Cruiser V-twin, Superbike Four, Two-stroke Dirt Bike, Fart Engine |
+| Heavy and airborne | Semi-truck Diesel, Radial Aircraft, Fighter-plane V12 |
+
+Build
+
+You can also build it yourself from the one source file. With CMake, on any system:
+
+cmake -S . -B build
+cmake --build build --config Release
+
+Or directly:
+
+Linux
+g++ -O2 -std=c++17 firing-order.cpp -o firing-order -pthread -ldl
+macOS
+clang++ -O2 -std=c++17 firing-order.cpp -o firing-order -framework AudioToolbox
+Windows (Visual Studio developer prompt)
+cl /O2 /std:c++17 /EHsc /utf-8 firing-order.cpp
+
+CMake puts the program in build/, or in build\Release\ with Visual Studio. The direct commands put it in the current folder.
+
+Keep optimisation on. An unoptimised build may be too slow for live sound.
+
+Drive
+
+In the program's folder, run ./firing-order (just firing-order in the Windows Command Prompt). The terminal must be at least 80 x 24.
+
+| Key | Action | Key | Action |
+|---|---|---|---|
+| W / ↑ | Gas | ← → | Change engine |
+| S / ↓ | Brake | G | Automatic gearbox |
+| X / Z | Gear up / down | T | Traction control |
+| V | Clutch | C | Microphone: outside, engine bay, cabin |
+| Space | Blip the throttle | A | Let it drive itself |
+| 0-9 | Hold a throttle position | R | Record to a WAV file |
+| E | Ignition | + - / Q | Volume / quit |
+
+Launch control: in first gear, hold the brake and the gas together, then let go of the brake. Most of the cars and bikes have it.
+
+The g-meter fills to the right when the car speeds up and to the left when it brakes.
+
+On Linux and macOS, use a terminal that reports key releases, such as kitty, Ghostty or foot. WezTerm can too, once you set config.enable_kitty_keyboard = true. Others work, but the pedals are less precise and you can't hold two at once, so there is no launch control.
+
+Write sound files
+
+./firing-order --list                       # numbered list of engines
+./firing-order --render 6 v10.wav 30        # 30 seconds of engine 6
+./firing-order --render-all sounds 30       # every engine
+./firing-order --test                       # check every engine on this computer
+
+Add your own engine
+
+Copy an entry in makeEngines() in firing-order.cpp and change the numbers: firing order, displacement, pipe lengths, redline and so on. Loudness sets itself.
+
+Want it in the project? See CONTRIBUTING.md. What's planned next is in the roadmap.
+
+How it was made
+
+Claude Opus 5.6 wrote and tested the original code from my prompts and feedback. It can't hear, so it tuned the sound by measuring it: harmonics, idle speed, rev times and noise.
+
+Licence
+
+MIT

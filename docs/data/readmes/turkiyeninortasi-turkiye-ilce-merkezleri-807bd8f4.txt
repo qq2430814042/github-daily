@@ -1,0 +1,59 @@
+Türkiye İlçe Coğrafi Merkezleri
+
+249 ilçenin Alan Ağırlıklı Sentroid yöntemiyle hesaplanmış coğrafi merkez koordinatları.
+
+🌐 Canlı Site · Ana Proje · Issues
+
+Hızlı Başlangıç
+
+// JavaScript
+fetch('https://raw.githubusercontent.com/turkiyeninortasi/turkiye-ilce-merkezleri/main/data/turkiye_ilceler.json')
+  .then(r => r.json())
+  .then(d => {
+    const kadikoy = d.ilceler.find(i => i.ilce === 'Kadıköy' && i.il === 'İstanbul');
+    console.log(kadikoy.latitude, kadikoy.longitude);
+    // → 40.982  29.079
+  });
+
+Python
+import urllib.request, json
+with urllib.request.urlopen('https://raw.githubusercontent.com/turkiyeninortasi/turkiye-ilce-merkezleri/main/data/turkiye_ilceler.json') as r:
+    data = json.loads(r.read())
+Ankara ilçeleri
+ankara = i for i in data['ilceler'] if i['il'] == 'Ankara']
+print(len(ankara), 'Ankara ilçesi')
+
+Veri Dosyaları
+
+| Dosya | Format | Açıklama |
+|---|---|---|
+| [data/turkiye_ilceler.json | JSON | Tam veri seti |
+| data/turkiye_ilceler.csv | CSV | Tablo formatı |
+| data/turkiye_ilceler.geojson | GeoJSON | GIS araçları |
+
+Widget (Embed)
+
+Veri Alanları
+
+| Alan | Tür | Açıklama |
+|---|---|---|
+| il | string | İl adı |
+| ilce | string | İlçe adı |
+| latitude | number | Enlem (WGS84) |
+| longitude | number | Boylam (WGS84) |
+| google_maps | string | Google Maps linki |
+| openstreetmap | string | OpenStreetMap linki |
+
+Türkiye Coğrafi Merkezi
+
+Türkiye'nin ulusal merkezi: 39.245472°N, 35.487361°E (Eşrefpaşa, Yozgat)
+
+İlgili Projeler
+
+- Türkiye'nin Ortası — Ana site
+- Türkiye İl Merkezleri — 81 il koordinatı
+- Middle of Countries — Tüm ülkeler
+
+Lisans
+
+MIT Lisansı

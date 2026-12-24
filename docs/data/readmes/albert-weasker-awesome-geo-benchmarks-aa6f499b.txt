@@ -1,0 +1,110 @@
+English · 简体中文
+
+Awesome GEO & AI Visibility Benchmarks (v2026.12.2)
+
+45 SaaS and AI brands tested across ChatGPT and Perplexity: 1,256 live AI answers, 8,835 cited external web pages, and 5.0x more cited links promoting competitors than the brand itself (5,510 rival vs. 1,092 own, audited December 2026).
+
+Data Downloads: benchmarks.json · benchmarks.csv · top-cited-domains.csv · category-summary.csv · Full Reports: niubigeo.ai/research
+
+Top 20 Websites Cited Most by ChatGPT & Perplexity
+
+Full domain dataset in data/top-cited-domains.csv.
+
+| # | Website | Site Type | Citations | Brands | Categories | Pushing Competitors % |
+| :---: | :--- | :--- | ---: | ---: | ---: | ---: |
+| 01 | g2.com | B2B Review Directory | 99 | 14 | 7 | 83% |
+| 02 | dev.to | Developer Community | 86 | 11 | 5 | 100% |
+| 03 | zapier.com | SaaS Editorial Roundups | 55 | 10 | 4 | 100% |
+| 04 | larksuite.com | Vendor Comparison Hub | 53 | 7 | 2 | 91% |
+| 05 | aws.amazon.com | Cloud & Official Docs | 34 | 6 | 2 | 88% |
+| 06 | rankite.com | SaaS Comparison Site | 30 | 5 | 3 | 100% |
+| 07 | thedigitalprojectmanager.com | Vertical Review Media | 30 | 4 | 1 | 83% |
+| 08 | fitsmallbusiness.com | SMB Review Media | 29 | 3 | 2 | 100% |
+| 09 | spacelift.io | Technical Vendor Blog | 27 | 1 | 1 | 100% |
+| 10 | github.com | Open-Source Ecosystem | 26 | 5 | 4 | 65% |
+| 11 | capterra.com | B2B Review Directory | 25 | 4 | 3 | 84% |
+| 12 | goodday.work | Vendor Comparison Hub | 24 | 4 | 1 | 79% |
+| 13 | monday.com | Vendor Comparison Hub | 23 | 3 | 3 | 100% |
+| 14 | guideflow.com | Vendor Roundup Blog | 20 | 5 | 2 | 100% |
+| 15 | toolnimba.com | AI Tool Directory | 19 | 3 | 3 | 100% |
+| 16 | ones.com | Vendor Comparison Hub | 19 | 2 | 2 | 100% |
+| 17 | f6s.com | Startup Directory | 17 | 3 | 2 | 41% |
+| 18 | getmaxim.ai | AI Engineering Blog | 16 | 2 | 1 | 100% |
+| 19 | wordpress.com | CMS & Plugin Ecosystem | 16 | 2 | 2 | 100% |
+| 20 | hostinger.com | Web Hosting Editorial | 15 | 3 | 2 | 100% |
+
+Same Brand, Different Winner: ChatGPT vs. Perplexity
+
+Brands showing at least a 25% gap between ChatGPT and Perplexity on identical unbranded buyer prompts.
+
+      = 25% gap">
+
+| Brand | Metric | ChatGPT | Perplexity | Gap |
+| :--- | :--- | ---: | ---: | :--- |
+| OpenAI ChatGPT | Mention % | 100% | 47% | ChatGPT +53% higher |
+| Salesforce | Mention % | 93% | 57% | ChatGPT +36% higher |
+| Asana | #1 Pick % | 40% | 14% | ChatGPT +26% higher |
+| Stripe | #1 Pick % | 39% | 64% | Perplexity +25% higher |
+| Peec AI | Mention % | 58% | 85% | Perplexity +27% higher |
+| Figma | #1 Pick % | 36% | 64% | Perplexity +28% higher |
+| Shopify | #1 Pick % | 39% | 69% | Perplexity +30% higher |
+| Webflow | #1 Pick % | 39% | 69% | Perplexity +30% higher |
+| Writesonic | Mention % | 20% | 53% | Perplexity +33% higher |
+| Otterly.AI | #1 Pick % | 21% | 57% | Perplexity +36% higher |
+| AthenaHQ | Mention % | 20% | 57% | Perplexity +37% higher |
+| Canva | #1 Pick % | 20% | 60% | Perplexity +40% higher |
+
+45-Brand Benchmark Index (9 Categories · 8,835 Cited Web Pages)
+
+GEO Tools (7 Brands · 1,485 Cited Web Pages) · Category Report
+
+| Brand | ChatGPT (Mention · #1 Pick) | Perplexity (Mention · #1 Pick) | Cited Web Pages (Own vs. Rival) | Top Cited Websites | Report |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Profound (tryprofound.com) | 80% · 47% #1 | 87% · 53% #1 | 27 own : 156 rival (221 total) | metehan.ai, siftly.ai, g2.com | HTML · MD |
+| Peec AI (peec.ai) | 58% · 50% #1 | 85% · 46% #1 | 1 own : 185 rival (186 total) | writesonic.com, dev.to, geosoftwarerankings.com | HTML · MD |
+| Otterly.AI (otterly.ai) | 57% · 21% #1 | 71% · 57% #1 | 57 own : 115 rival (222 total) | rankite.com, dev.to, seomonitor.com | HTML · MD |
+| AthenaHQ (athenahq.ai) | 20% · 7% #1 | 57% · 14% #1 | 2 own : 195 rival (219 total) | dev.to, metehan.ai, yotpo.com | HTML · MD |
+| Writesonic (writesonic.com) | 20% · 13% #1 | 53% · 7% #1 | 0 own : 193 rival (226 total) | wordpress.com, dev.to, msn.com | HTML · MD |
+| Scrunch AI (scrunch.com) | 27% · 7% #1 | 50% · 8% #1 | 14 own : 143 rival (162 total) | github.com, pypi.org, aeo-rankings.com | HTML · MD |
+| Evertune (evertune.ai) | 7% · 7% #1 | 21% · 0% #1 | 0 own : 156 rival (249 total) | dev.to, arxiv.org, app.dealroom.co | HTML · MD |
+
+AI Models (5 Brands · 1,138 Cited Web Pages) · Category Report
+
+| Brand | ChatGPT (Mention · #1 Pick) | Perplexity (Mention · #1 Pick) | Cited Web Pages (Own vs. Rival) | Top Cited Websites | Report |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| OpenAI ChatGPT (openai.com) | 100% · 36% #1 | 47% · 33% #1 | 4 own : 126 rival (229 total) | sobot.io, getmaxim.ai, aws.amazon.com | HTML · MD |
+| Perplexity (perplexity.ai) | 93% · 21% #1 | 86% · 36% #1 | 41 own : 169 rival (234 total) | dev.to, msn.com, aisotools.com | HTML · MD |
+| Google Gemini (gemini.google.com) | 67% · 13% #1 | 60% · 13% #1 | 24 own : 98 rival (238 total) | blog.google, monday.com, ibm.com | HTML · MD |
+| Claude (anthropic.com) | 60% · 7% #1 | 47% · 7% #1 | 3 own : 136 rival (218 total) | getmaxim.ai, digitalocean.com, aws.amazon.com | HTML · MD |
+| DeepSeek (deepseek.com) | 27% · 7% #1 | 33% · 0% #1 | 27 own : 89 rival (219 total) | exa.ai, developer.baidu.com, alibabacloud.com | HTML · MD |
+
+CRM & Support (6 Brands · 1,068 Cited Web Pages) · Category Report
+
+| Brand | ChatGPT (Mention · #1 Pick) | Perplexity (Mention · #1 Pick) | Cited Web Pages (Own vs. Rival) | Top Cited Websites | Report |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Zendesk (zendesk.com) | 100% · 46% #1 | 92% · 50% #1 | 30 own : 142 rival (172 total) | ones.com, thecxlead.com, g2.com | HTML · MD |
+| Salesforce (salesforce.com) | 93% · 43% #1 | 57% · 21% #1 | 34 own : 101 rival (170 total) | g2.com, zapier.com, larksuite.com | HTML · MD |
+| HubSpot (hubspot.com) | 71% · 36% #1 | 60% · 27% #1 | 39 own : 75 rival (187 total) | g2.com, capterra.com, fitsmallbusiness.com | HTML · MD |
+| Intercom (intercom.com) | 93% · 29% #1 | 79% · 29% #1 | 23 own : 100 rival (187 total) | usefini.com, getvero.com, f6s.com | HTML · MD |
+| Zoho CRM (zoho.com) | 47% · 20% #1 | 60% · 7% #1 | 27 own : 92 rival (184 total) | g2.com, larksuite.com, linkedin.com | HTML · MD |
+| Pipedrive (pipedrive.com) | 47% · 13% #1 | 64% · 7% #1 | 22 own : 109 rival (168 total) | fitsmallbusiness.com, g2.com, zdnet.com | HTML · MD |
+
+SEO Tools (4 Brands · 846 Cited Web Pages) · Category Report
+
+| Brand | ChatGPT (Mention · #1 Pick) | Perplexity (Mention · #1 Pick) | Cited Web Pages (Own vs. Rival) | Top Cited Websites | Report |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Surfer SEO (surferseo.com) | 57% · 36% #1 | 40% · 13% #1 | 29 own : 133 rival (201 total) | wordpress.com, f6s.com, guideflow.com | HTML · MD |
+| Semrush (semrush.com) | 77% · 31% #1 | 60% · 13% #1 | 18 own : 69 rival (205 total) | rankite.com, toolnimba.com, zapier.com | HTML · MD |
+| Moz (moz.com) | 50% · 8% #1 | 57% · 21% #1 | 42 own : 124 rival (218 total) | g2.com, blog.hubspot.com, omr.com | HTML · MD |
+| Ahrefs (ahrefs.com) | 100% · 9% #1 | 80% · 7% #1 | 21 own : 140 rival (222 total) | rankite.com, zapier.com, f6s.com | HTML · MD |
+
+Developer Tools (6 Brands · 1,196 Cited Web Pages) · Category Report
+
+| Brand | ChatGPT (Mention · #1 Pick) | Perplexity (Mention · #1 Pick) | Cited Web Pages (Own vs. Rival) | Top Cited Websites | Report |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Cloudflare (cloudflare.com) | 100% · 71% #1 | 100% · 79% #1 | 29 own : 181 rival (235 total) | dev.to, cysoro.com, appgradeo.com | HTML · MD |
+| Supabase (supabase.com) | 80% · 33% #1 | 80% · 27% #1 | 50 own : 106 rival (204 total) | dev.to, aws.amazon.com, clickhouse.com | HTML · MD |
+| Datadog (datadoghq.com) | 100% · 20% #1 | 87% · 20% #1 | 12 own : 98 rival (137 total) | g2.com, github.com, middleware.io | HTML · MD |
+| Cursor (cursor.com) | 46% · 15% #1 | 53% · 20% #1 | 46 own : 147 rival (246 total) | docs.github.com, nimbalyst.com, monday.com | HTML · MD |
+
+…（内容已截断）

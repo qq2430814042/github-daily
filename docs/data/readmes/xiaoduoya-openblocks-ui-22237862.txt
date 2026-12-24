@@ -1,0 +1,156 @@
+OpenBlocks UI 中文
+
+Intelligent UI for everyone.
+让每个人都能体验 AI 交互式回答。
+
+Bring generative UI to the AI you already use.
+让你常用的 AI 也能生成可操作的图表、计算器和模拟实验。
+
+🤖 Don't want to read the docs? Ask your AI. · 不想看文档？直接问 AI。
+> Read https://github.com/XiaoDuoYa/openblocks-ui/blob/main/GETTING_STARTED.md and help me get started with OpenBlocks UI.
+
+Budget · 预算试算
+Study · 复习
+
+Adjust price or attendance. Watch the margin change.
+Switch strategies and track progress.
+
+How it works. The model writes Markdown and small JSX functions. Each answer runs in its own local QuickJS worker. Regions share state by name, and every click updates the interface locally.
+
+Connect a model
+
+1 · Choose a provider
+DeepSeek, OpenAI, Claude, Gemini or OpenRouter.
+
+2 · Enter your key
+Use a restricted test key. Choose List models or enter the model ID.
+
+3 · Start chatting
+Turn OpenBlocks on in the composer. Ask a question with something to explore.
+
+Custom endpoints and local key storage
+
+- Custom supports OpenAI Chat Completions and Anthropic Messages. Enter the HTTPS base URL and model ID.
+- Remember key on this device is off by default. When enabled, the browser saves this connection locally. Use Clear key to remove it. Anyone with the same browser profile may use remembered keys.
+- Requests go directly to your provider. It must accept browser requests. Provider charges may apply. Switching destinations starts a separate chat.
+
+Provider guide · Security · DeepSeek upstream
+
+Browser extension
+
+① Install
+Download the ZIP and extract it. In Chrome or Edge, open Extensions → Developer mode → Load unpacked.
+
+② Enable the current site
+Open your chat page, click OpenBlocks UI in the browser toolbar and grant access to that site.
+
+③ Ask your question
+Select + OpenBlocks beside the composer. Review the visible instructions and send.
+
+| Mode | What it does |
+| --- | --- |
+| Insert with a button | Adds instructions to the draft for review. |
+| Append on send | Adds them automatically on supported DeepSeek send events. |
+| Render only | Displays marked answers and leaves the composer alone. |
+
+DeepSeek is the primary adapter. ChatGPT, Claude and Gemini support experimental insertion and rendering. Site markup can change. Appended instructions are part of the conversation and may count toward usage. Permissions and removal →
+
+Developer SDK
+
+🤖 Give this to your coding agent
+
+Integrate OpenBlocks UI into this chatbot.
+Read INSTALL.md at https://github.com/XiaoDuoYa/openblocks-ui.
+Use the v0.2.3 release. Keep the existing provider, stream,
+authentication and Markdown renderer. Add a feature switch.
+Verify early interaction, two linked blocks, stop and retry.
+Use local fixtures and show the working changes.
+
+Integration skill · Authoring skill · Troubleshooting · llms.txt
+
+1. Install the SDK
+
+gh release download v0.2.3 -R XiaoDuoYa/openblocks-ui -p 'openblocks-ui-0.2.3.tgz'
+npm install ./openblocks-ui-0.2.3.tgz
+
+2. Add the prompt once
+
+import { withOpenBlocks } from 'openblocks-ui/prompt'
+
+const system = withOpenBlocks(existingSystemPrompt)
+
+3. Render assistant answers
+
+import { OpenBlocks } from 'openblocks-ui/react'
+
+Vanilla JS, Vue, Svelte and other frameworks
+
+import { mount } from 'openblocks-ui/web'
+
+const reply = mount(element, { messageId: answer.id })
+try {
+  for await (const delta of textStream) reply.append(delta)
+} finally {
+  reply.finish()
+}
+// Call reply.dispose() on unmount.
+
+What does the model actually write?
+
+How many guests are coming?openblocks
+const n,set] = useValue("guests",4)
+return
+Allow two slices per person.openblocks
+const [n] = useValue("guests",4)
+return
+`
+
+The first control can work before the second region arrives. A new answer starts fresh.
+
+Use one stable ID per answer attempt. Render only the assistant’s visible answer. Keep user messages, hidden reasoning and tool output on their existing paths.
+
+| Need | Reference |
+| --- | --- |
+| Generate adapter files | npx --no-install openblocks-ui init --skills --yes · [Install guide |
+| Embed, theme or extend | React, DOM, Web Component, Markdown-it |
+| Write better answers | Prompt profiles · Components · Protocol |
+
+12 examples · 示例库
+
+| Collection | Open an example |
+| :--- | :--- |
+| 🛠 Work | Workshop budget　·　Project planning　·　Spam filter |
+| ☕ Everyday | Study plan　·　Bill split　·　Pizza dough |
+| ☀️ Learn | Daylight　·　Refraction　·　Phrasal verbs |
+| 🎨 Creative | Point cloud　·　Night window　·　Color contrast |
+
+🔬 Refraction · 光学实验✦ Point cloud · 流动点云
+
+☀️ Seasons · 四季日照🎨 Contrast · 配色检查
+
+🌙 A window over the city · 窗边夜景
+
+Turn the city lights off after sunset →
+
+Watch the demo · Download the offline client
+
+From source
+
+Node.js 22.12+ and npm.
+
+gh repo clone XiaoDuoYa/openblocks-ui
+cd openblocks-ui
+npm ci
+npm run dev
+
+Local client · Checks and packaging · Architecture
+
+Acknowledgments
+
+Inspired by OpenAI’s engineering article on Intelligent UI. OpenBlocks UI is an independent project with no OpenAI affiliation.
+
+License
+
+Original work from ffd3b3f onward uses MITNC-1.0. This source-available license permits commercial use by independent parties subject to its terms. Section 2 excludes Anthropic and related parties. Retain the exclusion and required notices when redistributing covered work.
+
+Earlier revisions and upstream materials retain their own terms. Attribution · License origin · Demo scope

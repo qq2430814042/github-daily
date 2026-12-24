@@ -1,0 +1,61 @@
+viral-hook-launch
+
+An agent skill that turns one website link into a 7 second launch video.
+
+The logo stays dead centre. Thirty scenes cut around it, very fast at first, then slower, until the name lands. The skill reads your name, logo, brand colour, fonts, headline and screenshots from the site.
+
+| Meadows | gofunc |
+| --- | --- |
+|  |  |
+| Full quality | Full quality |
+
+These two were made by hand first. The skill is the same film, rebuilt so it works for any site. Both are silent here because we don't own the sound they were cut to.
+
+Install
+
+npx skills add atharvamhaske/viral-hook-launch
+
+Or copy skills/viral-hook-launch into your agent's skills folder, for example ~/.claude/skills.
+
+Use
+
+make a viral hook launch video for https://your-site.com
+
+The agent reads the brand, writes the words from your own copy, renders the film and checks every scene. You get out/hook.mp4: 1920x1080, 60 fps, 7 seconds.
+
+Without an agent
+
+Needs Node 22.18 or later. ffmpeg is only for the check sheet.
+
+cp -R skills/viral-hook-launch/film my-hook && cd my-hook
+npm install
+npm run brand -- https://your-site.com
+edit the words in src/brand.json
+npm run render
+npm run sheet
+
+What it reads from the site
+
+- Logo: from the navbar, else the site icon. It is recoloured to stay readable on light, dark and brand colour
+- Colour: the strongest one on buttons, links and headings. The film uses only that, black and white
+- Type: the headline and body fonts
+- Screens: the real site on a phone and a laptop
+
+It can guess wrong on unusual sites. Everything it found is in src/brand.json, so you can correct it.
+
+Good to know
+
+- Sound: the film is silent until you add a file you have the rights to. The two examples were cut to other people's sound, so it is not included.
+- Flashing: the first second cuts fast between light and dark, which can harm people sensitive to flashing. Say so when you post it.
+- Only make films for products you own or work for. Logos, fonts and screenshots belong to their owners.
+- It uses Remotion, which is free for individuals and small companies. Larger companies need a licence.
+
+Credits
+
+The format comes from short launch films on X in December 2026: Ribbon by abhijitwt, Inboxjot by imarikchakma and Puffle by manasvitiwarii. The code and every scene here are our own.
+
+The gofunc logo is based on the Go gopher by Renee French. Icons are from Lucide.
+
+Licence
+
+MIT for the code. The Meadows and gofunc names, logos and artwork in examples are not covered.

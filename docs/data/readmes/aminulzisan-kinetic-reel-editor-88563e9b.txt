@@ -1,0 +1,163 @@
+Kinetic Reel Editor
+
+  Give your AI agent a talking video. Get back a finished reel.
+
+  A free, open-source AI video editing skill for Claude, Claude Code, Codex, Gemini CLI and Cursor.
+
+  Word-timed captions, text behind the speaker, 3D objects, maps, transitions, sound effects and music.
+
+  ⬇ Download the skill
+  &nbsp;·&nbsp;
+  ▶ Watch the samples with sound
+
+Samples
+
+Six reels, covering all five styles. Click any of them to watch it with sound.
+
+| kinetic · English, 26 s | neon · 41 s | glow · 23 s |
+| :---: | :---: | :---: |
+|  |  |  |
+| kinetic · Bangla, 49 s | canvas · 41 s | studio · 23 s |
+|  |  |  |
+
+neon and canvas are the same clip edited twice. So are glow and studio.
+
+See still frames from the two kinetic reels
+
+From the English reel
+
+| Text behind the speaker | Custom artwork | Counting numbers |
+| :---: | :---: | :---: |
+|  |  |  |
+
+From the Bangla reel
+
+| Text behind the speaker | Named 3D objects | Turning to dust |
+| :---: | :---: | :---: |
+|  |  |  |
+| Big hero words | Recoloured props | Red for negatives |
+|  |  |  |
+
+Five styles
+
+| Style | Look | Good for |
+| --- | --- | --- |
+| kinetic | Big gradient words, 3D props, maps, glow transitions | Offers, education, ads, any language |
+| neon | Dark violet room, glowing blue type, glass panels, orbiting lights | Creators, AI, tech, business |
+| glow | Natural footage, lit yellow words in boxes, whip cuts | Places, food, events, vlogs, products |
+| canvas | A flat red or white world the camera travels through, with list bars | Tips, tools, features, step lists |
+| studio | Orange italic type on dim footage, white scenes with big numbers | Advice, lessons, numbered points |
+
+Name a style when you ask, or let the skill choose from your footage and topic. styles.md covers every option.
+
+What it does
+
+- Captions on the voice. Each word appears when it is spoken. Only the words worth remembering go big.
+- Text behind the speaker. The person is cut out of the shot so headlines can sit behind them.
+- A picture for each idea. 38 bundled 3D props, animated map routes, photo b-roll, list bars, glass panels, sound waves and more.
+- Colour chosen for your video. It reads the footage, topic or logo and picks an accent. Props, maps and transitions follow it.
+- Sound included. 32 effects matched to the motion, and a music bed for each style that dips under the voice.
+- It checks itself. A review step scores pace and timing, and the renderer warns about covered faces and cut-off text.
+- You stay in control. The whole edit is one readable plan.json you or your agent can change.
+
+Your video is processed on the machine where the skill runs. The scripts use the internet only to download packages, models and fonts.
+
+Install
+
+Claude Code
+
+/plugin marketplace add aminulzisan/kinetic-reel-editor
+/plugin install kinetic-reel-editor@kinetic-reel-editor
+
+Claude app
+
+1. Download the skill zip.
+2. Upload it in Claude's Skills settings.
+3. Turn on code execution with network access.
+
+Codex, Gemini CLI, Cursor and other agents
+
+Download the zip, unzip it into your project and say:
+
+Read AGENTS.md in the kinetic-reel-editor folder and edit my video.mp4
+
+Requirements
+
+Python 3.9+, FFmpeg, about 1 GB of free space, and internet access for the first run. Works on Linux and macOS, and on Windows through WSL.
+
+Use it
+
+Send your agent a video and say what you want, or just say "edit this":
+
+Edit interview.mp4 into a reel in the neon style. It's in Bangla.
+
+Without an AI agent
+
+cd skills/kinetic-reel-editor        # or the unzipped folder
+bash scripts/setup.sh
+python3 scripts/reel.py video.mp4 --lang en --style auto --render --out job
+
+The result is job/final.mp4. For a better edit, leave out --render, fix misheard words, improve job/plan.json, then render it.
+
+Useful options
+
+| Option | What it does |
+| --- | --- |
+| --lang bn | Spoken language (auto guesses) |
+| --style neon | kinetic, neon, glow, canvas, studio, or auto to let it choose |
+| --logo logo.png | Use your brand colour |
+| --accent blue | Pick the colour yourself |
+| --photos folder | Use your own photos as b-roll |
+| --script script.txt | Give the exact words |
+| --srt captions.srt | Use your captions instead of speech recognition |
+| --tighten | Cut dead air |
+| --size 1920x1080 | Change the frame size (default is 1080x1920) |
+
+How it works
+
+flowchart LR
+  ATalking video] --> B[Transcribe and study footage]
+  B --> C[Pick style and colour]
+  C --> D[Direct scenes in plan.json]
+  D --> E[Review timing]
+  E --> F[Agent improves the plan]
+  F --> G[Render MP4]
+
+| Read this | For |
+| --- | --- |
+| [SKILL.md | The workflow the agent follows |
+| director.md | How to make good editing choices |
+| styles.md | The styles and their graphics |
+| plan-format.md | Every scene, caption and element option |
+| annotated-plan.json | An example plan |
+
+Known issues
+
+- Windows without WSL: rendering fails because of how file paths are handled. Use WSL for now.
+- FFmpeg 8: rendering can stop at the final sound mix with a JSONDecodeError. Use FFmpeg 7 if you see it.
+- Speech recognition makes mistakes. Always check names, prices and numbers in words.txt before you render.
+
+FAQ
+
+Is it free?
+Yes. It is open source under the MIT License. Your AI agent may have its own costs.
+
+Which languages work?
+Bangla and English fonts are bundled. Fonts for Hindi, Tamil, Telugu, Arabic, Chinese, Japanese, Korean, Thai, Cyrillic and more are downloaded when needed. Recognition quality depends on the language, and you can always supply a script or SRT file.
+
+Can I use the videos commercially?
+The bundled props, sounds and music are free to use in commercial videos. You need the rights to any footage, photos and music you add.
+
+Does it work for YouTube Shorts, Instagram Reels and TikTok?
+Yes. The default is vertical 1080x1920 at 30 fps. Other sizes work with --size.
+
+How long does rendering take?
+About 5 minutes per minute of video on two cores. It varies by machine.
+
+Contributing
+
+New styles, props and fixes are welcome. See CONTRIBUTING.md or open an issue. If this saves you an edit, a ⭐ helps other people find it.
+
+Licence
+
+MIT for the skill's own code, props, sounds and music. Fonts, map code and downloaded models keep their own licences, listed in THIRD_PARTY_NOTICES.md. The person cut-out model is GPL-3.0 and is downloaded separately. The sample videos are not covered by the MIT License.

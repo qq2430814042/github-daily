@@ -1,0 +1,61 @@
+The exchange sleeps. The pool stays guarded.
+
+A Uniswap&nbsp;v4 hook that prices the gap between a tokenized stock's pool and its real value between the closing and the opening bell — and hands that fee to the LPs, not the bots.
+
+welford.org · X · npm · Live on Robinhood Chain (4663)
+
+$WELFORD on Robinhood Chain (4663)
+0xaFaAecd7feC460f0dc516403dCb2aA78A72d7CDa
+
+Why. Tokenized stocks trade 24/7. New York's regular session is 6.5 hours a day, and even with the overnight session that Nasdaq and NYSE Arca added on December 6, 2026, every weekend is shut for 49 hours. After the closing bell the on-chain pool keeps quoting the last closing price until someone trades against it, while the stock's real value keeps moving. Arbitrage bots take that gap from the liquidity providers on every close. Replayed over 889 real closes, a guarded pool lost about 51% less than a plain 0.30% pool when bots race each other, and about 15% less against a single patient bot.
+
+Check it. The raw prices and the replay are here, so the numbers above do not need trust. No install, no network:
+
+node contracts/engine/replay.mjs
+
+It runs in your browser too, next to a comparison with Hyperliquid's own prices and a live read of the pool: welford.org/#s8.
+
+How.
+
+- It reads the clock. An on-chain MarketClock holds the real NYSE calendar (holidays and half-days included). The hook knows whether it is the regular session, the reopening auction, or the time between the bells.
+- It prices the gap. Between the bells, the fee is base + z·σ·√(hours since the anchor) + λ·gap(fair). On the live pool λ is 0.75, so three quarters of the gap a bot is trying to take is added to its fee — and only the trades that close the gap pay it.
+- A falling-fee auction at the bell. When the market reopens the fee starts at the full gap and decays to base over ten minutes, so the gap is competed away for the LPs instead of handed to the first bot.
+- The fee goes to the LPs. All of it, through Uniswap itself. The hook holds no funds, takes no cut, has no owner, and cannot be changed after deployment. One hook serves one stock.
+
+The fair price. The fair value between the bells comes from the 24/7 perpetual market (Hyperliquid) and the NYSE calendar (Yahoo). An operator-run keeper pushes it on-chain. The hook's rules are immutable and ownerless; the price input is operator-run — the oracle has a keeper allowlist, monotonic timestamps and a per-update deviation cap, and a stale or rejected push fails safe to the hook's stale-fee rule. The live pool uses this single-operator oracle. WelfordOracleV2, which takes the median across several keepers, is written and tested but not deployed.
+
+In this repo
+
+| Folder | What it is |
+|---|---|
+| contracts/ | The hook, the NYSE clock, the oracle, the price keeper and their tests |
+| cli/ | Read a live pool from your terminal: npx welford-cli status |
+
+Live on Robinhood Chain (4663)
+
+| | |
+|---|---|
+| Hook (NVDA) | 0x5f0751Ac989715f08415c90aB63DD81014446080 |
+| Oracle | 0xbD847B066485719cf46f8f7516EF163dCfB1b2da |
+| MarketClock | 0x57aA41d19969a2F8204984E0489a858744138EC2 |
+| Uniswap v4 PoolManager | 0x8366a39CC670B4001A1121B8F6A443A643e40951 |
+| $WELFORD token | 0xaFaAecd7feC460f0dc516403dCb2aA78A72d7CDa |
+| USDG (quote) | 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 |
+| NVDA (NVIDIA · Robinhood Token) | 0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec |
+
+First swaps, 2026-12-23, before the opening bell. Both are our own tests, worth about $0.13 each. They show the two fees side by side:
+
+| Swap | Gap it closed | Fee paid to the LPs |
+|---|---|---|
+| Sold 0.001 NVDA | none | 0.51% |
+| Bought it back | 5.65% | 4.74% |
+
+The live pool, its current fee and phase, and the oracle's freshness are shown on welford.org.
+
+The hook, oracle and clock are verified on Sourcify.
+
+Contracts. WelfordHook + MarketClock + WelfordOracle/WelfordOracleV2, Solidity 0.8.26, 42 tests, the hook's on Uniswap's own PoolManager: contracts/.
+
+The contracts have unit tests, not an external audit. The hook is immutable and ownerless — a bug cannot be patched. Do not put in more than you can lose before an audit.
+
+The $WELFORD token is separate from the pools: pool fees go to the liquidity providers, not to token holders. Not an investment. No promise of returns. The fee is a mechanism that returns the stale-price gap to liquidity providers; it is not yield.

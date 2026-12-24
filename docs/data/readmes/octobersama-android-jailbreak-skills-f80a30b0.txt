@@ -1,0 +1,100 @@
+Android Jailbreak Skills
+
+面向 Android 任务的 Agent Skills 研究、开发与分发仓库。用户从主工作流入口描述目标，智能体按需加载知识辅助和 CVE 专用技能，并在设备工作区记录状态、证据和结果。本仓库聚焦 Android 临时 root 研究与测试工作流，不是一键 root 工具、通用漏洞利用包或已审核的 PoC 分发仓；技能保存工作流程、核查规则和公开资料索引，不携带可执行利用代码或二进制。
+
+提供以下技能：
+
+| 技能 | 作用 |
+| --- | --- |
+| android-jailbreak | 主工作流：风险确认、状态机、设备画像、内核文件、GKI 分类、CVE 研究、反复测试和报告 |
+| cve-catalog | 按需辅助技能：有来源的 CVE 种子目录 |
+| poc-library | 按需辅助技能：公开 PoC/研究仓库链接、版本、许可和验证状态索引 |
+| CVE 专用技能（skills/cve-*） | 按 CVE 编号维护的只读辅助技能；必须配合主工作流使用，不独立执行设备流程；覆盖目录中的一级、二级及 2026 年 CVE，由主工作流按候选加载 |
+
+环境要求
+
+- 运行技能：需要支持 Agent Skills 的客户端或 Harness；安装、发现和调用方式见客户端适配与验收。
+- 通过 GitHub 安装技能：使用 Skills CLI（npx skills）时需要 Node.js 22.20+；也可按各客户端文档手动安装 skills/ 下的目录。
+- 设备阶段：仅在用户授权后使用 ADB/Android SDK Platform-Tools、匹配内核源码或二进制和可恢复测试设备；安装软件或修改 PATH 前需取得用户允许。
+- 仓库静态检查：Python 3.10+ 和标准库即可；检查不访问设备、不下载第三方程序、不执行漏洞利用代码。GitHub Actions 在 Python 3.10 和 3.13 上运行 python scripts/check_repo.py 和单元测试。
+
+快速开始
+
+安装 Skills
+
+使用 Agent（推荐）
+
+把下面的提示词复制给自己的 Agent：
+
+请阅读 https://github.com/Octobersama/android-jailbreak-skills 相关文档，为本机当前 Agent 安装 android-jailbreak、cve-catalog、poc-library 核心技能，并按需追加 cve-* 只读辅助技能；本任务只做安装与验证，不要修改本仓库，也不要调用 ADB 或执行任何设备操作。
+
+使用 Skills CLI 手动安装
+
+本仓库可被 Skills CLI 从 GitHub 直接发现，技能位于 skills//SKILL.md。安装主工作流和核心辅助技能：
+
+npx skills add Octobersama/android-jailbreak-skills --skill android-jailbreak --skill cve-catalog --skill poc-library
+
+查看可用技能或按候选追加 CVE 只读辅助技能：
+
+npx skills add Octobersama/android-jailbreak-skills --list
+npx skills add Octobersama/android-jailbreak-skills --skill cve-2012-0056
+
+CVE 专用技能只作为 android-jailbreak 的只读知识辅助分发，不能替代主工作流的状态管理、风险确认或设备测试授权；缺少主工作流安全参考或当前会话授权时只允许只读研究。每个技能目录自带 LICENSE 和 NOTICE，skills CLI 复制单个技能目录时会保留它们；完整说明见技能源码与协作约定。
+
+使用
+
+1. 开启设备的开发者模式和 USB 调试，并使用数据线连接手机；在弹出的 USB 调试授权窗口中允许调试（仅在信任当前电脑时勾选一律允许）。
+2. 获取设备序列号：
+
+   adb devices
+
+   预期输出：
+
+   device
+
+   复制输出的设备序列号。
+3. 在 Agent 中调用 Skills（以 OMP 为例）：
+
+   /skill:android-jailbreak 目标设备为
+
+开发导航
+
+| 要做的事 | 从这里开始 |
+| --- | --- |
+| 查看技能角色、协作约定、GitHub 分发与分包规则 | 技能源码与协作约定 |
+| 检查是否选对技能、走对分支、交付预期结果 | 评估约定 |
+| 查看 Android 提权工作流设计 | 工作流设计 |
+| 查看版本号、变更日志与发布约定 | 版本管理 |
+| 查阅开放规范、职责划分和设计依据 | 设计与评估建议 |
+| 查看各 Agent Skills 客户端（OMP、Claude Code、Codex 等）的发现与调用差异 | 客户端适配与验收 |
+| 运行技能声明、链接、评估和已知凭据签名扫描 | python3 scripts/check_repo.py 和 python3 -m unittest discover -s tests -v；CI 配置见 static-checks.yml |
+
+免责声明
+
+- 本项目仅供安全研究、技术学习及经合法授权的 Android 设备安全测试使用。使用者应确保对目标设备拥有合法的操作权限，并遵守适用的法律法规。
+- 本项目涉及漏洞利用、权限提升及系统运行状态修改等高风险操作，可能导致设备异常、数据丢失、系统损坏、设备永久变砖或保修失效。请在使用前充分了解相关风险，并做好数据备份及设备恢复准备。
+- 本项目按现状（AS IS）提供，不对其安全性、准确性、稳定性、适用性或操作结果作出任何明示或默示的保证。使用者应自行承担使用本项目所产生的风险及后果。在适用法律允许的最大范围内，项目作者、维护者及贡献者不承担因使用、误用或无法使用本项目而产生的任何责任。
+
+本免责声明不影响项目许可证所授予的权利与规定的义务。
+
+鸣谢
+
+以下项目对本项目的技能规范、分发、许可、客户端适配和公开研究参考提供了帮助：
+
+- agentskills/agentskills：Agent Skills 开放规范与校验参考。
+- vercel-labs/skills：通过 GitHub 发现和安装技能的 CLI。
+- mattpocock/skills：工程技能配置模板与技能组织参考。
+- EthicalSource/hippocratic-license-3：Hippocratic License 3.0 文本与模块化许可证参考。
+- Google Material Symbols：README logo 中使用的 adb、tag 图标来源（Apache License 2.0）。
+- Android robot：README logo 中的 Android robot 图形源自 Google，按 CC BY 3.0 署名使用。
+- can1357/oh-my-pi：OMP 技能发现与客户端行为参考。
+- JingMatrix/pixel-ksu-root：公开 Android 内核漏洞研究资料参考。
+- LINUX DO 社区：社区交流与项目推广。
+
+许可
+
+Copyright (C) 2026 OctoberSama
+
+本项目的原创内容采用 Hippocratic License 3.0（HL3-LAW-MEDIA-MIL-SV）。该许可对使用主体和用途有限制，不符合 OSI 的开源定义。使用、修改或分发前请阅读许可全文。
+
+第三方内容适用各自的许可，详见第三方许可声明。

@@ -1,0 +1,32 @@
+UMI-GT
+
+Inertially Grounded Visual Geometry for Metric End-Effector Trajectories from Handheld Demonstrations
+
+Project page · Inertial modules · Scale estimation
+
+UMI-GT turns wrist video and inertial measurements into metric motion labels for robot learning. A learned scale prior stabilizes estimates during gentle motion. Gyroscope integration recovers rotation, and a shared scale solver pools acceleration evidence across neighboring windows.
+
+Run the examples
+
+Start with the NumPy solver. Its synthetic tests exercise single-window and 12-window alignment without a camera, GPU or checkpoint.
+
+python -m unittest -v scale.test_shared_scale
+
+The PyTorch modules include gyroscope integration, inertial encoding and single-window alignment. Use Python 3.10+, NumPy 1.24+, PyTorch 2.1+ and pytest 8+.
+
+cd model
+python -m pytest -q tests
+
+This first release covers individual components. Full video-to-trajectory inference, training infrastructure, model weights and raw recordings are outside its scope.
+
+Reported results
+
+The full system uses 10 seconds of context. Errors are measured at the end of one-second chunks and aggregated by taking the median within each recording, then across recordings.
+
+| Dataset | Reference point | Position | Rotation | Pose coverage |
+| --- | --- | ---: | ---: | ---: |
+| RealOmin (test) | Tool center | 6.13 mm | 0.27° | 100% |
+| Nymeria (development) | Camera | 4.79 mm | 0.23° | 100% |
+| HuMI (cross-dataset) | Tool center | 5.96 mm | 0.35° | 100% |
+
+Coverage measures the fraction of time with a returned pose. The synthetic examples check component behavior independently of these dataset results.

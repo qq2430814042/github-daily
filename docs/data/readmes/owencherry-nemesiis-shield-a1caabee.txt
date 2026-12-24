@@ -1,0 +1,51 @@
+🛡️ NemesIIS-Shield
+
+Enterprise Audit, Compromise Assessment & Automated Remediation Suite for NemesIIS (CVE-2026-142748 / CVE-2026-105519)
+
+🚨 SUSPECT A BREACH OR NEED EMERGENCY INCIDENT RESPONSE?
+Installing a patch does not remove existing web shells or stolen ASP.NET machineKey secrets. If your servers were exposed to the internet prior to patching, our DFIR team provides 24/7 rapid containment, forensic analysis, and infrastructure hardening.
+
+📌 Overview
+
+NemesIIS-Shield is an open-source defensive toolkit built by NemesIIS-Shield  to help CISOs, DevOps, and Security Operations teams rapidly assess exposure, detect post-exploitation artifacts, and safely remediate the critical NemesIIS remote code execution vulnerability affecting Microsoft IIS and ASP.NET environments.
+
+Why Patching Alone Is Not Enough
+Because CVE-2026-142748 allows attackers to extract cryptographic keys and execute arbitrary code, a standard Windows Update will leave your environment vulnerable if:
+1. Threat actors have already extracted your web.config or registry-stored machineKey values.
+2. Malicious compilers (vbc.exe / csc.exe) were triggered to drop persistent memory-resident or disk-based web shells.
+
+🚀 Key Capabilities
+
+*   🔍 Non-Intrusive Compromise Assessment (Invoke-NemesIISAudit.ps1): Scans IIS logs, Windows Event Logs, and Temporary ASP.NET Files for known NemesIIS indicators of compromise (IoCs) without service downtime.
+*   🔑 Automated machineKey Rotation (Invoke-NemesIISRemediation.ps1): Safely generates and applies new cryptographic keys across IIS application pools to invalidate stolen ViewState tokens.
+*   🧱 Virtual Patching (WAF Rules): Ready-to-deploy signatures for Cloudflare, AWS WAF, and ModSecurity to block exploitation attempts immediately while maintenance windows are scheduled.
+*   📋 Executive Compliance Report: Exports results to JSON/CSV for internal audit trails and management reporting.
+
+⚡ Quick Start
+
+Step 1: Run the Read-Only Audit (Safe for Production)
+Run PowerShell as Administrator on your IIS web server:
+
+Set-ExecutionPolicy Bypass -Scope Process -Force
+.\scripts\Invoke-NemesIISAudit.ps1 -ExportReport "C:\Temp\NemesIIS_Audit.json"
+
+Step 2: Review Findings & Rotate Keys
+If no signs of compromise are detected and official Microsoft patches are applied, rotate your ASP.NET cryptographic keys:
+
+.\scripts\Invoke-NemesIISRemediation.ps1 -BackupConfig -RotateMachineKey
+(Note: Rotating machineKey will invalidate active user sessions).
+
+🏢 Enterprise Support & Managed Remediation
+
+Managing dozens of legacy IIS servers or investigating suspicious findings requires specialized expertise. NemesIIS-Shield offers fixed-fee and retainer services for organizations affected by NemesIIS:
+
+| Service Tier | What's Included | Turnaround |
+| :--- | :--- | :--- |
+| Express Compromise Assessment | Deep-dive forensic triage of IIS logs, memory dumps, and file systems across up to 10 servers. | 24 Hours |
+| Full-Cycle Remediation & Hardening | Patch deployment, safe key rotation, WAF tuning, and Zero-Trust IIS configuration. | 48–72 Hours |
+| 24/7 Incident Response (DFIR) | Full breach containment, malware eradication, root-cause report, and legal/compliance support. | Immediate (< 1 hr) |
+
+👉 Book a Free 15-Minute Consultation with a Lead Security Engineer
+
+⚠️ Disclaimer
+This toolkit is provided strictly for defensive, auditing, and authorized system administration purposes. Always test remediation scripts in a staging environment before deploying to production.

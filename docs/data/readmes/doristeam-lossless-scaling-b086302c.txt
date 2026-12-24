@@ -1,0 +1,52 @@
+Lossless Scaling - Real Time Upscaling and Frame Generation on Windows 10/11
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+​
+Lossless Scaling, frame generation, upscaling, retro games, Windows 10/11
+
+🚀 Get Started on Windows
+
+The user
+
+A is a freelance game preservation tester who runs a small collection of old and new titles on a mid-range Windows machine. They have used Lossless Scaling for about three years, mostly to make locked 30 fps games playable and to clean up low-resolution output on a 1440p monitor.
+
+Opening question
+
+Q: Walk me through a normal evening with Lossless Scaling.
+
+Most nights it is one game at a time. I start the game in windowed mode, set the internal resolution to something low, then open the Lossless Scaling profile and enable frame generation at 2x with LSFG. I alt-tab, hit the scale hotkey, and I am playing within a minute. No fumbling.
+​
+On the workflow
+
+Q: How do you set up a new title before you actually play it?
+
+I open the Profile tab and make a per-game entry rather than touching global settings. I set the scaling type to FSR or NIS depending on the art style, pick a fixed sharpness around 0.3, and leave frame generation off until I have seen native performance. Then I save the profile and assign it to the game's executable path.
+
+Q: What does the middle of a session usually look like?
+
+Once I am in, I keep the overlay hotkey to hand. If a game's HUD gets soft, I raise sharpness in the profile and re-apply it live. If the frame generation adds input lag I can feel, I drop from 3x to 2x or turn it off entirely. I also check the frame time graph in the overlay before I trust a setting.
+
+Q: How do you finish and hand off a session?
+
+I save the profile and note the exact settings in a small text file next to the game shortcut, since profiles can reset when drivers update. For capture I use the built-in screenshot hotkey, not the game's, because it grabs the upscaled output rather than the internal render. Then I close Lossless Scaling from the tray so it does not linger.
+
+Hot takes
+​
+| Topic | Hot take |
+| --- | --- |
+| Frame generation | worth learning early |
+| Sharpness | best kept at defaults |
+| 3x mode | overrated for most games |
+| LSFG | the real reason to use it |
+| Windowed mode | non-negotiable, always |
+​
+Closing question
+
+Q: What would you tell someone starting with Lossless Scaling today?
+
+Make a per-game profile from day one instead of editing global settings. It takes two minutes and saves you from wondering why one game looks great and another looks like soup. Keep frame generation at 2x until you know your monitor and your tolerance for latency.
+
+Notes
+
+Lossless Scaling is a third-party application for Windows. Game titles, graphics drivers, and display hardware are the property of their respective owners. Feature behavior and available options can change between releases of the tool.

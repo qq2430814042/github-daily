@@ -1,0 +1,80 @@
+Grove
+
+AI tools that learn from your corrections, with proof of the work you accept.
+
+Website · Open Studio · X
+
+$GROVE on Robinhood Chain (chain ID 4663)
+0xf338Dc2f2A71A48849BA5EE1e24F22f760Bc0232
+
+Grove is an open source workspace for everyday AI jobs: checking a message for scams, explaining a letter, writing a reply, asking your own documents. When an answer misses, you correct it once. Grove turns the correction into a lesson, rewrites the tool's instructions, and keeps the new version only if it beats the old one on lessons it has not seen. Accepted answers get a receipt that can be sealed on Robinhood Chain and checked by anyone.
+
+Features
+
+- Studio. 11 focused tools, plus tools you describe in a sentence.
+- Assistant. Works with your tools, your documents, the web and MCP servers. It asks before it changes anything outside the chat.
+- Evolve. Learns from corrections, with an exam before any new version goes live. Every version can be read and undone.
+- Memory. Answers from your own files, with the exact source passage.
+- Build. Turns a description or a picture into a working web page.
+- Proof. Salted receipts, Merkle batches and a contract with no owner and no funds.
+- Your own key. The Claude API key stays in the browser and is never written to the database.
+
+How it is built
+
+| Part | Where | Language |
+|---|---|---|
+| Website, app and owner panel | app/, components/, lib/ | TypeScript, Next.js, React |
+| Engine: tools, assistant, learning loop, routines | server/, shared/ | JavaScript, Node.js, SQLite |
+| Seal contract | contracts/ | Solidity, Foundry |
+| Independent proof checker | verify/ | Rust |
+
+Next.js exports static files to dist/, and the engine serves them next to its API. One small process runs everything.
+
+Quick start
+
+You need Node.js 22 or newer. On Windows, double-click Grove.cmd. Or:
+
+git clone https://github.com/charles-grove/grove && cd grove
+npm install
+npm start        # builds, then opens on http://localhost:8787/app
+
+Open Settings and add a Claude API key. To give everyone on one server a shared key instead, copy .env.example to .env and fill it in, or run ant auth login (ant CLI).
+
+Check a proof yourself
+
+The checker is written separately from the engine, so you do not have to trust Grove or its website:
+
+cd verify
+cargo run -- path/to/grove-proof.json
+
+It checks the text against the receipt, the receipt against the sealed batch, the contract's code against this repository, and then asks the chain when the batch was sealed and by whom. A proof shows that a wallet had an exact text no later than a given time. It does not show that the answer is correct.
+
+GroveProofs is deployed through a public factory at 0x2704Af4681b8568Fa6C3A1c7D9d6dC2FC7396d4e. This is the seal contract, not the $GROVE token.
+
+Development
+
+| Command | What it does |
+|---|---|
+| npm run dev | The site with live reload. Run npm run engine next to it |
+| npm run types | Type check |
+| npm test | Engine tests |
+| npm run test:ui | Clicks through the whole app in Chrome. Needs Foundry, and internet for a private copy of mainnet |
+| cd contracts && forge test | Contract tests |
+| cd verify && cargo test | Proof checker tests |
+
+- server/ai.js is the only file that talks to a model. The default is claude-opus-5-6; change it with GROVE_MODEL.
+- After changing the contract, run forge build and rebuild shared/contract.json from its output, including the new address. Seals on the old contract stay valid.
+- tools/props.mjs renders the desk objects and the clouds. Run it only to change the artwork.
+
+Running a public server
+
+- bash deploy/deploy.sh root@SERVER updates the site, keeps visitors' data and restarts only Grove. bash deploy/https.sh root@SERVER turns on HTTPS once the domain is public.
+- GROVE_MODE=hosted turns off MCP connections. Always set it on a public server: connecting a program means running it on that machine.
+- Optional settings go in /etc/grove/engine.env (shared AI key, spending limits), then systemctl restart grove.
+- The owner publishes the token contract address at /admin. Set GROVE_ADMIN_PASSWORD to turn the panel on. Wrong passwords lock it for longer and longer, for everyone together. To unlock it early: sqlite3 data/grove.db "DELETE FROM settings WHERE k='admin_miss'"
+- All data is in data/grove.db. Back it up: proof files need it.
+- With a shared server key, routines run in the engine. With a personal key they run from the open browser tab, because the engine never stores that key.
+
+License
+
+MIT. Wallet logos come from web3icons (MIT) and SVG Logos (CC0), and belong to their owners.

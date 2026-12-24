@@ -1,0 +1,78 @@
+Madison is an open source AI agent for your Google and Meta ads
+
+  Try it in the cloud
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  Self-host in one command
+
+Install with your agent
+
+Paste this prompt into Claude Code, Codex or Gemini CLI. The agent installs Madison and sets it up with you, by the steps of AGENTS.md.
+
+Install and set up self-hosted Madison (https://github.com/zernio-dev/madison) on this computer.
+Follow its AGENTS.md:
+1. "Install it (an agent, no browser)": install it with the CLI (npx @zernio/madison), or with
+   install.sh when there is no Node.js. Check it with status (after install.sh: docker compose ps).
+2. "Connect Google Ads or Meta Ads (an agent, for a person)": give me the login link. I log in
+   and choose the ad account myself.
+3. "The set-up steps (an agent)": take me through them. Do the brain and the starter rules only
+   if I say so. Then end the set-up.
+Ask me only for what you cannot get yourself: my Zernio API key, which model to use (Claude, Codex
+or Gemini) and its key (or that I log in myself), and my company's name. Have me put each key
+in a file myself, as AGENTS.md says. Never put a key in a command, the shell history or this chat.
+When Madison runs, tell me its address and what is still open.
+
+Built on the Zernio Ads API. Madison works with your ad accounts through the Zernio Ads API: one API for Google Ads, Meta Ads and more ad networks. Build your own agent on it.
+
+What it does
+
+- It watches. Sweeps read your Google Ads and Meta Ads accounts every hour, day and week, and report what needs a person.
+- It answers. You ask about your campaigns in a chat. It reads the numbers and shows its work.
+- It proposes. It writes ad copy from the knowledge in your company folder.
+- It repeats. Write a request once, and it runs on a schedule as a routine. Nobody watches such a run, so it opens only the pages of the sites that the routine names, and of the website that you gave in the set-up. Self-hosted, it also runs no commands and writes no files, unless you run it on Claude and allow both.
+- It does not change ads by itself. It stages each ad change, and you approve or reject it in the web app. The one exception is a rule that you turn on to change ads without asking. One button pauses all of those rules.
+
+Madison reads the ad accounts through Zernio. You can connect them in Madison. In the cloud you log in with Zernio and add your own API key for Claude, OpenAI or Gemini: there is nothing to install.
+
+Run it
+
+You need a Zernio account, a key for your model (Claude, OpenAI or Gemini) or your own login for Claude or OpenAI, git, and Docker 28 or later with Compose 2.26 or later. The npx command also needs Node.js 20 or later. It runs on a Mac, on Linux, and on Windows in WSL. On Linux, use a normal user that may run Docker, not root. There the one-command install works only for the user with the id 1000 (id -u prints it): with another id, start from a clone.
+
+Run one command. It starts all the parts in Docker and opens Madison in your browser. The browser asks for the rest: your Zernio login (or an API key), your company's name and your model. You edit no file.
+
+npx @zernio/madison
+
+With no Node.js (it needs bash, curl and tar):
+
+curl -fsSL https://github.com/zernio-dev/madison/releases/latest/download/install.sh | sh
+
+From a clone (to read or change the code):
+
+git clone --branch v0.1.5 https://github.com/zernio-dev/madison
+cd madison
+scripts/setup
+
+The clone way asks in the terminal; add --web to ask in the browser. To answer in the terminal with the one command, add --terminal. docs/user/self-hosting.md has the steps. An agent can install it with no browser: AGENTS.md.
+
+Build your company brain
+
+Madison works from a company folder: who you are, what you sell, who buys, your targets, your voice. To write it, click Build my brain on the Brain page, or say "build my brain" in the chat. Madison asks a few questions, reads your website and drafts each file for you to confirm. Without Madison, copy defaults/skills/company-brain/ into Claude Code's skills, run /company-brain in an empty folder, and import the zip on the Brain page.
+
+Learn more
+
+- docs/user/self-hosting.md: the Docker setup, updates, backups, and what the agent may do.
+- docs/user/check-defaults.md: each check, its default, and the setting that changes it.
+- AGENTS.md: the folders, how to run the parts without Docker, how to test. For people and for agents.
+- docs/internals/building-on-zernio.md: build your own on Zernio, with a small working example.
+- CONTRIBUTING.md: how to run the tests, send a change, report a bug, bring an idea or ask a question.
+- SECURITY.md: how to report a security problem. Do not open an issue or a discussion for it.
+- LICENSE and TRADEMARK.md: the licence of the code, and what you may do with the names and logos.
+
+Security
+
+The agent has a shell. With Docker it runs as a Linux user of its own, without your keys. Without Docker it runs as you: read docs/user/agent-user.md first.
+
+Licence
+
+Apache-2.0. Code from others is in THIRD_PARTY_NOTICES.md.
+
+The names "Madison" and "Zernio" and their logos are trademarks of Zernio. The licence does not cover them. What you may do with them is in TRADEMARK.md.
