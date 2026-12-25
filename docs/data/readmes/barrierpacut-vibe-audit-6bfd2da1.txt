@@ -1,0 +1,116 @@
+vibe-audit — AI Code Security Scanner & Vibe Coding Auditor
+
+Catch the security bugs AI coding agents actually ship.
+Single binary. Zero Docker. Local-first static analysis (AST + deterministic rules) with an optional BYOK LLM pass for business-logic flaws.
+
+Built for developers shipping fast with Claude Code, Cursor, Codex, Windsurf, Copilot, and Gemini CLI.
+
+Why vibe-audit?
+
+AI coding assistants rarely ship syntax errors. They ship silent, high-impact security regressions that slip past normal code review:
+
+- Missing auth middleware on a newly generated API endpoint while sibling routes are protected.
+- Broken access control & IDOR where user_id or account_id is read from the request body/query instead of the authenticated session.
+- Hardcoded secret fallbacks like process.env.JWT_SECRET || "dev-secret" that silently activate in production.
+- Permissive CORS: * with credentials, open debug/admin routes, and unvalidated mass assignment.
+- Hallucinated or risky dependencies (slopsquatting) introduced during rapid vibe-coding sessions.
+
+Traditional SAST tools (SonarQube, Semgrep, Snyk) require heavy configs, Docker stacks, or cloud accounts—and still drown you in hundreds of low-value style warnings while missing basic authorization logic. vibe-audit focuses strictly on high-signal vulnerabilities common in AI-generated code, runs in milliseconds locally, and keeps your source code private.
+
+Live CLI Preview
+
+$ vibe-audit ./src --diff
+
+vibe-audit v0.1.0 | scanned 14 changed files in 0.42s (engine: local-ast + rules)
+
+CRITICAL] Missing Auth Guard (VA-001)
+  └─ src/api/routes/billing.ts:42
+     POST /api/billing/refund mutates state without auth/role middleware
+     (3 sibling routes in this router enforce requireAuth).
+
+[HIGH] Potential IDOR / Missing Ownership Check (VA-002)
+  └─ src/controllers/invoice.php:88
+     Record fetched by $_GET['id'] without scoping the query to the session user.
+
+[HIGH] Unsafe CORS with Credentials (VA-005)
+  └─ src/server.py:31
+     allow_origins=["*"] combined with allow_credentials=True.
+
+[MEDIUM] Hardcoded Secret Fallback (VA-003)
+  └─ src/config/auth.py:19
+     os.getenv("JWT_SECRET", "dev-secret-123") — static fallback active if env is unset.
+
+Summary: 1 critical, 2 high, 1 medium | 0 noisy style warnings
+Tip: run vibe-audit ./src --diff --llm (BYOK) to verify logic flaws & generate PoC curls.
+
+What vibe-audit Detects
+
+| Rule ID | Category | Typical AI-Generated Mistake | Mode |
+|---|---|---|---|
+| VA-001 | Missing Auth Middleware | New POST/PUT/DELETE route missing auth guard present on sibling routes | Offline AST |
+| VA-002 | IDOR / Broken Object Auth | Direct DB lookup by request id without session/owner scoping | AST + LLM |
+| VA-003 | Hardcoded Secret Fallbacks | env("KEY") \|\| "fallback", test tokens, default admin passwords | Offline Rules |
+| VA-004 | SQLi & Command Injection | String interpolation in raw SQL, shell calls, or dynamic queries | Offline AST |
+| VA-005 | Permissive CORS & Headers | Wildcard origins with credentials, missing security headers | Offline Rules |
+| VA-006 | Open Debug & Admin Routes | Leftover /debug, /test-login, stack traces exposed in responses | Offline Rules |
+| VA-007 | Mass Assignment | Passing raw req.body / $_POST straight into ORM create()/update() | Offline AST |
+| VA-008 | AI Logic & Race Flaws | Payment/quota bypasses, missing state validation, privilege escalation | BYOK --llm |
+
+How It Compares to Traditional SAST
+
+| Feature | vibe-audit | Traditional SAST (Semgrep / SonarQube) | Raw LLM Chat Review |
+|---|---|---|---|
+| Setup | Single binary, zero config | Docker / server / complex YAML rules | Manual copy-paste |
+| Primary Focus | AI-agent auth, IDOR & logic bugs | Broad linting + generic CVE patterns | Unstructured advice |
+| Signal-to-Noise | High (actionable findings only) | High false-positive rate | Verbose & inconsistent |
+| Privacy | 100% local (optional BYOK / Ollama) | Often cloud-dependent | Uploads full files |
+| Speed | Sub-second on git diff | Seconds to minutes | Slow & token-heavy |
+| Reports | Clean CLI & plain-text .txt table | Heavy web dashboards | Raw chat text |
+
+Quick Install (Pre-release Check)
+
+Works in sh, bash, and zsh (Linux & macOS):
+
+curl -fsSL https://raw.githubusercontent.com/Barrierpacut/vibe-audit/main/install.sh | sh
+
+Planned CLI Usage
+
+1. Fast offline security scan (zero API calls, zero telemetry)
+vibe-audit .
+
+2. Audit only uncommitted changes or a PR diff (ideal for git pre-commit hooks)
+vibe-audit . --diff
+
+3. Deep business-logic audit using your own LLM key (OpenAI, Anthropic, OpenRouter, Ollama)
+vibe-audit . --diff --llm
+
+4. Export a clean ASCII report for PR comments, CI logs, or issue trackers
+vibe-audit . --format txt > audit-report.txt
+
+5. Fail CI / GitHub Actions only on Critical or High findings
+vibe-audit . --diff --fail-on high
+
+Roadmap for v0.1
+
+- [ ] Local AST & Rule Engine for JavaScript/TypeScript, Python, PHP, and Go
+- [ ] Route-to-Middleware Auth Matrix to spot unprotected sibling endpoints automatically
+- [ ] --diff Mode for sub-second git pre-commit hooks and GitHub Actions
+- [ ] Optional --llm BYOK Pass with local SQLite caching (avoid re-scanning unchanged functions)
+- [ ] Plain-Text (.txt) & Markdown Export for easy sharing without a web UI
+
+FAQ
+
+Does vibe-audit send my code to the cloud?
+No. Default scans run 100% offline using local AST parsing and deterministic rules. When you explicitly enable --llm, only the minimal relevant diff is sent to the provider you configure (including local models via Ollama).
+
+Why not just ask Claude Code or Cursor to review its own code?
+Asking the same model that wrote the code to review it often produces confirmation bias and misses cross-file route inconsistencies. vibe-audit uses deterministic route/auth checks first and isolates security verification from code generation.
+
+Can I run it in CI/CD or as a pre-commit hook?
+Yes. Because it compiles to a single standalone binary with zero Docker or database server dependencies, it drops cleanly into GitHub Actions, GitLab CI, or local .git/hooks/pre-commit.
+
+Status & Feedback
+
+vibe-audit is currently in RFC / Pre-release.
+- Star this repo to get notified when v0.1.0 binaries ship.
+- Vote in [Issues on which language stack and framework should be prioritized first.

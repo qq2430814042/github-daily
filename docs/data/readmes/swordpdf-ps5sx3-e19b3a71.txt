@@ -1,0 +1,160 @@
+RPCS3, the PS3 emulator, on a jailbroken PS5.
+
+  Builds ·
+  What you need ·
+  Getting started ·
+  Controls ·
+  Guides ·
+  Known limitations ·
+  Building ·
+  Discord
+
+PS5SX3 is a port of RPCS3 to the PS5. It isn't streaming: RPCS3's recompilers run on the PS5's own CPU, and its Vulkan renderer draws on the PS5's own GPU. Pick a game from a PS3-style menu and play it on your TV in up to 4K.
+
+It's a passion project, made in spare time out of love for the PS3's library. Nothing is for sale. It started as numbered test builds (TB1 to TB26) and now has versions, starting with 1.0. It's still young, so expect rough edges. Bug reports are very welcome.
+
+Which build to get
+
+| Build | For | Where to get it | PS5 firmware |
+|---|---|---|---|
+| 1.0 (newest) | Testers | The zip from the newest release, copied over by FTP | Up to 14.42 (on 14.x, tried on 14.09 only) |
+| TB24.1 | Everyone else | The PS5SX3 Installer, or the in-app updater | Up to 13.60 |
+
+Each one also comes as a fast build: the same thing, compiled for more speed.
+
+TB25 was pulled because it didn't show games kept on the console. If you still have it, move to 1.0.
+
+Highlights
+
+Your games
+- Plays disc images (.iso), game folders and PSN packages (.pkg), and installs updates and DLC.
+- Plays PS3 discs from the PS5's own drive or a USB Blu-ray drive, or copies them to the console.
+- Keeps games, installed data and saves on the console, a USB drive or an M.2 drive.
+- Gets game updates from Sony's server, and lets you pick which version of a game to play.
+- Puts single games on the PS5's home screen.
+
+Picture and speed
+- Applies recommended settings to every game by itself, with tuned ones for about 50 games.
+- Draws at up to 300% resolution (4K), with FSR 1, NIS or SGSR upscaling.
+- Makes 30 frames a second look like 60 with AMD FSR 3 frame generation.
+
+Playing
+- Savestates, trophies as PS5 notifications, game patches and cheats.
+- Up to 4 players, PS3 guitars and drums, and Skylanders portals.
+- Button mapping for every game or just one.
+
+Online and friends
+- Online play through RPCN, RPCS3's free stand-in for PSN.
+- Friends in the menu: messages, profiles, trophies, game invites and who is playing what.
+
+The menu
+- Eight languages: English, French, German, Greek, Italian, Russian, Spanish and Ukrainian.
+- Works with a USB keyboard too.
+
+| A game's options | Settings |
+|:---:|:---:|
+|  |  |
+
+ Online Status (the names and numbers here are examples)
+
+What you need
+
+| You need | Details |
+|---|---|
+| A jailbroken PS5 | With kstuff loaded |
+| ShadowMountPlus | 1.7-beta5 or newer. It puts PS5SX3 on the home screen and lets it see /data |
+| An ELF loader on port 9021 | For the installer, discs, updates, home screen tiles and trophy notifications. Most jailbreak setups have one |
+| The PS3 firmware | PS3UPDAT.PUP, 4.92 or newer, from Sony's PS3 system software page |
+| Your own games | With the .dkey of each encrypted disc image and the .rap licence of each PSN game |
+
+No Sony firmware, games or keys come with PS5SX3.
+
+Getting started
+
+1. Install PS5SX3, one of two ways:
+   - 1.0: copy the contents of the zip's PPSA99303 folder to /data/homebrew/PPSA99303 by FTP.
+   - TB24.1: send PS5SX3-Installer.elf to your ELF loader (port 9021). It downloads the build, checks it and installs it.
+2. Add the PS3 firmware. Put PS3UPDAT.PUP at the top of a USB drive. PS5SX3 installs it at its next start.
+3. Add your games to /data/homebrew/PPSA99303/rpcs3/games/, or to a PS3ISO, GAMES or PS3 folder in /data or at the top of a USB drive.
+4. Start PS5SX3 from its home screen tile. It looks for new games at every start.
+
+Never delete the rpcs3 folder inside PPSA99303. Your games, saves and settings are in it.
+
+You don't need to send PS5SX3Helper.elf yourself. PS5SX3 starts it when it needs it.
+
+Controls
+
+| In the menu | What it does |
+|---|---|
+| Cross | Start the game |
+| Triangle | The game's options: patches, button mapping, game version, trophies, delete and more |
+| Square | The game's settings |
+| Options | The game's trophies |
+| L2 / R2 | Jump through the list |
+
+| In a game | What it does |
+|---|---|
+| L1 + R1 + touch pad | The PS button: opens the in-game menu to resume, save a state, take a screenshot, change patches and cheats, restart or exit |
+
+Guides
+
+Updating
+
+- In the app: Settings > System Update > Check for updates, then Install now. PS5SX3 closes, installs the new build and starts again. The fast build updates to the next fast build.
+- By FTP: close PS5SX3 and copy the new PPSA99303 folder over the old one.
+
+Your games, saves and settings stay either way.
+
+Did you move your data to a drive while on TB25? It may have copied nothing. 1.0 keeps the old folder, with -kept at the end of its name. Take your games and saves out of it before you go back to TB24.1, which can delete it.
+
+Where files go
+
+Games, packages, saves, cheats and logs
+
+| What | Where |
+|---|---|
+| Games (.iso with its .dkey, game folders) | rpcs3/games/, a PS3ISO, GAMES or PS3 folder in /data or on a USB drive, or a folder added in Settings > Library Settings > Game folders |
+| Packages (.pkg) and licences (.rap) | Any games folder, rpcs3/packages/, /data/pkg/, or the top of a USB drive |
+| PS3 firmware (PS3UPDAT.PUP) | The top of a USB drive, its PS3/UPDATE/ folder, or the games folder |
+| Cheats (.ncl) | rpcs3/cheats/ |
+| Saves | rpcs3/dev_hdd0/home/00000001/savedata/ |
+| Savestates | rpcs3/savestates// |
+| Logs | rpcs3/logs/ |
+
+Every rpcs3/ path is inside /data/homebrew/PPSA99303/, unless you moved the data to another drive.
+
+Frame generation and upscaling
+
+- Frame generation adds an extra frame between two real ones. Set it in Settings > Display Settings, or for one game in its Game Settings. Auto leaves it off for games that already run at full speed. Moving edges can smear and controls react a little later, so turn it off for fighting and rhythm games.
+- Upscaling (Bilinear, FSR 1, NIS or SGSR) is in each game's Game Settings. It matters when the game is drawn smaller than your screen. At 300%, a 720p game is already 4K.
+
+Playing online
+
+1. Make a free RPCN account with RPCS3 on a PC. PS5SX3 can't make one yet.
+2. Enter it in Settings > Network Settings > RPCN account. The Friends column uses the same account.
+3. If a game needs a community server, put that server's DNS on the same page. There's room for a second one.
+
+Games with tuned settings
+
+PS5SX3 comes with its own settings for about 50 games, worked out from testers' reports and measurements on the console. They apply while Recommended settings is on for the game.
+
+Some of them, and what they do
+
+| Game | What the settings do |
+|---|---|
+| God of War: Ascension | Avoids a crash in version 1.12, and runs its heaviest scenes faster |
+| Grand Theft Auto IV | 300% resolution with FSR, and faster settings |
+| Ratchet & Clank: Tools of Destruction | A heavy scene runs at about 58 fps instead of 44 (4K, PS5 Pro) |
+| Ratchet & Clank: A Crack in Time | A heavy scene holds 60 fps instead of about 47 (4K, PS5 Pro) |
+| Need for Speed: The Run, Battlefield 3, Battlefield Hardline | Frame generation off, because it froze them |
+| Batman: Arkham Origins, Arkham Asylum GOTY, Saints Row 2 | Multithreaded RSX off, because it hung them |
+| Alice: Madness Returns, Blur, LittleBigPlanet | Fixes for crashes and freezes |
+
+To see how other games run, look in the tested-games channel on Discord.
+
+What PS5SX3 sends
+
+- A report when you close it: performance numbers, the app's logs and your settings, with IP and MAC addresses taken out. It has your console's ID, so that reports from different consoles can be told apart. Most fixes start from these reports, so thank you for leaving them on. To stop them, make an empty file rpcs3/logs/logger-no-upload.
+- Which game is running, with a random number for your console: no name, no account. It makes the player counts on the Online Status page. To stop it, turn off Settings > Network Settings > Count my games anonymously.
+
+…（内容已截断）

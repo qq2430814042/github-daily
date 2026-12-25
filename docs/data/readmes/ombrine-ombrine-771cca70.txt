@@ -1,0 +1,131 @@
+A web browser written from scratch in Go.
+
+Ombrine is a desktop web browser with its own engines: HTML, CSS,
+JavaScript, SVG, fonts, image decoders, PDF, media, WebRTC and WebAssembly,
+all written in Go. Everything that comes from the web is parsed by
+memory-safe Go code, never by C libraries, and the network stack uses Go's
+own TLS. It is not built on Blink (Chromium), WebKit (Safari), Gecko
+(Firefox) or Ladybird. Ombrine blocks ads and trackers from the start, uses secure DNS and
+HTTPS-Only mode in new profiles, and sends no telemetry.
+
+Features
+
+- Privacy by default: a built-in content blocker, third-party cookies
+  blocked or kept per site, DNS over HTTPS, HTTPS-Only mode, Global Privacy
+  Control, phishing and malware lists checked on your computer, and no
+  telemetry. Choose Strict, Balanced or Chrome-like on the welcome page.
+- JavaScript under your control: one button sets each site to Blocked,
+  First-party only or Allowed.
+- Tabs your way: pinned tabs, tab groups, vertical tabs, tab search,
+  session restore and Memory Saver.
+- Private windows and containers to keep sites apart.
+- Password manager with passkeys, plus address autofill.
+- Reader view, find in page, zoom, dark mode and forced dark pages.
+- PDF: a built-in viewer that fills in forms, printing to your printers,
+  and PDF export with real text and links.
+- Save pages as a complete web page, a single MHTML file, HTML or text.
+- Calls: WebRTC with camera, microphone and screen sharing (on by
+  default; turn it off in Settings or with -no-webrtc).
+- Media: VP8, VP9 and AV1 video and the common audio formats decoded in
+  Go; H.264 and HEVC through the system's hardware decoders.
+- Text mode: a full browser in your terminal, plus -dump to print
+  pages as text, JSON or Markdown.
+- AI, on your terms: an optional assistant panel (off until you add a
+  model provider) and an MCP server that lets AI agents drive the browser
+  with the permissions you grant.
+- Developer tools: a console (about:inspect) with logs, network
+  requests and element inspection; headless screenshots, PDF and saving.
+- Accessibility: screen reader support on Linux, Windows and macOS,
+  keyboard access to the toolbar, tabs and menus, and caret browsing.
+
+Supported platforms
+
+| System | Versions | Notes |
+|---|---|---|
+| Linux | X11 or Wayland, amd64 and arm64 | The standard build uses VA-API (libva) for hardware video and needs glibc. A static build runs anywhere but has no H.264 or GPU WebGL. |
+| Windows | 10 and later, amd64 and arm64 | |
+| macOS | 12 and later, Apple silicon and Intel | One universal Ombrine.app, not notarized (allow it once with Open Anyway). |
+
+From source, Ombrine also builds for other architectures.
+Android is an early preview: an APK you install yourself (see
+Getting started).
+
+Install
+
+Download the archive for your system from
+GitHub Releases, unpack it and
+run ombrine (ombrine.exe on Windows, Ombrine.app on macOS). There's no
+installer. The desktop builds aren't code-signed, so Windows and macOS ask
+you to confirm the first time: Getting started
+shows how, and Updating Ombrine how
+to check a download against SHA256SUMS.
+
+Build from source
+
+You need Go 1.27.5 or later and nothing else: no C compiler, no system
+libraries:
+
+git clone https://github.com/ombrine/ombrine
+cd ombrine
+go build -o ombrine ./cmd/browser
+./ombrine
+
+See Building for cross-compiling, the static Linux build
+and the macOS app bundle.
+
+Quick start
+
+ombrine                                  # open a window
+ombrine https://example.org/             # open a page
+ombrine -private                         # a private session, nothing saved
+ombrine -text https://example.org/       # browse in the terminal
+ombrine -o shot.png https://example.org/ # screenshot without a window
+ombrine -dump -reader -markdown URL      # an article as Markdown
+
+The first start opens the welcome page, where you choose your privacy
+settings. Press Ctrl+T for a new tab, Ctrl+L for the address bar and F9 for
+reader view. All options are in Command line and all
+keys in Keyboard shortcuts.
+
+Status and limitations
+
+Ombrine is young: this is its first public release (0.1.0), and many
+everyday sites work well. Please know its limits before you rely on it:
+
+- Web pages share one process, without an operating-system sandbox.
+  Their safety comes from memory-safe parsing and strict limits, not from
+  isolating pages in separate processes. Only video codecs and GPU
+  drivers run in sandboxed helper processes. See the
+  security model.
+- Slower on heavy web apps. JavaScript and WebAssembly run in
+  interpreters, without a JIT compiler.
+- WebGL runs in software by default, so 3D-heavy pages are slow. On
+  Linux, sites you allow can use the GPU, in a sandboxed helper process
+  (Settings › Site settings › 3D graphics (GPU)).
+- No extensions and no DRM, by design: no closed decryption module
+  runs in the browser, so Netflix, Disney+, Prime Video and Spotify don't
+  play (see the FAQ). There's no sync either. You have the
+  source: to add a feature or customize the browser, change it and
+  build your own.
+- Some sites break. The engines are new; if a page doesn't work, see
+  Troubleshooting and please report it.
+- Unsigned desktop builds, and no automatic updates, by design:
+  Ombrine never checks for new versions. You're responsible for keeping
+  track of releases: download them from GitHub Releases and check them
+  yourself (Updating Ombrine).
+
+Documentation
+
+- User manual: installing, browsing, privacy, passwords,
+  files and printing, text mode, the assistant, troubleshooting and FAQ.
+- Building and Contributing.
+- Architecture: how the packages fit together.
+- Privacy: what Ombrine sends, and when.
+- Security policy: how to report a vulnerability.
+- Third-party notices: the code we include from
+  others, and its licences.
+
+Licence
+
+Ombrine is licensed under the Apache License 2.0. The logo was
+made for the project and is under the same licence.

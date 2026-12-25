@@ -1,0 +1,61 @@
+microGPT-Blood
+
+The most atomic way to train and inference a GPT in pure, dependency-free
+Blood.
+
+A character-level transformer with forward pass, backprop, Adam and
+sampling, in one Blood file with nothing beyond std. It trains on ~32k
+names in under a second and generates new ones.
+
+Build and run
+
+Needs Blood 0.0.22 and Clang 16+.
+
+blood build --lto full -o microgpt
+./microgpt
+
+Or run it on any corpus with one item per line:
+
+./microgpt data/names.txt
+
+step 19800 / 20000 | loss 2.4553  (avg 2.2290)
+step 19900 / 20000 | loss 2.3410  (avg 2.2441)
+step 20000 / 20000 | loss 2.3495  (avg 2.2288)
+
+inference
+sample  1: leyley
+sample  2: marrie
+sample  3: nayan
+sample  4: sayley
+sample  5: azari
+sample  6: shayan
+sample  7: avian
+sample  8: amari
+sample  9: adela
+sample 10: nackyn
+  blood fp32+SIMD       10036060 tok/sec
+
+Test
+
+blood test
+
+The tests check every matrix's gradient against finite differences, and the
+decoder's logits against the training forward pass.
+
+Notes
+
+The model has 4192 parameters: one layer, four heads, 16-wide embeddings and a
+16-character context. Any byte can be a character, and lines can be any length.
+
+It decodes about 10 million tokens per second on one thread of an Apple M5 Pro.
+docs/PERFORMANCE.md explains how.
+
+Layout
+
+- src/: the program and its tests
+- data/: the names it trains on
+- docs/: how the decoder gets its speed
+
+License
+
+MIT

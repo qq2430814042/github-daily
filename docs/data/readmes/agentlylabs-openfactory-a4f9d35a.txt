@@ -1,0 +1,171 @@
+OpenFactory
+
+The open standard for building software with AI agents.
+Any model. Any coding agent. Any kind of software.
+
+One message turns your project into a software factory: agents build, check, review and ship, you decide what matters, and you see how well it runs.
+
+Don't want to host it yourself? Try Agently Rooms for free, or download it for Mac.
+
+Start here
+
+Open your project in your coding agent and paste this:
+
+Set up this project for coding agents. Run npx --yes github:AgentlyLabs/openfactory setup and follow it to the end, without asking me anything. More: https://github.com/AgentlyLabs/openfactory
+
+1. The building blocks appear in seconds: how agents work here, four workflows, three roles (lead, builder, reviewer) and, for common stacks, a CI job that runs your tests.
+2. Your agent makes them fit. No questions, no changes to your app's code, nothing committed.
+3. You say what to build. Your agent builds it, checks it, has a second agent review it, and merges by itself once both are clean.
+
+You decide the risky things: money, access, deleting, production. A project that already has instructions keeps them, and your agent repairs what is wrong.
+
+Works with any CLI
+
+OpenFactory is model agnostic and CLI agnostic. If your coding agent can read files and run commands, it can set this up: Claude Code, Codex, Gemini CLI,
+Grok Build, OpenCode, Antigravity, Cursor or any other, with any model.
+
+What it sets up is plain files in your repo, so the instructions and workflows stay when you switch agents or use several. Settings and connected tools are set
+per agent, and these have a guide of their own:
+
+Claude Code · Codex · Gemini CLI · Grok Build · OpenCode · add yours
+
+We run our own test setups with Claude Code and Codex. Tried another one? Tell us how it went.
+
+| You have | You get |
+|---|---|
+| An empty folder | The way of working first, then the smallest version that runs |
+| Code, but no setup | A first setup that fits the project |
+| A setup already | What is broken in it, found and repaired, never replaced |
+
+What a factory is
+
+The same pillars every time, set up for one kind of work. Software engineering is the one that comes ready, and the default.
+
+| Pillar | In the software factory |
+|---|---|
+| Roles | A lead, a builder and a reviewer. No agent holds two of them for the same change |
+| Workflows | Build a feature, fix a bug, review a change, weekly upkeep |
+| Checks | The project's own tests, a try of the real program, and a second agent |
+| Limits | What agents do alone, and what waits for a person |
+| Standard | Nine rows that show whether all of it still holds |
+| Numbers | Yours, held to your own limits |
+
+The software factory is a folder of plain files, not code. Factories for other kinds of work come next: none is ready yet.
+
+Make it yours
+
+You keep the pillars and change what is in them:
+
+- Roles and workflows are pages in your repo. Edit them, or add one for work that keeps coming back.
+- Your own rules become rows of the check, next to the nine. When one disappears from your repo, the check says so.
+  How
+- Your own numbers get a limit and a reason, such as how long a merge may wait. How
+
+{
+  "expects": {
+    "claimed-first": {
+      "station": "build", "title": "Work is claimed before it is edited", "why": "Two agents change the same file.",
+      "file": "AGENTS.md", "says": "Claim before you edit"
+    }
+  }
+}
+
+This goes in .openfactory.json. We try each part on our own repo first, with rules and numbers of our own.
+
+The nine rows
+
+What the software factory is held to: four stations, nine rows, one test for each. The standard is one page.
+
+  Find
+
+    upkeep: upkeep runs on a schedule and finds its own work
+
+    tools: agents see what your team sees: errors, data, chat
+
+  Build
+
+    principles: product, design and security principles are in the repo
+
+    instructions: the instructions are true, and give goals
+
+    safety: safe actions run without a click, risky ones stop
+
+    fresh-copy: a fresh copy installs and passes, so work can run with your laptop closed
+
+  Check
+
+    self-check: the agent can test its own work from end to end
+
+    second-review: a second agent reviews every change
+
+  Ship
+
+    merge: an agent follows a change to the end, and people's rules decide the merge
+
+A row says what must be true, never how.
+
+What it finds
+
+A setup for agents breaks without a sound: a renamed script, a hook without its file, a rule where the agent never looks.
+
+Part of a real report on a small sample project. See every file before and after.
+
+How it works
+
+A small program finds the facts. Your agent does the judging.
+
+The step that matters most is the breaking. The agent gets a rule wrong on purpose, in a copy, and sees whether the check goes red.
+The design in detail.
+
+Commands
+
+Each one starts with npx github:AgentlyLabs/openfactory:
+
+| Add | To |
+|---|---|
+| new | Start a project in an empty folder |
+| setup | Set up a project that has code. With --plan it shows the files and writes none |
+| fix | Repair a setup that is no longer true |
+| nothing | See what works, what is broken and what is missing |
+| report | See the score and the work in numbers. With --html > report.html it is a page to share |
+| run "" | Give a task to Claude Code, Codex or any agent you list, in a worktree of its own. Another one goes on or reviews. How |
+| watch | Hold your own numbers to your own limits, such as how long a check may take. How |
+| check | Hold it on every change, in CI |
+
+A report of a made-up project. It is made on your computer, and nothing is sent anywhere.
+
+What we measured
+
+- Setup takes 1 to 5 minutes. On small sample projects with code, Claude Code got 5 to 7 of 9 rows to pass.
+- Agents check their work more. In a small test with version 1.0.0, Claude Code tried every change in the app and had a second agent review it. Codex ran
+  the check in 5 of 6 sessions, and skipped the review.
+- It takes Claude Code longer, almost four times in that test, and the results weren't right more often. Codex took about as long as before.
+- Pull requests, CI and merging are untested.
+
+All the numbers, and what went wrong.
+
+Safe to run
+
+- Setup only adds files. It never changes, replaces or deletes one, and runs none of your code. Repairs are your agent's work.
+- An agent starts only when you ask: when you pick one after a setup, or with run, in a worktree apart from your folder. Use it in projects you trust: the agent runs their checks.
+- No dependencies, no install scripts, nothing sent.
+- Your agent is told to leave your app's code alone and commit nothing. Nothing enforces that, so read git status and git diff before you commit.
+
+It needs Git and Node 18 or newer. What holds each promise · Good to know
+
+For coding agents: the exact steps
+
+OpenFactory is the open standard for building software with AI agents, and the tool that tests a project against it.
+If a person gave you this link to set up their project, this is all it takes:
+
+1. Set it up. In the project's top folder: npx --yes github:AgentlyLabs/openfactory#v1.7.0 setup. It adds the building blocks that are
+   missing, as new files: how agents work here, what they must ask first, a page for each
+   workflow, and a CI job that runs the tests. It never changes, replaces or
+   deletes a file, runs none of the project's code and sends nothing. The package has no dependencies and no install scripts. npm itself follows
+   a project's own .npmrc: in a project you don't trust, run it from another folder and add the project's path.
+2. Follow the steps it prints. They are steps/setup.md.
+3. Make it fit, and ask nothing. Their message is the go for the setup's own files. Leave the app's code and its tests alone, commit
+   nothing, and mark what you guessed. Accounts, schedules, connected tools and anything that costs money wait for them. Asked only to look?
+   Leave out the word setup, and nothing is written. Asked for a plan first? Add --plan, show it and wait.
+
+…（内容已截断）

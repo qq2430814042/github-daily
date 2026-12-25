@@ -137,9 +137,9 @@ Expand contents
   - Version Control
   - Video
   - Web Frameworks
-    - Middlewares
-      - Actual middlewares
-      - Libraries for creating HTTP middlewares
+    - Middleware
+      - Actual middleware
+      - Libraries for creating HTTP middleware
     - Routers
   - WebAssembly
   - Webhooks Server
@@ -204,6 +204,7 @@ Libraries for building programs that leverage AI.
 - Cynative - Framework for building security engineering AI agents in Go. Read-only by construction, built-in sandbox, 45 agent blueprints for AWS, GCP, Azure, K8s, GitHub & GitLab deep research.
 - dakera-go - Official Go client SDK for the Dakera self-hosted agent memory server, providing typed interfaces for memory store/recall, session management, namespace operations, and decay configuration.
 - deja-vu - Local session memory engine and MCP server indexing transcripts across coding agents with BM25 lexical search.
+- galdor - Framework for building, orchestrating and observing AI agents.
 - genieacs-mcp - MCP server that lets AI assistants search and manage TR-069 routers, ONTs and other CPE devices through GenieACS.
 - Genkit - Framework created by Google for building AI-powered and agentic applications in idiomatic Go.
 - gleann - Local vector search engine, codebase intelligence graph, and persistent memory with MCP support.

@@ -1,0 +1,73 @@
+Vodka is Better
+
+An independent community build of VODKA 0.9.2 by rdj415. Original project by skuza and the VODKA contributors.
+
+Big Screen Mode
+
+Open the arrow next to Play and select Big Screen Mode to browse profiles and start the game with a controller. The launcher stays in Big Screen while shaders are prepared and returns to it when you finish playing. Press Back or Escape to bring up the exit prompt.
+
+Big Screen source · Controller navigation · Launcher tests
+
+This version also records a short local startup trace, protects saved profiles when configuration reads fail and checks saves before import.
+
+About VODKA
+
+Impersonators have distributed malware alongside the launcher. Check the source of any download and verify its SHA-256 checksum against SHA256SUMS.txt from the same trusted release before running it.
+
+VODKA (by skuza) is a high-performance standalone Windows x64 fork of larp, an Xbox Series compatibility layer. It runs the title from a copy you supply and focuses on pushing rendered frame rates, VRAM stability, and effortless PC setup.
+
+This repository and its release ZIP contain no original game files, game code, game assets, saves, caches, or proprietary SDK binaries. Supply your own copy of the Xbox Series title. The project is independent of the game's developer and publisher. The layer uses replacement HLSL written by hand or adapted from the layer's own shader translation output. See shaders/replace/README.md in the source tree.
+
+Requirements
+
+- Minimum GPU is NVIDIA RTX or AMD Radeon RX 6000+ (RDNA 2+), with 8 GB or more of VRAM on either family. NVIDIA RTX is the tested Windows configuration. GPUs without mesh shaders may show missing objects.
+- ⚠️ AMD Radeon support is experimental (RDNA 2 or newer). Even high-end GPUs may crash, show missing textures or fail to start. Start with FSR and frame generation off.
+- Selected Radeon RX 7000 cards enable the car glass shader by default. RX 6000, RX 9000 and unrecognized Radeon devices skip it because some drivers hang or crash during compilation. Car windows may appear dark or flicker when it is skipped. Set LARP_AMD_GLASS_PREPASS=0 before starting the launcher to disable the shader on other Radeon cards.
+- Windows 10 or 11 x64 and an x86-64-v3 CPU with AVX2. For experimental Linux support, see the Linux guide.
+- A Direct3D 12 GPU and driver with enhanced barriers, Shader Model 6.6, Resource Binding Tier 3 for direct descriptor indexing, and support for 32-lane waves. Hardware ray tracing requires DXR. Direct3D 12 descriptor indexing requirements.
+- On Windows, Microsoft Direct3D 12 Agility SDK 1.620.2 beside the executable. The downloader also offers DLSS, FidelityFX, Streamline, and SDL3 for the features you use.
+
+Quick start
+
+For a per-user Windows installation, download VODKA-Setup.exe and SHA256SUMS.txt from the same release. Compare the installer hash using Get-FileHash -Algorithm SHA256 .\VODKA-Setup.exe before running it. Choose a dedicated VODKA folder.
+
+For a portable installation, download vodka-win64.zip and SHA256SUMS.txt from the same release. Compare the listed hash with the output of Get-FileHash -Algorithm SHA256 .\vodka-win64.zip, then extract the ZIP to a writable folder outside your game directory.
+
+To keep launcher settings beside the executable, create an empty file named vodka-portable.txt next to vodka-launcher.exe before first launch. Existing saves and settings stay where they are.
+
+New installations follow the Windows display language. Choose Settings → Launcher → Language to switch languages or return to System Default. This setting only changes the launcher. The game has its own text and subtitle setting.
+
+With multiple controllers connected, Auto checks for duplicate input from remapping software. This can delay PlayStation buttons and triggers by about 16 ms. Two simultaneous button presses on different controllers can look like a duplicate.
+
+If a PlayStation controller does not respond, install SDL3 under System → Runtimes and choose SDL under Settings → Controls → PlayStation controller input. Restart the game. Native gives the controller priority and pauses other controllers while it reports input. Auto respects your existing environment overrides. Switching input modes keeps your saved trigger and vibration preferences.
+
+For high polling rates such as 8 kHz, try LARP_MOUSE_RAW_BATCH=1 to combine queued movement on the dedicated mouse thread. This is off by default.
+
+Set LARP_HIDE_PAD_CURSOR=1 to hide the pointer on controller input until the mouse moves again. Leave it unset or use LARP_HIDE_PAD_CURSOR=0 to keep the default behavior. You can also edit bindings.ini during play. The game reloads saved changes automatically.
+
+GUI launcher
+
+Keep vodka-launcher.exe beside vodka.exe. The redesigned single-window launcher opens with H5 branding and the Dawn startup splash.
+
+1. Choose your game folder in Settings → Launcher → Folders. You can also change the paths for saves, settings and the shader cache there.
+2. The launcher automatically installs missing runtimes recommended for your GPU. Open System → Runtimes to install optional components or select Repair for files that fail verification. To manage downloads yourself, turn off Install runtimes automatically in Settings → Launcher.
+3. In Settings → Graphics, choose a console profile under Console quality and a separate Quality preset. Undo restores only the settings affected by your last profile or preset change in this session.
+4. Set resolution, HDR and the frame rate limit in Settings → Display. Remap keys in Settings → Controls → Key bindings. Changes save automatically. Select Play to start the game.
+
+If the launcher reports a missing Microsoft Edge WebView2 Runtime, install or repair the Evergreen Runtime and reopen the launcher. The vodka.exe command line works without WebView2.
+
+To watch the opening videos, turn off Settings → Game → Skip intro videos before starting the game.
+
+In-game settings and performance
+
+- F9 is the default performance overlay key. It cycles through the compact overlay, the full overlay and off. Both show the running VODKA version, FPS and frame time. The full view plots the last 120 frames and marks hitches with a dot and their duration.
+- F10 opens Graphics, Display, Controls, Key bindings, DualSense, Controller and Advanced. Click a tab, scroll the list and drag sliders, or use Tab and the arrow keys. On a controller, use the shoulder buttons and D-pad. The info panel shows when each change takes effect. Set the resolution in the launcher before starting the game.
+- To restore one setting, choose Reset to default, press Delete or use X on a controller. An orange dot marks a saved value that differs from the default.
+
+Rain fix is on by default on game version 1.0.2.1. It restores missing rain in free roam and leaves mission and cutscene weather alone. Turn it off under Settings → Game → Fixes in the launcher or set LARP_RAIN_FIX=0 for direct launches. F10 → Graphics → Effects → Rain fix overrides that choice immediately. Reset it to default to follow the launcher or environment again.
+
+Game display (Windows) selects the display the game opens on. Last used is the default. Choose Primary display or a connected display under Settings → Display → Screen in the launcher. Auto resolution, Ultrawide options and HDR follow it. For direct launches, set LARP_DISPLAY to primary or to a display's device name, such as \\.\DISPLAY2.
+
+The game remembers the last display and, on Windows, the position and size of a window you move or resize. A different output aspect ratio keeps the position and fits the new size. On Wine and Proton only the display is remembered. Set LARP_WINDOW_MEMORY=0 to skip reading and saving placement. An explicit LARP_DISPLAY still applies. HDR is selected at startup, so restart after moving to a different HDR or SDR display.
+
+…（内容已截断）

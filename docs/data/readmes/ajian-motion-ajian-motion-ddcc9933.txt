@@ -1,0 +1,76 @@
+English　 · 　简体中文　 · 　日本語　 · 　Support on Patreon
+
+Ajian Motion
+
+Created by @ycwdjb599-hub (TY) ❤️
+
+Start here · Copy this prompt into Codex or your preferred AI coding agent.
+
+Set up Ajian Motion for me. Download the Full Kit ZIP and SHA256SUMS.txt from
+https://github.com/Ajian-Motion/ajian-motion/releases/latest
+Verify the ZIP's SHA-256, then extract it into a new folder.
+Read AGENTS.md and ajian-motion/.agents/skills/ajian-motion/SKILL.md.
+Use an isolated environment. Keep the character files local and unchanged.
+Generate a 4-second run as JSON. Open Start.html and show me how to load it.
+I'll review and accept the character license myself.
+Then ask me what motion I'd like to create next.
+
+An open-source engine for procedural human animation. Set a stride, time a wave or reconstruct a gesture from a few poses. Preview the motion on Ajian, then export the result as JSON or BVH.
+
+You can retarget the generated animation to any character with a compatible humanoid rig, including characters you create yourself.
+
+Download the full kit · v6.3.1　 Includes Ajian AC02 · 18 motions · Offline viewer
+
+The viewer opens in English the first time. You can switch to Simplified Chinese or Japanese in the upper right. Choose Skeleton only to preview without the character.
+
+Quick start　·　Codex prompts　·　Motion catalog　·　Contribute
+
+https://github.com/user-attachments/assets/8c3f7da9-b5dd-4124-b28f-92c16dbbc24f
+
+Ajian Motion · 15-second Blender showcase with custom choreography and facial animation.
+
+The MIT license covers the engine, example motions and standalone motion data generated from the bundled inputs. Ajian AC02 has separate, non-commercial terms. The source archive contains no character.
+
+Start with a movement
+
+Extract the full kit. Open Start.html in desktop Chrome or Edge with WebGL 2. Read the character terms and choose Start with Ajian. No installation is needed to watch.
+
+| Try | What to look for |
+| --- | --- |
+| 08 · Coordinated run | Switch to Side. Watch the arms move against the stride. |
+| 12 · Turn and wave | Drag to a three-quarter view and follow the head, shoulders and hand. |
+| 17 · From low to high | Slow the lift to 0.5× and watch the knees straighten as the cup rises. |
+| 35 · Quick wrist chops | Choose Hands for a close-up of the seven cuts. Choose Overview to pull back. |
+
+Make your own with Codex
+
+Open the extracted folder in Codex and paste this request. The bundled Skill describes the supported controls.
+
+Read AGENTS.md and the Ajian Motion Skill. Make a new four-second greeting. Shift the weight slightly to the right, then have the character wave twice with her right hand while nodding once. Keep both feet planted. Save the editable scene and generated JSON in a new local folder and show me how to preview them. Leave the character agreement to me.
+
+Work from the command line
+
+Use Python 3.10 or 3.11 with NumPy and SciPy. For pose reconstruction, also install Node.js (tested with Node 24). Follow the setup instructions, then run these commands from the directory containing motion.py.
+
+python motion.py --list
+python motion.py --example run --seconds 4 --speed 3.42 --out local/run.json
+python motion.py --example 06-wave --out local/wave.bvh
+
+Choose Open motion and select local/run.json. Import the BVH into a compatible animation editor. Use a new output name on each run.
+
+What 6.3 does
+
+- Generate walks, runs and sprints with three gait controllers. Compose gestures from timed events such as a look, weight shift or wave.
+- Reconstruct planted-foot motion with 7, 13 or 21 key poses. The default is 21. The public model was trained on synthetic trajectories.
+- Reuse 15 saved motion tracks. The viewer plays these as authored. Changing the reconstruction setting affects custom input only.
+- Export 51 joints. JSON can keep prop paths. BVH carries body motion alone. Transfer to a compatible VRM is experimental.
+
+The public tools accept motion data and timed events. Video capture, lip sync and facial performance need separate tools. Object contact can require editing.
+
+Where we’re going
+
+We’re working on smoother transitions, more convincing hand contact and full-body coordination. A small example that shows where motion breaks down is particularly useful. See Contributing.
+
+Personal, non-commercial tests and sharing non-commercial renders of Ajian are allowed. Keep the character, embedded player and full kit local. Do not modify, redistribute or use the character commercially.
+
+Motion format　·　Changes　·　Licenses

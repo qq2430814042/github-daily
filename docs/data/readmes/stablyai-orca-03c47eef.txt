@@ -1,0 +1,193 @@
+Orca
+
+  中文 · 日本語 · 한국어 · Español · Français · Português · Türkçe · Русский · Українська
+
+Bots inside of your ADE
+
+  Open source. Bring your own everything: your Claude Code or Codex, your local or remote machines, your tools. Ask from Slack or your phone. When it needs you, it's one tab away.
+
+Download Orca &nbsp;·&nbsp; Explore bots →
+
+Features
+
+Orca Bots
+
+Ask a bot in Slack, Linear, or GitHub to fix a bug, and come back to a tested pull request. It runs on your own Claude Code or Codex. Open its work in Orca to review it or step in.
+
+Overview · Security · Docs →
+
+Chat or Terminal
+
+Run any agent in Chat UI or as the raw CLI, and move a conversation between the two without losing context.
+
+Docs →
+
+Orchestrate Agents
+
+Hand a big task to one agent. It splits the work, starts worker agents in their own workspaces, and brings their results back to you.
+
+Docs →
+
+Run Anywhere
+
+Pair a Remote Orca Server, work on any SSH host, or give a worktree its own cloud VM. Your agents keep running when your laptop sleeps.
+
+Docs →
+
+Mobile App
+
+Pair Orca with the mobile app to get pinged when an agent needs you, reply in chat, and keep work moving on any of your machines when you are away from your desk.
+
+iOS App Store · Google Play · Android APK 0.0.83 · Docs →
+
+Review AI Output
+
+Review diffs, leave notes on exact changed lines, and send focused feedback back to an agent.
+
+Docs →
+
+Git Integration
+
+Draft commit messages and pull requests from the diff, then send failing checks or PR review comments back to an agent to fix.
+
+Docs →
+
+Parallel Worktrees
+
+Quickly split tasks into isolated environments, so multiple agents can work side by side without interfering with each other.
+
+Docs →
+
+Design Mode
+
+Click any element in Orca's browser to copy its HTML, styles, and selector, then paste it into your agent's chat.
+
+Docs →
+
+GitHub, Linear &amp; Jira, Native
+
+See your GitHub, Linear and Jira tasks in one place, and start a workspace for each when you're ready to build.
+
+Linear docs → · Jira docs →
+
+Orca CLI
+
+Anything you can do in Orca, your agents can do too: create worktrees, start workers, drive the browser and desktop apps, and schedule automations, all from the command line.
+
+Docs →
+
+Plugins
+
+Themes, editors, languages, and panels from the community, installed in a click.
+
+Browse plugins →
+
+Split Anything
+
+Put agents, terminals, browsers, and diffs side by side in split panes shaped to the task.
+
+Docs →
+
+Also in the box:
+
+- Bot Schedules &amp; Triggers: run a bot every weekday at 9, or when a pull request opens, a check fails, or a webhook fires.
+- Bot Memory in Markdown: a bot's soul and memory are plain Markdown files (SOUL.md, MEMORY.md) you can read and edit.
+- Drag Files to Agents: drag files from the explorer, or images from your desktop, straight into an agent's prompt.
+- Jump Anywhere: one shortcut jumps to any workspace or tab across every repo and host.
+- Rich Previews: open images, PDFs, and Markdown right in the workspace, next to the agent that made them.
+- Mobile Emulator: run an iOS Simulator or Android emulator beside your agent, and let it tap, type, and check its own work.
+- Dictation: press a shortcut and talk. Orca types what you say into the agent's prompt or terminal.
+- Usage &amp; Accounts: see how much of your agent limits you've used and when they reset, and switch accounts without logging out.
+- Automations: schedule prompts to run on any repo: nightly dependency bumps, weekly triage, flaky-test sweeps.
+- Computer Use: when there's no CLI or API, agents can see and drive desktop apps and external browsers.
+- And many, many more: we ship daily, so this list is perpetually behind. The changelog is the real feature list.
+
+Supported Agents
+
+Works with any CLI agent — if it runs in a terminal, it runs in Orca.
+
+   Claude Code &nbsp;
+   Codex &nbsp;
+   Grok &nbsp;
+   Cursor &nbsp;
+   GitHub Copilot &nbsp;
+   Muse &nbsp;
+   DeepSeek Harness &nbsp;
+   ZCode &nbsp;
+   OpenCode &nbsp;
+   MiMo Code &nbsp;
+   MiniMax Code &nbsp;
+   Amp &nbsp;
+   OpenClaude &nbsp;
+   Antigravity &nbsp;
+   Pi &nbsp;
+   oh-my-pi &nbsp;
+   Hermes Agent &nbsp;
+   Devin &nbsp;
+   Goose &nbsp;
+   Auggie &nbsp;
+   Autohand Code &nbsp;
+   Charm &nbsp;
+   Cline &nbsp;
+   CodeBuddy &nbsp;
+   Codebuff &nbsp;
+   Freebuff &nbsp;
+   Command Code &nbsp;
+   Continue &nbsp;
+   Droid &nbsp;
+   Kilocode &nbsp;
+   Kimi &nbsp;
+   Kiro &nbsp;
+   Mistral Vibe &nbsp;
+   Qoder &nbsp;
+   Qwen Code &nbsp;
+   Rovo Dev &nbsp;
+  + any CLI agent
+
+Install
+
+Desktop — macOS, Windows, Linux
+
+- Download from orca.dev
+- Or grab a build directly: macOS Apple Silicon · macOS Intel · Windows (.exe) · Linux AppImage · All builds
+
+Or via a package manager:
+
+macOS (Homebrew)
+Always use the full name; bare orca is an unrelated Plotly cask.
+brew install --cask stablyai/orca/orca
+Upgrade an existing install
+brew upgrade --cask stablyai/orca/orca
+Release candidates (conflicts with the stable cask; uninstall it first)
+brew install --cask stablyai/orca/orca@rc
+
+Arch Linux (AUR) — or stably-orca-git to build from source
+yay -S stably-orca-bin
+
+Mobile App — iOS, Android
+
+Pair with your desktop app to monitor and steer your agents from your phone.
+
+- iOS: Download on the App Store
+- Android: Google Play · Download APK 0.0.83 · Install guide
+
+Community &amp; Support
+
+- Discord: Join the community on Discord.
+- Twitter / X: Follow @orca_build for updates and announcements.
+- WeChat: Join the Orca community on WeChat. If the group is full, check back in 24 hours.
+- Feedback &amp; Ideas: We ship fast. Missing something? Request a new feature.
+- Privacy: See the privacy &amp; telemetry docs for what anonymous usage data Orca collects and how to opt out.
+- Show Support: Star this repo to follow along with our daily ships.
+
+Developing
+
+Want to contribute or run locally? See our CONTRIBUTING.md guide, and ARCHITECTURE.md for a map of the code.
+
+Signed Builds
+
+Windows code signing sponsored/provided by SignPath.io, certificate by SignPath Foundation.
+
+License
+
+Orca is free and open source under the MIT License.

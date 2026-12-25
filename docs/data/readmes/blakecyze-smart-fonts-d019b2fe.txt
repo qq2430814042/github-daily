@@ -1,0 +1,139 @@
+Smart Fonts
+
+Eight versions of Geist that react to what you type. Type #FF4F00 and the # turns into an orange dot. Type 2,4,3,6,8,9] and you get a bar chart.
+
+It's all in the font file, so there's no JavaScript. The text underneath stays plain, and you can still copy it, search it or paste it anywhere.
+
+You can type in all of them at [cyze.dev/projects/smart-fonts, where I also explain how each one came about.
+
+If you want more than one, the mixer puts any of them together in a single font. Tick what you'd like, try it out, then download it.
+
+These are my own versions of Geist. They aren't official Vercel fonts.
+
+Fonts
+
+| Preview | Font |
+|---|---|
+|  | Geist Markdown
+Formats Markdown as you write it. The marks fade but stay put, so you can still edit them.
+ttf · woff2 · source |
+|  | Geist Hex
+Shows hex codes in their colour. It has 4,096 dots, so long codes get the nearest one.
+ttf · woff2 · source |
+|  | Geist Secrets
+Covers API keys, passwords and card numbers, for when you're sharing your screen.
+ttf · woff2 · source |
+|  | Geist Shortcuts
+Draws keyboard shortcuts as keys. A single key goes in square brackets, like Enter].
+[ttf · woff2 · source |
+|  | Geist Charts
+Turns lists into bar charts, percentages into pies, and changes into green or red labels.
+ttf · woff2 · source |
+|  | Geist Subtext
+Shrinks the hedging in your emails, and makes the passive aggression hard to miss.
+ttf · woff2 · source |
+|  | Geist Proof
+Flags straight quotes, double spaces and buttons called "Click here". Take it off before you launch.
+ttf · woff2 · source |
+|  | Geist Spoilers
+Hides anything between two pairs of bars, \|\|like this\|\|, under foil.
+ttf · woff2 · source |
+
+Use
+
+To use one on your computer, download its ttf from the table and open it.
+
+On a website, copy the woff2 into your project:
+
+@font-face {
+  font-family: "Geist Hex";
+  src: url("GeistHex.woff2") format("woff2");
+}
+
+code {
+  font-family: "Geist Hex", monospace;
+}
+
+You can also load it straight from this repo, through jsDelivr:
+
+src: url("https://cdn.jsdelivr.net/gh/blakecyze/smart-fonts@v2.0.0/fonts/woff2/GeistHex.woff2") format("woff2");
+
+Mixing them
+
+Any of the eight can go in one font. The easy way is the mixer, which runs in your browser. It downloads about 10 MB the first time, then a pair takes a few seconds and all eight take about 20.
+
+You can do the same from the command line, once you've set up the build:
+
+python source/build.py --mix markdown hex shortcuts --name "Notes"
+
+The new font goes in mixes/. If you leave out the name, it's called Geist Mix. Mixes use Geist, unless they're all fonts for code (Hex, Secrets and Charts), which use Geist Mono. Add --sans or --mono to choose for yourself.
+
+Dark mode
+
+The colours are in the font too, as palettes. Palette 0 is for light pages and 1 is for dark ones. Geist Hex doesn't need a second one.
+
+@font-palette-values --dark {
+  font-family: "Geist Shortcuts";
+  base-palette: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  kbd { font-palette: --dark; }
+}
+
+Extras
+
+| Font | What to set | What it does |
+|---|---|---|
+| Geist Charts | font-feature-settings: "ss01" | Draws lists as a line instead of bars |
+| Geist Proof | font-feature-settings: "ss01" | Shows the text put right |
+| Geist Secrets, Geist Spoilers | Palette 2 (light) or 3 (dark) | Shows what's covered |
+| Geist Shortcuts | Palette 2 or 3 | Cream keys or tomato keys |
+
+In a mix with Geist Charts, Geist Proof's is ss02. In a mix with Geist Secrets or Geist Spoilers, the cream and tomato keys are palettes 4 and 5.
+
+examples/smart-fonts.css has all of this written out, and examples/index.html is a page you can type in. Open it through a local server (npx serve is enough), because some browsers won't load fonts from a file:// address.
+
+Good to know
+
+Geist Secrets only changes what's drawn, so it's for screen sharing and it doesn't secure anything. The real key is still in the text, and copying it copies the key. It also goes by names and prefixes, which means it will miss a key it doesn't recognise.
+
+In a mix, only one font can change a letter. Spoilers goes first, then Secrets, so nothing that should be hidden slips through. That means a keyboard key or a chart in the middle of bold text keeps its own look. Code in backticks and items you've ticked off are left as you typed them, so a hex code in there won't get its dot, but a password will still be covered.
+
+Browsers and editors shape each line by itself. If a spoiler or a key wraps, the next line doesn't know it should be covered, so keep them short or turn wrapping off.
+
+If nothing happens, check letter-spacing first. Browsers stop swapping letters as soon as it's anything but 0. The app also has to support contextual alternates and colour fonts. Browsers do, and so does VS Code once you switch on editor.fontLigatures.
+
+How it works
+
+Fonts can swap a letter depending on what's next to it. That's how joined-up script fonts join up. Each of these fonts has a list of swaps like that, and every swap trades one letter for another, so your cursor always lands where you'd expect.
+
+Say you type #f0a. Geist Hex sees a # with an f after it and swaps it for a # that knows it has the most red. The next rule adds the green, then the last one adds the blue, and by then it's a pink dot.
+
+Each file in source/fonts starts with a short explanation of its trick. They all add to whatever font they're given, which is how mixing works. The mixer page runs these same files with Pyodide.
+
+Build
+
+You need Python 3.10 or newer.
+
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+python source/build.py            # all eight
+python source/build.py shortcuts  # just one
+python tests/test_fonts.py
+
+The tests type thousands of real strings into each font and check what comes out, including the ones that should be left alone. They also mix every pair, and all eight together, to check the fonts don't get in each other's way.
+
+Changelog
+
+The latest release is v2.0.0, which renamed all eight fonts. Every release is listed in CHANGELOG.md.
+
+Thanks
+
+To Vercel and basement.studio for Geist, and to Shu Ding, whose Geist Mono Highlight got me started.
+
+Licence
+
+SIL Open Font License 1.1, the same as Geist. You can use these anywhere, including in paid work. You just can't sell the fonts by themselves.

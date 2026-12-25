@@ -1,0 +1,90 @@
+江南老家
+
+一条 46 秒的一镜到底：国庆回老家，坐在堂屋桌边，起身走出门，看看院子，抬头看柿子树，再走回灶间。像手机随手拍的，其实每一帧都是 Blender 渲出来的三维场景，场景、镜头、声音全是 Claude Opus 5.6 写的代码，没有用任何生图、生视频模型。
+
+看成片（X） · English
+
+这里是整套工程：搭场景的代码、镜头路线、灯光、手机画质的后期、声音，还有把渲染拆到多台云显卡上的脚本和操作指引。
+
+同一套场景可以随便换机位，东西一件不少，位置不变。下面这几张是片子里没有的角度，右上角把白天改成了晚上开灯：
+
+左边是素模，右边是成片：
+
+我们做的调整
+
+每一处为什么这么做、当时量到的数，写在 docs/我们做的调整.md。短的说：
+
+- 场景从头搭。 浙江乡下的老屋、灶间、小院和柿子树，五千多个物体，中式的东西全部自己建。
+- 对着五十来张真照片量光。 真照片里影子没那么黑，还发青；我们的暗了将近两档，还发黄。改完是五版里变化最大的一次。
+- 手机视角，手机画质。 出门先过曝再压下来，进屋先黑再提起来，加上噪点、降噪的涂抹、锐化白边和压缩。
+- 拆到 9 台云显卡上渲。 约 3 个小时渲完 1380 帧，机器被收走能自动接着渲。
+- 盲测。 混进真照片让 AI 认，12 张全被认出来，哪里露馅、还有哪些没做好，都写在里面。
+
+从零跑起来
+
+要有：Blender 5.2 LTS、Python 3.10 以上、约 3 GB 硬盘。macOS 和 Linux 跑过，Windows 没试过，建议用 WSL。
+
+git clone https://github.com/garycaogan/gary-hometown-3d.git && cd gary-hometown-3d
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+1. 素材：Poly Haven 的贴图、模型和天空（CC0，约 480 MB）
+.venv/bin/python tools/ph.py need
+
+2. 我们自己画的贴图、算好的布和植物（460 MB，在 Releases 里）
+curl -LO https://github.com/garycaogan/gary-hometown-3d/releases/download/v1.0/scene-tex.zip && unzip -q scene-tex.zip
+
+3. 先搭堂屋这一小块，出一张小图
+./bl preview --mods house_in,hall --cam 0,4.52,1.22 --look -0.03,3.65,0.98 --res 480x270 --spp 16 --out out/table.jpg
+
+看到一张桌面的图，就是环境通了。找不到 Blender 就 export BLENDER=/你的/blender。
+
+接着搭整个场景，渲片子里的第 60、720、960 帧：
+
+./bl shots --frames 60,720,960 --res 960x540 --spp 64 --out out/shots
+
+整条片子别在自己电脑上渲，照 docs/云渲染.md 拆到云上。渲完过后期、合声音：
+
+.venv/bin/python audio/fetch.py && .venv/bin/python audio/cuts.py && .venv/bin/python audio/mix.py
+.venv/bin/python post/phone.py frames render/final out/png --ae post/ae.json
+.venv/bin/python post/phone.py encode out/png out/film.mp4 --audio audio/mix.wav
+
+只想打开看看， 不用跑上面这些：到 Releases 下 laojia.blend（916 MB，贴图都打包在里面），用 Blender 打开，按小键盘 0 进镜头，时间轴 1 到 1380 帧。渲出来是没调过色的原始画面，手机观感要靠 post/phone.py。
+
+要多大的机器
+
+| 做什么 | 内存、显存 |
+| --- | --- |
+| 打开 laojia.blend 看看 | 内存 4 GB 以上，16 GB 的机器能开 |
+| 搭一两个模块出小图 | 8 GB 内存够，十几秒到一分钟 |
+| 搭整个场景 | 16 GB 内存很吃力，别的程序要关掉；32 GB 稳 |
+| 渲 1080p 正片帧 | 显存近 10 GB，T4 上一帧 60 到 85 秒 |
+
+常见坑
+
+- 第一次渲半天没动静： Blender 在给你的显卡编译渲染程序，Mac 上可能要好几分钟，只有第一次慢。我们那台忙着的 Mac mini 等了七分多钟。
+- 桌面、墙面是紫红色或者报缺贴图： 第 2 步的 zip 没解压到仓库根目录，解压完应该有 scene/tex/hall/ 这些文件夹。
+- 墙角一帧亮一帧暗： 自适应采样惹的，屋里的帧要关掉，云端用 adaptive=0。
+- 渲出来又灰又亮，不像成片： 那是没过后期的线性画面，./bl 出的 JPG 只是个快速预览。
+- 本机同时开两个渲染会卡死： ./bl 会自动排队，一次只跑一个，别绕开它直接起 Blender。
+- 改了镜头： 改 scene/camera_path.py，跑一遍，再重跑测光（见 post/README.md）和声音。
+
+目录
+
+scene/    场景。assemble.py 把九个模块拼起来，mod_*.py 每个管一块，camera_path.py 是镜头路线
+          DESIGN.md 设计书，briefs/ 分工简报，notes/ 每个模块的说明，work/ 画贴图、算布料的脚本
+post/     手机画质后期
+audio/    现场声
+cloud/    云渲染：开通、起机器、分帧、看守、清理
+tools/    下素材、出预览图、拼联系表、做盲测包
+review/   52 张真照片量出来的数、量图脚本
+docs/     我们做的调整、云渲染指引
+
+代码是 AI 赶工写的，一行写得很长，注释是中文，能跑，不算好看。
+
+许可和致谢
+
+代码 MIT；场景文件、贴图和文档 CC BY 4.0，细则见 LICENSE-场景和文档.md。
+
+创作灵感来自 Rez 的 backyard-pov。用到的 Blender、Poly Haven、克利夫兰美术馆和录音作者，名单在 CREDITS.md。
+
+做这个的是 Gary 曹淦，X 上是 @GaryAIytb。

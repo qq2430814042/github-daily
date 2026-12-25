@@ -28,8 +28,8 @@ The secured cryptography dependency no longer supports Intel macOS or 32-bit Win
 Agent mode (the default) captures through Node.js browser tooling: browser MCP
 servers (Playwright or Chrome DevTools), which rae installs once per pinned version
 under ~/.reverse-api/node, or the Vercel agent-browser CLI. It needs no extra
-Python packages. Manual mode drives a local
-Playwright browser, which ships in the optional manual] extra:
+Python packages. Manual mode opens the Google Chrome you have installed. On a machine
+without it, the optional manual] extra brings Playwright's browser:
 
 uv tool install "reverse-api-engineer[manual]"   # or: pip install "reverse-api-engineer[manual]"
 playwright install chromium
@@ -58,6 +58,12 @@ Cycle modes with Shift+Tab:
 | agent | An AI agent drives capture autonomously (Playwright or Chrome MCP, or Vercel agent-browser CLI). |
 | engineer | Re-run generation on a previous capture (engineer ). In the session it works on your latest run with a HAR, named above the input; /engineer picks another. Needs a HAR, so it works on auto, agent-browser and manual runs, not chrome-mcp runs. |
 
+Manual mode records every tab and popup of its window, in the browser you choose the first time (manual_browser in the config, or /settings):
+- rae: a separate Chrome with a profile of its own, in ~/.reverse-api/chrome. Sites you sign in to stay signed in for the next capture.
+- mine: a new window of your own Chrome, already signed in. rae attaches to that window's tabs and to the popups they open, not to your other windows. Turn on remote debugging once at chrome://inspect/#remote-debugging, and click Allow when Chrome asks. A tab opened there by a link can load before rae follows it: rae then says so, and reloading it records all of it.
+
+The recording holds the cookies and tokens of the sites you visit in that window.
+
 Agent mode providers:
 - chrome-mcp (default for new configs; an existing config.json keeps its provider): drives your real Chrome so you keep existing sessions/cookies. Needs Node.js 20.19+; headed runs also need Chrome 146+ open with auto-connect enabled at chrome://inspect/#remote-debugging, and someone at the machine to accept Chrome's connection prompt when the run starts. For headed runs, rae checks before launching that Chrome's remote debugging port is reachable (not the Chrome or Node version) and stops with setup steps if it isn't; agent --dry-run shows the same check. Headless runs skip it. --headless starts a separate headless Chrome without your sessions. For a Chrome on another machine or in a container, set chrome_browser_url (or RAE_CHROME_BROWSER_URL, or /settings) to its DevTools address, e.g. http://172.17.0.1:9222; rae attaches there instead of auto-connecting. No HAR file is saved, so engineer  cannot regenerate these runs; run agent again instead.
 - auto: Playwright MCP, records a HAR and needs no Chrome setup.
@@ -78,8 +84,9 @@ Settings live in ~/.reverse-api/config.json and can be edited via /settings in t
   "agent_browser_notes": "",
   "antigravity_model": "gemini-4-hydrogen",
   "antigravity_thinking_level": null,
-  "claude_code_model": "claude-sonnet-4-6",
+  "claude_code_model": "claude-sonnet-5-6",
   "claude_setting_sources": ],
+  "manual_browser": null,
   "ollama_auto_start": true,
   "ollama_base_url": "http://127.0.0.1:11434",
   "opencode_auto_start": true,
@@ -103,12 +110,12 @@ Settings live in ~/.reverse-api/config.json and can be edited via /settings in t
   "real_time_sync": true,
   "generate_cli": false,
   "generate_mcp": false,
+  "sandbox": false,
   "sdk": "claude"
 }
 
-- Models: Sonnet 5.5, Opus 5.5 (most capable), Opus 4.6 and Haiku 5.5 (fastest). Sonnet 4.6 stays the default until you choose another; it and Haiku 4.5 are still accepted in config and by --model. For OpenCode see [models.dev.
+- Models: Sonnet 5.6 (the default), Sonnet 5.5, Opus 5.6 (most capable), Opus 5.5, Opus 4.6 and Haiku 5.5 (fastest). Sonnet 4.6 and Haiku 4.5 are still accepted in config and by --model. For OpenCode see [models.dev.
 - SDK: claude (default), opencode, codex (OpenAI Codex), cursor, copilot (GitHub Copilot), hermes, agy (the Antigravity CLI, on your agy sign-in), or antigravity (the Antigravity SDK, with a Gemini API key).
 - Copilot: a session runs as long as Copilot keeps sending events. copilot_silence_limit (seconds, or RAE_COPILOT_SILENCE_LIMIT) sets how long it may send nothing before the session stops; null keeps 600 seconds.
-- Hermes: engineers a saved capture through the hermes CLI instead of an SDK. It needs Hermes Agent v2026.9.21 or later from the official installer (the PyPI package is older): curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash on macOS, Linux and WSL2, iex (irm https://hermes-agent.nousresearch.com/install.ps1) in PowerShell on Windows. It needs no API key in rae: the model, the provider and the authentication are your own Hermes configuration. hermes_model and hermes_provider override which model that configuration runs; leaving them null uses whatever Hermes already selects. hermes_max_turns overrides the turn cap from your Hermes config. Runs start with --ignore-rules, so an AGENTS.md or CLAUDE.md in the workspace cannot steer the run. Cost is estimated from the token counts the CLI reports, and stays at 0 for a model with no known price. It covers engineer only: while sdk is hermes the agent command stops before opening a browser, so capture with claude, opencode, copilot or cursor, then switch sdk back to hermes to engineer that run. agent --dry-run reports the same thing.
 
 …（内容已截断）

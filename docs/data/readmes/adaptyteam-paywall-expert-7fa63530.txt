@@ -1,0 +1,67 @@
+Adapty Paywall Expert
+
+Ship it, hold it, or roll it back. A Claude Code skill that makes paywall and pricing decisions for subscription apps, and shows the money behind them.
+
+Example
+
+You raised the weekly price from $6.99 to $8.99 and split traffic at random:
+
+/paywall-expert test  old: 4,000 users, 320 buyers at $6.99
+                      new: 4,100 users, 290 buyers at $8.99
+
+HOLD: the new price looks better, but it has not won yet.
+Why: conversion fell from 8.0% to 7.1%, while net revenue per user rose from $0.48 to $0.54 (+13.7%). The likely range still includes zero.
+Next: keep both prices running until each group has about 12,000 users, then decide on net revenue per user.
+
+Judged on conversion, you would have dropped a price that may earn more. Judged on revenue alone, you would have shipped it too early.
+
+Figures come from the bundled calculator, with 15% store fee removed. Wording varies from run to run.
+
+Install
+
+In Claude Code:
+
+/plugin marketplace add adaptyteam/paywall-expert
+/plugin install paywall-expert@paywall-expert
+
+Or as a plain skill, which gives you the short /paywall-expert command:
+
+git clone https://github.com/adaptyteam/paywall-expert ~/.claude/skills/paywall-expert
+
+For Codex, Cursor and other agents: npx skills add adaptyteam/paywall-expert
+
+Start a new session afterwards. As a plugin, the command is /paywall-expert:paywall-expert. The calculator needs Python 3.8+ and no packages.
+
+Commands
+
+| Command | What you get |
+|---|---|
+| /paywall-expert audit | A score for your paywall screenshot, its problems, and replacement copy |
+| /paywall-expert test | A verdict on a test, or the number of users you still need |
+| /paywall-expert price | How many buyers a price rise can lose before it costs you |
+| /paywall-expert compare | Your conversion or price against the market |
+| /paywall-expert next | Your weakest funnel step and the one thing to do about it |
+| /paywall-expert apple | App Review rejection risks |
+| /paywall-expert build | A new paywall: offer, copy and layout |
+| /paywall-expert log | Past decisions, so you don't test the same idea twice |
+
+Plain questions work too: "My CPI is $0.40 and 8% buy. Can I afford more ads?" It answers in the language you write in.
+
+How it decides
+
+- Net revenue per user wins, not conversion.
+- The math is scripted. Break-even, sample size and significance come from scripts/pw.py, not from the model's head.
+- Evidence is graded. Advice backed by A/B tests is kept apart from what is merely common.
+- Small samples get a HOLD, however good they look.
+
+Make it yours
+
+Put your standing rules in ~/.paywall-expert/rules.md, one per line starting with - , such as "- Never go below $4.99 in the US". They override the general advice. Your rules and decision log live in that folder on your computer, so updates never touch them.
+
+Data and limits
+
+Benchmarks come from Adapty's State of Paywalls 2026 report. They cover the App Store only, and conversion is by region, not by country. App Review rules were checked on 23 December 2026. This project is independent and not endorsed by Adapty.
+
+License
+
+MIT, see LICENSE. The Adapty benchmark data keeps its own MIT notice in NOTICE.md.
