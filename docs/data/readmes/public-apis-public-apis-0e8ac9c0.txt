@@ -41,12 +41,14 @@ Model Context Protocol servers let AI agents call APIs as tools. You install one
 | 12happy | Create uptime monitors and read incidents, uptime and response times from an AI client | apiKey | stdio | Glama |
 | aamio | Ephemeral rendezvous for agents: expiring threads, receipts and an open board | No | HTTP | Glama |
 | Agent Nexus | Find agent-callable APIs, MCP servers and CLIs by capability, with live health and uptime data | No | HTTP | Glama |
+| AI Trainers Jobs | Search open paid AI training jobs from 70+ platforms by country, work, language and pay | No | HTTP | Glama · MCP Registry |
 | Atwork | Connect Claude, ChatGPT or any MCP client to your Atwork sheets, tasks, pages and dashboards | OAuth | HTTP | Glama · MCP Registry |
 | Bewary | Scam checks for links, domains, phone numbers, emails, wallets and IBANs before an agent acts | OAuth | HTTP | Glama · MCP Registry |
 | BLIA | Bank account terms as banks publish them, dated: fees, waivers, offers. Read-only. Canada today | No | HTTP | Glama · MCP Registry |
 | BlockVectra | Blockchain RPC and indexed data; keyless documentation and chain discovery | apiKey | stdio, HTTP | – |
 | BTB Finance | DeFi on 50+ EVM chains and Solana: risk-graded pools, LP sims, wallet P&L, yields, swaps | No | HTTP | Glama · MCP Registry |
 | Cambio Uruguay | Uruguayan exchange rates, rental listings, used cars and product prices; 29 read-only tools | No | stdio, HTTP | Glama · MCP Registry |
+| Cannonball | AU and NZ supermarket, liquor and hardware prices by state, with daily history; 7 read-only tools | OAuth | HTTP | Glama · MCP Registry |
 | CartViral | AI product videos, photos and ads for e-commerce from a product link or photos | OAuth | HTTP | Glama · MCP Registry |
 | Catastro GPS | Cadastral parcels in 29 European countries by reference, point or address | apiKey | stdio | Glama |
 | ChangedOn | Dated row-level changes of public registers (SEC, FDA, ESMA, AMF): what changed and on which day | No | stdio, HTTP | Glama · MCP Registry |
@@ -59,6 +61,7 @@ Model Context Protocol servers let AI agents call APIs as tools. You install one
 | crawlbrulee | EU-native web scraping for AI agents & developers: turn any page into markdown, screenshots and more | apiKey | stdio | npm · MCP Registry · Glama |
 | CrowdWisdom Trading | Crowd sentiment score (-100 to +100) and pro trader count for stocks, ETFs, crypto, futures and FX | No | HTTP | Glama |
 | Data and APIs | Search, read and call 125+ data APIs: sanctions, barcodes, IP intelligence, companies, holidays | apiKey | HTTP | – |
+| DataToll | Live public commercial data: Google Ads, ATS jobs, Shopify stores, YouTube transcripts and patents | No | stdio, HTTP | Glama · MCP Registry |
 | Disban | Check if a signup email is disposable, free, an alias, testing, parked or unknown | apiKey | stdio, HTTP | Glama · MCP Registry |
 | Dispola | Same-day appointment openings at Quebec salons and clinics: hair, nails, massage, physio | No | HTTP | Glama · MCP Registry |
 | ebbr | Search published in-stock VPS availability and monthly prices | No | HTTP | Glama |
@@ -66,18 +69,14 @@ Model Context Protocol servers let AI agents call APIs as tools. You install one
 | EU ETF Check | EU retail eligibility (PRIIPs) of tickers and UCITS alternatives to US ETFs | No | HTTP | MCP Registry · Glama |
 | EU Nordic Open Data | EU tenders, sanctions, VIES VAT, ECB FX, ENISA EUVD, GLEIF LEI and Finnish/Norwegian registries | No | stdio | npm · MCP Registry · Glama |
 | European Financial Data | European listed-company financials from ESEF filings, short positions, insider trades and holdings | apiKey | HTTP | – |
+| FarOut | Search 672+ global expeditions, 2027 permits, operator prices and evacuation rules; 20 tools | No | HTTP | Glama · MCP Registry |
 | Filesystem | Read/write local files | No | stdio | – |
 | FilmeeAi | Turn a story idea into a narrated anime video, or auto-edit a talk video with subtitles and BGM | OAuth | HTTP | Glama · MCP Registry |
+| filmstills | Search real film stills by description, image or line of dialogue, and get clips of the shots | OAuth | HTTP | Glama · MCP Registry |
 | FindIP MCP | IP lookups and FindIP Shield risky-event checks for agents | apiKey | stdio | Glama · MCP Registry |
 | FMCSA Carrier Intelligence | FMCSA carrier authority, insurance and identity data; free MC lookup, paid per-call records | No | HTTP | MCP Registry |
 | Geo Govoy | Spanish address geocoding, departure-time travel matrices, DGT traffic and AEMET weather on routes | apiKey | HTTP | Cursor · Glama |
 | Git | Read, search, diff, and commit to local Git repositories | No | stdio | – |
 | GitHub | Repos, issues, PRs, code search | OAuth | stdio, HTTP | Glama |
-| Green Screen Memes | Search 2,600+ green screen meme video clips by reaction, see trending memes, get ffmpeg recipes | OAuth | HTTP | Glama · MCP Registry |
-| Hearthis | Search and read tracks, DJ mixes, profiles, sets, groups and events on hearthis.at | No | HTTP | Glama |
-| HEY Research Lab | Is a Robinhood Chain token or project still being built? Ships and contracts, each with its source | No | stdio, HTTP | Anthropic · Glama · MCP Registry · npm |
-| iGaming Tools | Online slot specs, RTP variants, providers, regulators, news, jobs and search demand | No | HTTP | – |
-| Inbox eSIM | Find and buy travel data eSIMs for 195 countries, compare eSIM prices across brands, check a phone | No | HTTP | Glama · MCP Registry |
-| IndiaInsurances | Indian insurance policy wordings read clause by clause, with verbatim quotes | No | HTTP | – |
 
 …（内容已截断）

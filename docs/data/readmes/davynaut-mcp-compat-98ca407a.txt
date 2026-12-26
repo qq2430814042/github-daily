@@ -1,0 +1,22 @@
+MCP Compat
+
+Check MCP bundles before release. Catch startup failures, test tool responses and detect breaking changes.
+
+Watch the Azure MCP repair (24s, MP4) · Screenshots and results
+
+CLI
+
+Requires Node.js 22 or later.
+
+npm install -g mcp-bundle-checker
+mcp-compat check server.mcpb
+
+Checks are static by default. For trusted bundles, use --run to start the server, --tool-tests tests.json to verify responses and --fix to restore missing Unix launcher permissions.
+
+GitHub Action
+
+- uses: davynaut/mcp-compat@v0.4.0
+  with:
+    bundle: server.mcpb
+
+Guide · Test results · npm · MIT

@@ -1,0 +1,92 @@
+Vodka Launcher
+
+A modern PC launcher and modding platform for Grand Theft Auto VI.
+
+Screenshot
+
+About
+
+Vodka Launcher is a desktop application for managing, launching, and modding Grand Theft Auto VI on PC. It provides a unified interface for game installation, mod management, configuration profiles, and version control.
+
+Note: GTA VI is a trademark of Rockstar Games and Take-Two Interactive. This project is not affiliated with or endorsed by Rockstar Games.
+
+Features
+
+- Game Management — install, update, and launch the game from a single interface
+- Mod Manager — install, enable, disable, and remove mods with dependency resolution
+- Profile System — save and switch between configuration profiles
+- Version Control — manage multiple game versions and roll back updates
+- Download Manager — resumable, parallel downloads with integrity verification
+- Custom UI — built with Dear ImGui, fully themeable
+- Multi-language Support — localization system with community translations
+- Plugin API — extend functionality with native C++ plugins
+- Crash Reporting — automatic crash dumps with stack traces
+- Auto-updater — signed, verified updates
+
+Tech Stack
+
+Installation
+
+Prerequisites
+
+| Requirement | Minimum | Recommended |
+|---|---|---|
+| OS | Windows 10 / Ubuntu 20.04 / macOS 12 | Windows 11 / Ubuntu 22.04 / macOS 14 |
+| CPU | 4-core | 8-core |
+| RAM | 8 GB | 16 GB |
+| GPU | Vulkan 1.2 or DirectX 12 capable | Dedicated GPU |
+| Storage | 2 GB free | 5 GB free |
+| Compiler | MSVC 2022 / GCC 11 / Clang 14 | MSVC 2022 |
+
+Building from Source
+
+Usage
+Launch vodka-launcher
+
+Select or add a game installation
+
+Configure mods and profiles as needed
+
+Press Play to launch
+
+Detailed documentation is available in the Wiki.
+
+Configuration
+The launcher stores its configuration in:
+
+Windows: %APPDATA%\VodkaLauncher\config.json
+
+Linux: ~/.config/vodka-launcher/config.json
+
+macOS: ~/Library/Application Support/VodkaLauncher/config.json
+
+See docs/configuration.md for all available options.
+
+Contributing
+Contributions are welcome. Please read CONTRIBUTING.md before submitting a pull request.
+
+Fork the repository
+
+Create a feature branch (git checkout -b feature/my-feature)
+
+Follow the code style in .clang-format
+
+Add tests for new functionality
+
+Open a Pull Request
+
+Discussions: GitHub Discussions
+
+Discord: Join the server
+
+License
+Distributed under the MIT License. See LICENSE for more information.
+
+Acknowledgments
+Rockstar Games for creating the Grand Theft Auto series
+
+The Dear ImGui, Vulkan, and CMake communities
+
+All contributors and testers
+
+© 2026–2027 Vodka Launcher Team

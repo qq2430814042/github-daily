@@ -1,0 +1,76 @@
+Hybrid CLS-v2: O(1) Constant-Memory KV-Cache & Fast-Weight Prefill
+
+-DEA584.svg)
+
+Implementation Paper: Compiled PDF (paper.pdf) · Markdown (paper/PAPER.md) · LaTeX Source (paper/paper.tex) · High-Res Figures (assets/)
+
+Constant 27.19 MiB cold persistent register (141.7–143.9 MiB hot materialized GPU session, strictly flat 20.766 GiB ± 0.3 MiB post-prefill steady-state serving VRAM — 2.47 GiB *lower* than Full KV's 23.233 GiB at 64k) on a live 35B model (Qwen4-35B-A3B-TableFree, 4-bit base) on a single 48 GB NVIDIA L40S GPU — 100.0% end-to-end generative parity across Pure-Neural Zero-Regex (salience_mode="intrinsic": 16/16 Legal Contracts + 16.48x update_diff, 6/6 Original & Flipped French/SQL with 0% zero-ctx on flipped, 4/4 3-Hop 4k→64k), Neurosymbolic Hybrid (salience_mode="hybrid": 16/16 RULER 4k→64k with 0/16 escalations / WITHIN_CAPACITY, 16/16 Legal Contracts, 75% raw / 100% fail-closed E2E Code Q&A with 0 silent false passes), and a live 35B 5-way Neocortex vs. Hippocampus ablation (neocortex_only with 0 Hippocampus tokens drops held-out continuation NLL -0.102 to -0.106 nats with 5/5 = 100% active-LoRA general capability retention at  **Benchmark Scope Note: The 4k → 128k sweep above validates structural and systems fidelity (O(1) register & VRAM flatline, warm single-step query latency, 100% deep flip/UUID span retention, 100% noise shedding, 0.00% Bloom decoy FPR, and fail-closed SPILL), while the 5-suite v0.4.0 table at the top validates live end-to-end multi-token generative parity (benchmarks/bench_generative_suite.py). Compiled causal_conv1d / flash_attn acceleration (docker/Dockerfile.gpu`) is packaged directly in this release.
+
+Headline 6/6 Gate Summary (l40s_qwen4_35b_results.json):
+- Strict O(1) Memory: 28,515,492 B (27.19 MiB) exact flatness ratio 1.0000 across 4k → 128k (32x span), peak CUDA allocation flat at 35.53 GiB ± 2.5 MiB (38,151,985,152 to 38,154,664,960 B).
+  - 47.07x reduction vs. Qwen4-35B-A3B's native 10-GQA-layer FP8 KV cache (1.25 GiB at 128k).
+  - 1,205x reduction vs. a reference 35B GQA-8 BF16 KV cache (32.0 GiB at 128k; 1,024x against the 32.0 MiB budget cap, and 512x against 16.0 GiB 35B GQA-8 FP8 KV).
+- Sub-200 ms Flat Query Latency: 176.23 ms overall p50 (174.13–177.12 ms across 4k..128k) with hippocampus_prefill_calls == 1 per session (zero per-query raw-token replay).
+- 100% Deep Recall (10% / 50% / 90% depths): 100.0% (24/24) on single-character logic flips (>= vs >, return False vs return True, == vs !=) and 100.0% (12/12) on buried 16-byte UUIDs.
+- Exact Fast & Slow Tokenizer Span Alignment (piece_align): In live 35B runs, Qwen4's HuggingFace tokenizer dropped return_offsets_mapping=True; our universal O(L) memoized piece_align fallback guarantees exact character-to-token span alignment across both fast and slow tokenizers with zero BPE drift (0% → 100% buried-UUID recall).
+- 100% Noise Immunity: 1.0000 shedding on sustained high-entropy random noise (NOISE_SHED), 0.0000 false shedding on clean repositories.
+- 0.00% Whole-Symbol Bloom Decoy FPR: 0/200 unseen decoy false positives on a clean 128k context (bloom_fill_ratio = 0.0).
+- Fail-Closed SPILL Overflow Boundary (0 Silent False Positives): 0 false holds across 24 strict probes, with 15/15 overload symbol evictions escalating fail-closed (CAPACITY_EXCEEDED) to exact O(L) retrieval/prefill.
+
+Why Hybrid CLS? (Strictly Blind Toy-Model Pareto Proof)
+
+Prior to scaling to 35B, we benchmarked seven O(1) register families on a strictly blind held-out split (0 train/val/blind overlaps) of a 10.72M-parameter RoPE Transformer (4.72 MB full BF16 KV at L=512):
+
+- Pareto Dominance on Real Data: At B = 2 KB (1,732 B, ~2,700x compression vs. 4.72 MB BF16 KV), Hybrid CLS achieves KL = 0.027 nats (NCRS = +0.69) on blind Python code — 18.6x cleaner than uniform random bytes (0.501), 2.3x cleaner than Perceiver Gist KV (0.063), and 3.2x cleaner than Sink+Recent+SVD (0.086). At B = 32 KB, Hybrid CLS reaches KL = 0.017 (NCRS = +0.80) on code and 0.037 (+0.75) on English prose.
+- Online-TTT Rescues Deep 1-Char Logic Flips: On deep single-character logic flips (> vs >=, return True vs return False) at L = 2048, every pure virtual-KV (A, B1), Delta-Rule (D2), and Hypernetwork (E) compressor collapsed to 0% directional accuracy (Δflip = 0.00). Online TTT fast weights rescued deep flips (D1: 100% dir-acc; Hybrid CLS via TTT Neocortex: 88% dir-acc, True/False Δflip = +0.38) because ∇_W log p(True | c) and ∇_W log p(False | c) point in opposite directions even when scalar token surprisal is low.
+- Regime-3 Noise Gate Prevents Fast-Weight Blowup: Ungated fast weights catastrophically corrupt weights on random noise at L = 2048 (D1_ttt_lora KL = 3.680, E_doc_to_lora KL = 1.934). Adding Hybrid CLS's ambient surprisal gate (tau_noise_bpb = 5.5) achieves 100% noise shedding (KL = 0.959, matching zero-context) and cuts noise_flooded_secret KL by 65% (0.2006 → 0.1214).
+- Four Prototype Flaws Fixed in CLS-v2: CLS-v2 structurally resolves all four failure modes exposed by our adversarial audit (0% buried-UUID survival → 100% via 24B window-integral + AST SiteTable; 100% 5-gram Bloom saturation → 0.00% via >= 64 B whole-symbol Bloom + saturation fuse; 47.5 ms per-query raw replay → once-per-session materialize_session() INT4/INT8 KV; short-tail/512B DEFLATE header false shedding → min(zlib_bpb, H0)).
+
+3-Command Quickstart (CPU, ` 128k)
+python benchmarks/reproduce_o1_kvcache.py \
+  --mode gpu \
+  --model-id gr0010/Qwen4-35B-A3B-TableFree \
+  --model-revision da45ea60c49a25fa8c31a6642eba17f201ae9544 \
+  --lengths 4096,16384,65536,131072 \
+  --budget-bytes 33554432 \
+  --output my_l40s_results.json
+You can also benchmark any HuggingFace causal LM or local fine-tuned checkpoint/PEFT adapter:bash
+python benchmarks/reproduce_o1_kvcache.py \
+  --mode gpu \
+  --model-id  \
+  --model-revision main \
+  --lengths 4096,16384,65536
+Minimal Python APIpython
+import torch
+from hybrid_cls_v2 import CLSV2Config, CLSV2Engine, Qwen4HybridMiniModel, SiteTableExtractor
+
+model = Qwen4HybridMiniModel().eval()
+engine = CLSV2Engine(CLSV2Config(budget_bytes=32 * 1024 * 1024))
+extractor = SiteTableExtractor()
+
+source = "def verify_access(score: int) -> bool:\n    return score >= 80\n"
+token_ids = torch.tensor(list(source.encode("utf-8")), dtype=torch.long).unsqueeze(0)
+
+1. O(L) Prefill -> strictly O(1) cold register (with per-repo HMAC-SHA256 isolation)
+register = engine.prefill(
+    model, token_ids, source_text=source, site_table=extractor.extract(source), repo_id="org/repo"
+)
+print(register.exact_bytes(), register.hippocampus_bytes(), register.spill_summary())
+
+2. Materialize quantized Hippocampus KV ONCE per active session
+session = engine.materialize_session(model, register)
+
+3. Serve flat-latency queries with ZERO raw-token replay
+query_ids = torch.tensor(list(b"verify_access(80)"), dtype=torch.long).unsqueeze(0)
+result = engine.query(model, session, query_ids, query_symbols="verify_access"])
+assert not result.should_escalate_to_ol
+
+4. Incremental O(|diff|) update (warm-starts Delta W + merges Hippocampus spans, stays O(1)!)
+diff = 'API_SIGNING_KEY = "9a7e4c1b8f20d635e1a4b9c7d2f08351"\n'
+diff_ids = torch.tensor(list(diff.encode("utf-8")), dtype=torch.long).unsqueeze(0)
+register = engine.update_diff(model, register, diff_ids, diff_text=diff)
+assert register.exact_bytes()  vs >= or silently hallucinating past L* is unacceptable — motivating Stage 1's deterministic structural anchors and Stage 4's fail-closed SPILL boundary (0` silent false positives).
+
+Honest Limitations
+
+…（内容已截断）

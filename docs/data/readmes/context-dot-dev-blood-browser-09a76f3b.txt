@@ -1,0 +1,183 @@
+A whole browser in one 26 MB file.
+
+  Built for scraping and automation. Written from scratch in Blood. No Chromium inside.
+
+  Quickstart ·
+  What it's for ·
+  Benchmarks ·
+  Commands ·
+  Playwright &amp; friends ·
+  Docs
+
+Quickstart
+
+curl -fsSL https://raw.githubusercontent.com/context-dot-dev/blood-browser/main/install.sh | sh
+
+Open a new terminal. Grab a page's HTML, after its JavaScript has run:
+
+blood-browser html example.com
+
+Take a screenshot:
+
+blood-browser screenshot example.com -o page.png
+
+That's it. No Chrome to download, no drivers, nothing else to install. The same line works on Linux (x64 and Arm64, glibc 2.28 or newer: Ubuntu 20.04, Debian 10, RHEL 8, Amazon Linux 2023) and on Macs with Apple silicon.
+
+With Node, there's nothing to install at all:
+
+npx -y @context-dot-dev/blood-browser html example.com
+
+What it's for
+
+- Scraping. Runs the page's JavaScript and hands you the finished HTML, text, links or JSON.
+- Browser automation. Click, type, log in, check out. Keep your Playwright, Puppeteer or Selenium scripts.
+- Crawling at scale. A 933-page crawl in 29 MB of memory. Headless Chromium took a whole gigabyte.
+- Screenshots and PDFs. From launch to picture in 20 milliseconds on a small page.
+- AI agents. An MCP server is built in, so Claude Code, Codex and Cursor can browse with it.
+
+Benchmarks
+
+| | Blood Browser | Headless Chromium | |
+| --- | ---: | ---: | --- |
+| Memory to crawl 933 pages | 29 MB | 1,011 MB | 34x less |
+| Time to crawl 933 pages | 3.8 s | 14.5 s | 3.8x faster |
+| CPU time for that crawl | 1.3 s | 21.2 s | 16x less |
+| 100 runs of a Puppeteer script | 0.58 s | 4.4 s | 7.6x faster |
+| Launch to picture, small page | 20 ms | 144 ms | 7x faster |
+| HTML from 240 real pages | 8.6 pages/s | 4.7 pages/s | 1.8x faster |
+| Size on disk | 26 MB | 273 MB | 10x less |
+
+Headless Chromium is chrome-headless-shell 151. The crawl and the Puppeteer script are public scripts, used unchanged. The gap is biggest on light pages. On heavy sites it shrinks, and Chrome wins some. Every number, and how to run them yourself.
+
+Commands
+
+| Goal | Example |
+| --- | --- |
+| Get the HTML | blood-browser html example.com |
+| Get clean Markdown | blood-browser markdown example.com |
+| List the links | blood-browser links example.com |
+| Pull out just the data you want | blood-browser extract example.com --spec '{"about":"p"}' |
+| Run JavaScript on the page | blood-browser eval example.com --script 'document.title' |
+| Take a full-page screenshot | blood-browser screenshot example.com --full-page -o page.png |
+| Save a PDF | blood-browser pdf example.com -o page.pdf |
+| Start a server for your scripts | blood-browser serve |
+
+blood-browser --help lists everything.
+
+Use it with your tools
+
+| Works with | Run |
+| --- | --- |
+| Playwright | blood-browser serve --cdp |
+| Puppeteer | blood-browser serve --cdp |
+| Selenium | blood-browser serve --webdriver |
+| MCP (Claude Code, Codex, Cursor) | blood-browser mcp |
+| Command line | blood-browser html example.com |
+| HTTP, from any language | blood-browser serve |
+
+Start it, then change one line in the script you already have.
+
+Playwright
+
+const browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
+
+Puppeteer
+
+const browser = await puppeteer.connect({ browserURL: 'http://127.0.0.1:9222' });
+
+Selenium
+
+browser = webdriver.Remote('http://127.0.0.1:9222', options=webdriver.ChromeOptions())
+
+MCP, for Claude Code and Codex (they start it themselves)
+
+claude mcp add blood-browser -- "$(command -v blood-browser)" mcp
+codex mcp add blood-browser -- "$(command -v blood-browser)" mcp
+
+In one click: Cursor or VS Code. In Claude Code: /plugin install blood-browser --marketplace context-dot-dev/blood-browser. These run it through npx, so there's nothing to install first.
+
+HTTP
+
+curl http://127.0.0.1:9222/v1/html -H 'Content-Type: application/json' -d '{"url":"https://example.com"}'
+
+Full example scripts
+
+Playwright
+
+Save it as playwright.mjs, then run npm install playwright-core and node playwright.mjs.
+
+import { chromium } from 'playwright-core';
+
+const browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
+const page = await browser.newPage();
+await page.goto('https://example.com');
+console.log(await page.title());
+await page.screenshot({ path: 'page.png' });
+await browser.close();
+
+Puppeteer
+
+Save it as puppeteer.mjs, then run npm install puppeteer-core and node puppeteer.mjs.
+
+import puppeteer from 'puppeteer-core';
+
+const browser = await puppeteer.connect({ browserURL: 'http://127.0.0.1:9222' });
+const page = await browser.newPage();
+await page.goto('https://example.com');
+console.log(await page.title());
+await page.screenshot({ path: 'page.png' });
+await browser.close();
+
+Selenium
+
+Save it as page.py, then run python3 -m venv venv, venv/bin/pip install selenium and venv/bin/python page.py.
+
+from selenium import webdriver
+
+browser = webdriver.Remote('http://127.0.0.1:9222', options=webdriver.ChromeOptions())
+browser.get('https://example.com')
+print(browser.title)
+browser.save_screenshot('page.png')
+browser.quit()
+
+Docker
+
+docker run --rm ghcr.io/context-dot-dev/blood-browser html example.com
+docker run --rm -p 127.0.0.1:9222:9222 -e BLOOD_BROWSER_TOKEN=secret ghcr.io/context-dot-dev/blood-browser
+
+Connect to ws://127.0.0.1:9222/?token=secret. Pick your own token, and never open that port to the internet.
+
+Good to know
+
+It's early, and it's moving fast. Not there yet:
+
+- Audio and video don't play.
+- Sites that block bots will block this one too. It gives its own name and doesn't hide.
+- Very heavy web apps can be slow.
+- Windows has no version yet. Use WSL or Docker. Intel Macs too.
+- It hasn't had a security audit. Don't open pages you don't trust on a machine with secrets.
+
+What works and what doesn't · How close it gets to Chrome
+
+Docs
+
+Commands · HTTP · Playwright · Puppeteer · Selenium · MCP · AI agent · Scraping guide · Servers · Troubleshooting
+
+Build from source
+
+Four lines and a coffee.
+
+On Ubuntu 24.04, with 20 GB of memory and swap together:
+
+sudo apt-get install clang-18 lld-18 curl git ca-certificates fonts-liberation
+gh repo clone context-dot-dev/blood-browser && cd blood-browser
+./install.sh doctor
+./install.sh build
+
+On another system, doctor names the packages it needs. How the code is laid out
+
+License
+
+MIT. Fork it, change it, make it better. Fonts and other third-party files keep their own terms.
+
+Why it exists: we're Context.dev, and we wanted to see if our web crawler could run faster on far fewer resources. So we built it a browser.
