@@ -1,0 +1,140 @@
+Palm SDK — Android & iOS
+
+Palm detection and palm recognition for Android and iOS.
+
+Everything runs on the device, with no network connection.
+
+-3DDC84?logo=android&logoColor=white)
+
+What's here · API · Requirements · Android · iOS · Licenses · Support
+
+What's here
+
+| Path | Contents |
+| --- | --- |
+| qsvpalm-release.aar | Palm SDK for Android: native libraries and models |
+| QSVPalm.xcframework | Palm SDK for iOS: device (arm64) and simulator (arm64 and x86_64) slices, and the models |
+| PalmDemo-Android | Android sample app (Kotlin) |
+| PalmDemo-iOS | iOS sample app (SwiftUI) |
+
+Each sample enrolls palms from the photo library or the live camera, identifies from a photo or the
+live camera, lists enrolled palms and includes a Quickstart screen.
+
+API
+
+| Call | Android | iOS |
+| --- | --- | --- |
+| Create (checks the license, loads the models) | QsvPalm.create(context, license) | QsvPalm(license: license) |
+| Detect a palm | detect(bitmap) | detect(image) |
+| Detect in a YUV 4:2:0 camera frame | detectYuv420(frame, rotation) | — |
+| Sharpness | sharpness(bitmap, palm) | sharpness(image, palm:) |
+| Extract a template | extractTemplate(bitmap, palm) | extractTemplate(image, palm:) |
+| Extract from a YUV 4:2:0 camera frame | extractTemplateYuv420(frame, rotation, palm) | — |
+| Compare two templates | PalmTemplate.verify(a, b) | PalmTemplate.verify(a, b) |
+| Release | close() | close() |
+
+A template is 512 bytes, in the same format on both platforms. Two templates of the same palm score
+above 0.71. Left and right hands are different palms.
+
+Requirements
+
+Android
+
+- Android Studio with JDK 17 and Android SDK 34
+- An Android 7.0 (API 24) or later device. The AAR includes arm64-v8a, armeabi-v7a, x86 and
+  x86_64 libraries. The x86 and x86_64 libraries have not been tested yet.
+
+iOS
+
+- Xcode (the framework was built with Xcode 27; older versions have not been tested)
+- An iPhone or iPad with iOS 16 or later, or the iOS Simulator. The sample's live camera needs a
+  device.
+
+Get started on Android
+
+1. Copy qsvpalm-release.aar into your app, for example into libs/, and add it, with the Kotlin
+   plugin enabled. Its native libraries are compressed, so tell the build not to strip them:
+
+   dependencies {
+       implementation files('libs/qsvpalm-release.aar')
+   }
+   android {
+       packaging { jniLibs { keepDebugSymbols += '**/libqsvpalm.so' } }
+   }
+
+2. Create one QsvPalm, reuse it, and call it off the main thread:
+
+   val sdk = QsvPalm.create(context, license)            // throws PalmException
+
+   val palm = sdk.detect(bitmap)                         // an upright ARGB bitmap
+   if (palm != null && palm.isUsable) {
+       val sharpness = sdk.sharpness(bitmap, palm)       // the sample requires 0.4 to enroll
+       val template = sdk.extractTemplate(bitmap, palm)
+       val samePalm = PalmTemplate.verify(template, enrolledTemplate) > 0.71f
+   }
+   sdk.close()
+
+   For camera frames, wrap the YUV_420_888 planes from CameraX in a YuvFrame. The width and
+   height must be even. Leave the frames unmirrored: a mirrored palm reads as the other hand.
+
+   val frame = YuvFrame(width, height, y, yRowStride, u, uRowStride, uPixelStride,
+       v, vRowStride, vPixelStride)
+   val palm = sdk.detectYuv420(frame, rotationDegrees)
+   if (palm != null && palm.isUsable) {
+       val template = sdk.extractTemplateYuv420(frame, rotationDegrees, palm)
+   }
+
+The Android sample README covers building the sample, storing
+templates and the license errors.
+
+Get started on iOS
+
+1. Drag QSVPalm.xcframework into your app target and choose Embed & Sign. It needs no other
+   libraries.
+
+2. Create one QsvPalm, reuse it, and call it off the main thread:
+
+   import QSVPalm
+
+   let sdk = try QsvPalm(license: license)               // throws PalmError
+
+   let image = try PalmImage(uiImage)                    // applies the photo's orientation
+   if let palm = try sdk.detect(image), palm.isUsable {
+       let sharpness = try sdk.sharpness(image, palm: palm)     // the sample requires 0.4 to enroll
+       let template = try sdk.extractTemplate(image, palm: palm)
+       let samePalm = PalmTemplate.verify(template, enrolledTemplate) > 0.71
+   }
+   sdk.close()
+
+The iOS sample README covers building the sample, Swift Package Manager,
+storing templates and the license errors.
+
+Licenses
+
+The SDK needs a license to run, passed as a string that starts with QSVL1.. Each license covers
+one platform, and one or more application IDs (Android) or bundle identifiers (iOS). The sample apps
+include development licenses, valid through December 31, 2027, which don't unlock your own app.
+
+Get a license
+
+Licenses are per platform. If you ship on both Android and iOS, get one license for each.
+
+Free 30-day trial (self-service). Sign up at the License Portal
+with your company name and work email. The sign-in code arrives by email. Then:
+
+1. Choose Palm SDK, and Android or iOS.
+2. Enter your application ID or bundle identifier, for example com.yourcompany.yourapp. You can
+   enter several, one per line or separated by commas, or a prefix ending in .* to cover every
+   ID under it.
+3. Click Generate trial license. The key appears in a dialog. Copy it, and it stays under
+   License history. Download the .txt file if you prefer.
+
+Perpetual license (paid). For a license with no expiry date, or for longer terms, email
+info@qazsmartvision.com with your company, the platforms you need,
+and your application IDs or bundle identifiers. Our team issues the license after payment.
+
+The SDK includes ncnn (BSD-3-Clause); the iOS framework also includes OpenMP.
+
+Support
+
+Questions about the SDK, licenses or the samples: info@qazsmartvision.com.

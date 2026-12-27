@@ -1,0 +1,150 @@
+The infrastructure for self-improving AI agents
+
+Future AGI turns an agent's traces, evaluations and simulations into improvements to the agent, and is open source and self-hostable.
+
+  Start on Cloud (free) ·
+  Self-host ·
+  Docs ·
+  Discord
+
+  SDKs:
+  Python ·
+  TypeScript ·
+  Java ·
+  Go ·
+  C# ·
+  Platform SDK ·
+  Gateway SDK
+
+    English ·
+    简体中文 ·
+    日本語 ·
+    한국어 ·
+    Español ·
+    Português ·
+    Français ·
+    Deutsch
+How it works
+
+A better model helps every agent. But a model alone doesn't know which of last week's answers were wrong, can't test a fix before your users see it, and can't tell whether the fix broke something else. Future AGI does that work for you, in a loop around your agent.
+
+1. Trace every run of your agent, step by step.
+Tracing · Sessions and users · Live evals · Instant eval · Dashboards · Alerts · Error Feed · Insights
+2. Evaluate each run and see why it passed or failed.
+Agent, LLM and code evals · Jev · Composite evals · Datasets · Experiments · Annotations · Evals in CI
+3. Simulate realistic users against your agent in a test world built around it.
+Environments · Scenarios and personas · Text and voice · Scenarios from real traffic · Debug failures
+4. Improve the agent: find a change that fixes the failures and prove it before it ships.
+Epoch · Prompt optimization
+5. Protect live traffic with a gateway and guardrails. New runs are traced, and the loop starts again.
+One API for every model · Routing and fallbacks · Guardrails · Caching · Keys and budgets · Logs and analytics · Shadow experiments · MCP and A2A
+
+Around the loop, Build gives you Prompts, Agent Playground, Knowledge bases, Falcon AI, an MCP server and team workspaces. Start with any one part. They all work on the same traces, datasets and evals, so you can add the next one when you need it.
+
+Get started
+
+1. Get your keys. Create a free Cloud account, or run it on your machine with Docker (Compose v2.24+, 2 vCPUs and 4 GB for Docker):
+
+git clone https://github.com/future-agi/future-agi.git
+cd future-agi
+./bin/install          # Windows (PowerShell): .\bin\install.ps1
+
+The installer writes this install's secrets to .env, prompts for your initial admin account, pulls the images (about 800 MB) and runs first-boot database migrations (typically 10–15 minutes, up to 20 minutes on minimum hardware). When the installer finishes, sign in at .
+
+In either case, open Keys in the sidebar, select Add API Key, and copy the API key and secret key before you close the dialog.
+
+2. Install the SDK and set your keys.
+
+Future AGI Cloud (default endpoint https://api.futureagi.com):
+
+pip install -U "fi-instrumentation-otel>=1.5.0" traceai-openai openai
+export FI_API_KEY="" FI_SECRET_KEY="" FI_PROJECT_NAME="my-agent"
+export OPENAI_API_KEY=""
+
+Self-hosted (also point the SDK at your install's API and trace collector):
+
+pip install -U "fi-instrumentation-otel>=1.5.0" traceai-openai openai
+export FI_API_KEY="" FI_SECRET_KEY="" FI_PROJECT_NAME="my-agent"
+export OPENAI_API_KEY=""
+export FI_BASE_URL="http://localhost:8000" FI_TRACES_URL="http://localhost:4318"
+
+Self-hosted, the SDK snippets in the app show your install's exact FI_BASE_URL and FI_TRACES_URL; use those if the installer moved a port or you set public URLs.
+
+3. Run your app with auto-tracing. Your code needs no tracing imports. Start it through fi-instrument, and the libraries it uses are traced when their traceAI package is installed:
+
+app.py: plain OpenAI code, nothing added
+from openai import OpenAI
+
+response = OpenAI().chat.completions.create(
+    model="gpt-4o-mini",
+    messages={"role": "user", "content": "Plan a three-step onboarding email."}],
+)
+print(response.choices[0].message.content)
+
+fi-instrument python app.py      # also works with uvicorn, celery and other commands
+
+Open Tracing in the sidebar and select my-agent to see the call with its input, output, tokens and timing. Next: [score it with an eval or build a test environment for your agent.
+
+Prefer one line in code?
+
+import fi_instrumentation
+
+fi_instrumentation.init(project_name="my-agent")
+...your app code; installed traceAI integrations are traced from here
+
+Or keep your exact start command and set FI_AUTO_INSTRUMENT=true. Most integrations switch on by themselves; a few, such as Strands and Temporal, need one setup call. See zero-code tracing for Python for the full list, privacy settings and fi-instrument doctor.
+
+TypeScript
+
+npm install "@traceai/fi-core@^1.4.0" @traceai/openai openai
+
+With Node.js 22.23.4 or later, save as trace.mts and run node trace.mts:
+
+import OpenAI from "openai";
+import { register, ProjectType } from "@traceai/fi-core";
+import { OpenAIInstrumentation } from "@traceai/openai";
+
+const provider = register({ projectName: "my-agent", projectType: ProjectType.OBSERVE });
+const instrumentation = new OpenAIInstrumentation();
+instrumentation.setTracerProvider(provider);
+instrumentation.manuallyInstrument(OpenAI);
+
+const response = await new OpenAI().chat.completions.create({
+  model: "gpt-4o-mini",
+  messages: { role: "user", content: "Plan a three-step onboarding email." }],
+});
+console.log(response.choices[0].message.content);
+await provider.shutdown(); // send the trace before the script exits
+
+What's inside
+
+Trace and monitor
+
+See what your agent did, what it cost, and where it went wrong.
+
+- [Tracing: every LLM call, tool call and agent step, with inputs, outputs, tokens, cost and latency, and a graph of the path your agent took. Built on OpenTelemetry, with ready-made instrumentation for 50+ frameworks, and voice calls with their recordings.
+- Sessions and users: group traces into conversations, and see every trace and metric for one end user.
+- Evals on live traffic: score production traces automatically as they arrive, on every span or a sample.
+- Instant eval\*: ask Jev a yes/no or category question about the traces, sessions or users in any view, like "did the assistant resolve the request?", without building an eval first.
+- Dashboards: build and share charts of error rate, latency, tokens, cost and eval scores.
+- Alerts: get an email or Slack message when a metric or eval score crosses a threshold.
+- Error Feed\*: groups failing traces into issues, explains the likely cause, and suggests a fix.
+- Insights\*: reports that sort traces, sessions or users into categories, measure how often each happens, and explain the findings with linked examples.
+
+Evaluate and label
+
+Know whether each answer was right, and why. An eval can be as cheap as a regex or as thorough as an agent that checks every claim.
+
+| Eval type | How it decides | Reach for it when |
+|---|---|---|
+| Agent as a judge | An evaluator agent works through the run in several steps, looks things up, and then gives a verdict and its reason. | The check needs investigation: a long multi-step agent run, or claims that must be looked up. |
+| LLM as a judge | A model reads the output against your criteria in one pass and returns a verdict with its reason. | Quality you can describe in words: faithfulness, tone, safety, instruction following, your own rules. |
+| Code | Your Python or JavaScript runs in a sandbox. Same input, same result, no model call. | The answer is computable: valid JSON, a regex, BLEU or ROUGE, similarity, your business logic. |
+
+Agent as a judge is built for agents, so it judges the way a careful reviewer would:
+
+- No variable mapping. Write {{trace}}, {{span}}, {{session}}, {{row}} or {{call}} in your rule, in plain words, and the judge receives that whole object. No columns to wire up.
+- It reads the whole run. The judge walks the trace tree span by span to find the step that went wrong, instead of seeing one input and one output.
+- It checks facts while it judges. Turn on web search, your knowledge bases, or your own tools over MCP, so a claim is checked against your docs, your database or the web.
+
+…（内容已截断）

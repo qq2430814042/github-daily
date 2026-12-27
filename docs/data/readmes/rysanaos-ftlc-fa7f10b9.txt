@@ -1,0 +1,82 @@
+FTLC
+
+A small, dependency-free compiler for integer programs written in a subset of C and C++. Raycc emits standalone WebAssembly directly from source. The same JavaScript compiler powers a terminal tool and a browser playground.
+
+int main(void) {
+    return 6 * 7;
+}
+
+With constant folding enabled, this compiles to a 38-byte module. The multiplication becomes a single i32.const 42 instruction. Turn folding off to see both operands and i32.mul in a 41-byte module.
+
+Try it
+
+Use Node.js 20 or later. There are no packages to install.
+
+npm run demo
+npm start
+
+The demo prints 144. Open the playground after starting the server. Edit an example, press Ctrl+Enter or ⌘+Enter, then switch between WebAssembly text and hex. The result panel reports the return value, compilation time and module size. Download the binary to run it in another WebAssembly host.
+
+The playground runs locally. Switching examples keeps your edits in memory until you reload the page.
+
+Publish the playground
+
+Follow the GitHub upload and Pages guide to publish directly from the repository root. No build command is required for GitHub Pages. For a separate static host, run npm run build and publish the contents of deploy/Website.
+
+Use the CLI
+
+node bin/raycc.js run examples/gcd.cpp --stats
+node bin/raycc.js check examples/prime.c
+node bin/raycc.js wat examples/factorial.cpp
+node bin/raycc.js build examples/fibonacci.c -o fib.wasm
+
+| Command | Behavior |
+| --- | --- |
+| run | Prints the signed return value of main. A successful run exits with status 0. |
+| check | Compiles and validates the binary without executing it. |
+| wat | Prints the WebAssembly text listing. |
+| build | Writes a new .wasm file. By default it sits next to the source. Existing files are preserved. |
+
+Use --no-opt to disable constant folding and --stats for compilation time and size on stderr. Errors exit with status 1.
+
+Example programs
+
+| Source | What it exercises | Return value |
+| --- | --- | ---: |
+| Fibonacci | Local variables and a counted loop | 144 |
+| Greatest common divisor | Remainder, while, auto and const | 42 |
+| Prime counter | Nested calls and early returns | 25 |
+| Factorial | Recursion and a base case | 5040 |
+
+Raycc is deliberately limited to a small language subset. It has no preprocessor, standard library, pointers, arrays, classes or native executable target.
+
+Embed the compiler
+
+import { compile } from './src/compiler.js';
+
+const { bytes, wat } = compile('int main() { return 6 * 7; }');
+const { instance } = await WebAssembly.instantiate(bytes);
+console.log(instance.exports.main()); // 42
+
+The module has no imports. Only main is exported. The CLI and playground stop execution after two seconds. If you embed the module yourself, the host is responsible for limiting execution.
+
+Verify and measure
+
+npm test
+npm run compare
+npm run bench
+
+- Tests cover the compiler, binary encoding, diagnostics, timeouts and CLI. GitHub Actions runs them on Linux and Windows.
+- Compare builds and runs the four trusted examples with GCC and G++, then checks both Raycc optimization settings against their results. This optional check requires native compilers. Set CC and CXX to use other compatible drivers.
+- Bench reports median compile time across 301 measured calls after 50 warmups per case. It includes parsing, folding, binary encoding and text generation. It excludes process startup, file reads, WebAssembly instantiation and program execution. Tiny examples are useful for inspecting changes locally. They cannot establish performance on production projects.
+
+Inside Raycc
+
+1. Lexer tracks source positions and skips comments.
+2. Parser resolves names, checks calls and assigns local indices.
+3. Constant folder evaluates literal expressions while preserving runtime traps.
+4. Emitter encodes Wasm sections and a matching text listing in one pass over the parsed functions.
+
+Inspiration
+
+Rysana’s announcement introduced FTLC, a C and C++ compiler. Raycc explores one idea from that project at a teaching scale, going directly from source to a runnable binary. This is an independent implementation with its own name and code. It has no affiliation with Rysana and makes no performance claims against FTLC, GCC or Clang.

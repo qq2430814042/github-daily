@@ -1,0 +1,132 @@
+Computer use
+
+Filmed on Windows 11 at real speed. The words are scripted; the letters in Notepad and the presses in Calculator are made by this plugin's driver.
+
+An experiment: it works for its author, may break with any update of macOS or Windows, and lives on GitHub only. The Windows
+half is younger than the Mac's and was tried on one virtual PC.
+
+Two things for a Mac or a Windows PC that is one of your Pi's machines (more on Windows):
+
+- Agents work with its apps in the background. They read a window, press its buttons, type into its fields and take
+  pictures of it. The pointer stays where it is, nothing comes to the front, and you go on working in your own app.
+- Remote desktop: you see and control its screen from your Pi, in a browser on a desktop or a phone, as sharp video.
+
+Before you install it
+
+Both follow the rules of Pi's terminals. Whoever has a shell on a computer already has this power there, so there is no
+right of its own to give:
+
+- Everyone who may use a computer in a session can see and control its whole screen there. Whoever may only read the
+  session sees it while one of them has it open.
+- Every agent has the tools from the start, on the computers it may work on. They are a set like Pi's other agent tools:
+  in Settings, Agent tools, Computer use tools has a switch for each, for all of your Pi or overridden in one place.
+
+What that means on a computer where someone is signed in:
+
+- An agent with these tools can do there whatever that user can, in every app and with everything they are signed in to.
+  That includes your Pi: where you are signed in to it in a browser there, the agent can press Share, approve a request or
+  change a setting, as you.
+- Whoever can write to such an agent has the same power. Sharing the place shares it.
+- What is on a screen is untrusted. A web page or a mail can hold text written for the agent. The tools tell it not to
+  follow any; that is advice, not a wall. Give it what the task needs.
+- Someone who controls the screen sits at that computer, with its mouse and keyboard.
+- A screenshot stays in the conversation, for everyone who may read it.
+
+Install
+
+pi-roam plugin install git:github.com/badlogic/pi-roam-computer-use
+
+or Add plugin on the Plugins page with git:github.com/badlogic/pi-roam-computer-use. It needs Pi Roam 1.11 or newer.
+Nothing is installed on the computer by hand: it has to be a machine of your Pi (This device, a Radius machine or an SSH host).
+At the first use the Pi's server downloads the driver from this repository, checks it, and puts it there.
+
+Inside it is still called badlogic.mac-cu, as it began on the Mac alone: that is the name in the list of plugins and in
+the tools.
+
+Then:
+
+- Agents have the tools. Ask one to do something in an app of the computer it works on, or name the computer.
+- You open a session, press + and then Remote desktop, and pick a computer. With one computer it opens at once.
+
+More than one remote desktop at a time needs a Pi Roam newer than 1.12. Up to that version + leads to the same tab
+each time.
+
+Permissions on the Mac
+
+macOS asks once, and only someone at that Mac can say yes, in System Settings > Privacy & Security:
+
+| Permission | For |
+| --- | --- |
+| Accessibility | reading and operating apps, controlling the screen |
+| Screen & System Audio Recording | pictures of windows, seeing the screen |
+
+They belong to the program that runs commands there for your Pi, not to this plugin: pi-env for a Radius machine
+or an SSH host, the app or terminal Pi was started from for This device. The computer use tools' Settings list your machines: press
+Check to see what is missing, Ask on that computer to bring up macOS's own prompt and the right page there. The row
+changes by itself once it is granted. The screen shows the same row when something is missing.
+
+Updating the driver changes nothing about the permissions. Updating pi-env may: it carries no signature that macOS could
+recognize it by, so expect macOS to ask again.
+
+The agents' tools
+
+Behind code mode, badlogic__mac_cu__tools__, on the machine the conversation works on or the one named by machine:
+
+| Tool | Does |
+| --- | --- |
+| status | which permissions are missing, whether the screen is locked |
+| apps | the running apps and their windows |
+| tree | what a window shows: role, label, value, place and states of its elements |
+| screenshot | a picture of one window, also while others cover it; never the whole screen |
+| press | presses an element, a menu bar item (menu: "File > Save"), or takes an item of the menu it opens (choose) |
+| type | types into a field, or replaces its text |
+| key | a key with modifiers; a shortcut with cmd presses its menu item |
+| click | a click at a point, for what has no element |
+| scroll, close_menu | |
+
+const mac = tools.badlogic.mac_cu.tools;
+const { elements } = await mac.tree({ app: "Notes", role: "TextArea" });
+const done = await mac.type({ app: "Notes", role: "TextArea", text: "Call the dentist", see: "screenshot" });
+image(done.screenshot);
+
+Elements are named by what a person reads on them; no tree is needed first. Several that fit are answered as candidates.
+Every action says who was in front, who had the keyboard, where the pointer was and the order of the windows, before and
+after, and fails if it changed them.
+
+How it stays in the background
+
+It asks the app itself, through macOS's accessibility interface: press this button, set this field. Keys and scrolling go to
+that one app's process. What can't be done quietly is refused until the agent says mayDisturb: true:
+
+- A click can bring the app's window above yours.
+- A native menu or select takes your keyboard while it is open. It is opened in a pause of your typing, its item is
+  taken at once, and it is closed: about 0.4 seconds, 0.05 when only its items are read. One that opens unasked is closed
+  again. Menus a web page draws itself leave the keyboard alone, and menu bar items are pressed without opening the menu.
+
+An app you have in front is left alone. An action asks again before every key and every press: bring its app to the front,
+lock the screen or stop the agent, and it stops where it is. Something that needs a pause in your typing and gets none is
+refused.
+
+Remote desktop
+
+Each computer you open is a tab of the session, with its name; two can stand side by side. Click or tap into the picture and
+you work it: the pointer moves for real, and what you type goes to whatever is in front there. Click elsewhere in Pi, change
+the window or leave the page, and it is given back; whatever you held down is let go. A mouse that only passes over the
+picture does nothing.
+
+- Text arrives as you write it, umlauts and emoji too, pasted text as well: up to 20,000 bytes at once. A shortcut goes by its
+  letter, on the computer's own keyboard layout. Shortcuts your browser keeps for itself (cmd+W, cmd+T) don't get there.
+- The round button over the picture has the rest: who else is there, another display, filling the height, how fast it comes,
+  and closing it for everyone in the session.
+- Several people at once: whoever may use the computer does, and sees where the others point, with their names. A drag, a
+  held key and typing are one person's until they are done; what another does meanwhile waits for a second, then it is left
+  out and the page says so. Everyone who has this computer's screen open is together, also from another session. Who may only
+  read hears of the people in their own session alone.
+- Whoever is at the computer has the last word. While they use its mouse or keyboard, and for a second after, nothing from
+  afar counts. On a Mac, macOS shows its own sign all the while: stop the sharing in it, and the picture comes back only once
+  someone who may use the computer asks for it. A locked screen is neither shown nor controlled. What the driver sees of
+  their mouse and keys, and that it keeps none of it, is in SECURITY.md.
+
+On a phone
+
+…（内容已截断）

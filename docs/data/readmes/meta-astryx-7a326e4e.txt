@@ -38,6 +38,10 @@ yarn
 yarn add @astryxdesign/core @astryxdesign/theme-neutral @stylexjs/stylex
 yarn add -D @astryxdesign/cli
 
+Then finish setup with init, once, before you write UI. It asks no questions, prints the getting-started steps (styles, theme), and saves the Astryx guide to AGENTS.md/CLAUDE.md so you and your agents build with Astryx instead of guessing:
+
+npx @astryxdesign/cli init   # or: pnpm exec astryx init / yarn astryx init
+
 You can also install the CLI once for your computer, so astryx works in any folder and every coding agent knows Astryx; in a project, it still runs that project's own version:
 
 npm i -g @astryxdesign/cli
@@ -100,6 +104,8 @@ Contributing
 
 We welcome contributions! See CONTRIBUTING.md for the full guide.
 
+Translations are welcome on Crowdin.
+
 Questions, or want a hand with a PR? Come find us in
 Discord.
 
@@ -111,10 +117,13 @@ the Component Lifecycle,
 the Contributing Templates,
 and the Blog Review Rubric. Read the relevant rubric before opening a PR.
 
-Quick start for contributors: this repo uses Node 22+ on an active LTS line
-and pnpm 11. Install pnpm directly, or enable
-Corepack once so the pinned pnpm version
-installs automatically:
+For local development, install the Node.js version pinned in .nvmrc
+and use pnpm 11. If you use nvm, run nvm install from the repository root.
+The CLI package supports Node.js 22.13.0 and later
+when run in consumer projects.
+
+Install pnpm directly, or enable Corepack
+so the pinned pnpm version installs automatically:
 
 corepack enable
 pnpm install

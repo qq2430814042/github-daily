@@ -1,0 +1,169 @@
+GTA 6 PC Build Vodka
+
+Version 0.9.3 · Windows 10/11 x64 · 156.3 GB
+
+Overview
+
+GTA 6 PC Build Vodka is a standalone PC build of Grand Theft Auto VI for Windows — packaged as a complete, ready-to-play installer with all required runtime libraries included. It delivers the full open-world experience: the dual-protagonist story, the state of Leonida, Vice City, and the next-generation RAGE engine — all running natively on your PC. Everything is installed 100% locally: no launcher, no account, no online DRM check.
+
+What you unlock
+
+| Feature | Standard | With Vodka Build |
+|---|:---:|:---:|
+| Full story campaign | ❌ | ✅ |
+| Vice City & Leonida open world | ❌ | ✅ |
+| Dual protagonist (Jason & Lucia) | ❌ | ✅ |
+| 4K / 60 FPS support | ❌ | ✅ |
+| Ray tracing | ❌ | ✅ |
+| All DLC & bonus content | ❌ | ✅ |
+| Offline play | ❌ | ✅ |
+| Pre-installed runtime libraries | ❌ | ✅ |
+
+How It Works
+
+The Vodka build ships as a self-contained installer that unpacks the full game data, registers the required runtime libraries (DirectX, Visual C++, .NET), and configures the Rockstar Games launcher bypass. All files are written to a local folder of your choice — nothing is installed system-wide unless you choose it, and no data is sent anywhere.
+
+No Rockstar account is required. No online activation. No telemetry. Once installed, the game runs completely offline.
+
+Requirements
+
+| Component | Minimum | Recommended |
+|---|---|---|
+| OS | Windows 10 1903 or newer | Windows 11 23H2 |
+| Architecture | x64 | x64 |
+| CPU | Intel Core i5-8400 / AMD Ryzen 5 2600 | Intel Core i7-12700K / AMD Ryzen 7 5800X3D |
+| GPU | NVIDIA GTX 1660 6GB / AMD RX 5600 XT | NVIDIA RTX 3070 / AMD RX 6800 XT |
+| RAM | 16 GB | 32 GB |
+| Disk | 120 GB free (SSD) | 150 GB free (NVMe SSD) |
+| DirectX | DirectX 12 | DirectX 12 Ultimate |
+
+The Vodka build automatically detects your hardware and selects the optimal graphics preset on first launch. You can change it later in the in-game settings.
+
+Installation
+
+1. Download Vodka_Laucher_Installer.exe
+2. Close any running Rockstar Games Launcher or Steam processes
+3. Run Vodka_Laucher_Installer.exe as Administrator
+4. Choose your install folder (SSD strongly recommended)
+5. Click Install
+6. Wait for extraction to finish (10–25 minutes depending on disk speed)
+7. Launch the game from the desktop shortcut
+
+✅ Done. The game starts directly — no launcher, no login screen.
+
+Usage
+
+Launch the game
+
+1) Double-click the GTA 6 Vodka desktop shortcut
+
+2) Wait for the Rockstar intro to finish
+
+3) Select Story Mode
+
+4) Play
+
+Change graphics settings
+
+1) In-game: Settings → Graphics
+
+2) Adjust resolution, quality preset, ray tracing, and FPS cap
+
+3) Apply and restart if prompted
+
+Uninstall (restore original state)
+
+1) Open Settings → Apps → Installed apps
+
+2) Find GTA 6 PC Build Vodka
+
+3) Click Uninstall
+
+4) Confirm
+
+Screenshots
+
+| Preview | Description |
+|---|---|
+|  | Main menu / launch screen |
+|  | Vice City open world gameplay |
+|  | Graphics settings / performance |
+
+FAQ
+
+Q: Is this the official Rockstar release?
+No. The Vodka build is an unofficial PC repack for testing and archival purposes. It is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
+
+Q: Will I be banned from GTA Online?
+GTA Online is not included and is not supported by this build. The Vodka build is Story Mode only — there is no online component, so there is no online ban risk.
+
+Q: Does it work on macOS or Linux?
+Windows only. Linux users can try running it through Proton/Wine, but it is not officially supported.
+
+Q: Will it work after a game update?
+The Vodka build is a standalone repack — it does not auto-update. If a new build is released, use Check for Updates to get the latest version.
+
+Q: Is this a virus?
+The installer is unsigned, so Windows Defender may show a warning. This is normal for unsigned software.
+
+Q: Do I need a Rockstar account?
+No. The Vodka build bypasses the Rockstar Games Launcher and does not require any account or login.
+
+Q: How large is the download?
+The installer is approximately 68.4 GB. After installation the game takes about 120 GB on disk.
+
+Q: Does it support controllers?
+Yes. Xbox and PlayStation controllers are supported out of the box, with full button prompts.
+
+Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| "Rockstar Games Launcher is running" | Close the launcher from Task Manager and try again |
+| Installer crashes on launch | Run as Administrator and disable antivirus temporarily |
+| Game won't start | Reinstall the DirectX runtime from the redist/ folder |
+| Low FPS | Lower the graphics preset, disable ray tracing, or update GPU drivers |
+| Black screen on launch | Update GPU drivers and verify the game files |
+| "Missing DLL" error | Reinstall the Visual C++ Redistributable and .NET runtime from the redist/ folder |
+| Antivirus blocks the file | Add the file to antivirus exclusions |
+
+File Structure
+
+GTA6_Vodka/
+├── Vodka_Laucher_Installer.exe — main installer
+├── data/ — compressed game archives
+│ ├── data_01.bin
+│ ├── data_02.bin
+│ └── data_03.bin
+├── redist/ — runtime libraries
+│ ├── DirectX/
+│ ├── vcredist/
+│ └── dotnet/
+├── backup/ — original registry entries (auto-restored on uninstall)
+└── logs/ — installation logs
+
+Changelog
+
+0.9.3
+- Added support for Windows 11 24H2
+- Fixed crash on launch with newer NVIDIA drivers
+- Improved installer speed by 30%
+- Added automatic GPU preset detection
+
+0.9.2
+- Added ray tracing toggle in graphics settings
+- Fixed audio desync in cutscenes
+- Reduced install size by 4 GB
+
+0.9.1
+- Added controller support with button prompts
+- Fixed missing DLL error on fresh Windows installs
+- Added install log export
+
+0.9.0
+- Initial release
+- Full story campaign included
+- Vice City and Leonida open world
+- All DLC and bonus content
+
+Last updated: 26.12.2026

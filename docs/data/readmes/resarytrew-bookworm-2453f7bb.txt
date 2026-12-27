@@ -1,0 +1,108 @@
+Bookworm
+
+Bookworm turns a PDF, EPUB, FB2, TXT or CBZ file into a three-dimensional book you can open, leaf through, and annotate. The page bends where you pick it up, the stack shifts as you read, and a ribbon marks your place.
+
+Open Bookworm in your browser · Build history · Report an issue
+
+Watch the Bookworm demo
+
+https://github.com/user-attachments/assets/a03b2edc-7f04-478e-ae2b-09d0d530532b
+
+Follow a 189-page physics textbook from import to the next reading session. The demo uses the Russian interface and Russian captions. Unmute the player to hear the pages turn and the pen move across the paper.
+
+| Time | In the demo |
+| --- | --- |
+| 0:00 | Import a PDF and adjust the library lamp |
+| 0:16 | Turn pages and navigate by chapter |
+| 0:29 | Highlight, underline and write a margin note |
+| 0:48 | Bookmark a page and change the lighting |
+| 1:09 | Export notes and switch to reading mode |
+| 1:26 | Reopen the book at the saved spread |
+
+Your first book
+
+1. Open the live reader in a browser with WebGL 2 enabled. English is the default. Choose RU on the shelf or Русский in the reader settings to switch to Russian. Bookworm remembers the interface language in this browser. Your books, notes and reading position stay unchanged.
+2. Drag a supported file onto the shelf or select Choose book (Выбрать книгу). To explore without a file, choose Add sample book (Поставить на полку демо-книгу). The sample is available in both languages.
+3. Select Open book (Открыть книгу) to start reading. Drag an outer corner or use the arrow keys to turn a page.
+4. Press H and move over a word to preview the selection. Click to highlight it or drag across several lines. Press V to return to the hand tool.
+
+The classic library
+
+- Browse the shelf with the arrow keys, scroll wheel or a swipe. Select a spine to bring the book forward, then click its cover or press Enter to open it. Switch to List view to scan titles and reading progress.
+- Click the lamp or pull its brass chain to switch between warm light and a cool evening scene. On narrow screens, use the lamp button in the toolbar. The browser remembers your choice.
+- Bookworm uses the original cover when available and creates a cloth binding with gold lettering otherwise. Cloud books show their original covers after you open them in the current session.
+- The shelf respects your system’s reduced motion preference and stops rendering when idle.
+
+Supported formats
+
+Bookworm now opens EPUB, FB2, TXT and CBZ files alongside PDF. Existing PDFs, bookmarks and annotations stay in your library. You can open each format directly without converting the file first.
+
+| Format | How it appears in the 3D reader |
+| --- | --- |
+| PDF | Pages retain their original layout, including diagrams, equations and scans. |
+| EPUB | Chapters follow the reading order defined by the publisher. Bookworm typesets the text and places embedded illustrations on separate pages. |
+| FB2 | Bookworm reads the title and author from the file, lays out the text and displays embedded illustrations on separate pages. |
+| TXT | Bookworm paginates plain text and uses the filename as the title. Supported encodings include UTF-8, Windows-1251 and UTF-16 with a byte order mark. |
+| CBZ | Each image becomes a page. Bookworm sorts filenames numerically, so 2.jpg comes before 10.jpg. |
+
+The file size limit is 120 MB per book. EPUB and CBZ archives can contain up to 12,000 entries and 384 MiB of uncompressed data. Use DRM-free files. For password-protected PDFs, remove the password before importing.
+
+Reading and annotation
+
+- Paper and light. Choose a paper tone, change the desk surface, and adjust the angle and warmth of the light.
+- Two reading modes. Switch to reflowed text for adjustable type, line spacing, and line length. Scans without a text layer retain their page images and support freehand marks.
+- Tools. Highlight, underline, sketch, erase, or leave a note in the margin. The reader tracks the selected word as you zoom.
+- Sound. Hover over the speaker to adjust the volume or click it to mute everything. Customize individual sounds to keep the page rustle while silencing the pen.
+- Navigation. Search selectable text, jump to chapters when available, and revisit bookmarks and annotations. Use freehand tools on CBZ pages and image-only scans.
+
+| Action | Shortcut |
+| --- | --- |
+| Turn a page | ← / → |
+| Hand, highlighter, underline | V / H / U |
+| Pen, pencil, eraser | P / G / E |
+| Note, bookmark | N / B |
+| Pin the current page, peek at the pinned page | F / hold Q |
+| Return after a jump | R |
+| Zoom in, zoom out, reset | + / − / 0 |
+| Toggle text view | T |
+| Open the book map | M |
+| Search | Ctrl or Cmd + F |
+| Undo / redo | Ctrl or Cmd + Z / Shift + Ctrl or Cmd + Z |
+
+Sound controls
+
+The speaker in the upper-right corner works in both reading modes. Click or tap it to mute all sounds, including rain and fireplace ambience. Click again to restore your previous levels. Hover over the speaker or focus it with Tab to reveal the Master volume slider.
+
+For individual controls, open Lighting and settings → Sound and feedback in the 3D book or Font and color → Sound and feedback in text view.
+
+- Book sounds lets you adjust page turns and the sound of opening a book separately.
+- Tool sounds gives the highlighter, underline tool, pen, pencil, eraser and notes their own volume sliders and mute buttons. Press the play button beside an effect to hear a sample.
+- Background sounds lets you select rain, a fireplace or silence. Rain and fireplace each remember their own volume.
+
+Book map
+
+Press M or tap the grid beside the progress slider. In text view the grid is beside the pin. The map keeps facing pages together and shows your marks. The filled page number identifies your reading position. The gold outline follows your selection.
+
+Use ← / → to select a page, Page Up / Page Down to browse groups of spreads, or Home / End to reach the first or last page. When available, the chapter and My places menus take you to a section or a marked page in the map.
+
+Choose Go here or double-click a thumbnail to open that spread in the 3D book. To keep your current place, pin a reference directly from the map or press Esc to close it.
+
+Hold a page with a virtual finger
+
+Keep a map, glossary or figure close while reading another chapter. Press F on the reference page, then continue reading. Hold Q to see the reference and release Q to return. This works in both the 3D book and text view.
+
+- On a spread, open Contents and notes → Bookmarks (Оглавление и заметки → Закладки) to choose the left or right page. Tap the pin beside any bookmark to hold it without jumping there.
+- On touchscreens, tap the pin in the top bar to hold the current page. Tap the numbered pin to open it, then use × to close. Esc or leaving the window also closes the preview.
+- Inside the preview, use +, − and the percentage button to zoom or reset. Scroll independently to inspect the page and its annotations. The zoom level stays with that pin until you change it or reload.
+- Go here (Перейти сюда) moves your reading position. Use R to return after jumping to another spread. Simply peeking leaves progress, bookmarks and the return point alone.
+- F replaces the pin. Unpin (Открепить) clears it. Each book has one temporary pin per browser tab. It survives a reload in that tab and stays out of cloud sync and JSON backups.
+
+Smart zoom
+
+Select the hand tool (V) and double-click or double-tap inside a page. Bookworm uses nearby text and whitespace to find the column or figure under the pointer. On scans it looks for gaps in the page image. The original layout stays intact. Scroll or drag to follow a column. Double-tap again or press 0 to reset. Esc resets zoom before leaving the reader when no panel or tool is active.
+
+Dense layouts and low-contrast scans can fool the detector. Use +, − or pinch to adjust the view manually. Tap the outer edge of the sheet to turn pages.
+
+Back up and restore reading progress
+
+…（内容已截断）

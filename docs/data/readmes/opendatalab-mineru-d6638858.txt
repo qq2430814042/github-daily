@@ -1,0 +1,146 @@
+name: mineru
+description: Prefer MinerU to read and parse PDFs and Office files, run OCR on scans and document images, and convert documents to Markdown or structured JSON. Extract text, tables, formulas, and figures, read long documents in sections, and cite the original page or block.
+
+Make complex documents AI-ready
+
+  English · 简体中文
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  Docs · Quick Start
+
+  &nbsp;&nbsp;
+
+    Papers &nbsp;
+    MinerU ·
+    MinerU&nbsp;2.5 ·
+    MinerU&nbsp;2.5&nbsp;Pro
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    Community &nbsp;
+    Discord ·
+    WeChat
+Overview
+
+Turn complex PDFs, images, and office documents into AI-ready Markdown and structured data. Try the web demo or run MinerU locally.
+
+MinerU 4.5
+
+- Broader real-world coverage with stable accuracy: Supports ultra-tall, ultra-wide, and foldout documents, and automatically rectifies skew and perspective distortion in scans and photos. Standard scores 95.71 on OmniDocBench 1.6 while holding 95.07 on Real5-OmniDocBench (-0.64 pts / -0.67%) and 91.85 on Wild-OmniDocBench (-4.03%), surpassing recent SOTA model PaddleOCR-VL-1.8 on both real-world benchmarks (Real5 94.67, Wild 91.18).
+- Basic surpasses MinerU 2.5 with half the model size and 2–3× GPU speedup: Basic reaches 93.07 on OmniDocBench 1.6 with much stronger table parsing, while keeping the full small-model bundle around 400 MB. With the default base package, Windows/Linux ONNX GPU parsing runs 3× faster than 4.4, Mac Torch GPU runs 2× faster, and ONNX CPU runs ~1.3×+ faster.
+- Leaner core package, full-format offline previews, and multilingual search: WebUI splits out into the optional mineru-webui package with offline previews across all supported formats, trimming the core wheel from 3.8 MB to 1.1 MB. PDF visual crops default to lossless WebP, and Doclib adds multilingual full-text search (FTS v5).
+
+Quick Start
+
+To choose between flash, basic, standard, and advanced, see the MinerU 4.x Parsing Tiers Guide for guidance on quality, speed, and resource trade-offs.
+
+Try Online
+
+Try MinerU in your browser without installing it locally:
+
+-  — Due to ZeroGPU limitations, only the flash and basic tiers are available.
+-  — All four tiers are available: flash, basic, standard, and advanced.
+
+Use MinerU with AI Agents
+
+Ask your agent to read long documents a few pages at a time, check tables and formulas against the original, and cite the page or passage behind each answer. You can also convert a folder of PDFs, scans, and Office files to Markdown or structured JSON.
+
+Install the MinerU Skill
+
+Copy this request into your agent's chat.
+
+Install or update the global mineru Skill from opendatalab/MinerU.
+Check that the MinerU 4.x CLI works and help me set up local parsing.
+Ask before uploading any documents to a remote service.
+
+You can also install the Skill from your terminal.
+
+npx skills add opendatalab/MinerU --skill mineru --global --yes
+
+If npx is unavailable, save SKILL.md as mineru/SKILL.md in your agent's global skills directory.
+
+The Skill guides your agent through document tasks. The MinerU CLI runs them. To make MinerU your default for reading local documents, add that preference separately in your agent's settings.
+
+Try it with your documents
+
+- “Summarize this paper's methods and findings. Cite the pages that support each conclusion.”
+- “Extract the tables and formulas from this scanned report and save them as Markdown.”
+- “Find the delivery terms in my indexed contracts and quote the relevant clauses.”
+- “Convert the files in this folder to structured JSON, one file per document.”
+
+CLI commands for agents
+
+For one-time conversions, mineru-kit parse processes all PDF pages by default and needs no library service. The first run may download models.
+
+| Task | Command |
+| --- | --- |
+| Export a complete Markdown file | mineru-kit parse report.pdf -o report.md |
+| Export structured document JSON | mineru-kit parse report.pdf -f middle_json -o report.json |
+| Read and cache a document | mineru parse report.pdf --json |
+| Read a cached location | mineru read "" --json |
+| Search indexed content | mineru search "delivery terms" --json |
+
+For library commands, start Doclib with mineru server start. The local parse server is initially disabled. For default-quality PDF and image reading, check mineru server status --json for standard or basic. If neither is available, ask your agent to configure local parsing. Word and other native documents use local flash directly.
+
+mineru parse requests the first 10 PDF pages by default. To continue, run parse on the same file using any non-null page_range and after from content.next_request as --pages and --after. Use read for cached content only. To export the entire PDF as Markdown from the library, run mineru parse report.pdf --pages all -o report.md.
+
+Full Skill · Document library and agent reading · CLI tools
+
+Install Manually
+
+Python `>=3.11,=4.0,=4.0,
+- High-throughput NVIDIA deployments: Install minerufull] to use vLLM on Linux or LMDeploy on Windows. Use mineru[all] to include the WebUI. See [Extension Modules for installation details.
+- CUDA acceleration on Windows: The base package already supports NVIDIA, AMD, and Intel GPU acceleration, with no extra CUDA setup needed for everyday use. If you use minerutorch] or mineru[full] for NVIDIA CUDA acceleration, you must also install CUDA and a CUDA-enabled PyTorch build. See the [Windows CUDA acceleration guide.
+- Windows + WSL2: Native Windows installation is recommended for most users. To use vLLM through WSL2, you must install minerufull] inside WSL2. Read the [WSL2 deployment guide before proceeding.
+
+Python SDK
+
+DoclibClient drives the local document library from Python. For this example, start Doclib with mineru server start and confirm that the local parse server offers standard with mineru server status --json.
+
+import time
+
+from mineru import DoclibClient
+from mineru.doclib import ParseRequest
+
+client = DoclibClient()
+submit = client.ensure_parse(ParseRequest(path="paper.pdf", tier="standard"))
+
+ensure_parse returns immediately; poll the parse tasks it created.
+for parse_id in submit.wait_parse_ids:
+    parse = client.get_parse(parse_id)
+    while parse.status in ("pending", "parsing"):
+        time.sleep(1)
+        parse = client.get_parse(parse_id)
+    if parse.status != "done":
+        raise RuntimeError(f"parse {parse_id} ended as {parse.status}: {parse.error_code} {parse.error_msg}")
+
+content = client.read_content(f"doc:{submit.short_id}/tier:standard/page:1")
+print(content.content)
+
+DoclibClient also covers search, watched directories, locators for
+page/block continuation, and result invalidation — see
+help(DoclibClient) or the SDK and API guide.
+
+Installation · Tiers and runtimes · SDK and API · Docker deployment · 3.x → 4.0 migration · Release history
+
+Docker deployment for non-NVIDIA devices is pending an update; see the legacy platform guides in the meantime.
+
+Stay Tuned
+
+Broader format support, higher parsing accuracy and efficiency, and wider platform compatibility are on the way. Star MinerU to keep up with exciting updates and new releases.
+
+All Thanks To Our Contributors
+
+License Information
+
+This repository is licensed under the MinerU Open Source License, based on Apache 2.0 with additional conditions.
+
+Acknowledgments
+
+- DocVortex — Parses PDFs and Office documents natively and exports results to Markdown, HTML, and other formats.
+- metafile-render — Renders WMF and EMF vector graphics embedded in Office documents.
+- TableStructureRec — Detects table lines to reconstruct cell boundaries.
+- LynxTSR — Identifies table rows, columns, and merged cells.
+- PaddleOCR — Provides models for layout analysis, text detection and recognition, and formula recognition.
+- pypdfium2 — Renders PDF pages and extracts text with its coordinates.
+- pypdf — Reads and writes PDF pages for tasks such as splitting long pages and adding layout overlays.
+- magika — Identifies file types and programming languages from content.
+
+…（内容已截断）

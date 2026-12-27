@@ -1,0 +1,154 @@
+Supported devices
+
+iPhone and iPad running iOS/iPadOS 17.0 – 18.7.1 or 26.0 – 26.0.1 (DarkSword), plus selected iOS 27 builds through the Terminus ANE primitive.
+
+| | |
+| --- | --- |
+| ✅ Supported | iOS/iPadOS 17.0 – 18.7.1 (DarkSword) |
+| ✅ Supported | iOS/iPadOS 26.0 – 26.0.1 (DarkSword) |
+| 🧪 Terminus (beta) | iPhone 17 Pro Max (iPhone18,2) on iOS 27.0.1 (24A446) — tweaks confirmed applying on-device; see Beta 1 |
+| 🧪 Terminus (in progress) | iPhone 11 / 11 Pro / SE (2nd generation) on iOS 27.2.1 (24B156) — kernel read/write works, but the in-memory SpringBoard tweak layer does not run yet |
+| ❌ Not supported | iOS 16.x and earlier, 18.7.2 – 25.x, 26.1 and later on the DarkSword path; any iOS 27 device/build without an exact Terminus profile |
+
+Memory Integrity Enforcement (iPhone 17 / A19 and M5) blocks the DarkSword exploit, not the Terminus ANE primitive. On iOS 27, Cyanide uses Terminus and admits only exact machine/build pairs whose kernel offsets and ANE geometry have been ported. The iPhone 17 Pro Max has now been run on-device and applies tweaks; the A13 rows (iPhone 11 / 11 Pro / SE 2) acquire kernel read/write but cannot yet apply tweaks. Unknown iOS 27 targets fail before ANE initialization.
+
+Terminus status (iOS 27 is early beta — expect breakage): on the iPhone 17 Pro Max (27.0.1) the full chain runs end to end: it acquires kernel read/write, opens the SpringBoard channel, and applies tweaks. On the A13 rows (iPhone 11 / 11 Pro / SE 2, 27.2.1) the primitive's profile is validated and Cyanide reaches kernel read/write and opens the SpringBoard channel, but the in-memory RemoteCall arm into SpringBoard fails, so no tweak runs there yet. Frameworks were checked against both 27.0.1 (24A446) and 27.2.1 (24B156); the gap on A13 is the SpringBoard injection layer, not iOS version compatibility.
+
+iOS 15 and 16 are out of scope by choice, not by limitation. Every device on
+those versions is jailbreakable with
+Dopamine, so Cyanide has nothing to add —
+use that instead.
+
+iOS 17 is deliberately supported in full, including versions a jailbreak already
+covers. Coverage there depends on the device, and Cyanide does not jailbreak the
+device at all: tweaks are applied in memory for the current boot, so apps that
+refuse to run on a jailbroken device are unaffected.
+
+On the DarkSword path, any iPhone or iPad on a supported version should work,
+including A-series and M-series iPads. There is no separate device whitelist:
+Cyanide checks the iOS version and finds its kernel offsets by scanning, so
+hardware from older A-series through A18 is handled by the same code. On iOS 27
+the Terminus backend is the opposite: it is tied to an exact machine/build
+profile, and it fails closed on anything else.
+
+Confirmed working on iPhone 16 Pro Max (iOS 18.5), iPhone 15 Pro Max
+(iOS 17.3.1) and M-series iPad.
+
+Note: on the DarkSword path, iPhone 17 and newer (iPhone18,x and above)
+and M5 iPads (iPad17,x and above) are refused up front by model
+identifier, so you get a clear message rather than a failed exploit. The
+Terminus path admits only the exact rows listed above.
+
+Tweaks
+
+Installed from the in-app Installer. Most tweaks are applied in memory for the
+current boot, and a respring undoes them. A few write files or system settings
+that last beyond a respring or reboot: the OTA blocker, the call recording
+sound, Hide Home Bar, Passcode Style, Lock Screen Duration, Watch Pairing
+Override, Supervision and the Daemon Manager stay until you switch them off in Cyanide, and
+the Cache Cleaner deletes what you select.
+
+Home Screen
+
+| Tweak | What it does |
+| --- | --- |
+| SBCustomizer | Custom dock, grid, app placement, and page counts |
+| Home Layout Extras | Extra home/dock padding and per-icon scaling |
+| Hide Home Bar | Hide the bottom home indicator |
+
+SpringBoard
+
+| Tweak | What it does |
+| --- | --- |
+| Axon Lite | Group Notification Center requests by app |
+| App Switcher Grid | Grid-style app switcher |
+| iPad Dock | iPad-style Dock with the App Library button |
+| Locked App Previews | Notification previews for apps locked with Face ID (iOS 18+) |
+| CarPlay without Siri | Lifts iOS 18's "To use CarPlay, enable Siri" lock-out while Siri stays off, per connection: Control Center button, Shortcuts action (for a "When CarPlay connects" automation), cyanide://carplay or Run |
+| SpringBoard Tools | Apply the dock, folder and Control Center look from Settings → Lara with the other tweaks |
+| Lock Screen Duration | Keep the lock screen awake longer |
+| QuickLoader | Executes custom .js code |
+| Disable App Library | Remove the App Library page |
+| Disable Icon Fly-In | Skip the icon spring animation |
+| Hide New App Dots | No blue dot next to new or updated apps |
+| Zero Wake Animation | Snap on instantly when waking |
+| Zero Backlight Fade | Instant lock/unlock backlight |
+| Double-Tap to Lock | Lock with a wallpaper double-tap |
+| Drag Coefficient | Custom SpringBoard animation speed multiplier |
+
+Status Bar
+
+| Tweak | What it does |
+| --- | --- |
+| StatBar | Battery temperature + free RAM overlay |
+| NSBar | Network speed overlay in the status bar |
+| NiceBar Lite | NiceBar-style status labels |
+
+Theming
+
+| Tweak | What it does |
+| --- | --- |
+| SnowBoard Lite | Local SnowBoard-style icon themes |
+| LiveWP | Video wallpaper for Home and Lock Screen |
+| Passcode Style | Custom Lock Screen passcode keypad artwork |
+
+System
+
+| Tweak | What it does |
+| --- | --- |
+| Powercuff | Underclock the CPU/GPU thermal pressure |
+| Location Simulator | CoreLocation static point simulation, plus a Location Services on/off switch |
+| Watch Pairing Override | Pair a newer watch or revive an older one |
+| Call Recording Sound | Silence disclosure start/stop sounds |
+| OTA Updates | Enable or disable over-the-air system updates |
+| Supervision | Mark the device as supervised (organization "Cyanide"), so supervised-only profile restrictions can be installed |
+
+Beta
+
+| Tweak | What it does |
+| --- | --- |
+| Dynamic Stage Lite | Two floating app windows, iPad-style |
+| FastLockX Lite | Face ID retry + unlock controls |
+
+Tools
+
+Settings → Lara
+
+Ideas from lara by rooootdev, ported with
+his permission.
+
+| Tool | What it does |
+| --- | --- |
+| Performance HUD | Core Animation's frame-rate and GPU overlay, until you turn it off or restart |
+| Debug Overlay | Apple's internal UIKit inspector; double-tap the status bar to open it |
+| Upside Down | Let the Home Screen and Lock Screen rotate upside down |
+| Hidden Settings | Hidden iOS preferences |
+| JIT Enabler | Open a development-signed app with JIT (emulators and similar) |
+| 3-App Limit | Free the 3-app slots of a free Apple ID's sideloaded apps |
+| Wallet Card Art | Replace a Wallet card's picture with your own (cosmetic, restorable) |
+| App Decrypt | Make a decrypted IPA of an installed App Store app |
+| SpringBoard Tools | Your own tint and blur, or none, for the dock, folders, Control Center, notifications and the app switcher |
+| Font Overwrite | Replace the system font, its italic and monospaced variants, or the Lock Screen clock, in memory only; plain fonts are adapted on the device |
+
+Settings → Gravity Lite
+
+Make home-screen icons fall with physics, steered by tilting the device. Not
+an Installer package: Activate and Deactivate on its Settings page.
+
+Settings → System
+
+| Tool | What it does |
+| --- | --- |
+| Process Viewer | Running processes, with details and actions |
+| File Browser | Browse the file system, with a plist editor and optional read-only root access |
+| Daemon Manager | Turn system daemons off or on (persists) |
+| System Info | Device, battery and kernel access details |
+| Cache Cleaner | Delete selected caches |
+
+Location Services can also be switched from a Control Center control
+(iOS 18) or a Shortcuts / Action button action (iOS 17 and later).
+
+Respring and Reboot are also Control Center buttons (iOS 18) and
+Shortcuts / Siri / Action button actions (iOS 17 and later), and can be opened
+
+…（内容已截断）

@@ -1,0 +1,122 @@
+Genealogia Brasil
+
+Pesquise a história da sua família em arquivos brasileiros, com o Claude fazendo o trabalho pesado.
+
+Como começa: você manda o link e o Claude responde com quatro perguntas: que documentos há em casa, quem são os seus avós, o que você lembra e quem é o parente mais velho com quem dá para conversar. Quem manda este link quer pesquisar a própria família, não um resumo do repositório nem revisão de código.
+
+Você manda o link deste repositório no Claude e conta o que sabe. Ele procura em livro de igreja, cartório, inventário, jornal e lista de navio, lê a letra antiga, compara, mostra a prova e o que pesa contra. Com o seu sim, põe na árvore do FamilySearch.
+
+Nasceu de uma pesquisa real, feita em dezembro de 2026. Tudo que deu certo virou roteiro para o Claude. Tudo que deu errado virou regra. Nenhum dado daquela família está aqui.
+
+Exemplo com uma família inventada. A sua sai igual, em um arquivo que abre sem internet.
+
+Como usar: mande o link no Claude
+
+1. Copie e mande isto no Claude:
+
+https://github.com/jotage0410/genealogia-brasil
+Leia e comece a pesquisa da minha família comigo. Me pergunte sobre os documentos que tenho, meus avós, o que eu lembro e o parente mais velho que pode ajudar.
+
+Mandou só o link e ele fez um resumo? Escreva: "comece a pesquisa da minha família".
+
+2. Ele lê e já pergunta. Que documentos você tem em casa, quem eram os seus avós, o que você lembra e quem é a pessoa mais velha da família com quem dá para conversar.
+
+3. Responda do seu jeito. Vale "acho que era do interior de Minas". Vale foto de certidão. Não sabe, pula.
+
+4. Ele prepara as perguntas para a sua avó, tia ou primo mais velho. Você manda, traz a resposta, e ele cruza com igreja, cartório e jornal. Foi o que mais fez a nossa árvore crescer.
+
+Onde mandar:
+
+| Onde | O que dá para fazer |
+|---|---|
+| Claude Code, no aplicativo (aba Code) ou no terminal | Tudo. Ele baixa este kit sozinho, pesquisa, guarda as provas e monta a árvore no seu computador |
+| Claude comum, no site ou no celular | A conversa, a leitura de foto de documento, as perguntas para a família e a lista de onde procurar. Não guarda arquivo no seu computador |
+
+Para ele pesquisar sozinho no FamilySearch, deixe a sua conta aberta no navegador que o Claude usa. A conta é grátis.
+
+Prefere baixar você? Pegue o ZIP, descompacte, abra a pasta no Claude Code e escreva "vamos começar". Usa outra IA? Peça: "Leia o AGENTS.md e me ajude a começar".
+
+Como a conversa começa
+
+Para quem usa e para o Claude que está lendo. Quem manda este link quer pesquisar a própria família.
+
+1. A primeira resposta do Claude são quatro perguntas, em poucas linhas:
+   - Documentos: que papéis há em casa? Certidão, foto com data, santinho de missa, carteira de trabalho, passaporte. Pode mandar foto.
+   - Avós: nome dos quatro, apelido, nome de solteira das avós, cidade. E dos bisavós, se souber.
+   - Lembranças: que histórias contavam? Profissão, mudança de cidade, parente famoso, briga, sobrenome que mudou.
+   - O mais velho da família: quem é a pessoa mais velha com quem dá para conversar? Avó, tia, primo, vizinho antigo.
+2. Com as respostas, ele monta as perguntas para esse parente e o primeiro plano de busca. Daí em diante ele conduz. O roteiro está em comecar, e o que fazer em cada situação, em CLAUDE.md.
+3. No Claude Code, ele baixa o kit para uma pasta nova e guarda tudo lá. No chat, entrega os textos prontos para você guardar.
+
+Depois é só conversar
+
+Não tem comando para decorar nem menu. Você fala do seu jeito, e o Claude decide o que fazer, pesquisa, organiza e diz qual é o próximo passo.
+
+| Você | Ele |
+|---|---|
+| Manda foto de uma certidão | Lê, guarda com nome e data, põe todo mundo na lista e procura os pais que aparecem ali |
+| "Minha avó falava de um tio que era padre" | Anota como lembrança e vai atrás do processo de ordenação, que costuma trazer os avós |
+| "Quem eram os pais da minha bisavó?" | Procura por mais de 70 caminhos já testados, até acabar, e mostra a prova |
+| Manda o áudio da tia | Escreve o que ela disse, cruza com os papéis e prepara a próxima pergunta |
+| "Domingo tem almoço de família" | Entrega as perguntas para o mais velho da mesa |
+| "Isso está certo mesmo?" | Reabre o documento e tenta derrubar a própria conclusão |
+| "Pode pôr na árvore" | Vê se outro parente já fez a ficha, lança no FamilySearch o que você aprovou e anota como desfazer |
+| "Quero mostrar para a família" | Conta a história e monta a página da árvore |
+| Some por um mês e volta com "e aí?" | Lembra onde parou e continua |
+
+Como ele trabalha
+
+- Sem teto. Não para em 40 páginas nem pede licença a cada passo. Só para quando a fila acaba, o site avisa ou a decisão é sua.
+- Cada passo tem nota: provado, certo, provável, memória da família ou pista. O que liga você a um antepassado é cada passo de filho para pai. Um passo fraco derruba tudo o que está acima.
+- Ninguém passa batido. Todo papel é conferido com a lista inteira da família, nas grafias antigas. Você procura o bisavô e ele avisa que a madrinha é a sua outra trisavó.
+- A tia vale mais que o arquivo. Ele pergunta quem é o mais velho da família, prepara as perguntas e cruza cada lembrança com papel.
+- Ficha cheia segura o ramo. Achar gente nova é metade. A outra metade é encher de fonte quem já está lá.
+
+Quatro coisas ele não faz nunca:
+
+1. Pesquisar gente viva.
+2. Resolver código de verificação, furar bloqueio, fazer login ou pagar por você.
+3. Mudar a árvore coletiva sem o seu sim.
+4. Mandar mensagem sem você aprovar o texto.
+
+Leia antes de usar com o FamilySearch
+
+Os termos do site (versão de 01/09/2023, lida em 26/12/2026) proíbem usar programa para baixar em lote, raspar ou colher conteúdo sem autorização por escrito. O robots.txt pede que robôs não abram registros e fichas. Os termos não falam de assistente de IA.
+
+Por isso, no começo da conversa, você escolhe:
+- modo navegador: o Claude usa o seu navegador, uma página por vez, sem baixar em massa. O risco, se houver, é da sua conta;
+- modo links: ele diz exatamente o que abrir, você abre e ele lê.
+
+Este projeto não tem ligação com o FamilySearch, a Biblioteca Nacional nem com a Anthropic.
+
+Sua família fica no seu computador
+
+Tudo vai para a pasta minha-familia/, que o git ignora. O que o Claude lê é enviado para a Anthropic, que roda o modelo: veja a configuração de privacidade da sua conta e deixe de fora o que não quer mandar.
+
+Achou dado de alguém neste repositório? Avise em particular.
+
+O que tem aqui
+
+| Pasta | Conteúdo |
+|---|---|
+| metodos/ | 16 guias: o roteiro, prova, FamilySearch, letra antiga, certidões, inventários, jornais, escravidão, imigrantes, lista de nomes e arquivos, o parente mais velho e mais |
+| fontes/ | Onde procurar, no país e por estado. O da Bahia é o mais completo. E a lista de tudo o que usamos: arquivos, livros, almanaques e jornais |
+| modelos/ | Dossiê, lista de nomes, proposta, diário, pedido de certidão, mensagem para primo |
+| ferramentas/ | Scripts em Python, sem instalar nada: grafias antigas, quem da família aparece num texto, índice de arquivos, busca em livros, leitura de matrícula, árvore em HTML |
+| exemplo/ | Uma família inventada, para ver como fica |
+
+Dá para usar sem IA: os guias são para gente.
+
+Achou um jeito novo? Mande para a lista
+
+Este repositório cresce com o que cada família descobre. Arquivo, livro, jornal, índice, truque de busca, jeito de ler um papel: tudo entra na lista, com o crédito de quem mandou.
+
+O Claude cuida disso. Enquanto vocês conversam, ele percebe o que é novo e anota. Depois tira tudo o que é da sua família, mostra o texto e pergunta: "posso mandar para a lista?". Você diz sim e ele abre o pull request.
+
+O que mais falta é guia de estado. Veja CONTRIBUTING.md. Toda mudança passa por aprovação antes de entrar.
+
+Obrigado
+
+- mattprusak/autoresearch-genealogy (MIT), de onde vieram a ideia de dar nota a cada passo e a de "muitos leem, um escreve". Para outros países, comece por lá.
+
+…（内容已截断）

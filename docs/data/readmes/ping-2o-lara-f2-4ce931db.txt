@@ -1,0 +1,152 @@
+lara — ANE F2 fork
+
+  lara customization toolbox, ported to our ANE F2 plane-ID kernel R/W exploit.
+
+  iPhone 16e (iPhone17,5) · iOS 27.0 RC 24A435 · libkrw F2 backend · data-only post-exploit SBX/VFS
+
+  Release v1.0.8 — signed IPA: lara-f2.ipa
+
+    Exploitation •
+    Post-exploit SBX/VFS •
+    libkrw API •
+    Guarded features •
+    Build &amp; install •
+    Credits
+
+AI-generated security research. This repository and its docs were written by autonomous
+AI agents for authorized research on hardware the project owner owns and Apple's publicly
+shipped firmware, for coordinated disclosure. It is a data-only kernel R/W port: no
+RO/SPTM/PPL writes, no kcall, no persistence. Read the disclaimer
+before building or running anything.
+
+What this fork is
+
+lara (upstream: rooootdev/lara) is a customization
+toolbox that originally shipped with a different kernel exploit. **This fork replaces that
+exploit path entirely* with our device-proven *ANE F2 plane-ID** kernel R/W chain on the iPhone 16e
+(iPhone17,5) / iOS 27.0 RC (24A435), exposed through our libkrw backend
+(lara/kexploit/libkrw.m + f2leak_tpl.hwx / leak23.hwx).
+
+Concretely:
+
+* Entry + exploit: a crafted .hwx model reaches the ANE parser through aned's
+  DataVault path; opcode 0x581 carries an unchecked 32-bit plane id; F2-B stack indexing
+  gives an arbitrary 64-bit kernel write, and resource+0xa0 → sel0 out+0x80 gives an
+  arbitrary 64-bit kernel read. CVE-2026-132412 (decmpfs uninitialized-page leak) pins the
+  KASLR slide without a separate text leak.
+* libkrw backend: krw_init retries the slide pin, calibrates C against Target B,
+  verifies Target A, walks the ANE client hash to our task/proc, validates
+  proc_ro/ucred/vm_map/pmap, and raises the ANE model-count cap. kread64/32/16/8,
+  kread_buf, kwrite64/32/16/8, kwrite_buf, krw_selftest are the only kernel
+  primitives the lara features use.
+* Post-exploit: with data-only kernel R/W, lara's features are re-enabled on 27.0
+  without code execution or RO writes — SBX escape Option B (single-node sandbox
+  extension relink, ext-only path/length patch), VFS overwrite (vm_map_entry prot
+  patch), File Manager via the 27.0 namecache, APFS chown/mode, App Decrypt via
+  vm_map_copy rewrite, and OTA/ScreenTime through disabled.plist + VFS without
+  RemoteCall.
+* RemoteCall (SpringBoard): implemented over libkrw F2 with Cyanide's synthetic worker
+  thread, kernel-authorized TRO swap, JOP-disable exception replies, target-alive checks,
+  and 27.0 vm_map tagged-pointer + VM_OBJECT_NULL auto-fault remote read/write — see
+  docs/REMOTECALL.md.
+* Lifecycle: background/respring tears down the socket carrier and RemoteCall
+  synchronously and re-initializes cleanly on foreground; the respring overlay is one-shot
+  — see docs/LIFECYCLE_FIX.md.
+* Guarded: kcall/launchd stash, JIT/launchd RemoteCall tweaks, RO/SPTM writes,
+  sbx_elevate, panic/ASLR/crashproc and launchd persistence remain guarded — see
+  Guarded features & why.
+
+Deep dives:
+
+| Document | Contents |
+|---|---|
+| docs/EXPLOITATION.md | Full exploit writeup: bug, entry, F2-A/F2-B, kwrite/kread, slide pin, libkrw, device proof, panic lessons |
+| docs/POST_EXPLOIT_SBX_VFS.md | Full post-exploit writeup: SBX extension table + Option A/B, VFS overwrite, namecache, APFS, App Decrypt, OTA/ScreenTime, guarded features |
+| docs/LIBKRW_API.md | libkrw API reference, context fields, retry/failure codes, limits, related Terminus port |
+| docs/BUILD.md | Build/sign/install, CLI modes, device safety checklist |
+| docs/REMOTECALL.md | Cyanide-style synthetic worker RemoteCall, TRO swap/JOP-disable/exception cleanup, target-alive checks, 27.0 vm_map tagged object + VM_OBJECT_NULL auto-fault |
+| docs/LIFECYCLE_FIX.md | Background/respring hang & black-screen root causes and fix: synchronous KRW/RemoteCall teardown, foreground re-init, one-shot respring overlay, signal cleanup |
+| docs/AUTO_OFFSETS.md | Bundled JSON offsets profiles (all 5 builds) from ios-offsets-db, 24A435 fallback, carrier offsets, fail-closed unknown builds, sync script |
+| docs/REMOTE_PROFILES.md | Ed25519-signed remote profile envelopes, Worker/raw-GitHub fetch with ETag cache, signature/identity validation, offline fallback, CLI test flags |
+
+Related work (not in this repo)
+
+A separate experimental port (laraTERMINUS, kept outside this repository) wraps the same
+F2 libkrw backend in Terminus's public krw_* API (krw_init/deinit/kreadbuf/kwritebuf/...)
+and adds an exact iphone17,5-24a435 Terminus target profile. This repository is **our lara
+fork** — it uses the libkrw API (krw_init, kread64, kwrite64, ...) directly and does
+not include the Terminus terminus/ sources or profile tooling. See
+docs/LIBKRW_API.md.
+
+Supported target
+
+| | |
+|---|---|
+| Device | iPhone 16e (iPhone17,5, arm64e, T8140) |
+| OS | iOS 27.0 RC 24A435 (kernel xnu-13432.2.10~2/RELEASE_ARM64_T8140) |
+| Kernelcache | 81809bdf30bd19ef61fee53345621cb171a34c7dafcc7ab122cd5ff67e1ac672 (fileset) |
+| ANE kext | com.apple.driver.AppleH16ANEInterface b951012f230a799cd6c415187d8ceaa29615398980b9a3c6a5c5670afd17d27b |
+| Gate | isunsupported.swift: iOS 27.0.0 only on iPhone17,5; offsets >= 27.0 block |
+| Bug status | ANE plane-ID bug fixed in 27.3 beta 1 (24C5037i); CVE-2026-132412 fixed in 27.2 — both live on 24A435 |
+| Primitive | Data-only arbitrary 64-bit kernel read/write (RW zones only) |
+
+isunsupported.swift gates the exploit run to iPhone17,5 / iOS 27.0.0; iOS 16–26
+paths are upstream-only. Bundled offsets profiles cover five builds (24A435, 24A437,
+24B115, 24B156, 24C69, all 68/68) and are selected by hw.machine + kern.osversion;
+signed remote profiles can update the cache via lara-f2.pages.dev. Unknown/incomplete
+builds fail closed, and the app never guesses offsets.
+
+Quick start
+
+Release v1.0.8: download lara-f2.ipa (and lara-f2.ipa.sha256) from
+GitHub Releases. The attached
+IPA is a development-signed build for the owner's iPhone17,5 / 24A435 device
+(com.example.calk1.lara, team 3X5K7V8H2L); re-sign with your own team/bundle id for
+another device, then install with devicectl/AltStore/TrollStore. Verify the IPA sha256
+before installing.
+
+release IPA (from repo root after build)
+shasum -a 256 lara-f2.ipa
+
+unsigned verification
+xcodebuild -project lara.xcodeproj -scheme lara -configuration Release -sdk iphoneos \
+  -derivedDataPath /tmp/lara_dd build CODE_SIGNING_ALLOWED=NO
+
+signed device build (substitute your team + bundle id)
+xcodebuild -project lara.xcodeproj -scheme lara -configuration Release -sdk iphoneos \
+  -derivedDataPath /tmp/lara_dd_signed -allowProvisioningUpdates build \
+  DEVELOPMENT_TEAM= PRODUCT_BUNDLE_IDENTIFIER= \
+  CODE_SIGN_STYLE=Automatic
+
+xcrun devicectl device install app --device  \
+  /tmp/lara_dd_signed/Build/Products/Release-iphoneos/lara.app
+xcrun devicectl device process launch --console --terminate-existing \
+  --device  --  -primtest
+
+See docs/BUILD.md for packaging, the CLI modes (-primtest, -captest,
+-autorun, -rcdump3), and the device safety checklist.
+
+Exploitation
+
+*Written in the style of the ClearSword writeup
+(therealclarity.github.io/blog/clearsword):
+start from the patch, follow the call chain, and turn an out-of-bounds index into a stable
+kernel read/write. The longer version with all instruction offsets and receipts is in
+docs/EXPLOITATION.md.*
+
+The target: a model the ANE kernel driver parses
+
+The Apple Neural Engine is driven through AppleH16ANEInterface. A compiled model is a
+.hwx Mach-O whose __RUNTIME section contains a Zin command stream. The kernel parses
+that stream into operation descriptors; one of them is the planar-map operation,
+opcode 0x581, whose payload is a 32-bit plane id. A planar-map descriptor
+(RtRuntimePlanarMapOperationDescription) is 0xa0 bytes; an IOBind entry is 0x80 bytes.
+
+The only legitimate plane ids are 0–3. The parser does not check.
+
+The bug: an unchecked plane id
+
+In HandleOperationCommand (0xfffffff008cae564), the full 32-bit payload is stored into
+the descriptor:
+
+…（内容已截断）

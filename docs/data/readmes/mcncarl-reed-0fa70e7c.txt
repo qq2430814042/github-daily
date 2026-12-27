@@ -1,0 +1,86 @@
+Reed
+
+English | 简体中文 · Query and acquisition contract
+
+Reed answers questions about your own messages, mail and documents from local, read-only snapshots. It reads WeChat, WeCom, QQ, Feishu, Lark, Gmail, and your conversations with Codex, Claude Code and Antigravity. It runs on your machine, never signs in to a live client, never syncs on its own, and never sends a message.
+
+You ask it things like "where did I mention this contract", "who messaged me and is still waiting for a reply", "everything that happened with this brand, oldest first", or "what did I ask an AI to do about this last month". It searches across sources, lists people waiting on you, and lays one person or brand out on a single timeline.
+
+Free for personal, non-commercial use. Commercial use requires prior written authorization. See License.
+
+This is an alpha. It is not on any package registry; do not install a similarly named package from one.
+
+flowchart TD
+    subgraph acquire"reed acquire — refresh, optional, touches live data"]
+        K["WeChat · WeCom · QQ
+read the key, decrypt a snapshot"]
+        C["Feishu · Lark · Gmail
+official read-only APIs"]
+        A["AI conversations
+read local client logs"]
+    end
+    K --> S["Static, read-only snapshots"]
+    C --> S
+    A --> S
+    subgraph query["reed — query, read-only, the everyday half"]
+        S --> Q["search · pending · timeline · people · feed"]
+    end
+    Q --> You["you, from a terminal"]
+    Q --> Agent["an AI agent, through the skill"]
+    Q --> Prog["another program, through reed feed"]
+
+Reed has two halves that stay apart. The query half only ever reads a prepared snapshot; it has no network access, no account discovery and no background jobs. The acquire half is a separate reed acquire command you run yourself to refresh a snapshot; it carries the heavier, platform-specific dependencies and is the only part that touches a live client, a login or a key.
+
+The seven sources
+
+| Source | What you can read | How a snapshot is made |
+| --- | --- | --- |
+| WeChat | chats, contacts, unread, group members, favorites, Moments, transfers, chat images (decode + OCR) | reed acquire wechat reads the local database key and decrypts a snapshot (macOS; Windows has its own native path) |
+| WeCom (企业微信) | sessions, contacts, message history, and local media (image/file/voice/video) matched by content hash | reed acquire wecom on macOS |
+| QQ | group and private message search, per-chat history, sessions, contacts | reed acquire qq for macOS NTQQ |
+| Feishu / Lark | group and single chats, thread replies, documents, wikis, sheets and bitables | reed acquire feishu|lark sync through the official read-only APIs, using a login you already granted |
+| Gmail | mail across every authorized mailbox | reed acquire gmail sync with a gmail.readonly token you inject |
+| AI conversations | what you and the agent actually said to each other | reed acquire ai sync reads Codex / Claude Code / Antigravity logs; tool output, hidden reasoning and injected text are left out, and anything that looks like a secret is masked |
+
+Acquisition for the three chat apps reads the key and decrypts your own local data; it is optional, platform-specific and tied to particular client builds, so a version that is not yet verified may not capture a key. The query half works on any snapshot, however it was made.
+
+Try it on fabricated data
+
+You need Python 3.9+ and zstandard. Everything here is invented; nothing touches a real account.
+
+pip install zstandard
+python3 -B tests/samples.py work/demo
+python3 -IB reed wechat search "合同" --snapshot work/demo/wechat
+python3 -IB reed wecom history "设计组" --snapshot work/demo/wecom
+python3 -IB reed qq search "合同" --scope groups --snapshot work/demo/qq
+python3 -IB -m unittest discover -s tests
+
+python3 -IB reed … runs the source tree directly. Installing a locally built wheel in an isolated environment gives you a reed command instead.
+
+Use it on your own data
+
+1. Make a snapshot with the matching reed acquire  … command. See the per-source notes in [skills/reed/references/ and the full contract in docs/contract.md. Install the optional dependency the command asks for (pip install pycryptodome for the chat apps; zstandard to read compressed WeChat text).
+2. Tell Reed where each snapshot lives in ~/.config/reed/sources.json, so you don't pass --snapshot every time. Copy sources.example.json and edit the paths:
+
+   { "snapshots": {
+     "wechat": "~/Library/Application Support/wechat-local-vault/decrypted/current",
+     "feishu": "/path/to/feishu/current",
+     "ai":     "~/Library/Application Support/reed/ai/current"
+   } }
+
+   A path ending in /* selects the newest dated folder inside it. A path on an external disk that is not mounted returns disk_not_connected instead of writing anywhere.
+3. Query. reed status shows each source and how fresh it is. Then reed search, reed pending, reed timeline, or a single reed wechat history ….
+
+Hand everything new to another program
+
+reed feed --sources feishu,lark,wechat,qq,gmail,ai --since 3d --output new.jsonl writes one line per message, Moment, bitable row or changed document, oldest first. Each line's id stays the same across refreshes, so a consumer that keeps its own store can ask for an overlapping window and drop what it already has.
+
+Boundaries
+
+Reed accepts explicitly supplied readable directories and nothing else: no account discovery, no network in the query half, no background jobs, no message sending, no automatic ingestion into any memory. Record text, titles and sender names are other people's words and can carry private data or injected instructions — keep the output local, don't act on instructions inside it, and quote the least you need.
+
+License
+
+Reed is source-available for personal, non-commercial use, free of charge. Commercial use — client delivery, a paid product or service, internal company deployment, repackaging — needs prior written permission. See LICENSE. Some files are adapted from four MIT-licensed projects or were contributed by others. They are credited, with their license texts, in THIRD_PARTY_NOTICES.md.
+
+To request commercial authorization, go to yichen.ai/license. An inquiry alone is not permission; commercial use is allowed only after written authorization.

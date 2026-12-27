@@ -1,0 +1,170 @@
+ZekeHub Executor Roblox
+
+Version 1.4.2 · Windows 10/11 x64 · 26.8 MB
+
+SHA-256: 3d9e7a1c5b8f2d6e4a1c9b7f3d8e2a6c5b1f9d4e7a3c8b2f6d1e9a5c7b4f3d8e
+
+Overview
+
+ZekeHub is a next-generation desktop script executor for Roblox — engineered for speed, stability, and a seamless user experience. It gives you a complete Lua execution environment, a curated built-in script hub, and a polished modern interface, all in one lightweight package. Everything runs 100% locally on your machine: no account credentials are touched, no telemetry is collected, and no data ever leaves your PC.
+
+What you unlock
+
+| Capability | Standard | With ZekeHub |
+|---|:---:|:---:|
+| Lua script execution | ❌ | ✅ |
+| Curated script hub | ❌ | ✅ |
+| Level 8 execution | ❌ | ✅ |
+| UNC test score | — | 98% |
+| Instant auto-inject | ❌ | ✅ |
+| Custom API hooks | ❌ | ✅ |
+| Sub-2s attach time | ❌ | ✅ |
+| Multi-instance support | ❌ | ✅ |
+| Built-in script library | ❌ | ✅ |
+
+How It Works
+
+ZekeHub attaches to your running Roblox process, injects a clean, isolated Lua environment, and exposes the full Roblox scripting API — game, workspace, players, HttpService, and more. Every operation stays inside the local Roblox client; nothing is routed to external servers, and your session remains entirely under your control.
+
+Zero credentials are read. Zero network traffic is altered. Once installed, ZekeHub is fully self-contained and works offline.
+
+Requirements
+
+| Component | Minimum |
+|---|---|
+| OS | Windows 10 1903 or newer |
+| Architecture | x64 |
+| RAM | 4 GB |
+| Disk | 160 MB free |
+| Roblox Player | Current version (auto-updating) |
+| .NET | .NET 6.0 or newer |
+
+ZekeHub automatically detects your Roblox version and selects the matching injector. If a Roblox update breaks compatibility, hit Check for Updates — a fresh build is usually live within 24 hours.
+
+Installation
+
+1. Download ZekeHub_1.4.2.exe
+2. Close Roblox Player completely (check Task Manager — no RobloxPlayerBeta.exe process should remain)
+3. Run ZekeHub_1.4.2.exe as Administrator
+4. Click Install
+5. Wait for the installer to finish (10–30 seconds)
+6. Launch Roblox Player and join any experience
+
+✅ Done. The ZekeHub icon appears in the system tray — click it to open the executor.
+
+Usage
+
+Execute a script
+
+1) Launch ZekeHub.exe
+
+2) Join a Roblox experience
+
+3) Press Attach
+
+4) Paste your Lua script into the editor
+
+5) Press Execute (or F5)
+
+Browse the script hub
+
+1) Launch ZekeHub.exe
+
+2) Open the Script Hub tab
+
+3) Browse or search for a script
+
+4) Press Load to insert it into the editor
+
+5) Press Execute
+
+Uninstall (restore original state)
+
+1) Launch ZekeHub.exe
+
+2) Press Uninstall
+
+3) Confirm
+
+Screenshots
+
+FAQ
+
+Q: Will my Roblox account be banned?
+Executors violate the Roblox Terms of Service, and using one on your main account carries a risk of moderation action. We strongly recommend testing on a throwaway account. ZekeHub itself does not modify your account data or send anything to Roblox servers — but the scripts you run might.
+
+Q: Does it work on macOS or Linux?
+Windows only. A macOS build is in development.
+
+Q: Will it work after a Roblox update?
+Usually not immediately — Roblox updates frequently break injectors. Run Check for Updates in the utility to get a fresh build. Updates are typically available within 24 hours.
+
+Q: Is this a virus?
+The executor is unsigned, so Windows Defender may show a warning. This is normal for unsigned software.
+
+Q: Do I need a Roblox account?
+Yes — log into Roblox Player as usual. ZekeHub never asks for or stores your password.
+
+Q: Is ZekeHub free?
+Yes. ZekeHub is completely free to download and use. No paid tiers, no subscriptions, no key systems.
+
+Q: Does it work with Roblox on the web?
+No. ZekeHub attaches to the Roblox Player desktop client. It does not work in a browser.
+
+Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| "RobloxPlayerBeta.exe is running" | Close Roblox Player from Task Manager and try again |
+| "Unsupported version" | Press Check for Updates to get a build for your Roblox version |
+| "Access denied" | Run the executor as Administrator |
+| Attach fails / hangs | Wait until the experience fully loads, then press Attach again |
+| Script does nothing | Make sure the script is written for the current Roblox API |
+| Script hub won't load | Check your internet connection and retry |
+| Antivirus blocks the file | Add the file to antivirus exclusions |
+
+File Structure
+
+ZekeHub/
+├── ZekeHub.exe — main utility
+├── injector/ — version-specific injector DLLs
+│ ├── roblox_640.dll
+│ ├── roblox_641.dll
+│ └── roblox_642.dll
+├── hub/ — built-in script hub cache
+├── scripts/ — built-in example scripts
+├── logs/ — attach and execution logs
+└── backup/ — original client files (auto-restored on uninstall)
+
+Changelog
+
+1.4.2
+- Added support for Roblox version 642
+- Fixed attach failure on Windows 11 24H2
+- Improved UNC test score to 98%
+- Reduced attach time to under 2 seconds
+- Added search to the script hub
+
+1.4.1
+- Added auto-inject on experience join
+- Added built-in Lua syntax highlighting
+- Fixed crash when pasting large scripts
+
+1.4.0
+- Added multi-instance support
+- Added custom API hooks (getgenv, hookfunction)
+- Added built-in script hub
+- Added logging panel
+
+1.3.5
+- Added support for Roblox version 640–641
+- Fixed HttpService blocking issue
+- Improved script hub stability
+
+Disclaimer
+
+This software is provided for educational and testing purposes only. Use at your own risk. The author is not responsible for any consequences of use, including account restrictions, data loss, or system damage.
+
+Using third-party executors may violate the Roblox Terms of Service. By using this software you confirm that you understand what it does and accept full responsibility.
+
+Last updated: 2026-12-17

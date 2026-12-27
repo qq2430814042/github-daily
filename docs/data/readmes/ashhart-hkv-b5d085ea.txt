@@ -1,0 +1,92 @@
+HorizonKV (HKV)
+
+Tiered NVMe KV cache offloading for frozen Transformers, Sparse MoEs, Hybrid QSA models, and Multi-Head Latent Attention (MLA): bounded O(1) active GPU KV working set and bounded Host RAM staging, backed by O(T) cold int8 blocks on NVMe SSD, staggered async NVMe decode prefetch, and optional per-session AES-256-GCM AEAD encryption with instant crypto-shredding.
+
+HorizonKV (v0.3.0, MIT) attaches to frozen pretrained models with zero weight retraining. It keeps GPU KV memory flat (for example 51.83 MiB active full-attention GPU KV at 1,048,576 tokens on Qwen4-35B-A3B vs 25.00 GiB stock), spills evicted int8 blocks to NVMe with OS page-cache bypass (F_NOCACHE on macOS, page-aligned fdatasync + POSIX_FADV_DONTNEED on Linux), hides 83 ms NVMe decode refresh stalls behind staggered 1-step-ahead async prefetch (p99 = 15.60 ms, 82.98 tok/s sustained at 1M), and optionally encrypts every cold NVMe block and manifest with per-session AES-256-GCM AEAD (SECURITY.md). Persistent cold Host RAM stays 0 B on chronological NVMe streams including resumed sessions (L4 eviction allocates an 8 B/tok O(T) position map).
+
+Backends and adapters:
+- Apple Silicon MLX (horizonkv.attach, hkv CLI): Dense GQA (Llama, Qwen2, Qwen3, Mistral, Phi3), pure full-attention Sparse MoE (Qwen3-MoE), hybrid linear + QSAIndexer MoE (Qwen4-35B-A3B), and Multi-Head Latent Attention (DeepSeek-V2, DeepSeek-V3, Kimi-K2). Sliding-window/local-attention layers, Gemma2 softcapping layers, and gated query projections (such as Qwen3.5) are skipped or rejected cleanly. Note: attach() and hkv run streaming mode on GQA/MLA; zero-drift long-document ingestion uses prefill_layerwise_l4 / prefill_mla_layerwise_l4.
+- PyTorch / CUDA MLA (horizonkv/torch_mla.py, scripts/bench_cuda_mla.py): Absorbed-space (c_KV, k_pe) persistent NVMe L4 cache with async prefetch, tiled first-prefill scoring, and optional AES-256-GCM AEAD for DeepSeek-V2 / V3 / R1 / Kimi-K2 (1-layer synthetic 610K CPU lookup receipt saved at reports/phase9_torch_mla_610k_cpu_receipt.json; ready for NVIDIA GPUs via --device cuda, with no in-repo CUDA wall-clock receipt yet).
+- Experimental vLLM v1 KVConnector (horizonkv/vllm_connector.py): KVConnectorBase_V1 adapter prototype with SHA-256 SessionRegistry, full_restore paged-KV scatter (default), and opt-in dc_box_demand pruning (23+ CPU unit/contract tests passing; not yet benchmarked on a live multi-GPU vLLM cluster).
+- Optional TensorFold CLI wrapper (hkv tf): Passes --horizon-kv  to external optional Zig/Metal TensorFold binaries.
+
+Install and quickstart
+
+PyTorch and cryptography are optional on Apple Silicon. PyTorch is only required for the PyTorch/CUDA MLA and vLLM adapters; cryptography is only required when encrypt_l4=True / --encrypt-l4 is enabled. Tested Apple Silicon dependency versions (including the mlx-lm commit with Qwen4 support) are pinned in constraints-apple-silicon.txt.
+
+Install directly from GitHub
+pip install git+https://github.com/ashhart/HKV.git
+
+Editable local install with test suite and AES-256-GCM crypto support
+pip install -c constraints-apple-silicon.txt -e ".dev,crypto]"
+
+Optional PyTorch / CUDA MLA backend
+pip install -e ".[cuda]"
+
+Python API
+
+import horizonkv automatically registers Qwen4 MODEL_REMAPPING aliases (horizonkv.register_qwen4()) when mlx-lm is installed, so Qwen4 loads directly without extra boilerplate:
+
+import horizonkv
+from mlx_lm import load, generate
+
+model, tokenizer = load("mlx-community/Qwen4-35B-A3B-4bit-text")
+horizonkv.attach(model, nvme_dir="/tmp/hkv_l4", encrypt_l4=True)  # zero weight copies; optional AES-256-GCM
+
+cache = model.make_cache()
+text = generate(model, tokenizer, prompt="...", prompt_cache=cache, max_tokens=256)
+print(horizonkv.cache_stats(cache))
+
+Save an atomic, self-contained immutable NVMe session (supply encryption_key for encrypted persistence)
+key = horizonkv.generate_l4_key()
+horizonkv.save_session(cache, "/tmp/my_agent_session", encryption_key=key)
+horizonkv.close_cache(cache)  # crypto-shreds ephemeral session key & unlinks temp files
+
+Re-open saved session without re-prefilling (GQA session persistence is not yet implemented)
+reloaded = horizonkv.load_session("/tmp/my_agent_session", encryption_key=key, require_encryption=True)
+
+hkv CLI
+
+hkv info                                                                                      # check adapters, AEAD & Metal device
+hkv run mlx-community/Qwen4-35B-A3B-4bit-text --nvme-dir /tmp/hkv_l4 --encrypt-l4 -p "..."    # run with encrypted NVMe L4 + KV stats
+hkv chat mlx-community/Qwen4-35B-A3B-4bit-text --nvme-dir /tmp/hkv_l4                         # incremental multi-turn chat
+hkv serve mlx-community/Qwen4-35B-A3B-4bit-text --nvme-dir /tmp/hkv_l4 --port 8080
+hkv wrap --nvme-dir /tmp/hkv_l4 --encrypt-l4 -- python your_existing_mlx_app.py               # lazy import hook for mlx_lm
+hkv tf --nvme-dir /tmp/hkv_l4 --bin mlx_tf -- --model ...                                     # optional external TensorFold wrapper
+
+Experimental vLLM v1 KVConnector
+
+from horizonkv.vllm_connector import HorizonKVConnector, HorizonKVConnectorConfig, KVConnectorRole
+
+cfg = HorizonKVConnectorConfig(
+    nvme_dir="/nvme/hkv_sessions",
+    kv_lora_rank=512,
+    qk_rope_head_dim=64,
+    num_layers=60,
+    mode="full_restore",  # safe default for standard vLLM attention; dc_box_demand requires allow_external_demand_attention=True
+)
+connector = HorizonKVConnector(config=cfg, role=KVConnectorRole.WORKER)
+
+Receipted hardware results
+
+All benchmark tables below resolve to JSON receipts in [reports/, checked mechanically by scripts/verify_receipts.py. All Apple Silicon MLX receipts were measured on an Apple M5 Max (128 GiB unified memory). Legacy pre-v0.2.1 receipts are tagged explicitly.
+
+1. Qwen4-35B-A3B (256 experts, 1M native): 1,048,576-token evaluation
+
+Stock Qwen4-35B-A3B has 30 linear-attention layers (61.55 MiB SSM state) and 10 full_attention layers using QSAIndexer. At 1,048,576 tokens, stock Qwen4-35B-A3B allocates 25.00 GiB of GPU KV across those 10 full-attention layers. HorizonKV (palimpsest/mlx_x0/qwen4_hkv.py) aligns int8 KV and fp16 compressed indexer blocks to Qwen4's 4-token QSAIndexer layout on NVMe, keeping all S > 1 prefill chunks and prompts exact per query (strictly causal, zero cross-token block cap) while using a Level-2 B=64 Super-Box (idx.sbox, approximate fixed-budget top_sboxes=256) for S == 1 live decode refreshes past ~102K tokens.
+
+Stock Apple MLX vs HorizonKV v0.3.0 and v0.2.1 at 1,048,576 tokens (paired 8-needle document)
+
+Receipts: reports/phase8_qwen4_35b_stock_1m_receipt.json vs reports/phase10_v030_1m_receipt.json (v0.3.0 staggered async NVMe prefetch + zero-copy Metal .view() packed-int8 KV + O(N) L2 bitmap/LUT prefill; recorded at qwen4_hkv.py SHA ebf83f91e8919333 prior to the crypto and persistence-hardening commits) and reports/phase8_qwen4_35b_1m_receipt.json (v0.2.1 sync baseline).
+
+| Metric (Qwen4-35B-A3B-4bit-text, 1,048,576 tokens) | Stock Apple MLX | HorizonKV v0.2.1 | HorizonKV v0.3.0 | Notes / tradeoff |
+|---|---:|---:|---:|---|
+| 1M 8-needle recall (5%..95% depths) | 8/8 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | Same document & 8 needles; WikiText-2 loops ~3.5x |
+| 1M 2-fact multi-hop (17.9% + 82.1%) | (not run) | True | True (674,085 apart) | Both passkeys returned in order |
+| 1M absent-fact guard (copper-whale-999) | (not run) | True | True (NOT PRESENT) | No invented passkey digits |
+| 1M long follow-up (S=98..108, 56.4%) | (not run) | True (S=108) | True (S=98) | Exact S > 1 indexer path |
+| Intra-block causality diff (mutated_from=510) | 0.000000 | (unit-tested) | 0.000000 | Verified live at 1,048,576 tokens (strictly_causal=True) |
+| Active full-attention GPU KV | 25.00 GiB | 51.01 MiB | 51.83 MiB (493.9×) | 10.89 MiB hot + 40.93 MiB working set (ri=32 async) |
+| Total GPU cache state (incl. 30 SSM layers) | 25.06 GiB | 112.56 MiB | 113.38 MiB | 51.83 MiB full-attn KV + 61.55 MiB linear SSM |
+
+…（内容已截断）

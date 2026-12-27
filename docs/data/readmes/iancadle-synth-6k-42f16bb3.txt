@@ -1,0 +1,78 @@
+Synth-6K v6.1.0
+
+WebGPU / Slang 12-Channel PBR Material Synthesizer & GPU-Native Neural Texture Codec
+
+Video preview (1080p 60 FPS MP4): Side-by-side zoom of 5 CC0 PBR scans (danger_sign, ornate_mosaic, tartan_plaid, molten_lava, chainlink_fence) comparing the source scan against Synth-6K hardware BC7 outputs (395 KiB – 1.45 MiB .s6k files). All standard presets/ntc/ scores below are measured at *1024×1024*; see True-4K (4096²) Evaluation for presets/ntc-4k/ and Head-to-Head Codec Benchmark for honest wins and losses vs. AVIF and KTX2.
+
+What Synth-6K Does (and Where It Wins)
+
+Synth-6K packages two distinct GPU-native PBR workflows inside one zero-dependency WebGPU runtime, 41 single-source Slang compute kernels, and one documented, fuzz-hardened binary .s6k container (docs/FORMAT.md):
+
+1. Beats KTX2 / Basis Universal ETC1S at the Same Byte Budget (1024² Post-BC7): Across 11 diverse PBR materials at 523 KiB vs. 552 KiB (ETC1S q=160), Synth-6K Tier 3 NTC wins every measured quality metric — +4.46 dB higher median albedo PSNR (33.14 vs. 28.68 dB, 10/11 wins), 34% lower normal angular error (3.53° vs. 5.37°, 11/11 wins), 2.1× lower roughness MAE (0.0088 vs. 0.0187, 10/11 wins), 0.9899 vs. 0.9688 Wang MS-SSIM (10/11), and 3.2× lower VGG-19 LPIPS (0.0182 vs. 0.0574, 10/11) — while using 33% less resident BC7 VRAM (2.67 vs. 4.00 MiB glTF 3-map) and packing up to 12 aligned PBR channels (including Height, Cutout SDF Opacity, HDR Emissive, and Double-Angle Anisotropy) into a single file.
+2. Honest Trade-Off vs. AVIF & KTX2 UASTC:
+   - vs. AVIF at the same total byte budget (126 vs. 123 KiB Blueprint; 523 vs. 501 KiB NTC): Plain AVIF images win albedo PSNR (8/11 materials, median 35.91 vs. 33.14 dB NTC) and albedo LPIPS (8/11 NTC, 10/11 Blueprint). Synth-6K wins PBR normal accuracy (9/11 materials in both Blueprint 5.78° vs. 6.13° and NTC 3.53° vs. 4.14°) and NTC roughness MAE (7/11, 0.0088 vs. 0.0101), packs 12 channels in one file (without charging AVIF for Height), and bakes directly to hardware bc7-rgba-unorm or astc-4x4-unorm on the GPU instead of leaving 16.0 MiB uncompressed RGBA8 textures or adding a CPU-decode + GPU-reencode pass.
+   - vs. KTX2 UASTC+Zstd (2,348 KiB median, 4.5× larger): UASTC wins image fidelity (37.93 dB, 2.45°, 0.0081 LPIPS) at 4.5× the file size; NTC matches roughness (0.0088 vs. 0.0090) and outperforms UASTC on smooth metals like brushed_steel (46.96 dB / 0.84° at 374 KiB vs. 42.76 dB / 1.09° at 1,909 KiB).
+3. 5–11 KiB Stochastic Neural Texture Synthesis (Tier 1 Classic / Ultra): Trains an 8-octave Neural Cellular Automaton (5–11 KiB) that synthesizes new, non-repeating statistical lookalikes from any seed directly on the GPU — an operating point where AVIF and KTX2 cannot represent a 3-map PBR material. It is stochastic synthesis, not lossless or 1:1 image compression: ideal for organic/granular surfaces (17/34 rated good, 11/34 usable), unsuitable for crisp geometry or typography (6/34 rated unsuitable in datasets/pbr-bench/manifest.json).
+4. Production WebGPU Runtime Features (v6.1.0):
+   - Portable GPU ASTC 4×4 LDR (astc-4x4-unorm) with automatic bc7 -> astc -> rgba8 fallback (131,072/131,072 valid Khronos Data Format Spec Section C.2 blocks on 1024² red_brick: 40.39 dB tex0 / 28.80 dB tex1 beating BC7 28.72 dB; not yet hardware-sampled on a physical phone).
+   - Fuzz-Hardened Binary Decoder (docs/FORMAT.md): S6kFormatError + S6K_CODEC_LIMITS verified across 4,000 seeded valid-CRC32C fuzz cases spanning all 4 tiers (0 raw exceptions, 0 slow decodes > 10×, 132/132 real presets pass).
+   - Zero-Dependency Off-Main-Thread Worker Decode (synth-6k/worker): decodeS6kAsync() runs across Browser Web Workers and Node worker_threads with bit-exact parity.
+   - Visible Anti-Repetition (bakeMaterial({ antiRepeat }) / applyAntiRepeat) and Localized 32×32 Spot Edits (applySurfaceEdit, 0/0 untouched pixels outside dirty rect) on both RGBA8 and compressed BC7/ASTC surfaces.
+   - Strict Robustness: S6kSizeError, S6kBakeError, S6kDeviceLostError, GPU validation & out-of-memory error scopes, 0 B GPU leak across invalid sizes and mid-bake device.lost, and bit-exact parallel Promise.all baking.
+
+Architecture: Unified .s6k Tiers
+
+| Tier / Profile | Preset Size | Target Role | Strengths | Honest Limits |
+|---|---:|---|---|---|
+| Tier 1 Classic / Ultra | 5.2 KiB / 11.2 KiB | Stochastic synthesis (non-aligned) | Infinite seed-varied organic/granular lookalikes (17/34 good, 11/34 usable) | Not 1:1 compression; 6/34 geometric/structured materials rated unsuitable (trainer warns automatically) |
+| Tier 2 Blueprint | 74–151 KiB (med 126.2 KiB,  evidence/benchmark-vs-codecs.json). AVIF (Pillow 13 native libavif, speed=6) and KTX2 (Basis Universal v1.16.4, -ktx2 -mipmap, Zstd lvl 9) encode standard glTF 2.0 multi-map sets (BaseColor RGBA if cutout], Normal, ARM, + optional Emissive/Anisotropy = 3–4` maps; Height is not charged to AVIF/KTX2). See [BENCHMARK_REPORT.md for per-material tables, AVIF raw-RGBA8 metrics, and shared-GPU-load timing notes.
+
+| Codec / Operating Point (1024² Post-BC7) | Median Size | Resident BC7 VRAM | Albedo PSNR ↑ | Normal Err ↓ | Roughness MAE ↓ | Wang MS-SSIM ↑ | VGG-19 LPIPS ↓ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Synth-6K Classic (stochastic synthesis) | 5.2 KiB | 2.67 MiB | 17.33 dB (unaligned) | 11.82° | 0.0458 | 0.2729 | 0.6065 |
+| Synth-6K Blueprint ( evidence/verification-v6.json) and Lane F2 True-4K R&D (evidence/f2-4k-grid-sweep.json) evaluated every tier at 1024², 2048², and 4096² directly against the 4K scan and against a 1024² copy of the scan upscaled to 4096²`:
+
+1. Standard presets/ntc/ (~523 KiB, G1=304²..624², trained at 1024²) is a 1K-targeted tier: At 4096² (RGBA8), median PSNR is 29.08 dB vs. 29.21 dB 1K-bilinear (3/11 beat 1K-bilinear, 0/11 beat 1K-bicubic).
+2. True-4K (--train-4k + G1=1024² Q4 in presets/ntc-4k/*.s6k) beats 1K-bicubic on 4/4 audited materials at 4096² (Dawn WebGPU live-verified, 0 px shift, 0 B leak):
+
+| Material (4096² RGBA8) | 1K-Upscaled Bicubic | Standard presets/ntc/ (1K-trained) | --train-4k  Package availability: synth-6k (v6.1.0, clean 1.82 MiB packed tarball via npm pack, down from 249.5 MB) is not yet published on the public npm registry. Clone this repo or install from a local tarball (npm pack && npm install ./synth-6k-6.1.0.tgz`).
+
+1. Zero-Dependency Browser Studio (Chrome / Edge WebGPU)
+
+git clone https://github.com/IanCadle/synth-6k.git
+cd synth-6k
+npm run viewer
+Open http://127.0.0.1:5179/ in Chrome / Edge 113+
+
+2. Reproducible Automated Test Suite & Type Check
+
+npm ci                 # Installs webgpu, @webgpu/types, typescript from package-lock.json
+npm run test:unit      # Runs pure-CPU unit, fuzz (4,000 cases), security, types & provenance tests
+npm run typecheck      # Strict tsc --noEmit across all 8 typed entry points
+npm test               # Auto-discovers and runs all test/*.test.mjs (CPU + Dawn WebGPU)
+
+3. Train Your Own Material (Optional Python + CUDA)
+
+pip install -r requirements.txt
+npm run fetch-bench    # 100% public CC0-1.0 Poly Haven / AmbientCG URLs + SHA-256 verification
+
+Encode Tier 2 Blueprint ( ASTC -> RGBA8)js
+import { createGelatinSynth6k } from 'synth-6k';
+import { decodeS6kAsync } from 'synth-6k/worker';
+
+// Decode off the main thread (Browser Web Worker or Node worker_threads; rejects bad inputs with S6kFormatError)
+const decoded = await decodeS6kAsync(presetBytes);
+
+const s6k = createGelatinSynth6k(renderer); // GPUDevice or { device / renderer / gpu / getDevice() }
+const mat = await s6k.bakeGelatinMaterial(decoded, {
+  size: 1024,          // validated power-of-2 in 64..4096
+  format: 'auto',      // bc7-rgba-unorm -> astc-4x4-unorm -> rgba8unorm
+  includeHeight: true,
+  includeAux: true,
+});
+
+const material = new Material(mat.materialProps);
+s6k.releaseScratch();  // frees compute scratch; baked textures remain alive
+2. Anti-Repetition & Localized 32×32 Spot Editsjs
+
+…（内容已截断）
