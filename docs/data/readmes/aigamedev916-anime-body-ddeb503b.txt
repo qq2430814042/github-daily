@@ -1,0 +1,78 @@
+anime-body
+
+日本語
+
+Libraries, and a browser page that you run on your own computer, that make anime-style 3D human body models from numbers such as height, girths and face width. Models come with bones, expressions and textures, and can be saved as GLB or VRM 1.0.
+
+- Numbers for each item change the body and the face. body_gen lists the items and their ranges
+- The standard body in this version is female; a male one is planned
+- The same numbers always give the same model
+- Usable from Rust, C and JavaScript in the browser
+- The page can be switched between English and Japanese. Error messages from the libraries are in English
+
+The code is under the Apache License 2.0. The model data has its own terms: free for games, videos and other works, but not for sharing or selling a model on its own. See License.
+
+Try it in the browser
+
+This does not need Rust. Download body_gen.bin and body_convert.wasm from the release, make a folder web/lib/ and put them there. The example uses Python 3, but any static file server works. Opening index.html directly does not.
+
+cd web
+python3 -m http.server 8000      # open http://localhost:8000/
+
+Use it from code
+
+Put body_gen.bin from the release in the top folder of this repository. Use the file of the same version as the libraries. SHA256SUMS in the release lets you check the download.
+
+To save one person as GLB and VRM (needs Rust):
+
+cd body_convert
+cargo run --release --example convert -- ../body_gen.bin out height_cm=165 waist_cm=52
+
+This writes out.glb and out.vrm.
+
+To build the libraries into your own program, see the READMEs of body_gen and body_convert.
+
+Contents
+
+|Folder|What it is|
+|---|---|
+|body_gen|Library that makes a body model from numbers (Rust, C). The list of items is here too|
+|body_convert|Library that turns the model into GLB and VRM 1.0 (Rust, C, browser)|
+|web|The browser page. It uses no other JavaScript packages|
+
+License
+
+The code and the model data have different terms, so the project as a whole is not open source.
+
+|What|Terms|
+|---|---|
+|Code|Apache License 2.0|
+|body_gen.bin and the models made with it|Model Data Terms (the Japanese text is the binding one)|
+|Third-party parts and materials|THIRD_PARTY_NOTICES.md|
+
+The Apache License 2.0 lets you use, change and distribute the code, commercially too, and includes a patent license. Only its original English text is valid. If you distribute the code with changes, say so in the files you changed, and include LICENSE and NOTICE.
+
+In short, the terms for the model data are:
+
+- You may use it in games, videos and other works free of charge, commercially too, and you may modify it
+- You may not distribute or sell a model or the data on its own. You may ship it as a part of a game or a tool
+- When you publish a work, this credit is required:
+
+3D model: anime-body (Model Data Terms 1.0)
+https://github.com/aigamedev916/anime-body
+
+The Japanese credit is equally valid. Files saved by the page or by the example above contain the credit and the URL of the terms, but you must still show the credit in your work.
+
+In VRM files, the page and the example set the permission fields to: commercial use and modification allowed, redistribution not allowed, credit required, use as an avatar by the author only. The fields for violent, sexual and similar expression are left as not allowed. The meaning of each field follows the official VRM 1.0 specification. The expression fields exist only in VRM: GLB has none, and the Model Data Terms do not limit kinds of expression.
+
+Known limits
+
+- Hair and clothes are not included
+- In deeply bent poses the skin folds into itself in places
+- Not yet checked in apps such as Unity and VRChat, or in browsers other than Chromium
+- The scripts that make body_gen.bin are not included
+- During 0.x, ranges and function calls may change
+
+Reporting problems
+
+Open an issue with the version and the numbers you used. Fixes come out in the next version.

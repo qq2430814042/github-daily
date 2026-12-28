@@ -1,0 +1,77 @@
+nvidia-simready-3d
+
+用中文說你要什麼道具，它就到 NVIDIA SimReady 免費 3D 素材庫（3285 樣）找出來，自動減面、合併貼圖、壓縮到顯卡吃得下，做成遊戲直接能用的 glTF。
+
+原廠檔不能直接丟進引擎：面數動輒幾萬到幾十萬，光貼圖就能吃滿顯卡記憶體。同樣 19 樣道具實測：
+
+| | 直接載原廠檔 | 用這個 skill | 再做顯卡壓縮 |
+|---|---|---|---|
+| 面數 | 1,265,604 | 9,144 | 9,144 |
+| 貼圖張數 | 62 | 3 | 3 |
+| 貼圖佔的顯卡記憶體 | 1,915 MB | 64 MB | 16 MB |
+
+原廠和「用這個 skill」兩欄都以沒壓縮載入計算（含 mipmap）；16 MB 在瀏覽器裡實際量過。
+
+另外附碰撞體、three.js 擺放程式和授權文字。下面這個雜貨攤擺了 203 樣道具，只畫一次：
+
+適合網頁 3D 遊戲、three.js、Blender、Unity、Godot。素材庫裡沒有人物、動物和整棟建築。
+
+安裝
+
+- Claude Code：把這個專案放到 ~/.claude/skills/nvidia-simready-3d
+
+  git clone https://github.com/typeu910722-gife/nvidia-simready-3d ~/.claude/skills/nvidia-simready-3d
+
+- 單獨使用：不裝 Claude 也可以直接跑 scripts/sr.py
+
+第一次使用
+
+pip install numpy opencv-python-headless scipy usd-core xatlas meshoptimizer
+python scripts/sr.py check
+
+電腦沒有 C 編譯器（Windows 常見）就再裝 pip install ziglang。需要能連到 huggingface.co。顯卡壓縮（gpu）另外要 Node.js 18 以上，不做壓縮就不用裝。
+
+快速開始
+
+python scripts/sr.py find 木頭 椅子
+python scripts/sr.py find 復古 時鐘
+python scripts/sr.py show 挑.jpg furniture_chair_wooden_old_a01
+python scripts/sr.py kit 市場 2048 市場.txt
+python scripts/sr.py gpu 市場
+python scripts/sr.py compare 市場 對比.jpg
+python scripts/sr.py credit
+
+市場.txt 是素材清單，一行一樣。kit 做完會告訴你省了多少面數和顯卡記憶體；gpu 多做一份壓縮版；compare 畫出原廠和減面後的對比圖。
+
+格式、完整流程、面數建議和 three.js 用法請看 SKILL.md。
+
+中文搜尋怎麼運作
+
+素材庫只有英文檔名。這裡把檔名拆開，對照一份中文字典，再分辨哪個字是主角：搜「椅子」先出一般椅子，不會是輪椅；搜「電視」會提醒你其實只有電視櫃。找不到就直說沒有，不硬湊。
+
+可以加風格：復古、現代、台式、鄉村、工業、醫院。家具、擺飾、燈具、家電等 227 樣是 AI 看過縮圖標的，其他照名字和分類判斷，整個素材庫大約四分之一有標。沒標的要看縮圖決定。做成一套時，復古和現代混在一起會提醒。
+
+改過字典或排序，就跑 python tests/test_search.py。
+
+實測環境
+
+Linux、Python 3.13、Node.js 22、three.js 0.170（Chrome）。Windows 和 Mac 還沒完整測過；壓縮版（kit-gpu.gltf）目前只在 three.js 測過，Blender 請用 kit.gltf。遇到問題歡迎開 Issue。
+
+更新紀錄
+
+2026-12-27
+
+- 連在一起的詞會自動拆開找，例如「紅色塑膠籃」「木椅」
+- 搜尋排序重寫，分得出主角和形容詞；找不到會說明，並建議接近的詞
+- 新增風格搜尋和混搭提醒
+- 新增顯卡貼圖壓縮（KTX2），貼圖記憶體再剩四分之一
+- 做完自動顯示省了多少面數和顯卡記憶體
+- 新增原廠和減面後的對比圖
+
+授權
+
+程式：MIT，可以自由使用、修改、商用，只要保留版權聲明。
+
+3D 素材和素材目錄：來自 NVIDIA SimReady Assets，採 CC BY 4.0 授權：可以商用、可以修改，但作品裡要寫出處、授權，並註明有修改。python scripts/sr.py credit 會印出要放的文字。
+
+這個專案不是 NVIDIA 官方出品，也不包含 3D 素材檔案本身，只有目錄和處理工具。

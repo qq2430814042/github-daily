@@ -92,33 +92,22 @@ Python `>=3.11,=4.0,=4.0,
 
 Python SDK
 
-DoclibClient drives the local document library from Python. For this example, start Doclib with mineru server start and confirm that the local parse server offers standard with mineru server status --json.
+Parse PDFs, images, and Office documents directly in Python without starting a server. This example parses the entire PDF once and saves both Markdown and structured JSON.
 
-import time
+from pathlib import Path
 
-from mineru import DoclibClient
-from mineru.doclib import ParseRequest
+from mineru import parse
 
-client = DoclibClient()
-submit = client.ensure_parse(ParseRequest(path="paper.pdf", tier="standard"))
+if name == "main":
+    result = parse("document.pdf", tier="standard")
+    Path("document.md").write_text(result.markdown(), encoding="utf-8")
+    Path("document.json").write_text(result.to_json(), encoding="utf-8")
 
-ensure_parse returns immediately; poll the parse tasks it created.
-for parse_id in submit.wait_parse_ids:
-    parse = client.get_parse(parse_id)
-    while parse.status in ("pending", "parsing"):
-        time.sleep(1)
-        parse = client.get_parse(parse_id)
-    if parse.status != "done":
-        raise RuntimeError(f"parse {parse_id} ended as {parse.status}: {parse.error_code} {parse.error_msg}")
+Use parse_async() for asynchronous calls or MinerUApiParser to connect to a self-hosted API. For cached results, cross-document search, watched folders, and page-by-page reading, use DoclibClient with the local document library.
 
-content = client.read_content(f"doc:{submit.short_id}/tier:standard/page:1")
-print(content.content)
+Python SDK guide · Document library SDK
 
-DoclibClient also covers search, watched directories, locators for
-page/block continuation, and result invalidation — see
-help(DoclibClient) or the SDK and API guide.
-
-Installation · Tiers and runtimes · SDK and API · Docker deployment · 3.x → 4.0 migration · Release history
+Installation · Tiers and runtimes · HTTP API · Docker deployment · 3.x → 4.0 migration · Release history
 
 Docker deployment for non-NVIDIA devices is pending an update; see the legacy platform guides in the meantime.
 
@@ -142,5 +131,12 @@ Acknowledgments
 - pypdfium2 — Renders PDF pages and extracts text with its coordinates.
 - pypdf — Reads and writes PDF pages for tasks such as splitting long pages and adding layout overlays.
 - magika — Identifies file types and programming languages from content.
+- vLLM — Powers high-throughput inference for MinerU’s vision-language models on Linux.
+- LMDeploy — Powers high-throughput inference for MinerU’s vision-language models on Windows.
+
+Citation
+
+@article{wang2026mineru2,
+  title={MinerU2. 5-Pro: Pushing the Limits of Data-Centric Document Parsing at Scale},
 
 …（内容已截断）

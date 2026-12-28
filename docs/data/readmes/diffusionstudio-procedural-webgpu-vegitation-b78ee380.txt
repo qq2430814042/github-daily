@@ -1,0 +1,22 @@
+Ravine
+
+Ravine is a real-time WebGPU waterfall demo. Fly to the lip of the falls, follow the spray down into the pool, then dive beneath the foam to watch bubbles rise through the current.
+
+Rust compiled to WebAssembly generates the limestone cliffs, riverbed and rainforest in your browser. On the GPU, a shallow-water simulation drives the sheets of water spilling over the edge. A 3D flow simulation carries bubbles through the plunge pool below.
+
+Run locally
+
+You'll need Rust (via rustup), Node.js and a browser with hardware-accelerated WebGPU.
+
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.129 --locked
+npm start
+
+Open Ravine and select Enter scene once loading finishes. The build also creates target/Ravine.html for offline use in Chrome.
+
+Controls
+
+- Mouse to look around. Click to capture the pointer.
+- WASD or arrow keys to move.
+- Space to rise and Shift to descend.
+- Esc to pause and return to the menu.

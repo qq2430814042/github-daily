@@ -1,0 +1,133 @@
+Watch the product video
+
+Deutsch |
+English |
+Español |
+Français |
+日本語 |
+한국어 |
+Português |
+Русский |
+中文
+
+Drive real iPhone and Android apps from Claude, ChatGPT, Cursor, Codex, Grok, Hermes, or Pi, or from code with @lusor/sdk and npx lusor-ai. Simulators test the apps you build. Lusor runs the real apps people actually live in. iOS Simulators run apps you compile yourself without App Store installs or signed-in consumer state; Lusor scrapes, crawls, and interacts with real iOS and Android apps on your own phone or on a Lusor Phone in the cloud. Run deterministic phone.* scripts when a flow is known, fall back to an AI agent when screens change, or connect Playwright to Chrome on Android over CDP.
+
+| Start with | Command or URL |
+| --- | --- |
+| Local CLI | npx lusor-ai |
+| Remote MCP | https://mcp.lusor.ai/mcp |
+| Kits and App Skills | npx skills add lusor-ai/lusor |
+
+- Local Android CLI. Run npx lusor-ai over Wi-Fi (adb connect or Wireless Debugging), USB adb, or an Android Emulator with no Mac and no Lusor account.
+- Local iPhone CLI. Running npx lusor-ai locally on iPhone requires a Mac with Xcode to run the Lusor WebDriverAgent runner over an isolated tunnel (--wda-url), USB iproxy, or an iOS Simulator.
+- Personal iPhone pairing on iOS 27. The TestFlight beta app pairs an iPhone over Wi-Fi without a computer and requires a Lusor account. On iOS 17 to 26, pair through Lusor for Mac.
+- Lusor Cloud Phones. Hosted Cloud Android phones ($40/month per phone) need no local hardware and require a Lusor account and plan.
+- Opt-in local recordings. Local CLI runs record video only when you pass --record and save recording.mp4 and steps.json on your machine.
+- AndroidWorld benchmark. The 9 November 2026 production Lusor build scored 116/116 on AndroidWorld on Mobilerun's grader and 114/116 on Google's original grader, with a 48.2 s median per task and $2.95 total model cost. See AndroidWorld results. The open-source CLI and local runner in this repository have not been benchmarked.
+
+Docs · llms.txt · How Lusor compares
+
+Star this repository to follow new releases.
+
+Set up with your AI agent (1 prompt)
+
+Paste this prompt into Claude Code, Codex, Cursor, ChatGPT, Grok, Hermes, OpenCode, or Pi:
+
+Set up Lusor for my iPhone or Android. Read https://lusor.ai/agent-onboarding/SKILL.md, help me connect my phone locally or through Lusor MCP, then verify the connection by reading one screen in Settings. Ask before changing configuration or spending credits.
+
+Full walkthrough: onboarding.md · lusor.ai/agent-onboarding/SKILL.md
+
+Built on Pi
+
+Lusor runs on the Pi coding agent runtime (@earendil-works/pi-coding-agent). One shared InteractEngine narrow waist connects coding agents, @lusor/sdk, and npx lusor-ai to deterministic phone.* scripts, generational { ref, seq } snapshot refs, and real Android and iPhone drivers. Read the architecture post at lusor.ai/blog/built-on-pi.
+
+Coding agent / @lusor/sdk / npx lusor-ai
+  -> Pi agent loop + InteractEngine narrow waist
+  -> phone.* code + generational { ref, seq } snapshot refs
+  -> Android driver (Wi-Fi, USB, Emulator) | iPhone driver (tunnel WDA, USB, Simulator)
+  -> Or Lusor Cloud (hosted Android/iPhone, Vault, SMS/Mail, Lusor Internet)
+
+Quickstart on your own phone (no signup)
+
+Run Lusor locally against a real phone with no Lusor account. Local control works with Android over Wi-Fi (adb connect and Wireless Debugging), USB adb, and Android Emulators, and with iPhone over an isolated tunnel WebDriverAgent (--wda-url, such as an encrypted CoreDevice tunnel or SSH loopback forward), USB iproxy, and iOS Simulators.
+
+1. List connected Android phones and iPhone WDA runners
+npx lusor-ai devices
+
+2. Read an app screen as Markdown (no model key required)
+npx lusor-ai scrape app://settings --formats markdown
+
+3. Inspect a screen with generational { ref, seq } snapshot refs, then tap a ref
+ID=$(npx lusor-ai interact app://settings --direct '{"type":"state"}]' | jq -r .id)
+npx lusor-ai interact --id "$ID" --direct '{"type":"tap","ref":"e2","seq":1}' --formats markdown
+npx lusor-ai interact --id "$ID" --stop
+
+Sample output from npx lusor-ai devices:
+
+[
+  {
+    "serial": "emulator-5554",
+    "state": "device",
+    "model": "sdk_gphone64_arm64",
+    "product": "sdk_gphone64_arm64",
+    "device": "emu64a"
+  }
+]
+
+Sample output from npx lusor-ai scrape app://settings --formats markdown:
+
+{
+  "status": "completed",
+  "markdown": "# Settings\n- Network & internet: Mobile, Wi-Fi, hotspot\n- Connected devices: Bluetooth, pairing\n- Apps: Assistant, recent apps, default apps\n- Battery: 100%\n- Display & touch: Dark theme, font size, brightness",
+  "metadata": {
+    "url": "app://settings",
+    "sourceURL": "app://settings",
+    "title": "Settings",
+    "app": "com.android.settings",
+    "screensRead": 2,
+    "reachedEnd": true,
+    "durationMs": 4120
+  },
+  "error": null
+}
+
+Add Lusor to your coding agent
+
+Install all Lusor Kits and App Skills into your coding agent in one command:
+
+npx skills add lusor-ai/lusor
+
+Connect your phones to AI apps over the Lusor MCP server at https://mcp.lusor.ai/mcp (you sign in with your Lusor account, so the AI app never sees a key), or install the MIT Pi extension @lusor/pi-phone-use from [packages/pi.
+
+| App | Add Lusor |
+| --- | --- |
+| Claude Code | claude mcp add --transport http lusor https://mcp.lusor.ai/mcp |
+| Codex | codex mcp add lusor --url https://mcp.lusor.ai/mcp, then codex mcp login lusor |
+| Pi | pi mcp add lusor --url https://mcp.lusor.ai/mcp, then pi mcp login lusor (or @lusor/pi-phone-use) |
+| Hermes | hermes mcp add --url https://mcp.lusor.ai/mcp --auth oauth lusor |
+| Cursor | Add Lusor to Cursor |
+| Claude, ChatGPT, Grok | Add a custom connector with https://mcp.lusor.ai/mcp |
+
+For coding agents reading the docs directly, point them at docs.lusor.ai/llms.txt and Docs for AI agents.
+
+Lusor Kits and App Skills
+
+This repository separates mobile automation knowledge into two MIT-licensed layers:
+
+- App Skills (skills/). Compact per-app navigation manuals that teach an agent where controls live, which steps work, and which traps to avoid in one app.
+- Lusor Kits (kits/). Runnable outcome-first jobs that combine deterministic phone.* scripts, Pi agent fallback when screens diverge, declared capabilities and pause gates, a JSON Schema (output.schema.json), and verified real-phone output (sample-output.json).
+
+Available Kits
+
+| Kit | Capabilities | Pause gate | What it returns |
+| --- | --- | --- | --- |
+| mobile-qa-checkout | read, act | Stops on Checkout Overview before tapping Finish unless explicitly asked | Line items, item total, tax, order total, finishVisible, and finishTapped |
+| amazon-price-compare | read | Read-only; never adds to cart or orders unless explicitly asked | Buy Box price, list price, rating, review count, and ranked New/Used offers |
+| airbnb-stay-finder | read | Read-only; never books or messages hosts unless explicitly asked | Ranked stays under a nightly price cap, with displayed total vs per-night price |
+| tiktok-video-research | read | Read-only; never likes, comments, or follows unless explicitly asked | Creator display name, caption, engagement counts, sponsored flag, and structured takeaways |
+| social-trend-to-mobile-action | read, act | Read-only profile inspection; never subscribes, follows, likes, comments, or DMs unless explicitly asked | Ranked /v1/search video discovery, top creator selection, and native channel/profile details (writeActionExecuted: false) |
+| authenticated-purchase | read, act, transact | Prompt-guided human approval checkpoint (awaiting_human) before placing an order, with runner MAX_TOTAL_USD verification before sending approve; Vault secrets never reach the model | Receipt summary, item price, tax, total, approval status, and recording reference |
+
+Graduated execution with @lusor/sdk 2.1.0
+
+…（内容已截断）

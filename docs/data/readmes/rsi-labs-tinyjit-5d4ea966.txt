@@ -1,0 +1,43 @@
+TinyJIT
+
+English | 中文
+
+THE RUNTIME THAT MAKES MEMORY OPTIONAL.
+A complete dynamic language, handwritten ARM64 JIT, async engine, module cache and agent-native IPC stack — squeezed into a dependency-free C11 core.
+
+TinyJIT is not here to be another politely bloated runtime. It is engineered for one brutal question: how little memory can a real JIT language survive on? The answer turned out to be embarrassingly small.
+
+9 workloads × 9 languages — runtime and peak RSS, all in one English matrix.
+
+Why It Wins
+
+- Memory, annihilated. 4-byte tagged values, 4-byte VM stack slots, 1–6-byte bytecode, zero per-object malloc headers, 8–12-byte compact numbers, and 8/12-byte fixed-shape objects. It treats every byte like it has to justify its existence.
+- JIT without the JIT tax. Cold code maps zero JIT pages. Hot code enters through OSR, guarded specialization, unboxed raw-recursion fast paths, transient SSA IR and register allocation, compact cold stubs, and persistent .tjmb native-code blobs.
+- Benchmark-breaking density. TinyJIT fits where other runtimes don't even boot:
+  - MerkleTrees 17: 16.95 MiB — up to 13× less RSS than Node.js.
+  - JSON SerDe canada 15: 77.66 MiB — 4× less than Node.js, 7.4× less than Rust.
+  - HTTP Server 3000: 2.80 MiB — 3.4× less than C++ and 72× less than Node.js, at 149 ms.
+- Out-compacts C++. On 6 of 18 benchmark runs TinyJIT uses less peak RSS than the C++ reference — and on HTTP Server 500/3000 plus JSON SerDe sample 5000, it is faster than C++ even while compiling source on every launch.
+- A real language, not a toy VM. Mandatory static type checking and inference, closures, classes, structs, typed arrays, raw memory, maps, regex, modules, async/await, coroutines, fibers, pthreads, true parallel loops, child processes, C FFI, JSON, HTTP, MD5, crypto, and inline ARM64 assembly.
+- Built for the agent swarm. Zygote fork-per-task with COW memory, sub-millisecond warm starts, a tiny tinyjit-ipc-cli, and a shared artifact + native-JIT cache daemon turn thousands of task launches into a rounding error.
+- Zero excuses. One dependency-free C11 codebase. No LLVM, no V8, no libuv, no 50 MB runtime hiding behind a “hello world”.
+
+What It Means
+
+TinyJIT is the unfair advantage for AI agent sandboxes, high-fanout serverless workers, edge runtimes, embedded glue languages, and memory-obsessed engineers who refuse to pay a runtime tax before their code has done a single useful thing.
+
+Other runtimes ask for more RAM. TinyJIT asks why you thought you needed it.
+
+Quick Start
+
+make
+./tj examples/hello.tj
+make test
+
+Dive Deeper
+
+- Agent Specification — complete grammar, types, runtime and IPC protocol
+- Language Reference — syntax and standard library
+- Architecture — VM, packed heap, GC and ARM64 JIT
+- preview_1 Deep Dive — optimization engine and memory tricks
+- Module Cache · Concurrency · Zygote IPC

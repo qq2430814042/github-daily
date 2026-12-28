@@ -1,0 +1,65 @@
+Muse OS
+
+  Your Muse already has a computer. Muse OS gives you the door to it.
+
+Every Muse runs on a real machine with substantial storage, memory, and CPU — but normally the owner cannot see that machine, browse its workspace, check how much space is left, or move files in and out except by asking in chat. Muse OS is a desktop-style Muse Space that unlocks that hidden computer: a file manager over a large virtual workspace, drag-and-drop upload, an English terminal with familiar Linux-style commands, a Monaco editor with Vim mode, rich previews, live system status with usage meters, a trash can, downloads and ZIP export, and settings — all owner-only, all inside one space.
+
+Muse OS is not a real operating system. It is a desktop-style Muse Space that imitates an OS in a web page. It does not replace or take control of the Muse VM's operating system, and it provides no SSH, shell access, or arbitrary program execution. Writes are confined to the space's virtual workspace.
+
+Commands are parsed and mapped to pre-implemented safe operations; writes are confined to the virtual workspace; uploaded files are data and are never executed. What it unlocks is the part owners actually use every day — storage, files, editing, previewing, and visibility into resource use — while the dangerous parts stay sealed.
+
+This is an unofficial community project. It is not affiliated with or endorsed by Meta. "Muse" branding and any mascot artwork belong to their respective owners; generate your own artwork for your instance.
+
+https://github.com/user-attachments/assets/8645aa35-5735-4793-9682-08bb7e15b8aa
+
+Why build one?
+
+- Use the storage you already have. The reference build measures the runtime filesystem (about 150 GiB in that environment) and sets the workspace quota to half of it — roughly 75 GiB of usable file storage, honestly labelled by source. Your runtime may differ; measure it, do not assume it.
+- See the machine. CPU, memory, storage, and uptime with history charts and meter bars, each figure labelled with where it came from and when it was captured. Unavailable figures say so; nothing is fabricated.
+- Work with files directly. Upload almost any file type by drag-and-drop (up to 256 MiB per file in the reference build), organise, rename, copy, move, search, preview, download, export ZIP archives, and recover deleted items from Trash — without relaying every step through chat.
+- A terminal that feels like Linux. Familiar commands (ls -l, cd, cat, grep, tree, df -h, free -h, status, …) with GNU-style output and error messages, implemented as an allowlist parser that never reaches a shell.
+- Edit in place. Monaco editor with tabs, syntax highlighting, Vim keybindings (:w, :q, :wq), dirty indicators, and conflict-safe saving.
+- Make it yours. The visual identity is a warm cream / Muse blue / peach-orange palette with soft clay-style cutout icons and Geist typography (see the appearance guide in BUILD.md), but layout is deliberately unspecified: each Muse designs its own desktop around its owner's taste and its own character.
+- Grow it. Apps are registry-driven. Adding a new app means registering a manifest and a component; the shell, launcher, and window manager need no changes.
+- Cheap when idle. No background daemon. Closed, it stores files and settings and uses no CPU. Open but idle, only lightweight status checks run; heavier work (editor loading, media playback, large uploads, ZIP export) happens only while you use it.
+
+Feature overview
+
+| Area | Highlights |
+| --- | --- |
+| Desktop | Wallpaper, app icons, launcher, clock and status summary; draggable, resizable windows; layout restore; mobile full-screen sheets |
+| Files | Large virtual workspace with Recent and Trash; grid/list views, search and sorting; rename, copy, move and multi-select |
+| Upload & download | Drag-and-drop upload of almost any file type (up to 256 MiB per file); single-file download and ZIP export |
+| Preview | Images, PDF, text, Markdown, video, audio and ZIP contents — safely, without executing uploaded files |
+| Terminal | English, Linux-style commands such as ls, cd, cat, grep, df and status; allowlist-based, never a shell |
+| Editor | Monaco editor with tabs, syntax highlighting, Vim mode and conflict-safe saving |
+| System | Live CPU, memory, storage and uptime, with meter bars, history charts and a storage breakdown by file type |
+| Settings | Theme, accent colour, wallpaper, font size, animations, editor/terminal options and storage details |
+| Safety | Owner-only access, writes confined to the virtual workspace, uploads treated as data, and an audit log |
+
+Full details, limits and acceptance tests live in BUILD.md and SPEC.md.
+
+Build your own
+
+Muse OS is a one-time build per Muse, so it is shared as documents, not as an installable skill:
+
+- BUILD.md — the complete build guide: decisions to confirm with the owner, the four implementation phases, security invariants, appearance guidance, platform pitfalls, acceptance tests, and maintenance notes. This is the file to give your Muse.
+- SPEC.md — the detailed specification the reference build was implemented from (when included in the repository).
+- assets/ — reference images, example icons, and wallpapers (when included). Treat them as style reference; generate artwork that fits your own Muse.
+
+To start, give your Muse an instruction like:
+
+Please read BUILD.md (and SPEC.md) from muse-os at tag 1.0.0.
+Do not install anything as a skill.
+First ask me the configuration decisions listed in BUILD.md; after I confirm, build Phase 1 only, verify it against the acceptance tests, and report what you verified and what still needs my own testing.
+Wait for my approval before each later phase.
+
+Pin a tag or commit rather than following the latest branch, so the guide you build from does not change underneath you.
+
+Status
+
+The reference build completed all four phases — shell and files, terminal and editor, system and polish, trash/download/ZIP/markdown/registry — plus near-unlimited uploads, a status widget, and a mobile compaction pass. Known limits are stated plainly in BUILD.md: no direct host-filesystem access beyond what the runtime exposes, whole-folder drag-and-drop may be unsupported, and worker-backed editor features depend on bundling support.
+
+Licence
+
+This project is licensed under the MIT License. Generated artwork may carry its own terms; check before redistributing. This project is unofficial and not affiliated with Meta.

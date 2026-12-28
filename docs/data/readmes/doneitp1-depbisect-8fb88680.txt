@@ -1,0 +1,162 @@
+DepBisect
+
+Find which Python dependency updates actually broke your tests.
+
+A grouped dependency update changes six packages. CI breaks, but testing each
+upgrade alone still passes. The culprit may be an interaction between packages.
+
+DepBisect is an open-source Python CLI for dependency regression debugging.
+It compares pinned dependency snapshots, creates an isolated virtual
+environment per candidate, runs your own test command, and uses delta debugging
+to find a locally minimal failing combination.
+
+See it work
+
+Actual output from the included offline demo:
+
+Status: FOUND | probes: 8 | verified 1-minimal: True
+Outcomes: PASS=5, FAIL=3, UNKNOWN=0
+  dbdemo-alpha: 1.0 -> 2.0
+  dbdemo-beta: 1.0 -> 2.0
+
+Six package upgrades went in; two interacting upgrades came out. The other four
+were not required to reproduce this particular failure.
+
+- Test-driven: works with pytest or any command using the documented exit codes.
+- Repeatable: fresh venvs, a trusted offline wheelhouse and JSON probe reports.
+- Lockfile-aware: exact name==version pins and a deliberately restricted
+  native uv.lock subset.
+- Evidence, not blame: installation conflicts and timeouts are UNKNOWN,
+  never counted as passing or as a demonstrated regression.
+
+Install from PyPI
+
+python -m pip install depbisect-cli
+depbisect --version
+
+PyPI package · GitHub releases
+
+Quick start: run the demo
+
+Requires Python 3.10+ with pip/venv (Python 3.11+ for uv lockfiles).
+Clone once; the demo then builds tiny local wheels without downloading packages.
+
+git clone https://github.com/DoneitP1/DepBisect.git
+cd DepBisect
+python demo/make_wheels.py
+python -m depbisect diff demo/good.txt demo/bad.txt
+python -m depbisect bisect demo/good.txt demo/bad.txt --project demo/project --wheelhouse demo/wheelhouse --execute --test python test_regression.py
+
+For the installed CLI, run python -m pip install . from this repository,
+then use depbisect instead of python -m depbisect. The distribution name
+is depbisect-cli; the installed command and importable module remain
+depbisect. See release notes for changes.
+
+See local test results · See GitHub CI · Native uv.lock support
+
+When to use DepBisect
+
+- A grouped Dependabot or Renovate update breaks a test suite, and several
+  dependency versions changed together.
+- Your application passes with an older lockfile and fails with a newer one.
+- You need a small, reproducible candidate set before reporting an upstream bug.
+
+Unlike git bisect, which usually searches project commits, DepBisect varies
+the package versions while keeping a selected copy of your project fixed.
+It is not a dependency resolver, vulnerability scanner or security sandbox.
+
+Real project
+
+Supply two complete, platform-specific snapshots in exact name==version
+format. Comments are supported; ranges, URL installs, markers, extras,
+recursive includes and hashes are rejected in flat snapshots. Export pinned
+dependencies for the same Python version and OS from your two environments
+(or use the native uv.lock subset below). A snapshot is the
+full dependency closure, excluding the separately provided test tooling
+bootstrap; incomplete pins may produce UNKNOWN.
+
+python -m depbisect diff good.txt bad.txt
+python -m depbisect bisect good.txt bad.txt --project ./my-test-project --wheelhouse ./trusted-wheels --execute --test python -- -m pytest -q
+
+For both bisect and probe, pip reads --wheelhouse from its original path.
+If that directory is inside --project, each temporary project copy skips
+just that subtree. Other directories with the same name are copied as usual.
+An external wheelhouse or one equal to the project root leaves the normal
+copy rules unchanged. Use a separate subdirectory to avoid copying wheels
+stored at the project root.
+
+Include pytest itself in your snapshots if needed. The tested command receives
+exit code semantics: 0 pass, 1 regression, anything else unknown. Adapt
+test commands to that convention. Avoid commands that return 1 for setup
+errors unrelated to the regression.
+
+You can opt into network-backed package installation with --allow-index;
+default installation is offline and only prebuilt wheels are accepted.
+--json emits trials, result, source snapshot SHA-256 hashes, package counts,
+PASS/FAIL/UNKNOWN totals, grouped unknown reasons and an actionable next step. Set
+--budget for maximum actual probe executions (default 64) and --timeout per
+subprocess (default 120 seconds).
+
+Each trial records the elapsed time for one fresh probe, including environment
+setup, installation, dependency checks and the test command. In --json,
+trials[].duration_seconds and summary.total_probe_seconds are numeric seconds.
+The total includes individual PASS, FAIL and UNKNOWN probes (not candidate-group outcomes). Cache hits and candidates
+skipped for lack of budget add no trials or time.
+
+Check repeated trials for flaky tests
+
+Use bisect --repeats N (default 1) to run each unique candidate in N
+fresh environments, including the known-good and known-bad snapshots.
+Only unanimous PASS or unanimous FAIL establishes that candidate outcome.
+Mixed results and any UNKNOWN observation produce aggregate UNKNOWN.
+--budget counts actual executions, not groups: if fewer than N executions
+remain, the entire new group is skipped (UNKNOWN), and no partial group
+can certify a result. Cached groups cost no additional executions.
+For example, --repeats 3 --budget 60 permits at most 20 unique candidates.
+Use --progress to see each actual attempt; --json keeps the individual
+trials and adds repeated_candidates with aggregate outcome and
+zero-based trial_indices, plus summary.repeats and remaining_budget.
+This is a consistency check, not statistical proof that a test is stable.
+The single-snapshot probe command still runs exactly once.
+
+Add --progress to bisect to see each probe start and finish on stderr.
+Each line shows the probe number, budget and candidate size. The completion
+line includes the outcome and reason. Cache hits stay silent, and --json
+still writes a single report to stdout.
+
+Export a failing candidate (v0.3)
+
+Save the exact candidate package pins for reproducing the failure outside the
+search, instead of manually combining the reported changes with the baseline:
+
+python -m depbisect bisect demo/good.txt demo/bad.txt --project demo/project --wheelhouse demo/wheelhouse --execute --write-candidate failing.txt --test python test_regression.py
+python -m depbisect diff demo/good.txt failing.txt
+
+The output is a sorted, complete flat name/version snapshot of the observed
+failing candidate, including additions and removals. FOUND means it is verified
+1-minimal under the test oracle; PARTIAL means it failed but minimality remains
+unverified (the command still exits 2). If the boundary conditions fail, no
+file is created. Existing files are never overwritten; choose a new path in
+an existing directory. When used with --json, the report adds a
+candidate_export object describing whether the export was written and its
+minimality status. An exported uv candidate is a flat pin projection, not a
+hash-verified uv.lock. Reproduce it using the same trusted wheelhouse and test
+environment.
+
+Replay one exact snapshot
+
+Use probe to recheck an exported candidate without running the reduction
+search again. It creates a single fresh environment using the same runner
+and package/dependency validation as bisect.
+
+python -m depbisect probe failing.txt --project demo/project --wheelhouse demo/wheelhouse --execute --test python test_regression.py
+
+With --json, the report includes the single outcome, reason, elapsed
+seconds, original snapshot SHA-256 and runtime context. The exit code
+is 0 for PASS, 1 for FAIL, or 2 for UNKNOWN or usage error. A FAIL is one
+observed test failure, not evidence of 1-minimality or causation. Use
+bisect to isolate changes and verify minimality. The same supported flat and
+uv snapshot limits apply. For a flat snapshot named .lock or uv content
+with another suffix, select the parser using --input-format flat or
+
+…（内容已截断）

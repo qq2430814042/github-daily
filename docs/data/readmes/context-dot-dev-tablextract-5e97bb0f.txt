@@ -1,0 +1,111 @@
+Turn messy HTML and text-based PDF tables into clean JSON with a 39 KB model.
+
+  Runs offline in Node.js and browsers. No API key required.
+
+  Use it in your app ·
+  Output format ·
+  Benchmarks
+
+Install
+
+npm install @context-dot-dev/tablextract
+
+For the CLI without adding it to your project:
+
+npx @context-dot-dev/tablextract json file.html
+
+Use it in your app
+
+HTML extraction has no runtime dependencies. This example includes a nested Week header and prints the Week 2 value.
+
+import { extract } from '@context-dot-dev/tablextract'
+
+const table] = extract(`
+
+    ItemWeek
+
+    Week 1Week 2
+
+    Espresso128143
+
+`)
+if (table?.kind === 'data') console.log(table.records[0].cells['Week > Week 2']) // 143
+
+PDF
+
+Install the PDF reader with npm install pdfjs-dist@5.4.296. Use a PDF with selectable text. Scanned pages need OCR first.
+
+import { readFile } from 'node:fs/promises'
+import { extractPdf } from '@context-dot-dev/tablextract/pdf'
+
+const bytes = new Uint8Array(await readFile('report.pdf'))
+const tables = await extractPdf(bytes, { maxPages: 10 })
+
+Browsers and edge workers
+
+Serve models/cursed.bin from your app’s public assets. Load it once before extracting tables. The input stays on the device or worker running the code.
+
+import { extract, setModel } from '@context-dot-dev/tablextract'
+
+const response = await fetch('/cursed.bin')
+setModel(await response.arrayBuffer())
+const tables = extract(html)
+
+Command line
+
+With the package installed, use json for structured records, grid for the parsed cells, or render for a readable preview.
+
+npx @context-dot-dev/tablextract json report.html
+npx @context-dot-dev/tablextract json report.pdf --max-pages 10
+npx @context-dot-dev/tablextract grid report.html
+npx @context-dot-dev/tablextract render report.html
+
+Benchmarks
+
+On 195 tables from 179 real PDF pages, Tablextract produced finished records at 0.709 mean per-table record F1 and 0.04 median seconds per page. A record value is correct only if it lands under the right header path and row context. For example, 143 is correct only when it is in the Espresso record under Week > Week 2, not merely somewhere in the output.
+
+| Tool and mode | Mean per-table record F1 | Pooled record F1 | Median seconds/page |
+|---|---:|---:|---:|
+| Tablextract | 0.709 | 0.777 | 0.04 |
+| Claude Haiku 5.5, small LLM | 0.689 | 0.691 | 6.69 |
+| GPT-6 luna, small LLM | 0.683 | — | 7.89 |
+| Datalab, Marker API accurate mode | 0.515 | 0.407 | 2.23 |
+| AWS Textract, TABLES | 0.432 | 0.441 | 3.09 |
+| Extend, Parse API | 0.420 | 0.364 | 3.72 |
+| LlamaParse, agentic_plus tier | 0.408 | 0.366 | 21.3 |
+| Docling, open source | 0.397 | — | 0.84 |
+
+Mean per-table F1 weights each table equally. Pooled F1 weights every extracted value.
+
+| Test set | Tables | Tablextract pooled record F1 | Comparison |
+| --- | ---: | ---: | --- |
+| Web HTML | 198 | 0.891 | GPT-6 luna (small) · 0.802 |
+| HiTab (hierarchical) | 1,076 | 0.993 | h-rots · 0.799 |
+| html-table-rescuer | 27 | 0.996 | html-table-rescuer · 0.719 |
+
+Tradeoffs. HTML and PDF jury labels use unanimous rows from a three-model LLM jury, which can favor those models. Tablextract's parser selected PDF regions before comparison, which favors it and can miss tables. Vendors received full pages. LLMs received the same pages plus crops of the selected table region. Tablextract uses text-based PDFs and does not perform OCR. Dedicated document models can be better at raw cell structure. On ICDAR 2013 cell-adjacency F1, LlamaParse scored 0.975 and Tablextract scored 0.886. The PDF record metric instead scores headers, row labels, and sections as finished JSON records. Clinical tables and timetables are harder for Tablextract.
+
+[Full results and limitations · Scoring rules
+
+Development and model provenance
+
+Build and run the bundled source example with Node.js 24 or newer:
+
+git clone https://github.com/context-dot-dev/tablextract.git
+cd tablextract
+npm ci
+npm run build
+node dist/cli.js json examples.html
+
+npm test
+npm run test:coverage
+npm run test:package
+npm run bench:offline
+
+The offline check runs one simple table 100 times to measure local throughput and correctness. The full benchmark corpus is separate.
+
+Tests apply the pinned PDF.js worker patch automatically. CI checks coverage (80% lines and functions, 75% branches), tests a freshly installed tarball, and uploads it as an artifact. To build the tarball locally, run npm run build && npm pack --ignore-scripts.
+
+The bundled model is models/cursed.bin, run 71-final. Its SHA-256 is a3edee33f3e01857019ff0871e5cc9149433fc190cde1b6036cf880f6f0cf930.
+
+MIT License · Built by Context.dev

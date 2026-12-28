@@ -1,8 +1,8 @@
-AI agents, skills, and RAG apps built with Gemini, OpenAI GPT, Claude and open-source models.
+AI agents, skills, and RAG apps built with Gemini, OpenAI GPT, Claude, and open-source models.
 
 100% free and open source. Clone&nbsp;it,&nbsp;ship&nbsp;it,&nbsp;sell&nbsp;it.
 
-🚀 Quick start · 📂 All projects · 📖 Tutorials
+🚀 Quick start · 📂 All templates · 📖 Tutorials
 
 Featured projects
 
@@ -17,106 +17,132 @@ Featured projects
       OpenBot Proactive AI Agent
 
       Always-on HN Briefing Agent
-🚀 Run one now
+🚀 Quick start
 
-Install Project Graveyard for your coding agent:
+Install the Project Graveyard skill in your coding agent:
 
 npx skills add https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/agent_skills/project-graveyard
 
 Then ask it: "why do I never finish my side projects?"
 
-Or run the AI Travel Agent. Enter your OpenAI and SerpAPI keys in the app. API usage may cost money.
+Or run ExcaliFlow Live (Node.js 22+). Open http://127.0.0.1:4188 to draw right away, or set GEMINI_API_KEY in .env for voice (API usage may cost money).
 
 git clone https://github.com/Shubhamsaboo/awesome-llm-apps.git
-cd awesome-llm-apps/starter_ai_agents/ai_travel_agent
-pip install -r requirements.txt
-streamlit run travel_agent.py
+cd awesome-llm-apps/voice_ai_agents/excaliflow_live
+npm install
+npm start
 
-📬 New templates drop weekly. Get them in your inbox on Unwind AI.
+📬 New templates every week. Get them in your inbox from Unwind AI.
 
 📂 Browse all templates
 
 🧩 Agent Skills
 
-Give your coding agent new abilities. One command to install, plain English to use. Every skill ships real code and passes a security + eval CI gate. Works with Claude Code, Codex, Cursor, and other coding agents. Browse all skills →
+Install a skill with one command, then ask for it in plain English. Browse all skills →
 
-*   ⚰️ Project Graveyard - Finds every side project you abandoned, tells you why each one died, and helps you finish the one worth going back to
-*   👁️ First Reader - Simulates real readers going through your draft and reports where they lose interest, where they stop reading, and what they remember afterward, without rewriting a word
-*   🔭 Scope Creep Detector - Checks whether a diff grew beyond its stated intent and recommends what to keep, split, or justify
-*   🏺 Commit Archaeologist - Reconstructs why a file or code region exists from its introducing commit, later edits, co-changes, and intent clues
-*   🩺 Dependency Doctor - Checks a dependency manifest for standard-library pins, obsolete backports, unpinned entries, duplicate constraints, and yanked releases
-*   🧠 Advisor Orchestrator Worker - Meta Loop with Claude Fable 5.1 as advisor, GPT-6 Astra as orchestrator, and Gemini 3.8 Flash as worker
-*   🎙️ Thinking Out Loud - Echoes a voice ramble back as a scannable brief, with the model's guesses quarantined and your reversals flagged
-*   🧾 Notary - Makes your agent show a checkable receipt for every number it reports, so a stale or invented figure never reaches your summary
-*   📨 Shift Brief - Hands a sub-task to a labmate as a bundle their agent can start from alone, checked for missing files and leaked secrets before you send it
-*   ♾️ Self-Improving Agent Skills - Automatically optimize agent skills using Gemini and ADK
-*   🔤 Arabic Text Doctor - Checks Arabic text for hidden encoding, punctuation, and digit problems (PDF presentation forms, Persian lookalike letters, tatweel, bidi controls) and applies only safe mechanical fixes
+*   ⚰️ Project Graveyard - Finds abandoned side projects, why each died, and which to revive
+*   👁️ First Reader - Simulates readers going through your draft and marks where they stop
+*   🔭 Scope Creep Detector - Flags changes in a diff that go beyond its stated intent
+*   🏺 Commit Archaeologist - Reconstructs why a piece of code exists from its git history
+*   🩺 Dependency Doctor - Checks a manifest for unpinned, obsolete, and conflicting packages
+*   🧠 Advisor Orchestrator Worker - Runs parallel workers with a stronger model as advisor
+*   🎙️ Thinking Out Loud - Turns a voice ramble into a brief you approve before the agent acts
+*   🧾 Notary - Makes your agent show a checkable source for every number it reports
+*   📨 Shift Brief - Packs a task and its files so a teammate's agent can start on its own
+*   ♾️ Self-Improving Agent Skills - Tests and rewrites your skills with Gemini and Google ADK
 
 🔌 Coding Agent Plugins
 
-Full-featured plugins bundling MCP servers, Agent Skills, and CLIs for Antigravity, Claude Code, Codex, and Cursor.
+Plugins for Antigravity, Claude Code, Codex, and Cursor that bundle skills, CLIs, and MCP servers.
 
-*   🎬 Open Capture - Let your coding agent record UI changes, edit them into crisp demo videos or Before/After comparisons with privacy redactions, and get them ready for your PR
+*   🎬 Open Capture - Records UI changes and edits them into demo videos for your pull request
 
-🛠️ Standalone Apps & Tools
+🧰 Standalone Apps & Tools
 
-Standalone web apps, creative tools, browser extensions, and agent playbooks for everyday workflows.
+Web apps, browser extensions, and agent playbooks you can use as they are.
 
-*   🎨 ExcaliFlow Live - Talk through a system and Gemini Live draws it. Edit by hand or connect AI agents via MCP.
-*   🪡 Needle - A New Way to Find - Search webpages by meaning and highlight the strongest source sentence, using a Chrome extension powered by TypeSafe Jev
-*   🌀 Ripple - Change One Thing, Find What Else Needs to Change - Find related inconsistencies and suggested fixes as you edit a Google Doc, using TypeSafe Jev and Gemini
-*   📺 Take Back Your TV - Give a coding agent one file and it swaps your smart TV's ad-filled home screen for your own photos
+*   🎨 ExcaliFlow Live - Draws an editable diagram while you talk, using Gemini Live
+*   🪡 Needle - Searches webpages by meaning and highlights the best match, using TypeSafe Jev
+*   🌀 Ripple - Finds what else to change when you edit a Google Doc, using TypeSafe Jev
+*   📺 Take Back Your TV - Replaces your smart TV's ad-filled home screen with your own photos
 
 🌱 Starter AI Agents
 
-Start with a CSV or a blog post, then explore advanced AI agents that analyze earnings calls or investigate public records.
+Begin with a CSV or a trip plan, then work up to earnings calls and public records.
 
-*   🎙️ AI Blog to Podcast Agent - Turn any blog URL into a narrated podcast episode
-*   ❤️‍🩹 AI Breakup Recovery Agent - An agent team that talks you through the post-breakup spiral
-*   📊 AI Data Analysis Agent - Ask questions of any CSV or Excel file in plain English
-*   🩻 AI Medical Imaging Agent - Diagnostic analysis of X-rays and scans with Gemini
-*   😂 AI Meme Generator Agent (Browser) - Makes memes by driving a real browser, not an image API
-*   🎵 AI Music Generator Agent - Prompt in, MP3 track out
-*   🛫 AI Travel Agent (Local & Cloud) - Personalized day-by-day travel itineraries
-*   💸 AI x402 Paying Agent - An agent with a wallet that pays per-call for the data it needs, without API keys
-*   🔄 Mixture of Agents - Multiple LLMs answer, one aggregates the best response
-*   📊 xAI Finance Agent - Real-time stock analysis powered by Grok
-*   🔍 OpenAI Research Agent - Multi-agent topic research with the OpenAI Agents SDK
-*   🛡️ AI Agent Governance - Set rules to allow, block or require human approval for agent actions
-*   🏚️ 🍌 AI Home Renovation Agent with Nano Banana Pro - Photos of your space in, renovation plan and photorealistic renders out
-*   🧠 DevPulse AI - Multi-Agent Signal Intelligence - Aggregates and scores technical signals into a daily intelligence digest
-*   📊 AI VC Due Diligence Agent Team - Multi-agent startup investment analysis with Gemini 3
-*   🤝 AI Consultant Agent - Market analysis and strategy recommendations with live web research
-*   🏗️ AI System Architect Agent - Architecture reviews using DeepSeek R1 reasoning plus Claude
-*   💰 AI Financial Coach Agent - Personalized budget, debt, and savings analysis
-*   🎬 AI Movie Production Agent - Script drafts and casting ideas from a one-line movie concept
-*   📈 AI Investment Agent - Stock comparison reports built on Yahoo Finance data
-*   📡 Earnings Call Analyst Agent - Turns YouTube earnings calls into a playback-synced analyst workspace
-*   🏋️‍♂️ AI Health & Fitness Agent - Tailored diet and workout plans from your goals
-*   🚀 AI Product Launch Intelligence Agent - Go-to-market intelligence on competitor launches
-*   🔍 AI Fraud Investigation Agent - Cross-references public records to flag facilities that don't add up
+*   ❤️‍🩹 AI Breakup Recovery Agent - Offers support, closure, and a daily recovery routine
+*   📊 AI Data Analysis Agent - Answers plain-English questions about any CSV or Excel file
+*   🛫 AI Travel Agent - Plans day-by-day trips with OpenAI or a local model
+*   💸 AI x402 Paying Agent - Pays for data per call from its own wallet, with no subscriptions
+*   🔄 Mixture of Agents - Asks several LLMs the same question and combines their answers
+*   💹 xAI Finance Agent - Analyzes stocks with Grok, market data, and web search
+*   🔍 OpenAI Research Agent - Researches a topic with several agents and writes a cited report
+*   🛡️ AI Agent Governance - Allows, blocks, or asks a human to approve each agent action
+*   🏚️ AI Home Renovation Agent - Turns room photos into a plan and Nano Banana Pro renders
+*   🧠 DevPulse AI - Scores signals from GitHub, arXiv, and Hacker News into one digest
+*   💼 AI VC Due Diligence Agent Team - Researches a startup and writes an investment analysis
+*   🤝 AI Consultant Agent - Researches a market on the web and recommends a strategy
+*   🏗️ AI System Architect Agent - Reviews software architecture with DeepSeek R1 and Claude
+*   💰 AI Financial Coach Agent - Analyzes your budget, debt, and savings, then builds a plan
+*   🎬 AI Movie Production Agent - Drafts a script outline and suggests a cast from your idea
+*   📈 AI Investment Agent - Compares stocks using Yahoo Finance data and company news
+*   📡 Earnings Call Analyst Agent - Analyzes a YouTube earnings call in sync with playback
+*   🏋️‍♂️ AI Health & Fitness Agent - Builds diet and workout plans around your goals
+*   🚀 AI Product Launch Intelligence Agent - Studies how competitors launch their products
+*   🕵️ AI Fraud Investigation Agent - Flags childcare sites whose public records don't add up
 *   🗞️ AI Journalist Agent - Researches, writes, and edits articles on any topic
-*   🧠 AI Mental Wellbeing Agent - A coordinated agent team for mental health support plans
-*   📑 AI Meeting Agent - Context, industry insights, and strategy briefs before you walk in
-*   🧬 AI Self-Evolving Agent - Agents that rewrite their own workflows with EvoAgentX
-*   👨🏻‍💼 AI Sales Intelligence Agent Team - Generates competitive sales battle cards in real time
+*   💚 AI Mental Wellbeing Agent - Builds a mental health support plan with a team of agents
+*   📑 AI Meeting Agent - Prepares background, industry insights, and a strategy for a meeting
+*   🧬 AI Self-Evolving Agent - Turns a goal into code with EvoAgentX, then checks and fixes it
+*   👨🏻‍💼 AI Sales Intelligence Agent Team - Builds battle cards from live competitor research
 
-🛰️ Always-on Agents
+⏰ Always-on Agents
 
-Background agents that run on schedules or events, monitor changing context, decide what needs attention, and proactively deliver updates, artifacts, or actions.
+Background agents that run on a schedule and report what needs your attention.
 
-*   📰 Always-on Hacker News Briefing Agent - A scheduled scout that ships a ranked daily brief to Slack or email
-*   📡 Release Radar Agent - Watches dependency releases and briefs you on breaking, deprecated, security, and major-version changes
+*   📰 Always-on Hacker News Briefing Agent - Sends a ranked daily brief to Slack or email
+*   📡 Release Radar Agent - Alerts you to breaking, security, and major dependency releases
 
 🤝 Multi-agent Teams
 
-Multiple agents collaborating to accomplish complex, cross-domain tasks.
+Several agents split one job, each with its own role.
 
-*   🧲 AI Competitor Intelligence Agent Team - Structured competitor teardowns built from their own websites
-*   🎨 AI Game Design Agent Team - Full game concepts from a swarm of design specialists
-*   👨‍⚖️ AI Legal Agent Team (Cloud & Local) - Research, contract analysis, and strategy from a full legal bench
-*   💼 AI Recruitment Agent Team - Resume screening to interview scheduling, end to end
-*   🏠 AI Real Estate Agent Team - Property search, market analysis, and recommendations
-*   💻 Multimodal Coding Agent Team - Snap a photo of a coding problem, get a sandboxed solution
+*   🟢 Antigravity SDK Agent Fleet - Shows how 100 agents share 20 workers and keep their files
+*   🧲 AI Competitor Intelligence Agent Team - Turns competitor websites into detailed reports
+*   🎨 AI Game Design Agent Team - Develops a game concept with a team of design specialists
+*   👨‍⚖️ AI Legal Agent Team - Reviews contracts and plans legal strategy, cloud or local
+*   💼 AI Recruitment Agent Team - Screens resumes, drafts replies, and schedules interviews
+*   🏠 AI Real Estate Agent Team - Finds properties, analyzes the market, and suggests options
+*   💻 Multimodal Coding Agent Team - Solves a coding problem from a photo and runs the code
+*   🖌️ Multimodal UI/UX Feedback Agent Team - Critiques a landing page and makes a new version
+*   🌏 AI Travel Planner Agent Team - Plans flights, hotels, activities, and budget for a trip
+*   ⚖️ LLM Panel Agent Team - Has three models review a diff separately, then debate it
+*   🔍 AI PR Review Agent Team - Clones and tests your repo's new PRs every week in OpenBot
+
+🔊 Voice AI Agents
+
+Agents that listen, speak, and in some cases see through your camera.
+
+*   🎧 AI Audio Tour Agent - Creates spoken walking tours from your location and interests
+*   📞 Customer Support Voice Agent - Answers support questions aloud from your own docs
+*   🛡️ Insurance Claim Live Agent Team - Takes claims by voice and inspects damage on camera
+
+🪟 Generative UI and Agentic Frontends
+
+Agents that build the interface as they work: dashboards, graphs, components, and MCP apps.
+
+*   🛠️ AI MCP App Builder - Builds an MCP app from a description and runs it in a sandbox
+*   🧠 AI Knowledge Explorer - Turns documents or code into a knowledge graph you can explore
+*   🎮 AI Negotiation Battle Simulator - Shows two agents haggling over a used car live
+*   🎛️ AI Shadcn Component Generator - Builds shadcn/ui components from a plain-English prompt
+*   📊 AI Dashboard Canvas Agent - Adds live charts and metrics to a dashboard as you chat
+*   ✈️ MCP Apps Generative UI Showcase - Books simulated trips and runs a kanban board in chat
+*   🔍 AI Deep Research Agent - Shows each research step as a live card in a workspace
+*   🪙 AI Financial Coach Agent - Shows budget, savings, and debt plans as interactive cards
+*   🗂️ Generative UI Starter Project - Gives you and the agent a kanban board to edit together
+
+🎮 Autonomous Game-Playing Agents
+
+Two agents, one board, and rules that check every move.
 
 …（内容已截断）

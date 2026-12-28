@@ -1,0 +1,52 @@
+Build Orbit &nbsp; · &nbsp;
+  Connect &nbsp; · &nbsp;
+  User guide
+
+Orbit is a native iPhone and iPad app for screen sharing, SSH and file transfers. Save a computer once with both its local address and its Tailscale address. At home, connect over Wi-Fi. Away from home, open the same tile over your tailnet. The Apple Watch companion lets you swipe between recent device readings.
+
+Pick up where you left off
+
+Start a build on your Mac, check its output on your phone and save the result to Files. If you need to leave a command running, start it in an SSH workspace. The process runs in tmux on the host, so you can close Orbit and reattach later.
+
+| In Orbit | What you can do |
+| --- | --- |
+| Screen Sharing | Control a desktop by touch or use your phone as a trackpad. Swipe up with three fingers for Mission Control, or tap ⌘ for one-handed shortcuts. |
+| Split workspace | Keep the whole desktop visible while working in a persistent terminal, browsing files or checking activity. Review a screenshot with OMP, run tests and continue a verified workspace on another device. |
+| SSH | Run commands, search previous output and switch between open sessions. The terminal shows the current folder when the shell reports it. |
+| Files | Browse over SFTP, preview code and move files or folders between the computer and the iOS Files app. |
+| Tern and Oh My Pi | Open Tern on the Mac or attach to a persistent development workspace over SSH. |
+| Connections | Group Macs, servers and inference machines into folders. Choose a device icon, change the grid size and see which services respond. |
+| Status widgets | Pick a computer or folder for each widget. See recent CPU, memory and disk use, then open live readings over SSH. An optional private collector receives changes from each machine. |
+| iPad and Apple Watch | Compare machines in the iPad Activity sidebar or swipe through them on your paired Apple Watch. |
+| Tailscale | Import devices visible to a connected computer or use read-only API access. Choose which route Orbit tries first. |
+
+Build Orbit
+
+You need a Mac with Xcode, Git and Python 3. Orbit targets iOS and iPadOS 18 or later. Run these commands from the root of your checkout.
+
+python3 Tools/setup.py
+open Orbit.xcodeproj
+
+Setup restores the pinned VNC package, applies Orbit's changes and renders missing device illustrations locally. It preserves existing artwork.
+
+Select Orbit in Xcode for iPhone or iPad, or OrbitWatch for a paired Watch simulator. Install the watchOS SDK for the embedded companion, which targets watchOS 11 or later. For a physical device, choose your development team for Orbit, OrbitWidget and OrbitWatch. If you change the app bundle identifier, update the widget and watch identifiers, the Watch companion identifier and the shared widget Keychain group together.
+
+Connect a computer
+
+1. On your Mac, open System Settings → General → Sharing. Enable Remote Login for your account. For desktop control, also enable Screen Sharing.
+2. In Orbit, choose + → Find Nearby or New Connection. Enter the account's short name and at least one address. If you use Tailscale, you can add its address to the same connection.
+3. Tap the computer and choose SSH, Screen Sharing or Files. Compare the first SSH fingerprint with the one on your Mac before accepting it. The setup guide shows how to check it.
+
+For Linux and DGX Spark machines, start with SSH. Device Tools can guide you through setting up a private desktop on supported Debian and Ubuntu hosts.
+
+Connections and privacy
+
+Orbit connects directly to your computers. Screen Sharing uses an SSH tunnel by default. If an address is unreachable, automatic routing can try the other address. A rejected login or a changed SSH host key stops the attempt.
+
+Saving credentials is optional. Orbit stores saved logins and device keys in the device's Keychain. Profile exports include usernames and addresses, so keep them private. They exclude passwords, SSH keys and saved host trust.
+
+Project notes
+
+The screenshots use simulator sessions and sample computers. The phone mockups show Orbit's actual interface. Artwork preparation uses icons available on the build Mac. Review artwork permissions before distributing a compiled app.
+
+Keyboard shortcuts · Test instructions · HarborBridge · Third-party notices

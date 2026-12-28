@@ -1,0 +1,83 @@
+20:59 → 21:00 · A 24-second software rendering using the clock’s C++ animation code.
+
+Linux setup after cloning — run chmod +x deploy.sh tools/test-deploy.sh once in the project directory.
+
+https://github.com/user-attachments/assets/ad25279e-2de2-401a-99f7-69cb9bb45ae7
+
+SegmentCrew · beta
+
+A crew of tiny workers climbs ladders, passes glowing bars between them and rebuilds the clock every minute. Runs on the 4 MB ESP32-2432S028 / HW-458 dual-USB Cheap Yellow Display with an ILI9341-compatible panel. Uses Sydney time with daylight saving.
+
+Getting started
+
+1. Follow Linux build and USB and first flash. Back up the board before replacing its firmware.
+2. Use phone setup or the optional private JSON file. A 2.4 GHz network with NTP access is required for initial time sync.
+3. For later uploads, pair the board with deploy.sh as described below.
+
+Beta limitations include panel variations, occasional worker overlap and experimental BLE provisioning. The original code is MIT licensed. See third-party notices.
+
+Add Wi-Fi from a phone
+
+Install the Bluetooth-capable crew firmware once per CYD by USB. After that, adding or changing a network needs only the clock and a phone.
+
+1. Install Espressif’s ESP BLE Provisioning app for Android or iPhone. Enable Bluetooth and allow camera and nearby-device access when prompted.
+2. With the clock powered and running, hold BOOT for two seconds and release when prompted. Avoid holding BOOT during power-up or RESET. The clock restarts into a dedicated three-minute setup session.
+3. Scan the screen QR inside the app. It contains a fresh session secret. Keep it private. The device advertises as PROV_ followed by six hexadecimal characters.
+4. Choose an available 2.4 GHz network and enter its password in the app. Wait for Wi-Fi saved and automatic restart. A successful Wi-Fi connection is required to save the profile. The clock then gets time from NTP as usual.
+5. Repeat for another network or another clock. Press BOOT briefly on the QR screen to cancel. On failure or timeout the clock returns to normal operation. To retry, start again with a fresh QR code.
+
+Normal clock mode does not advertise Bluetooth. Setup uses Espressif Security 1 with a random proof of possession. The eight most recently verified phone profiles are stored in local ESP32 NVS, newest first. Adding a ninth replaces the oldest phone profile. Reusing an SSID updates its password. Phone entries take priority over matching JSON entries. The clocks do not share profiles. A normal USB update preserves NVS. Treat the device and flash dumps as private because this project does not enable flash encryption.
+
+The Bluetooth build uses crew_partitions.csv to combine the two original app slots for a larger USB-installed application. NVS and filesystem offsets are unchanged. No OTA update slot is available. Use the full upload command in deploy.sh when moving between firmware layouts.
+
+One-command deployment on Linux
+
+Connect your paired CYD with a USB data cable and close any serial monitor. Run as your regular Linux user.
+
+cd SegmentCrew
+./deploy.sh
+
+The script uses the existing .venv and .pio-core, builds the default firmware in platformio.ini and uploads it to the verified USB port. Uploading replaces the running firmware. Leave the cable connected until the script reports completion. If the port needs access, enter your Linux sudo password at the terminal prompt. Only setfacl runs with elevated privileges. Access expires on unplug. No manual activation or port number is needed.
+
+- ./deploy.sh --check checks access and reads the paired ESP32 identity. This resets the board without flashing.
+- ./deploy.sh --build-only builds without a board.
+- tools/test-deploy.sh exercises simulated devices and failure paths.
+
+The script accepts one matching 1A86:7523 adapter and checks the ESP32 MAC against private/cyd.mac before upload. If several adapters match, disconnect the others. A missing or changed device stops deployment. Both authorized CYDs are paired on Linux, one MAC per line. On a fresh installation, complete the Linux setup and first-flash identification below, then save each verified MAC as one colon-separated line in private/cyd.mac. Never pair solely by USB adapter type.
+
+Live crew display
+
+The top row shows white 24-hour Sydney time and date in hh:mm:ss and dd/mm/yyyy format, including during animations. Large digits use white segments with a green outline and a matching blinking colon. The 28 pieces use the reference layout. One Arduino task owns the display and reuses a single strip buffer for the header and crew. No full frame buffer, SD card or touch setup is needed.
+
+Workers enter in staggered groups from second 50, or as early as second 47 for six or more workers. The scheduler compares arrival times from both sides, prioritizes early pickups and penalizes close crossings. Random preferences keep the paths varied. Each changed segment position has a worker. The scheduler pairs nearby removals and additions across all four digits. Nearby pairs use adjacent ladders, climb to a shared rung height and pass the bar horizontally three seconds before the minute. Longer transfers and pairs without ladder clearance meet on the floor. Unpaired additions arrive with stock. Surplus removals come down after the minute changes. The target mask takes effect at second 00. At second 02 workers start leaving through the nearest edge, closest first. They walk at the same speed, 600 ms apart on each side. When both sides are in use the right queue starts 300 ms later. The animation ends when the last worker clears the screen.
+
+The clock computes the next local face from the next UTC minute, so daylight-saving transitions follow the configured zone. A clock correction outside the active window discards the old plan. Rendering reuses a 320×32 strip (20,480 bytes of pixel data), with static time updates if allocation fails. The entrance planner reduces crowding in three lanes. Workers can still briefly overlap at ladders and during transfers.
+
+Use pio run -t upload --upload-port "$PORT" after completing USB identification and backup below. Watch at least one change, checking both the small readout and the final large digits. For a transfer, watch a minute ending in 2 change to 3. For a removal only, watch 8 change to 9. The serial log reports workers, reuse, incoming, surplus and ladder pass counts, then rendered frames and elapsed milliseconds.
+
+Linux build
+
+From the project root with Python 3, venv support and g++ installed, create the environment once.
+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install platformio==6.2.0
+export PLATFORMIO_CORE_DIR="$PWD/.pio-core"
+pio run
+pio test -e native
+pio run -e cyd_ili9341
+pio run -e diagnostic_ili
+pio run -e cyd2usb_st7789
+
+Repeat activation and export in new shells. On Debian without ensurepip, install the distribution's python3-venv package or create the venv with --without-pip and run the PyPA get-pip.py bootstrap using .venv/bin/python. PlatformIO downloads the pinned dependencies on first use. For a clean rebuild run pio run -t clean && pio run. For a cold, offline-credentials build, copy only platformio.ini, crew_partitions.csv, src/, test/, include/*.hpp, include/Panel.h and tools/wifi_config.py into a fresh directory preserving paths. Repeat setup there with a fresh core directory and internet access.
+
+Milestone 5 Wi-Fi list
+
+Edit wifi.local.json in the project root. For a fresh checkout only, copy wifi.example.json to wifi.local.json and restrict it to your user. Use a JSON array, for example
+
+[
+  {"ssid": "Example Home", "password": "replace-me-at-home"},
+  {"ssid": "Example Hotspot", "password": "replace-me-away"}
+]
+
+…（内容已截断）

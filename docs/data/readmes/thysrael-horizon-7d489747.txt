@@ -4,7 +4,7 @@ Enjoy the News itself. Leave others to Horizon
 
 📡 Your own AI-powered news radar. Generates daily briefings in English & Chinese. | 构建你专属的 AI 新闻雷达
 
-📖 Live Demo · ✨ What's New · 📋 Configuration Guide · 💬 QQ Group
+📖 Live Demo · ✨ What's New · 📋 Configuration Guide · 💬 QQ Groups
 
 English · 简体中文 · 日本語 · Français
 
@@ -26,6 +26,7 @@ WeChat Delivery
 
 What's New
 
+- v2.1.0: Bluesky, GitHub Trending & WeCom Delivery
 - v2.0.0: Custom Profiles
 
 All releases → · Changelog
@@ -71,6 +72,7 @@ Supported Sources
 | Telegram | Public channel messages | — |
 | Twitter / X | User timelines (Apify or Playwright); keyword searches (Apify only) | Top N replies (Apify only) |
 | Bluesky | Public user feeds and keyword search (no login) | — |
+| Mastodon | Public account feeds and hashtag timelines (no login) | — |
 | GitHub | User events, repo releases & Trending | — |
 | OpenBB | Financial company news by watchlist/provider | — |
 | GDELT | News matching a search query | — |
@@ -188,6 +190,6 @@ Minimal data/config.json:
   }
 }
 
-- api_key_env is the name of an environment variable, not the secret itself. Put the real key in .env (e.g. OPENAI_API_KEY=sk-your-key). For Gemini, set "provider": "gemini", "model": "gemini-2.0-flash", and "api_key_env": "GOOGLE_API_KEY".
+- api_key_env is the name of an environment variable, not the secret itself. Put the real key in .env (e.g. OPENAI_API_KEY=sk-your-key). For Gemini, set "provider": "gemini", "model": "gemini-3.6-flash", and "api_key_env": "GOOGLE_API_KEY".
 
 …（内容已截断）
