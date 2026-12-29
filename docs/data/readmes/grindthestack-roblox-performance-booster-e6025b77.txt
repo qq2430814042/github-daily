@@ -1,0 +1,74 @@
+⚡ RbxTool — Roblox FPS Unlocker & Performance Optimizer (2027)
+
+A lightweight, zero-injection Windows utility engineered to maximize frame rates, streamline FastFlags configuration, eliminate micro-stutters, and manage multi-instance Roblox sessions.
+
+📖 Navigation
+
+- Overview
+- Core Capabilities
+- Performance Profiles
+- Setup & Usage Guide
+- Hardware & OS Requirements
+- Frequently Asked Questions
+- Legal Notice
+
+🌱 Overview
+
+Even high-end PCs can suffer from frame pacing drops, input delay, and texture stutters in heavy Roblox experiences. Rather than relying on intrusive memory hooks or resource-hungry background wrappers, RbxTool operates strictly through native client configuration layers (ClientAppSettings.json) and standard Windows process scheduling.
+
+Every tweak is non-destructive, reversible with a single click, and built with account safety as the top priority.
+
+✨ Core Capabilities
+
+* 🎯 Adaptive Frame Pacing & FPS Unlocker — Removes artificial frame caps and stabilizes render intervals for fluid gameplay on both 60Hz and high-refresh-rate displays.
+* 🛠️ Visual FastFlags Editor — Switch graphics APIs (DirectX 11, DirectX 10, Vulkan), adjust texture streaming, and toggle post-processing effects through an intuitive UI without manually editing JSON files.
+* 👥 Multi-Instance Session Manager — Run multiple Roblox client windows simultaneously on a single machine with optimized memory allocation.
+* 🎨 Custom Themes & Local Configs — Personalize the client interface, store multiple tuning profiles locally, and export your setups effortlessly.
+* 💾 Shader & Texture Cache Cleaner — Purges bloated temporary files in one click to resolve sudden lag spikes and slow asset loading.
+* 🔄 One-Click State Rollback — Automatically backs up stock client configurations so you can restore default settings at any moment.
+
+🎛️ Performance Profiles
+
+RbxTool comes pre-configured with three tailored optimization presets:
+
+| Profile | Target Hardware & Use Case | Applied Optimizations |
+| :--- | :--- | :--- |
+| Competitive (Max FPS) | Low-end PCs & fast-paced games | Disables demanding shadows and post-processing, unlocks max FPS, and minimizes frame latency. |
+| Balanced | Mid-range laptops & desktops | Smooths out frame delivery and clears cache bottlenecks while preserving clean visual quality. |
+| Quality / Studio | High-end rigs & builders | Unlocks frame rate limits while keeping full lighting and high-resolution textures intact. |
+
+📥 Setup & Usage Guide
+
+1. Click Download RbxTool v1.1 to get the official archive (1.26 MB).
+2. Extract RobloxTools v1.exe into a dedicated folder on your drive (for example, C:\RbxTool).
+3. Run RobloxTools v1.exe and select a performance profile or customize individual FastFlags.
+4. Click Apply and launch Roblox normally.
+
+Restoring Defaults: If you ever want to undo all modifications, open RbxTool and press Restore Defaults to revert your client back to stock settings.
+
+🧩 Hardware & OS Requirements
+
+| Specification | Minimum | Recommended |
+| :--- | :--- | :--- |
+| Operating System | Windows 10 (64-bit) | Windows 11 (64-bit) |
+| Processor | Dual-Core CPU | Quad-Core CPU or higher |
+| Memory (RAM) | 4 GB | 8 GB+ |
+| Graphics | DirectX 10 capable GPU | DirectX 11 / Vulkan capable GPU |
+| Disk Space | 50 MB free space | 150 MB SSD space |
+
+❓ Frequently Asked Questions
+
+Is RbxTool safe to use alongside Roblox's anti-cheat (Hyperion/Byfron)?
+Yes. RbxTool performs zero memory injection, does not patch game executables, and never alters protected files. It strictly manages permitted client configuration flags and standard OS scheduling priorities.
+
+Will this help on older laptops with integrated graphics?
+Yes. Selecting the Competitive profile and switching the rendering backend to DirectX 10 significantly lowers GPU overhead on integrated graphics chips.
+
+Why does Windows SmartScreen appear when launching the .exe?
+Because RbxTool is an independent freeware utility distributed without a commercial EV code-signing certificate. Always verify that you downloaded the file directly from the official GitHub Releases of this repository.
+
+⚠️ Legal Notice
+
+RbxTool is an independent performance utility and is not affiliated with, endorsed, or sponsored by Roblox Corporation. "Roblox" is a registered trademark of Roblox Corporation.
+
+This tool functions exclusively through standard configuration files and operating-system APIs. Actual FPS improvements depend on your hardware configuration, GPU drivers, and the specific Roblox experience. Download RbxTool solely from this official GitHub repository.

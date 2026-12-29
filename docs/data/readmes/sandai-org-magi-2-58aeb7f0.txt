@@ -1,0 +1,167 @@
+MAGI-2
+
+MAGI-2 is an audio-video generation model with 482B parameters, about 27B of them active per token. It generates a
+video together with its sound in one pass: from a text prompt (T2V), from a prompt plus a first-frame image (I2V), or
+from a prompt plus reference images, videos and audio (R2V). The weights are on Hugging Face at
+sand-ai/MAGI-2, and its video decoder at
+sand-ai/MAGI-2-TurboVAED.
+
+This repository is the inference code, in plain PyTorch with FlashAttention. The model generates the clip directly at
+the size it is saved at, 540p or 720p, at 25 or 12.5 fps, in 16 denoising steps without classifier-free guidance.
+There is no separate upscaling or frame-interpolation stage.
+
+MAGI-2 is part of our ongoing work in open video generation, and we look forward to sharing more with the community.
+
+Requirements
+
+- 8 GPUs with about 240 GB of memory each. Every GPU holds about 146 GB of weights in bf16. The peak is about 195 GB,
+  reached on the first GPU while the text encoder runs; only long 720p clips go above it, up to about 233 GB for a
+  30 s clip at 25 fps. GPUs with 80 GB or 141 GB cannot hold the weights.
+- PyTorch 2.9 with CUDA 13.0, flash-attn 2.7.4 or later, cuDNN 9.15 or later (older cuDNN runs the VAEs' bf16 3D
+  convolutions out of memory), and the Python packages in requirements.txt. The text encoder
+  needs transformers==5.17.0.
+
+Setup
+
+Docker
+
+The Dockerfile builds the environment on nvcr.io/nvidia/pytorch:25.10-py3. The image holds the
+dependencies only; the code and the weights are mounted at run time.
+
+A built image is on Docker Hub as sandai/magi-2, tagged latest and with
+the commit it was built from:
+
+docker pull sandai/magi-2:latest
+docker run --gpus all --ipc host -it -v $PWD:/workspace -v /path/to/ckpt:/workspace/ckpt sandai/magi-2:latest
+
+To build it yourself:
+
+docker build -t magi-2:local .
+docker run --gpus all --ipc host -it -v $PWD:/workspace -v /path/to/ckpt:/workspace/ckpt magi-2:local
+
+Behind a proxy, pass it with --build-arg http_proxy=... --build-arg https_proxy=.... The build uses it, and it is not
+recorded in the image history. --build-arg PIP_INDEX_URL=... picks a PyPI mirror; that one is kept in the image.
+
+The image records the BUILD_INFO build arg in /etc/magi2-build-info, for example the commit it was built from:
+
+docker build --build-arg BUILD_INFO="$(git rev-parse --short HEAD)" -t magi-2:local .
+
+From source
+
+Start from an environment with PyTorch and flash-attn, such as the nvcr.io/nvidia/pytorch:25.10-py3 image, then:
+
+pip install -r requirements.txt
+
+The image also sets PYTORCH_ALLOC_CONF=expandable_segments:True and turns NCCL's NVLink SHARP off
+(NCCL_ALGO=^NVLS, NCCL_NVLS_ENABLE=0). NVLink SHARP reserves extra memory on every GPU, and the memory figures above
+are measured without it, so set these three when running outside the image.
+
+Checkpoints
+
+The MAGI-2 weights are in sand-ai/MAGI-2 and its video decoder in
+sand-ai/MAGI-2-TurboVAED. The text encoder and the VAEs come from
+their authors. Download them into ckpt/ in the repository root:
+
+pip install huggingface_hub
+hf download sand-ai/MAGI-2 --local-dir ckpt/base
+hf download sand-ai/MAGI-2-TurboVAED --local-dir ckpt/turbo_vae
+hf download Qwen/Qwen3.5-27B --local-dir ckpt/text_encoder
+hf download Wan-AI/Wan2.2-TI2V-5B Wan2.2_VAE.pth --local-dir ckpt/vae
+hf download earlab/EAR_VAE pretrained_weight/ear_vae_44k.pyt --local-dir ckpt/ear_vae
+
+ckpt/
+├── base/                    # MAGI-2: 41 safetensors shards + index, audio latent statistics
+├── turbo_vae/               # Turbo-VAED video decoder: config.json, model.safetensors
+├── text_encoder/            # Qwen3.5-27B
+├── vae/Wan2.2_VAE.pth       # Wan2.2 VAE
+└── ear_vae/pretrained_weight/ear_vae_44k.pyt   # εar-VAE audio VAE
+
+| Directory | Size | Contents |
+| --- | --- | --- |
+| base | 965 GB | MAGI-2 transformer, from sand-ai/MAGI-2 |
+| text_encoder | 56 GB | Text encoder, Qwen/Qwen3.5-27B |
+| vae | 2.8 GB | Video VAE, encodes the first frame and the references, from Wan-AI/Wan2.2-TI2V-5B |
+| ear_vae | 0.6 GB | Audio VAE, earlab/EAR_VAE |
+| turbo_vae | 0.4 GB | Distilled video decoder, used for decoding by default, from sand-ai/MAGI-2-TurboVAED |
+
+configs/magi2.json refers to these as ${MAGI2_CKPT_ROOT}/, and that variable defaults to
+/ckpt. To keep the weights somewhere else, point it at them rather than editing the config:
+
+export MAGI2_CKPT_ROOT=/data/magi2-weights
+
+Running inference
+
+scripts/run_demo.sh launches inference/pipeline/entry.py
+under torchrun on every visible GPU, with seed 42 and the batch in
+assets/demo_samples.json:
+
+bash scripts/run_demo.sh
+RESOLUTION=540p FPS=12.5 bash scripts/run_demo.sh   # 540p at 12.5 fps
+SAMPLES=my_samples.json OUTPUT_DIR=output/run7 bash scripts/run_demo.sh
+
+The script takes SAMPLES, OUTPUT_DIR (default output/demo), SEED, RESOLUTION, FPS and MASTER_PORT from the
+environment. The demo batch runs the two stills in assets/ as I2V, the same two prompts again as T2V, and
+assets/sample_enhanced_t2v.json, a prompt already in the prompt enhancer's JSON.
+
+For a single clip, call the entry point directly:
+
+Image-to-video
+torchrun --nproc_per_node=8 inference/pipeline/entry.py \
+    --image assets/sample_000.jpeg --prompt-file assets/sample_000.txt --output output/
+
+Text-to-video, 540p at 12.5 fps, 15 s, vertical
+torchrun --nproc_per_node=8 inference/pipeline/entry.py --prompt "a red fox in snow" \
+    --resolution 540p --fps 12.5 --seconds 15 --aspect-ratio 9:16 --output output/
+
+Text-to-video with references, called ref_1, ref_2, ... in the prompt
+torchrun --nproc_per_node=8 inference/pipeline/entry.py --prompt "ref_1 walks into the room of ref_2 ..." \
+    --reference-groups '{"image_path": "person.png"}, {"video_path": "room.mp4", "audio_path": "room.mp4"}]'
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| --prompt / --prompt-file | | The prompt, inline or in a file. A .json file is read as a caption in the prompt enhancer's JSON. |
+| --image | | First-frame image (I2V). |
+| --reference-groups | | Reference media (R2V), as JSON or a file of it; see below. |
+| --resolution | 720p | 720p or 540p. |
+| --fps | 25 | 25 or 12.5. |
+| --aspect-ratio | 16:9 | 16:9, 9:16, 4:3, 3:4, 1:1 or 21:9. |
+| --seconds | 10 | Clip length. |
+| --seed | 42 | Seed of the video and audio noise. |
+| --samples | | A JSON list of requests, run with one model load. |
+| --video-decoder | turbo | turbo decodes with Turbo-VAED; wan with the Wan2.2 VAE, slower. |
+| --no-enhance | | Use the prompt as given; see Prompt enhancement. |
+| --output | output | Output directory. |
+| --skip-existing | | Skip the samples whose mp4 already exists, to resume a batch. |
+
+Resolution and frame rate
+
+| Aspect ratio | 720p | 540p |
+| --- | --- | --- |
+| 16:9 | 1280x720 | 896x512 |
+| 9:16 | 720x1280 | 512x896 |
+| 4:3 | 1120x832 | 832x624 |
+| 3:4 | 832x1120 | 624x832 |
+| 1:1 | 960x960 | 720x720 |
+| 21:9 | 1472x640 | 1120x480 |
+
+Every side is a multiple of 16, the VAE's spatial stride, and the video is saved at exactly this size. The VAE also
+compresses time by 4, so a clip is 1 + 4k frames long, with k chosen so that the clip lasts at least --seconds. At
+25 fps one more frame, a copy of the last, ends the clip: a 10 s clip has 250 frames at 25 fps and 125 at 12.5 fps. A
+12.5 fps clip is saved as a 12.5 fps video, without frame interpolation.
+
+On the same clip length, 540p has about half the video tokens of 720p, and 12.5 fps half those of 25 fps, so either one
+roughly halves the cost of a denoising step, and attention more than that. The memory taken by the weights stays the
+same.
+
+Samples files
+
+A samples file is a JSON list with one object per video:
+
+[
+  {"prompt_file": "assets/sample_000.txt", "image": "assets/sample_000.jpeg", "name": "fox_i2v"},
+  {"prompt": "a red fox in snow", "resolution": "540p", "fps": 12.5, "seconds": 20, "seed": 7}
+]
+
+An entry carries its prompt as prompt or prompt_file, and may set image, reference_groups, seconds,
+
+…（内容已截断）

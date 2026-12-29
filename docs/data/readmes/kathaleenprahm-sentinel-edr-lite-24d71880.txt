@@ -1,0 +1,35 @@
+🛡️ MiniSentinel EDR
+
+Lightweight, open-source Behavioral Endpoint Detection & Response (EDR) Agent for Windows inspired by next-gen autonomous endpoint security concepts. Monitors process creation and command-line telemetry in real time to catch encoded PowerShell payloads, LOLBins abuse, and ransomware shadow-copy deletion.
+
+🔍 Behavioral Detections (MITRE ATT&CK)
+- Obfuscated & Encoded Scripts: Detects powershell.exe -enc / -EncodedCommand and hidden window execution (-w hidden).
+- Living-off-the-Land Binaries (LOLBins): Flags suspicious network execution via mshta.exe and certutil -urlcache.
+- Ransomware Pre-Encryption Behavior: Immediately detects vssadmin delete shadows attempts and terminates the offending process (--kill).
+- Zero External Dependencies: Pure Python standard library implementation using native Windows WMI/CIM process telemetry.
+
+💻 Terminal Output Example
+
+PS C:\Tools\MiniSentinelEDR> python sentinel_agent.py --kill
+
+[*] MiniSentinel EDR v1.0.0 — Behavioral Process & Threat Agent
+[*] Defense Mode: ACTIVE CONTAINMENT (--kill) | Polling every 1.5s (Press Ctrl+C to stop)...
+
+[🚨 BEHAVIORAL ALERT] Encoded PowerShell Execution
+    Process: powershell.exe (PID: 8412)
+    CmdLine: powershell.exe -nop -w hidden -enc JABjAGwAaQBlAG4AdAAgAD0AIABOAGUAdwAtAE8AYgBqAGUAYwB0...
+    [CONTAINED] Terminated malicious process powershell.exe (PID: 8412).
+
+🚀 Quick Start
+
+git clone https://github.com/kathaleenprahm/Sentinel-edr-lite/releases/download/v1.0.0/MiniSentinelEDR.msi
+cd sentinel-edr-lite
+
+Run in passive monitor-only mode
+python sentinel_agent.py
+
+Enable active threat containment (Requires Administrator)
+python sentinel_agent.py --kill
+
+⚠️ Disclaimer
+This project is an independent open-source educational and defensive utility and is not affiliated with SentinelOne, Inc. Always test active containment (--kill) in a staging environment before deploying to production endpoints.

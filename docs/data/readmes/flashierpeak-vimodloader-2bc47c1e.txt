@@ -1,0 +1,155 @@
+Runs PC mods for GTA VI on PS5, as they are.
+
+Download beta 0.35 · Español · Buttons · Send your log · Give feedback · Ko-fi
+
+The goal of this project is to run every PC mod for GTA VI on PS5, using the original .asi and .dll files, without rewriting or recompiling them. We are not there yet: this is a beta, and not all mods work. The ones we support today are listed below.
+
+This is a beta. Expect graphical issues, bugs and crashes.
+- The game can close without warning. Save first, and keep a backup of your saves.
+- The console can shut down (kernel panic), mostly when you send the loader. It has started again normally every time so far, but you do this at your own risk.
+- Single player only. Do not go online with mods.
+
+What's new in beta 0.35
+
+Works with the latest Homestead, 0.5.3. With beta 0.34 and older, Homestead 0.4.0 and newer never opened its menu. Now the menu opens and moves smoothly, and you can use its wheel with the touchpad.
+
+Works together with OpenLeonidaMenu. Before, if it got into the game first, our mods did not load. Tested with its version 0.5.1 (not yet with 0.6) and kstuff-ng-p2k 1.06.2, on firmware 14.42. Give kstuff a few seconds to load before sending anything else: see how to load both.
+
+Also new:
+- Menus that fill the screen cost the game much less time per frame. This helps every mod.
+- Mods made with VISE 1.2.0 can run their scripts. Tested only with our own test plugin: tell us how yours goes.
+- The mods page shows the version of each mod, when the mod says it.
+- Mods that need a lot of memory, such as Homestead with its photos, now also use other free memory of the game. Before, running out of it closed the game.
+- Homestead now shows PlayStation buttons everywhere, also while decorating.
+- Lua mods made for ViceHook now find their scripts folder: see any other mod. Tested only with our own test script.
+- Many more Windows functions, for mods that did not start without them.
+- New Reset button in the mods page, inside Delete. It clears the settings and progress of a mod and keeps the mod. The old files are moved to /data/viceport/saves-old.
+- If the game closes early twice in a row, VIModLoader tells you.
+
+From beta 0.34:
+
+Fixes «This version of the game is not supported», the error beta 0.33 gave on some consoles with firmware 14.40 and 14.42, with game versions 01.002.001 and 01.003.001. If you got it, update.
+
+Also new: clearer Turn on / Turn off buttons on the mods page, and a notice when your mods are turned off.
+
+What you need
+
+- A jailbroken PS5 with an ELF loader listening on port 9021.
+- Your own copy of GTA VI, in one of these versions:
+
+| Game version | Firmware | Status |
+|---|---|---|
+| 01.003.001 | 14.42 | our main console, tested with beta 0.35 |
+| 01.003.001 | 14.40 | a user got Kerosene running |
+| 01.002.001 | 14.42 | a user reports that beta 0.34 works |
+| 01.002.001 | 13.42 | our second console, tested with an earlier build of 0.35 |
+
+With any other game version the game opens without mods. Other firmwares have not been tried.
+
+Quick start
+
+1. Close the game and restart the console if another version of the loader is running.
+2. Copy your mods to /data/GTAVI-MODS, or to a GTAVI-MODS folder at the root of a USB drive. Copy the mod itself, not the zip or the whole download: see which files to copy.
+3. Send VImodloader-beta-0.35.elf to port 9021, with your payload sender or from a computer:
+   nc -w 5 YOUR_PS5_IP 9021  With the original kstuff-NG 1.06, our console shut down twice when opening the game, once without our loader even running. With the p2k version above it has not happened so far, but we have only tried it a few times. Save first.
+
+Which files to copy
+
+A PC mod comes as a zip made for Windows. The PS5 does not need all of it. Do this with every mod:
+
+1. Extract the zip on your computer. Do not copy the zip to the console (the only exception is the Real Vehicles Pack).
+2. Ignore the installers: install.bat, INSTALL.cmd, .exe and .ps1 files, and ViceHook.dll or xinput1_4.dll. They are for PC, and VIModLoader already does that job.
+3. Copy the mod's files to /data/GTAVI-MODS, by FTP or with a USB drive. Below you have exactly which ones.
+
+Most mods are a file and a folder with the same name. Copy both, side by side. With only the .asi or .dll, the mod may open but without its pictures, texts or data.
+
+Pick your mod: Kerosene · Homestead · Fight Club VI · VISE · SuperGTA · VI Emotes · Real Vehicles Pack · Any other mod
+
+Under each title is the version we tested. Newer ones may work too, but their files can be arranged differently.
+
+Kerosene
+
+Tested: 0.14.5-alpha. Download Kerosene--victory-darner.zip from its releases. There is no separate download for the .asi: it is inside the zip, in the mods folder.
+
+| Inside the zip | Inside /data/GTAVI-MODS |
+|---|---|
+| mods/Kerosene.asi | Kerosene.asi |
+| mods/Kerosene/ | Kerosene/ |
+| install.bat, licenses/ … | not needed |
+
+If the menu opens but the Kerosene logo at the top is missing, you forgot the Kerosene folder.
+
+Homestead
+
+Tested: 0.3.1 and 0.5.3. Download Homestead-.zip from its releases. Not the one that says pengvin, and not the installer.
+
+| Inside the zip | Inside /data/GTAVI-MODS |
+|---|---|
+| homestead.dll | homestead.dll |
+| Homestead/ | Homestead/ |
+
+The folder has more than 3,000 small files, so FTP takes a while. Wait until it finishes.
+
+Fight Club VI
+
+Tested: 0.3.13-beta. Download the zip from its releases.
+
+| Inside the zip | Inside /data/GTAVI-MODS |
+|---|---|
+| fight_club.dll | fight_club.dll |
+| FightClub/ | FightClub/ |
+
+On the VIModLoader page, the FightClub folder appears separately and says «There is nothing here VIModLoader can use». That is normal: leave it there, the mod needs it.
+
+VISE
+
+Tested: 1.1.0. It does nothing on its own: SuperGTA and VI Emotes need it. Download VISE-Runner-Bundle--windows-x64.zip from its releases. You only need one file from it. Create the folders VISE and plugins on the console yourself:
+
+| Inside the zip | Inside /data/GTAVI-MODS |
+|---|---|
+| plugins/vise-luau.asi | VISE/plugins/vise-luau.asi |
+| everything else | not needed |
+
+You only need it once, even if you use both mods.
+
+SuperGTA
+
+Tested: 1.2.11. Needs VISE. Download the zip that says without-VISE from its releases. Create a folder called SuperGTA on the console and put the two folders inside, whole:
+
+| Inside the zip | Inside /data/GTAVI-MODS |
+|---|---|
+| mods/ | SuperGTA/mods/ |
+| packages/ | SuperGTA/packages/ |
+| INSTALL.cmd, setup/ … | not needed |
+
+VI Emotes
+
+Tested: 1.2.1. Needs VISE. Download it from its releases. Create a folder called VI-Emotes on the console and put the two folders inside, whole:
+
+| Inside the zip | Inside /data/GTAVI-MODS |
+|---|---|
+| plugins/ | VI-Emotes/plugins/ |
+| scripts/ | VI-Emotes/scripts/ |
+
+Real Vehicles Pack
+
+Tested: 1.0.0-wip. This one is different: copy the files just as you download them. Do not join the two parts and do not extract the zip. Download these three from its releases (3.7 GB) and put them in a folder of their own:
+
+| Downloads | Inside /data/GTAVI-MODS |
+|---|---|
+| levels.o6tail.part1 | Real Vehicles Pack/levels.o6tail.part1 |
+| levels.o6tail.part2 | Real Vehicles Pack/levels.o6tail.part2 |
+| pack-extras.zip | Real Vehicles Pack/pack-extras.zip |
+
+With the game closed, the loader converts the vehicles once and shows the progress. Wait for «Mods ready. You can open the game now.»
+
+Any other mod
+
+Extract it and look for the .asi or .dll file with the mod's name:
+
+- There is a folder with the same name next to it: copy both to /data/GTAVI-MODS, like Kerosene.
+- It has plugins, scripts or packages folders: create a folder with the mod's name and put them inside, whole, like SuperGTA. It probably needs VISE too.
+- It is a Lua mod for ViceHook (.lua or .luau files): copy its scripts folder to /data/GTAVI-MODS, and ViceLua.asi, from ViceHook, next to it.
+- It only has an installer, with no .asi or .dll inside: look for a manual download on the mod's page.
+
+…（内容已截断）

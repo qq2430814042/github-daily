@@ -1,0 +1,91 @@
+DT-OCR-1.0
+
+A lightweight 0.8B OCR model for text, tables and formulas.
+
+English · 简体中文
+
+DT-OCR-1.0 is developed by Ant Digital Technologies. It is a document parsing model fine-tuned from Qwen3.5 to recognize text, transcribe mathematical formulas and reconstruct table structures. For PDFs and images, PP-DocLayoutV4 analyzes the page layout to locate and classify each region. DT-OCR-1.0 then reads the contents of each region. The parser assembles the recognized content in reading order into a Markdown document, using LaTeX for formulas and HTML for tables.
+
+Quick start · Download models · Gallery · Usage
+
+🏆 Benchmark highlights
+
+- 🥇 97.83 overall on OmniDocBench v1.6 (1,651 pages), ranked #1 in the comparison on this page (Formula CDM 98.90, Table TEDS 97.11, Table TEDS-S 98.75, Text Edit 0.0251).
+- 🥈 94.07 overall on Real5-OmniDocBench, ranked #2 among the 18 compared models (Text 96.18, Formula CDM 91.20, Table TEDS 94.81, Table TEDS-S 97.14).
+- ⚡ 95.95 two-benchmark mean score at 4.09 pages/s (concurrency 160) on a single A800 GPU, leading all compared models in both accuracy and throughput — reaching 6.77 pages/s (95.94 mean score) with HPS (PaddleX High Stability Serving).
+- 🧩 Lightweight 0.8B recognition model (fine-tuned from Qwen3.5) paired with PP-DocLayoutV4 for multi-page PDFs, mixed Chinese/English layouts, HTML tables, and LaTeX formulas.
+
+All document parsing results above use our two-stage pipeline. See Benchmark results for comparison charts and tables, and the OmniDocBench reproduction guide for the evaluation procedure.
+
+📰 News
+
+- Upcoming: Technical report coming soon.
+- 2026-12-28: Model weights released on Hugging Face (inclusionAI/DT-OCR-1.0) and open-source code published on GitHub.
+- 2026-12-21: DT-OCR-1.0 released with a CLI, Python SDK, HTTP API, and official OmniDocBench v1.6 reproduction pipeline.
+
+Benchmark results
+
+OmniDocBench v1.6
+
+DT-OCR-1.0 scores 97.83 overall in the OmniDocBench v1.6 comparison (1,651 pages).
+
+| Model | Overall ↑ | Text Edit ↓ | Formula CDM ↑ | Table TEDS ↑ | Table TEDS-S ↑ |
+|:---|---:|---:|---:|---:|---:|
+| DT-OCR-1.0 | 97.83 | 0.0251 | 98.90 | 97.11 | 98.75 |
+
+Reproduction guide → Prepare the data, run inference and score predictions with the official evaluator.
+
+Real5-OmniDocBench
+
+DT-OCR-1.0 scores 94.07 overall, ranking second among the 18 models in the comparison image.
+
+| Model | Overall ↑ | Text ↑ | Formula CDM ↑ | Table TEDS ↑ | Table TEDS‑S ↑ |
+|:---|---:|---:|---:|---:|---:|
+| DT-OCR-1.0 | 94.07 | 96.18 | 91.20 | 94.81 | 97.14 |
+
+We evaluated PaddleOCR-VL-1.8 and DT-OCR-1.0 ourselves. Scores for the other 16 models come from the Real5-OmniDocBench results in the PaddleOCR-VL-1.8 model card.
+
+Throughput and accuracy
+
+DT-OCR-1.0 achieves a 95.95 two-benchmark mean score (OmniDocBench v1.6 and Real5-OmniDocBench) at a throughput of 4.09 pages/s (concurrency 160), leading all compared models in both accuracy and speed. With HPS (PaddleX's High Stability Serving framework), DT-OCR-1.0 further reaches 6.77 pages/s at a 95.94 mean score. Throughput is measured on a single A800 GPU using synchronous inference (rather than asynchronous inference).
+
+Capabilities and examples
+
+- Document parsing handles mixed Chinese and English text, multiple columns and multi-page PDFs. Tables use HTML and formulas use LaTeX.
+- Region recognition reads cropped text, tables or formulas directly, skipping layout detection.
+
+| Equity research | Financial statements | Paper abstract | Tables and inline math |
+|:---:|:---:|:---:|:---:|
+|  |  |  |  |
+
+Quick start
+
+Use Linux x86_64, Python 3.10 and one NVIDIA GPU with a CUDA 12.8-compatible driver. The download script fetches inclusionAI/DT-OCR-1.0 from Hugging Face and PP-DocLayoutV4 automatically (see model downloads for mirrors or local weight overrides).
+
+1. Install dependencies, download models and start the server
+
+In terminal 1, run these commands from the repository root. When you see DTOCR_VLLM_URL=..., leave the server running.
+
+bash scripts/install.sh &&
+bash scripts/download_models.sh &&
+bash scripts/start.sh
+
+2. Parse a document
+
+Open terminal 2 at the same repository root and replace document.pdf with the path to your PDF or image.
+
+source .venv/bin/activate
+export DTOCR_LAYOUT_MODEL="$PWD/assets/layout"
+dtocr parse document.pdf -o output --visualize --skip-existing
+
+Open output/document/document.md to read the result. You can view the annotated pages in output/document/visualization/.
+
+Repository guide
+
+| Path | Contents |
+|:---|:---|
+| examples/ | Single images, multi-page PDFs, batch processing and HTTP requests |
+| docs/ | CLI and Python SDK · Deployment and Docker · HTTP API |
+| benchmarks/omnidocbench/ | Metrics, inference scripts and official scoring instructions |
+
+Model card · Development · License · Legal notice

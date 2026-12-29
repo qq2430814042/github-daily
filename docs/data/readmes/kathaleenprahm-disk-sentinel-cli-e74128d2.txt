@@ -1,0 +1,33 @@
+💾 DiskSentinel CLI
+
+Lightweight terminal-based Hard Disk & SSD Health Sentinel for Windows endpoints. Queries native S.M.A.R.T. and Storage Reliability Counters to monitor NVMe/SSD wear levels, operating temperatures, and uncorrected read errors before catastrophic drive failure occurs.
+
+🔍 Key Capabilities
+- Real-Time S.M.A.R.T. Telemetry: Reads physical disk health status, SSD wear-level percentage, and thermal sensors directly from Windows Storage Management APIs.
+- Early Failure & Thermal Alerts: Flags overheating drives (>= 55°C configurable) and critically worn SSDs (` python disk_sentinel.py --max-temp 55
+
+[*] DiskSentinel CLI v1.0.0 — Hardware S.M.A.R.T. & SSD Health Monitor
+
+[HEALTHY] Samsung SSD 990 PRO 2TB (SSD, 1863.0 GB)
+    Temp: 39°C | Health/Wear: 98% life left | Uncorrected Errors: 0
+[HEALTHY] WDC WD40EFZX-68AWUN0 (HDD, 3726.0 GB)
+    Temp: 34°C | Health/Wear: N/A | Uncorrected Errors: 0
+
+[*] Logical Partition Usage:
+    Mount C:\ -> Free: 1120 GB / Total: 1862 GB (39.8% used)
+
+ Health Summary ===
+[OK] All storage devices are operating within normal parameters.
+🚀 Quick Startbash
+git clone https://github.com/kathaleenprahm/Disk-sentinel-cli/releases/download/v1.0.0/DiskSentinel.rar
+cd disk-sentinel-cli
+
+Run disk health diagnostics (Run as Administrator for full S.M.A.R.T. counters)
+python disk_sentinel.py
+
+Set custom temperature alert threshold (in Celsius)
+python disk_sentinel.py --max-temp 50
+`
+
+⚠️ Disclaimer
+Administrator privileges are recommended on Windows to read low-level Get-StorageReliabilityCounter telemetry. Always maintain regular backups regardless of S.M.A.R.T. status.

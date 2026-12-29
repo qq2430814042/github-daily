@@ -1,44 +1,50 @@
 Decepticon — Autonomous Red Team Agent
 
-What you can install: The latest final OSS release provides the terminal CLI and its Docker Compose stack. The Rust runtime is an opt-in source preview. The new native desktop app and upcoming self-hosted web workspace are not part of the current OSS installer.
+What you can install: The latest final OSS release provides the terminal CLI and its Docker Compose stack. Published v2.2.2 Compose uses decepticon-langgraph and langgraph dev. Live source Compose starts decepticon-quantum-agent and execs decepticon-quantum-server. The desktop app is not released, and there is no mobile app. Neither is part of the current OSS installer.
+
+Decepticon Desktop — Early Access
+
+Coming soon to macOS, Windows, and Linux. Join the waitlist to be among the first notified when early access opens.
+
+Join the Desktop waitlist →
 
 "Another AI hacker? Let us guess — it runs nmap and writes a report."
 
   Open-source CLI demo
 
-Coming soon: Self-hosted web workspace
+Roadmap
 
-The desktop app is taking longer than I thought. In the meantime, I figured I’d release the web app we used to charge for as a free, self-hosted Docker image.
+Product priority, in order. A later item does not ship ahead of an earlier one. Status is the public source state, not a release date.
 
-The web workspace brings the terminal, browser, Ghidra, and BloodHound together in one place. You can watch the agents use them live, right from your browser.
+1. Port Decepticon to Rust. In progress. The installable release is still the Python CLI and Compose stack. Live source Compose starts the Quantum image.
+2. Migrate the agent runtime to Quantum Agent. The same cutover as the Rust port, not a second rewrite. Tracked as the v3.0.0 parity gate. Live source Compose starts decepticon-quantum-agent and execs decepticon-quantum-server. Published v2.2.2 still uses decepticon-langgraph and langgraph dev. The public scoreboard stays open until every gate is met.
+3. Release the desktop app. The Tauri work shell in clients/desktop attaches to the Rust work_server. It is not in the installer. The current OSS runtime does not yet answer intake turns or authorize a run from that shell.
+4. Release the mobile app. Not started in the public tree. There is no clients/mobile directory and no mobile repository.
+5. Integrate Decepticon and AutoBot. A non-human, AI-native security system. The mechanism is continuous offensive and defensive interaction, not a one-shot report. AutoBot is a separate pre-release project. The Quantum image registers graph autobot only when DECEPTICON_ENABLE_BLUE=1 and a Blue model name is set. Live source Compose starts that Quantum image and does not install bs-autobot. Published v2.2.2 still installs bs-autobot on the Python path when Blue is enabled. A measured Blue model turn remains open (#1301).
 
-Try the interactive preview
+The interactive preview below is a site preview. It is not the OSS installer, and it is not a release ahead of the desktop app.
 
-WEB DEMO
+Open the site preview
+
+Site preview
 
 Install
 
-These commands install the current OSS release. The launcher starts the
-services on your machine with Docker Compose and opens the terminal CLI.
+Required: Docker with Compose v2, running.
 
-Prerequisites: Docker and Docker Compose v2.
-Supported on macOS (Apple Silicon + Intel), Linux (amd64 + arm64), and Windows (amd64 + arm64) — native via PowerShell or via WSL2 (Ubuntu / Kali).
+macOS, Linux, WSL2
 
-macOS / Linux / WSL2
 curl -fsSL https://decepticon.red/install | bash
-decepticon onboard   # Interactive setup wizard (provider, API key, model profile)
-decepticon           # Start the core stack and drop into the terminal CLI
+decepticon onboard
+decepticon
 
-The default start brings up the local core services (LiteLLM, PostgreSQL,
-Neo4j, Skillogy, LangGraph, and sandbox) and launches the terminal CLI.
-Specialist workloads (BloodHound CE, Sliver C2, REA/Ghidra) start on demand.
+Windows (PowerShell)
 
-Windows (PowerShell, native)
 irm https://decepticon.red/install.ps1 | iex
 decepticon onboard
 decepticon
 
-→ Quick start · Full setup walkthrough
+onboard sets up your model and API key. Manual install: setup guide.
 
 Inside the interactive CLI
 
@@ -121,30 +127,8 @@ Interactive shells, actually. Real offensive tools are interactive (msfconsole, 
 
 Hardened sandbox isolation. All commands run inside a Kali Linux sandbox on a dedicated operational network (sandbox-net), separate from the management plane (decepticon-net). LangGraph drives the sandbox via the Docker socket. → Architecture
 
-Offense serves defense. The planned Offensive Vaccine loop will turn findings into defense improvements through an attack → defend → verify cycle.
+Offense serves defense. The planned Offensive Vaccine loop turns findings into defense improvements through an attack → defend → verify cycle. The Decepticon and AutoBot system that closes that loop is priority 5, after the Rust port, the Quantum Agent runtime, the desktop app, and the mobile app.
 
 Architecture
-
-Two-network design. The always-on management plane (LiteLLM, PostgreSQL, Skillogy, LangGraph) and the always-on sandbox plane stay up across the whole engagement; everything else is dynamic-spawn — specialist workloads (BloodHound CE, Sliver C2, REA/Ghidra, …) come up only when the orchestrator calls ops_start(...) (see ADR-0006). Networks: management on decepticon-net; sandbox + C2 server + targets on sandbox-net. Neo4j is dual-homed so the agent (on management) can persist findings written from inside the sandbox.
-
-→ Architecture deep dive · Knowledge graph
-
-Agents
-
-16 specialist agents organized by kill chain phase, with a fresh context window per objective — no accumulated noise.
-
-Orchestration · Reconnaissance · Exploitation · Post-Exploitation · Vulnerability Research · Domain Specialists (AD, Cloud, Smart Contracts, Reversing, Analyst).
-
-→ Full agent roster and middleware stack
-
-Models & Providers
-
-Tier-based, credentials-aware fallback chain. You declare which credentials you have in priority order; Decepticon builds the primary→fallback chain at every tier from there.
-
-| Profile | Tier per agent | Use case |
-|---------|----------------|----------|
-| eco (default) | Per-agent (HIGH for orchestrator/exploiter/patcher/analyst, MID for execution, LOW for recon/soundwave) | Production |
-| max | Every agent on HIGH | High-value targets |
-| test | Every agent on LOW | Development / CI |
 
 …（内容已截断）

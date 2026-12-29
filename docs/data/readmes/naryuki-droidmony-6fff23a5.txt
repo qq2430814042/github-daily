@@ -1,0 +1,75 @@
+An app that runs HarmonyOS on Android phones, without root or a virtual machine.
+
+  Getting started ·
+  How it works ·
+  Build ·
+  日本語 ·
+  简体中文
+
+Droidmony starts HUAWEI's own HarmonyOS 7 on your Android phone. Its programs run directly on the phone's CPU, and Droidmony's runtime takes the kernel's place. Besides the HarmonyOS of the Pura 70 Pro+, it also runs the desktop one of the MateBook Pro.
+
+Work in progress. Expect rough edges. Snapdragon phones are supported; Mali and Immortalis GPUs are on trial: on a Xiaomi 15T Pro (Dimensity 9400+, Immortalis-G925) it starts, and the lock screen, the home screen and the settings are drawn right. No other Mali phone has been tried: which Mali GPUs may work, and pictures.
+
+What it can do
+
+- Several containers. Keep the phone's and the desktop's HarmonyOS side by side, each with its own apps and data.
+- GPU graphics. The interface, its glass effects and WebGL are drawn by the phone's GPU, on 120 Hz screens too.
+- Sound and cameras. HarmonyOS uses the phone's speaker, microphone and cameras.
+- In step with your phone. Network, SIM status, battery, screen brightness, clock and time zone follow Android.
+- Install .hap apps. Unsigned ones too: Droidmony signs them on the phone.
+- Change what is inside. Edit the model and serial number, open a root shell, read the logs, or start HUAWEI's own recovery.
+- Three-finger menu. Swipe down for the on-screen PC keyboard, the performance overlay and power options. A button on the screen can open it too.
+
+Not supported yet
+
+These are the next things to work on, in no fixed order. Help is welcome.
+
+- GPUs other than Adreno and Mali. Phones with Xclipse or PowerVR cannot run HarmonyOS yet, nor can older Mali GPUs such as G57, G68, G77 and G78 (the list).
+- Downloads from AppGallery. It asks for a certificate that only HUAWEI's own devices carry. Signing in with a HUAWEI ID works, and .hap files can be installed from Droidmony.
+- Calls and SMS. The SIM's status is shown, but HarmonyOS cannot use it to call or text.
+- Bluetooth, NFC and location.
+- Motion sensors, vibration and fingerprint.
+- USB. HarmonyOS does not see devices on the USB port; only keyboards and mice are passed on by Android. Debugging works over Wi-Fi only, and has not been tried in full.
+- Alarms while the phone sleeps. HarmonyOS cannot wake Android.
+- System updates from inside HarmonyOS. They have not been confirmed to work.
+- Camera modes. Portrait, night and pro mode take the same picture as photo mode.
+- HDR. It can be switched on, but is still on trial.
+- Several containers running at once. You can keep many, but only one runs at a time.
+- Other models. Only the firmware of the Pura 70 Pro+ and the MateBook Pro has been tried.
+
+How it works
+
+Each HarmonyOS process is an ordinary Linux process inside the app. What Android's kernel lacks, and the system calls an app may not make, are handled by Droidmony's runtime.
+
+Graphics go to the phone's GPU through Mesa's Turnip driver (Adreno) or PanVK (Mali), with a layer added for HarmonyOS. Drivers of Droidmony's own connect the display, touch, sound, video, cameras, Wi-Fi and SIM to Android.
+
+More in docs/how-it-works.md.
+
+Getting started
+
+1. Download the APK from the releases and install it, or build it yourself.
+2. Open Droidmony and lift the limits on battery and processes in its setup. HarmonyOS runs more than 100 processes.
+3. Create a container. The app downloads the firmware from HUAWEI's server (7 GB, or 12 GB for the desktop), or takes an update package you already have.
+4. Start it, and go through the setup guide.
+
+Android 12 and Linux 4.19 or newer are needed. Making a container needs 13 GB of free storage, or 22 GB for the desktop.
+
+Taking part
+
+Faults, requests and reports on phones are welcome as issues, questions in the discussions. CONTRIBUTING.md says how, also for pull requests. Translations into your language are welcome: how to translate. Please report security problems in private.
+
+Legal
+
+Droidmony is an independent project, not affiliated with or endorsed by Huawei or Google. HarmonyOS, HUAWEI, Pura, MateBook and AppGallery are trademarks of Huawei; Android is a trademark of Google LLC. This repository contains no HUAWEI firmware.
+
+The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.
+
+License
+
+AGPL-3.0. Other people's work stays under its own license: THIRD_PARTY.md.
+
+Acknowledgements
+
+Droidmony was inspired by iDroid. Our heartfelt thanks to its authors.
+
+The port to Mali GPUs is by adamk324. It builds on Mesa's PanVK and on the patches of panvk-kbase-android for Arm's kernel driver.

@@ -1,0 +1,41 @@
+Projects for Pi Roam
+
+Talk to one agent. It runs the others.
+
+Tell it what has to happen. It splits the work into threads that run at the same time, and the ones that touch code get a git worktree of their own. The panel shows where each of them stands. Open one and talk to it directly, or leave it alone until it has a question.
+
+Install
+
+In Pi Roam, open Coding, press the gear at the bottom of the sidebar and choose Plugins under This Pi. Press Add plugin and enter:
+
+git:github.com/benvinegar/pi-roam-projects
+
+Then press + next to Projects in the sidebar.
+
+You need Pi Roam 1.12 or newer, and git and npm on the machine it runs on. Pi's installer doesn't bring npm. Without it, all you see is "installing its dependencies failed". For pull requests you also need gh.
+
+Keep typing
+
+The agent you talk to never sits waiting for a thread. When it tries, the plugin refuses the call. So if you think of something else halfway through, just say it. That usually becomes a thread too.
+
+Threads started together take up one line in the chat. Point at it to see how each is doing.
+
+It asks when it's your call
+
+A question puts an amber dot on the project and moves the thread to the top of the list. Failed checks, merge conflicts and a maintainer's review don't come to you first. They go back to the thread that opened the pull request, and it carries on from there.
+
+Use the other computer too
+
+Tick the machines threads may run on. Any machine you've added to Pi will do. If one has Boxery, tick the box below it and threads do their builds and tests in a VM. The agents themselves stay in your Pi, so leave it running.
+
+Ask for a dashboard
+
+Or a checklist, or a map. Pi makes it in the project and gives it a tab beside the threads.
+
+The rest
+
+Shared memory, pinned files, limits and the tools agents get are in the reference. What changed is in the changelog.
+
+The screenshots show the real plugin with a made-up app and scripted agents. demo/ takes them again.
+
+MIT

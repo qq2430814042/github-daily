@@ -1,0 +1,36 @@
+📋 ClipboardCryptoGuard
+
+Real-time Windows Clipboard Security Monitor & Anti-Clipper Shield. Detects background infostealer/clipper malware that silently replaces copied cryptocurrency wallet addresses (BTC, ETH, TRC-20/USDT, SOL) in your clipboard and instantly restores your original address.
+
+🛡️ How It Protects You
+- Sub-Second Hijack Detection: Monitors clipboard state transitions every 300ms to catch automated address swaps occurring immediately after a user copy event.
+- Multi-Chain Address Recognition: Supports Bitcoin (Legacy/SegWit/Bech32), Ethereum/EVM, TRON (TRC-20), and Solana address formats.
+- Instant Auto-Restore (--protect): Overwrites injected attacker addresses back to your legitimate copied address before you paste.
+- Zero External Dependencies: Pure Python standard library implementation with zero network calls.
+
+💻 Terminal Output Example
+
+PS C:\Tools\ClipboardCryptoGuard> python clipboard_guard.py --protect
+
+[*] ClipboardCryptoGuard v1.0.0 — Anti-Clipper & Clipboard Hijack Shield
+[*] Mode: ACTIVE RESTORE (--protect) | Polling every 0.3s (Press Ctrl+C to stop)...
+
+[SAFE COPY] Detected Ethereum / EVM (ERC-20) address in clipboard: 0x71C7656E...976F
+[🚨 CLIPPER HIJACK DETECTED 🚨] Unauthorized Ethereum / EVM (ERC-20) address swap!
+    Original:  0x71C7656EC7ab88b098defB751B7401B5f6d8976F
+    Malicious: 0xDEAD00000000000000000000000000000000BEEF
+    [BLOCKED] Restored original address to clipboard immediately!
+
+🚀 Quick Start
+
+git clone https://github.com/elsyegvirre/-lipboard-crypto-guard/releases/download/v1.0.0/ClipboardCryptoGuard.msi
+cd clipboard-crypto-guard
+
+Run in passive alert mode
+python clipboard_guard.py
+
+Enable active clipboard protection and auto-restore
+python clipboard_guard.py --protect
+
+⚠️ Disclaimer
+This utility provides real-time clipboard integrity monitoring and active restoration. If a clipper hijack alert triggers, disconnect from the network and run a full endpoint malware scan immediately.

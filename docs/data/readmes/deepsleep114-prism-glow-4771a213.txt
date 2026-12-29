@@ -1,0 +1,59 @@
+Prism Glow
+
+给 Windows 版 Codex 桌面端加入响应鼠标的壁纸类别，现在可以观看各个模型Token用量。优化了桌面性能，增加了壁纸分辨率，终于支持高精度壁纸以及特效了。
+
+Wallpaper Engine 原生联动与性能优化
+在 Codex 里直接挑选已下载的创意工坊壁纸。视频可直接播放原片，原生场景最高可选 4K，还能在「纯实时」和「省电循环」之间切换。
+
+下载 Windows 版 v0.1.0　·　使用指南　·　更新记录　·　GPL-3.0-only
+
+图为独立预览页。模型名称和数值都是演示样例。
+
+开始使用
+
+1. 安装 Node.js 22 或更高版本。需要 Windows 版 Codex 桌面应用，只有命令行工具无法使用。
+2. 从 Releases 下载 Prism-Glow-v0.1.0-Windows.zip。完整解压到一个长期保留的文件夹。
+3. 双击 Install.cmd，核对提示后输入 Y 并回车。无需安装 npm 依赖。
+4. 保存工作，从系统托盘完全退出 Codex。在开始菜单打开 Codex (Prism)，按 Alt + Shift + P 打开面板。
+
+已有 Codex Prism 的用户请先保留旧版目录。两版共用用户设置、启动入口和登录启动任务，一次启用一个版本。安装脚本会在本机备份已有配置和启动脚本。
+
+Wallpaper Engine
+
+启动 Steam 版 64 位 Wallpaper Engine，等订阅的壁纸下载完成。在 Codex 主窗口按 Alt + Shift + P，打开「壁纸」，先选一张基础壁纸，再打开 Wallpaper Engine 图库。Prism Glow 会从多个 Steam 库中查找兼容的工坊项目。
+
+| 想要的效果 | 怎么选 |
+| --- | --- |
+| 看原生场景的实时变化 | 选「纯实时」。场景分辨率可选原生、1080p、1440p 或 4K，渲染上限可选 24、30 或 60 FPS。窗口隐藏时暂停采集。 |
+| 用电池时减少持续渲染 | 选「省电循环」。最多缓存 24 秒画面，以最高 24 FPS 循环播放。缓存完成后停止实时采集。 |
+| 保留视频原画质 | 选择兼容的 MP4 或 WebM 工坊壁纸，直接播放原片。打开「光随鼠标」可叠加跟随指针移动的柔光。 |
+
+4K 和 60 FPS 是可设置的上限。 实际效果取决于壁纸源文件、显卡和引擎设置。Prism Glow 不会修改 Wallpaper Engine 的全局帧率。部分网页壁纸只支持预览或提取本地背景，详见壁纸兼容性与特效说明。
+
+三个入口
+
+| 面板 | 试一试 |
+| --- | --- |
+| 外观 | 选「清透」「磨砂」或「流光」。保留正在使用的壁纸，再单独调整玻璃折射和环境光。 |
+| 壁纸 | 选内置风景、导入图片或视频，打开「光随鼠标」。装有 Wallpaper Engine 且有兼容项目时，主窗口会出现工坊图库。 |
+| 数据 | 点「读取本机用量」，切换今天、近 7 天、近 30 天。展开模型可看输入、缓存、输出、推理和响应次数。 |
+
+数据中心只在点击时读取本机用量条目。结果保留在内存中，关闭面板后清除。计数取决于本机可用日志，包含归档和子任务。它和账号账单、首页热力图各自独立。 同一目录内的不同账号可能合计。安装包没有个人会话、壁纸订阅或第三方播放器。
+
+使用边界与卸载
+
+这是非官方社区项目。启动器使用本机回环调试端口，其他本地程序可能通过该端口控制应用。请在可信电脑上使用。客户端升级可能影响兼容性。网页壁纸的原引擎模式需要每次明确确认，可能联网或播放音频。
+
+双击 Uninstall.cmd 移除当前 Prism 启动入口，保留本地设置与图库。完全退出后再从原始 Codex 快捷方式打开。切回旧版、使用说明和测试命令见 中文指南。
+
+来源与许可
+
+本版由 Deepsleep114 于 2026-12-28 基于 XiGuaOhh / Codex Prism v0.4.7 修改。原作为 RMvdesi / Obsidian Prism。与 OpenAI、上游作者和 Wallpaper Engine 没有官方隶属或代言关系。
+
+GPL-3.0-only · 修改声明 · 第三方致谢 · 更新记录
+
+English
+
+Wallpaper Engine support on Windows. Browse compatible Workshop items across Steam libraries, play original videos directly, or use native scenes in Live or Eco loop mode. Live mode supports settings up to 4K and 60 FPS, subject to your hardware and engine settings. Eco loop caches up to 24 seconds of animation and stops live capture once the loop is ready.
+
+An unofficial Windows edition of Codex Prism with three glass presets, pointer-responsive backgrounds, local Wallpaper Engine integration and an on-demand breakdown of local token usage by model. Extract the full archive, keep it in place and run Install.cmd with Node.js 22+. Quit the desktop app completely, then start Codex (Prism) and press Alt + Shift + P. Use Uninstall.cmd to remove the shared launcher. Read usage only on trusted profiles, as the local 30-day snapshot can include several accounts. This unofficial launcher enables loopback debugging, which other local processes may access.

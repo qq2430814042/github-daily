@@ -1,0 +1,120 @@
+English &middot; Bahasa Indonesia &middot; Bahasa Melayu &middot; Español &middot; 日本語 &middot; 简体中文
+
+not-just-x
+
+An anti-slop and humanizer skill for every medium, in English, Indonesian and Mandarin Chinese.
+
+It finds the habits that make text sound machine-made, explains why, and rewrites them so they read like a careful person wrote them. Facts stay where they are. It works on prose, captions, product pages, career documents, papers, code comments and developer text, UI strings, documentation, prompts and data narratives. One skill folder, plain Markdown references, small Node scripts, zero dependencies.
+
+The name comes from the sentence every model loves: "It's not just X, it's Y."
+
+You don't need a frontier model to avoid AI slop or write like a person. The rules, checks and rewrite guidance live in plain files and small scripts, so they work alongside the model you already use.
+
+See it on a real edit
+
+Before
+
+Failure isn't the opposite of success, it's part of it. Last year I launched a course that sold just 7 seats. It taught me the real value of listening to your audience. Most creators skip this step. Don't be most creators.
+
+After
+
+Last year I launched a course and sold 7 seats. I should have listened to my audience first. fill in: what they told you afterwards]
+
+The gap at the end is on purpose. The draft does not say what the audience told them, so the skill asks instead of making it up.
+
+What it does
+
+Detect. It marks weak sentences with reasons and gives a 0 to 100 slop score. Every point traces to a rule and a sentence.
+
+Transform. It checks, edits, writes from notes, or retells machine-shaped sentences while keeping the writer's good lines, jokes, sign-offs, paragraph breaks and register.
+
+Guard. It compares numbers, units, dates, names, quotes, links, citations and hedges before and after. Missing facts become [fill in: ...] gaps, not inventions.
+
+Match and check. It profiles a voice from two or three samples, checks citations and p-values for papers, and keeps English, Indonesian and Mandarin Chinese separate instead of translating one from the other.
+
+What it handles
+
+Every request starts from the universal contract [core.md, the language files (english.md, indonesian.md, chinese.md, register.md, voice.md), one domain core and the closest sub-medium file. The manifest lists all 11 domains and 39 sub-mediums, and route.mjs reads it to suggest a domain and sub file.
+
+| Medium | Status | Sub-mediums |
+|---|---|---|
+| Content | Ready | caption, email, long-form, ads, script |
+| Product | Ready | landing, listing, pricing-support |
+| Career | Ready | cv, cover-letter, profile, reviews |
+| Academic | Ready | abstract, paper, citations-stats |
+| Code | Ready | comments, commits-pr, readme-docs, errors-logs |
+| UI/UX | Beta | errors, microcopy, notifications-a11y |
+| Docs | Beta | readme-api, runbook-adr, changelog-release, guide |
+| Prompts | Beta | system, tools, rag-structured |
+| Data | Beta | dashboard, charts, metrics-dictionary |
+| Education | Beta | feedback, rubric-lesson, quiz |
+| Formal | Beta | letters, notices, policy-sop, speech |
+
+Install
+
+Claude Code plugin:
+
+claude plugin marketplace add farrashaykar/not-just-x
+claude plugin install not-just-x@not-just-x
+
+For other agents, copy the folder skills/not-just-x to your agent's skills directory, for example .claude/skills/, .opencode/skills/ or .agents/skills/. The skill is plain SKILL.md, Markdown references and Node scripts, so any agent that reads skills can use it. Scripts need Node 20 or newer and no packages. Without Node the skill still works from the reference files.
+
+Stay updated. In Claude Code, turn on auto-update for the not-just-x marketplace in /plugin (Marketplaces), or run claude plugin marketplace update not-just-x and then claude plugin update not-just-x. In a copied skill folder, node scripts/update.mjs checks GitHub for a newer release and --apply updates it in place; in a git clone, git pull works too. Releases are listed in CHANGELOG.md.
+
+You can also run the scripts directly:
+
+node skills/not-just-x/scripts/slop.mjs draft.md
+node skills/not-just-x/scripts/check.mjs --start draft.md
+node skills/not-just-x/scripts/check.mjs draft.md
+node skills/not-just-x/scripts/facts.mjs before.md after.md
+node skills/not-just-x/scripts/voice.mjs mine1.md mine2.md --draft new.md
+node skills/not-just-x/scripts/paper.mjs thesis.md --lookup
+node skills/not-just-x/scripts/route.mjs "bikinin caption ig"
+
+check.mjs and slop.mjs also accept --fail-on : the process exits with code 2 when the score reaches that threshold, so a CI step can stop on it.
+
+Everything runs on your computer. Only paper.mjs --lookup (sends the DOI) and scripts/update.mjs (checks GitHub for a new release) use the network. You can ask in your own words:
+
+this sounds like ChatGPT, fix it but keep the numbers
+rapihin caption ini dong, jangan kaku, tetep pake gue
+does this read as AI? don't change it, just tell me where
+rewrite this error message and keep the error code
+humanize these three prompts without making them vague
+
+How it works
+
+The skill first decides whether you want a check, an edit, a new text from notes or a voice match. It loads the matching language and medium reference, uses deterministic rules when Node is available, then does a second pass for what editing breaks: a lost fact or qualifier, a deleted joke or sign-off, merged paragraphs, flattened wording, a register shift or a run of choppy sentences. More detail is in docs/ARCHITECTURE.md.
+
+How well it works
+
+Evaluation overview
+
+| Evaluation | Scope | Latest result | Details |
+|---|---|---|---|
+| Unit and rule tests | tests/, no model | 201 tests pass | npm test |
+| Trigger cases | 20 prompts (10 should start, 10 should stay quiet) | Claude Code 20/20, default OpenCode 20/20 | docs/MODELS.md |
+| Behaviour cases | 46 cases (23 English, 23 Indonesian) | Checks passed: Claude Code 98% English / 96% Indonesian, default OpenCode 99% / 94% | docs/MODELS.md |
+| Peer comparison | 24 held-out tasks, 7 English and 9 Indonesian arms, 3 judge readings | not-just-x mean rank 4.3/7 English and 4.6/9 Indonesian; facts kept 100% / 99% | evals/compare/RESULTS.md |
+| Detector benchmark | 7 open detectors, 5% false-alarm threshold | greyscope 96.0% at 5% FPR (AUC 0.991); desklib rerun on the new set: 41.7% to 8.3% before/after (12 pairs); larger detectors need GPU | evals/detectors/README.md |
+| Model and harness matrix | Claude Code, OpenCode, 7 models | trigger and behaviour results per model | docs/MODELS.md |
+| Routing and classifier experiments | BM25 router, TF-IDF classifier | router applied as an optional helper; classifier rejected after the confound audit | experiments/README.md |
+
+Peer comparison
+
+The comparison had 24 held-out drafts, 12 English and 12 Indonesian. A plain prompt, not-just-x and the peer skills edited each draft, and a judge who did not know which arm made which version ranked every version three times. This is the 28 December 2026 run with editor deepseek/deepseek-v4.1-flash-1214 and judge deepseek/deepseek-v4.1-flash-1214.
+
+| English arm | Mean rank | Indonesian arm | Mean rank |
+|---|---|---|---|
+| humanizer | 2.6 | avoid-ai-writing | 3.7 |
+| avoid-ai-writing | 3.8 | humanizer-id | 4.4 |
+| plain | 4.2 | humanizer | 4.4 |
+| no-ai-slop | 4.2 | not-just-x | 4.6 |
+| anti-slop | 4.2 | plain | 4.7 |
+| not-just-x | 4.3 | anti-slop | 5.3 |
+| stop-slop | 4.7 | humanizer-indonesia | 5.9 |
+| | | no-ai-slop | 6.0 |
+| | | stop-slop | 6.1 |
+
+not-just-x kept 100% of listed facts in English and 99% in Indonesian, with 0.0 statements added per text and 0.2 changed statements in English, 0.0 in Indonesian. Its strongest scores were clarity (4.5/5 English, 4.9/5 Indonesian) and keeping the meaning (4.5/5 English, 4.3/5 Indonesian). The plain prompt was ahead in English (4.2 against 4.3); in Indonesian not-just-x was fourth of nine arms. Full tables, intervals and judge reasons are in evals/compare/RESULTS.md. A summary is in docs/BENCHMARKS.md.
+
+…（内容已截断）

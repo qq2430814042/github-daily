@@ -1,0 +1,136 @@
+Smooth Desktop
+
+A calm, fast desktop for Windows 11: a floating glass bar, Start, quick search, a file explorer and a task manager.
+One file. Everything is undone the moment you quit.
+
+Download · What is better · What it costs · Quit, and it is gone · Changes
+
+Smooth Desktop takes the place of the taskbar, Start, Alt+Tab, quick settings, File Explorer, Task Manager and the menu of the desktop.
+It is one native program written in Rust, drawn by the compositor that Windows itself uses. No browser engine, no service, no account.
+
+Smooth
+Everything moves on springs at the refresh rate of your screen, and can be interrupted at any moment. Even the text cursor glides.
+Light
+The bar rests at 0.02–0.05 % of the processor and about 40 MB of memory. An open folder window takes 11 MB. Nothing runs while nothing happens.
+Fast
+A folder window is on the screen in 115–135 ms, whatever drives are plugged in, and nothing stalls after that.
+
+Reversible
+Choose Quit and the taskbar, Explorer and Task Manager of Windows are back at once. No system file is ever touched.
+Complete
+Bar, Start, search, clipboard, screenshots, explorer, task manager. All in one exe, with nothing beside it.
+Up to date
+New versions install themselves, silently, while you are away. One switch turns that off.
+
+See it
+
+Explorer · tabs, thumbnails, archives, a look into any file with Space
+
+Task Manager · processes, performance, startup, services, rules
+
+What you copied · Win+V, with pictures you can actually see
+
+Settings · every change applies at once
+
+What is better here
+
+Smooth Desktop grew out of two good projects: Smooth, a glass bar with Start and panels, and
+WinRust, a set of tools with a file manager and a task manager. Here they are one program with one look, and
+most of the work went into what you feel rather than what you can list:
+
+- Motion. Tabs, hover, menus, dialogs, lists and the caret all follow exact time instead of a coarse timer, so nothing jumps and nothing drags on.
+- Opening a folder never waits for a drive. Names and free space of all drives are read in the background. A sleeping USB stick used to freeze the window for up
+  to a second; now it opens in 115–135 ms.
+- Details. Icons sit exactly in the middle of their highlight. Gaps are equal. Cut files fade the moment you press Ctrl+X, even while another
+  program holds the clipboard. The glass never shows what it should not.
+- Close to zero at rest. Closed windows do not run, open ones sleep between events, and the memory needed for starting is given back.
+- One exe instead of many. No installer, no administrator rights, no scheduled jobs of its own apart from Start with Windows, if you want it.
+- Leaving is one click. Not an uninstaller that restores a list of changes: the changes only hold while the program runs.
+
+What it does
+
+The bar has one island per thing: apps, date and weather, memory, processor, disks, network, GitHub activity, screen time, wallpaper. Drag islands and apps to
+reorder them. Icons grow under the pointer, windows show live previews that can be dragged to where the window should go, a program that wants you turns amber.
+It appears on every screen, at the bottom or at the top, and can hide by itself.
+
+The pill in the middle shows what matters now: the music with a live sound wave, a running timer, the next event, a notification, a volume change, a
+microphone or camera in use, a login code to copy. Click it and it becomes the home panel: a player, timer and focus mode, the last things you copied, files you
+dropped there, to-dos, notifications and a calendar. “Dentist at 3 pm tomorrow” is enough to add an event.
+
+Start and search open with the Windows key: apps, Steam games, settings, files, sums, a few words with a meaning of their own (timer 10, yt lo-fi,
+gh rust), and the web.
+
+Quick search opens with Alt+Space in any program: one line, the best answer on top, and the rest sorted into apps, commands, files and the web.
+
+The explorer opens with Win+E and wherever a folder is opened. It has tabs, a tidy side pane, thumbnails, folder sizes, search, renaming of many
+files at once, and undo. Space shows a look into the selected file: pictures, Photoshop files, and music and videos that play. ZIP archives open
+like folders and are packed and unpacked without another program. The same menu, and pasting, work on the desktop.
+
+The task manager opens with Ctrl+Shift+Esc: processes, performance with graphs for every disk, network and graphics card, app
+history, startup, users, services, and rules that a program keeps after a restart.
+
+What you copied opens with Win+V: texts, links, colours, files and pictures. Type to search, and Enter puts it right where you were typing.
+A screenshot flies into the pill and waits there for a few seconds. Drag it straight into a chat or a folder.
+
+Alt+Tab shows live windows: type to filter, press a number to jump, Delete to close. Quick settings hold Wi-Fi, Bluetooth, sound output, a volume for every app,
+brightness (external monitors too), power mode, a colour picker and the icons other programs keep in the notification area.
+
+Colours follow the wallpaper. There is a dark and a light theme, keyboard control everywhere, names and values for screen readers, and no movement when Windows is told to
+show no animations. 16 languages: English, Čeština, Deutsch, Español, Français, Italiano, Magyar, Polski, Português, Tiếng Việt, Türkçe, Русский, 日本語, 简体中文, 繁體中文, 한국어.
+
+All keys
+
+| Keys | |
+|---|---|
+| Win or Ctrl+Esc | Start and search |
+| Alt+Space | quick search |
+| Win+E | explorer |
+| Ctrl+Shift+Esc | task manager |
+| Win+1…9 | that app on the bar; with Shift a new window |
+| Win+A | quick settings |
+| Win+N | notifications in the home panel |
+| Win+Ctrl+V | volume of each app, and where the sound goes |
+| Win+B | the notification-area icons, with the arrows |
+| Win+V | what you copied; Ctrl+Enter copies it without pasting, Ctrl+P keeps it |
+| Alt+Tab | windows |
+| middle click on an app | a new window, or close it: Settings → Bar → Apps |
+| drag a window's preview | move the window there, also to another screen; Esc puts it back |
+| Shift+right click on a tray icon | pin it, unpin it or end its program |
+
+Each of these can be handed back to Windows in the settings.
+
+Getting it
+
+1. Download smooth-desktop.exe and put it in a folder where it can stay.
+2. Start it. That is all.
+
+It is not signed, so Windows SmartScreen may ask the first time: More info → Run anyway. The release page shows the SHA-256 of the file; compare it with
+Get-FileHash smooth-desktop.exe if you like to be sure.
+
+smooth-desktop.exe              the real thing
+smooth-desktop.exe --try        beside the Windows taskbar, no keys taken
+smooth-desktop.exe --install    copies it to your programs, with a shortcut
+smooth-desktop.exe --quit       ends it
+smooth-desktop.exe --restore    brings the taskbar of Windows back, whatever happened
+
+Needs Windows 11 on x64.
+
+Updates
+
+Settings → About → Auto-update is on by default. Every six hours the program asks GitHub whether there is a newer release. If there is one:
+
+1. it is downloaded in the background, and thrown away unless its size and SHA-256 match what GitHub published;
+2. it has to start and say its version before anything is replaced;
+3. it takes over once you have not touched the computer for two minutes, and no game, film, open panel or timer is running. No question, no window;
+4. the old version watches the first seconds of the new one. If it does not come up, the old one takes its place again and that release is not tried a second time.
+
+Switch it off and nothing is looked for. Check now and Install now in the same place do it by hand.
+
+Quit, and it is gone
+
+Replacing a part of the system is only acceptable if it can never leave you without one.
+
+- Settings → About → Quit, or --quit: the taskbar, Explorer, Task Manager and all keys are those of Windows again, at once.
+- What the taskbar was like is written down before it is hidden.
+
+…（内容已截断）
