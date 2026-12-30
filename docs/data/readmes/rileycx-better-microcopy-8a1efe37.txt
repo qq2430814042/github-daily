@@ -1,0 +1,82 @@
+better-microcopy
+
+A skill for coding agents that cuts unnecessary text from buttons, dialogs, and error messages while keeping the details people need to make a decision.
+
+A rename dialog can usually skip the paragraph explaining how to rename a folder. A delete dialog still needs to say whether you can get the folder back.
+
+Install
+
+Run this in your project and choose your agent when prompted.
+
+npx skills add rileycx/better-microcopy
+
+The entire skill is one Markdown file. You can also drop it into your agent’s skills directory under better-microcopy/SKILL.md or paste the instructions into a chat.
+
+Try it on a screen you’re building or reviewing.
+
+Use better-microcopy on the export dialog. Check what the export handler actually sends. Edit only the UI text and flag anything you can’t verify.
+
+What the skill does
+
+It asks the agent to read the surrounding UI and check the code behind each action. Then it writes the button label first and asks what someone could still misunderstand if they read only the title and controls.
+
+Say you’ve checked four rows in a table. If the handler exports every matching customer, Export all 280 customers tells you something Export leaves out. If the file also includes a hidden email column, that’s worth a line of explanation. If the agent can’t tell which rows will be exported, it should ask.
+
+How we built it
+
+We reviewed 200 screens on Mobbin, split evenly between desktop web and iOS. The desktop sample focused on B2B software. We searched by task, so the sample reflects search relevance rather than app popularity.
+
+We looked for places where similar screens called for different wording. For example, Headway warned that access would end immediately. Target gave a date through which benefits would continue. Both flows involved cancellation. The word “cancel” alone couldn’t tell us when access ended.
+
+That observation became a writing rule and a test. Check when access ends, whether the plan renews, what gets refunded, and what’s still due. In cases 9 and 10, we kept the outstanding $12 invoice and the refund policy the same. Only the end of access changed, from immediately to January 31.
+
+The research notes cover exports, permissions, recovery, empty states, and more. The reading list credits the UX writers, books, and design systems that informed the rules.
+
+How we tested it
+
+We gave three models the same 24 English writing tasks with and without the skill. We paired similar screens and changed a product detail that should affect the wording. We also included copy that already worked to see if the agent would leave it alone.
+
+For example, two tasks started with the same message, “Your message has been successfully processed by our system.” Only the delivery state changed. Here’s what Claude Sonnet 5.6 wrote.
+
+| What the product did | Without the skill | With the skill |
+| --- | --- | --- |
+| Waited 10 seconds before sending | Sending to Lee… · Undo | Sending to Lee in 10 seconds · Undo |
+| Confirmed delivery | Message sent to Lee | Message delivered to Lee |
+
+The first edit tells you how long you have to undo. The second distinguishes sending from confirmed delivery. Both differences mattered to the scoring criteria.
+
+We shuffled the answers and hid the model and condition labels. Two AI reviewers, Claude Sonnet 5.6 and GPT-6.3 Astra, graded them independently. An answer passed only if both reviewers agreed it preserved the required facts, avoided unsupported claims, and followed the requested format. Writing preferences didn’t count.
+
+| Model | Without the skill | With the skill |
+| --- | ---: | ---: |
+| Claude Sonnet 5.6 in Claude Agent | 17/24 | 24/24 |
+| Gemini 4 Neon High in Antigravity | 22/24 | 23/24 |
+| GPT-6.3 Astra in Codex | 22/24 | 24/24 |
+| Total | 61/72 | 71/72 |
+
+Eleven answers went from failing to passing. One went the other way. On the export task, Gemini wrote “Ignores the 4 selected rows.” One reviewer read that as excluding those customers. All four were actually included in the 280.
+
+How much did the full skill add? A one-sentence prompt got 69/72 in a separate comparison. Fresh reviewers gave the same saved full-skill answers 72/72 that time. They both accepted the disputed export. And all three models already trimmed the rename dialog shown above without any guidance.
+
+Did it work in code? We froze the instructions and gave each model six new desktop and mobile dialogs to edit in a localization file. All six runs, with and without the skill, preserved the keys, variables, plural forms, and accessible close label. Some edits still missed details, like whether a paused upload had kept its progress.
+
+We used the writing tasks to revise the skill, and both reviewer models also wrote answers. These results measure how well the answers met our criteria on familiar cases. We haven’t tested whether people understand the edited screens better.
+
+Check the results yourself
+
+Run these from the repository root with Python 3.9 or later. Both work offline and use the saved answers and judgments.
+
+python3 benchmark/score.py
+python3 check.py
+
+The first command recalculates the scores. The second also checks the skill, research links, localization files, and reader forms. The full benchmark includes raw judgments and instructions for a human reading test. You can also run the same tasks on another model.
+
+Contribute
+
+Pull requests are welcome. A useful test case includes the original UI text, what the product actually does, and what a person should be able to predict. Use invented data. If you can, add a second version where one fact changes the right answer.
+
+If you edit SKILL.md, copy its body into prompt.md and run python3 check.py. Leave the archived benchmark versions intact so anyone can reproduce the earlier scores.
+
+License
+
+Zero-Clause BSD (0BSD). You can use, modify, and redistribute this project, including commercially, without attribution. Third-party materials linked in the research and credits retain their own terms.

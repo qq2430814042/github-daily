@@ -1,8 +1,19 @@
 Hermes Agent ☤
 
-  Hermes Agent | Hermes Desktop
+  The self-improving AI agent from Nous Research
 
-The self-improving AI agent built by Nous Research. It's the only agent with a built-in learning loop — it creates skills from experience, improves them during use, nudges itself to persist knowledge, searches its own past conversations, and builds a deepening model of who you are across sessions. Run it on a $5 VPS, a GPU cluster, or serverless infrastructure that costs nearly nothing when idle. It's not tied to your laptop — talk to it from Telegram while it works on a cloud VM.
+  hermesagent.com ·
+  Docs ·
+  Discord ·
+  MIT
+
+  &nbsp;
+
+English · Español · 简体中文 · اردو
+
+Hermes remembers your preferences, searches past conversations, and turns complex tasks into reusable skills. Run it on your laptop or a server and pick up the conversation from your phone.
+
+What can Hermes do?
 
 Use any model you want — Nous Portal, OpenRouter, OpenAI, your own endpoint, and many others. Switch with hermes model — no code changes, no lock-in.
 
@@ -22,9 +33,25 @@ Research-readyBatch trajectory generation, trajectory compression for training t
 
 Quick Install
 
+Hermes Desktop
+    Use the app on macOS, Windows, or Linux.
+
+    Download Desktop →
+
+Hermes CLI
+    Work in a terminal, run scripts, or connect over SSH.
+
+    Install the CLI →
+
+Hermes Mobile
+    Continue a conversation on iPhone or Android.
+
+    Get the app →
+Hermes CLI
+
 Linux, macOS, WSL2
 
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 
 Windows (native, PowerShell)
 
@@ -32,7 +59,7 @@ Heads up: Native Windows runs Hermes without WSL — CLI, gateway, TUI, and tool
 
 Run this in PowerShell:
 
-iex (irm https://hermes-agent.nousresearch.com/install.ps1)
+iex (irm https://hermesagent.com/install.ps1)
 
 The source installer delegates Python 3.14, Node.js, npm, pnpm, ripgrep, FFmpeg,
 and Python dependencies to PM. If Git is absent, it stages the verified Git
@@ -118,6 +145,5 @@ Hermes has two entry points: start the terminal UI with hermes, or run the gatew
 | Start chatting                 | hermes                                      | Run hermes gateway setup + hermes gateway start, then send the bot a message |
 | Start fresh conversation       | /new or /reset                            | /new or /reset                                                               |
 | Change model                   | /model provider:model]                     | /model [provider:model]                                                        |
-| Set a personality              | /personality [name]                         | /personality [name]                                                            |
 
 …（内容已截断）

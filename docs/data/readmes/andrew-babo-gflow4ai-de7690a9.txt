@@ -1,0 +1,117 @@
+GFlow4AI
+
+GFlow for AI Agents.
+
+GFlow4AI is a free, open-source Windows app that turns your own Google Flow accounts into a creative studio — a prompt box, a durable queue and a local library — and lets Claude, ChatGPT, Cursor or any MCP or REST agent make images and videos with it.
+
+Website ·
+Features ·
+Download ·
+Guide ·
+For agents ·
+Changelog ·
+Tiếng Việt
+
+GFlow4AI is in public beta. Independent of Google: it is not an official Google product, is not sponsored or endorsed by Google, and grants no Flow access or credits. Google Flow, Veo and Gemini are Google products. The app drives your own signed-in Google account; following Google's terms is your responsibility, and Google may restrict accounts that use automation.
+
+0.5.15 (29 Dec 2026): installer and portable ZIP with SHA-256 on the download page.
+
+One request, start to finish
+
+You describe a scene — or your agent does. The request becomes a job in a queue that survives restarts; a free profile picks it up, GFlow4AI creates it in Google Flow through that profile's real Chrome, and the finished image or video is downloaded into a library on your disk.
+
+Quick start
+
+1. Install. Windows 10 / 11 x64 with Google Chrome installed: run the installer from the download page. It is unsigned for now: More info → Run anyway, and compare the SHA-256 shown on the page. Step by step.
+2. Add a profile. Open Profiles → Add profile, give it a name and, if you want, a proxy. One profile = one Google account = its own Chrome. Add a profile.
+3. Sign in to Google. Click Sign in to Google, sign in inside the normal Chrome window that opens, then click Done. The app checks the session and closes Chrome. Sign in.
+4. Create something. In Studio, type a prompt, choose Image or Video and the model, and send. Create a video.
+5. Connect your agent (optional). Open Settings → API & agent, turn the server on and create a key (fsk_…, shown once). Point an MCP agent at the address below, or use REST. Setup for each agent.
+
+{
+  "mcpServers": {
+    "gflow4ai": {
+      "type": "http",
+      "url": "http://127.0.0.1:47831/mcp",
+      "headers": { "Authorization": "Bearer fsk_…" }
+    }
+  }
+}
+
+then, in plain words, to the connected agent
+Check GFlow4AI's status, then make a 3-second 360p video of a paper boat floating down a rainy street. Wait for it and tell me where the file is.
+
+How it fits together
+
+You ──▶ your agent (Claude · ChatGPT · Cursor · Codex · n8n · a script)
+                 │   MCP · REST                 asks in plain words
+                 ▼
+        ┌────────────────────────────┐   profiles, queue, characters, library,
+        │  GFlow4AI on your Windows  │   keys and logs stay on your disk
+        └────────────────────────────┘
+           │            │            │      one profile = one Google account,
+       Profile A    Profile B    Profile C  its own real Chrome and its own proxy
+           └────────────┴────────────┘
+                 ▼
+            Google Flow  (does the generating, with that account's own credits)
+
+There is no GFlow4AI account, no server of ours in the middle and no telemetry — the only call to our website checks whether a newer version exists. The app keeps its data in %APPDATA%\Flow Studio (the folder and FlowStudio.exe keep their earlier name so existing profiles are not broken). Google, your proxy provider if you use one, and the company behind your agent still process what you send them.
+
+What you can do
+
+| | |
+| --- | --- |
+| Images and videos | Text to image, text to video, video from a first or last frame, video from ingredient images, with the Flow models your account offers. Tested in December 2026 with Nano Banana 2 Lite / 2.1 / 3, Omni 1.2 Flash (3–15 s, 360p or 720p) and Veo 3.1 Lite. |
+| Follow-ups | Extend a finished video by 4 seconds, edit it with a prompt, make a higher-resolution copy, or edit a video from your computer. |
+| A queue, not a juggling act | Batch prompts, rotate across profiles, pause, cancel, retry. A job Flow already accepted is never submitted twice — after a crash the app only reads status and downloads. |
+| Separate accounts, one workspace | Every profile is a real Chrome with its own data folder and optional proxy (HTTP, HTTPS or SOCKS5). If the proxy fails, Chrome does not open, so your real IP is not exposed. |
+| Watch every browser | A wall of live screens for all running profiles; open one to click, type and scroll inside the app. |
+| Characters and voices | Keep portraits and voice choices on your computer; the app rebuilds the character in each profile's Flow when it is first needed. |
+| Credit guards | An estimate before you send, Flow's own price read back just before the click, and a cap per job and per day. Over the cap, the job stops with 0 credits spent. |
+| Logo removal | Optionally removes the visible Gemini logo from downloaded files on your own PC; the original is always kept. |
+| English and Vietnamese | Full interface and a built-in offline guide in both. Flow itself is recognised by icons and layout, not words, so accounts in other languages work too. |
+
+All features →
+
+Let Flow work. Let Chrome rest.
+
+Twenty signed-in accounts should not mean twenty open browsers.
+
+- After signing in, Done checks the session and leaves Chrome closed.
+- After work, a profile's Chrome closes 15 seconds after its last job and after 10 unused minutes; both are settings. It reopens when new work arrives.
+- While Flow renders, you can choose Keep Flow open (default), Chrome resting, or Chrome off: once Flow has accepted a supported video job, the app closes that profile's Chrome, asks Flow for the status through the profile's own proxy, and downloads the result. Which jobs are supported.
+
+What your agent can do
+
+The API is off until you turn it on, listens only on 127.0.0.1, and every agent gets its own key. A key sees only the jobs, files and references it created, can carry a daily credit cap, and is limited to 60 requests a minute. Websites calling from a browser are always rejected.
+
+Two ways in: MCP at /mcp with 14 tools, and REST under /v1 with an OpenAPI 3.1 file at /v1/openapi.json.
+
+Scopes build on each other: read (see and download) → generate (upload references, create and cancel) → characters (create and edit shared characters).
+
+| To do this | MCP | REST |
+| --- | --- | --- |
+| See profiles, queue and credits | flow_status | GET /v1/status |
+| List models and measured prices | flow_models | GET /v1/models |
+| Upload a reference image or video | flow_upload_reference | POST /v1/references |
+| Make an image or a video | flow_generate | POST /v1/jobs |
+| Wait for the result | flow_wait_job | GET /v1/jobs/{id}/wait |
+| Extend, edit or upscale a video | flow_extend_video · flow_edit_video · flow_upscale | POST /v1/outputs/{id}/extend · edit · upscale |
+| Download a result | — (the job result carries the file) | GET /v1/outputs/{id}/content |
+| Use a character with a voice | flow_list_characters · flow_create_character · flow_list_voices | GET /v1/characters · GET /v1/voices |
+| Cancel | flow_cancel_job | POST /v1/jobs/{id}/cancel |
+
+Every create call carries a request_id (MCP) or an Idempotency-Key (REST): retrying with the same key returns the same job instead of spending credits again.
+
+Guides for Claude Code, Cursor, Codex, GitHub Copilot, n8n, Gemini CLI and more. For machines: llms.txt and the agent guide you can download from the same Settings tab.
+
+Remote access for cloud agents
+
+Claude.ai, ChatGPT and other agents that run in the cloud cannot reach 127.0.0.1. From 0.5.12, Settings → API & agent → Remote access publishes the same API through a Cloudflare tunnel that the app starts and stops itself — no port is opened on your PC.
+
+| Mode | What you get |
+| --- | --- |
+| Off (default) | Only programs on this PC can connect. |
+| Cloudflare quick link | A temporary https://….trycloudflare.com address, no Cloudflare account needed; it changes every time you turn it on. |
+
+…（内容已截断）

@@ -1,0 +1,34 @@
+small-tts
+
+English text to speech in one Python file. About 26 KiB, including the voice.
+It runs offline and imports nothing.
+
+echo 'The rain has stopped, and the sun is coming out again.' | python3 tts.py
+
+Listen to the sample. The command writes voice.wav.
+If it already exists, you get
+voice1.wav, voice2.wav, and so on. Run python3 tts.py to type a line
+or python3 tts.py < story.txt to read a file.
+
+From Python, tts.speak("Hello.") returns raw 16 kHz mono PCM, signed
+16-bit little-endian. The whole recording stays in memory, so split long
+texts into paragraphs.
+
+How it works
+
+A small dictionary and spelling rules turn words into sounds. One network
+decides how long each sound lasts and where the pitch goes. A second
+predicts the spectrum every 5 ms. A pulse train and some filtered noise
+supply the voice.
+
+The two networks have 15,178 weights between them. The long string in
+tts.py holds all of them.
+
+It sounds synthetic. Names are a gamble. Digits are read one at a time.
+
+Run python3 -m unittest for the tests. See train/ to rebuild the voice.
+
+Based on Vox Lilt, adapted from the HTS Working Group’s
+CMU ARCTIC SLT 1.05 voice
+(CC BY 3.0).
+See HTS-COPYING.txt for credits and terms.

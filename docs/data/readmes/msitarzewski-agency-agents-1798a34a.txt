@@ -6,6 +6,12 @@ A complete AI agency at your fingertips - From frontend wizards to Reddit commun
 Agency Agents is a native app for macOS, Linux & Windows that browses the entire roster and installs it into Claude Code, Cursor, Codex, Gemini, Osaurus, and more — with a click. No clone, no scripts, and it auto-updates.
 → Download the latest release · agencyagents.app
 
+Keep The Agency running
+
+The Agency is free and MIT licensed, maintained by Michael Sitarzewski and a community of contributors. Sponsors help pay for reviews, testing, and the tools behind it, along with Michael's other open source projects. The goal is 30 monthly sponsors across all of them.
+
+Become a sponsor · Using it at work? Put your company's logo here.
+
 🚀 What Is This?
 
 Born from a Reddit thread and months of iteration, The Agency is a growing collection of meticulously crafted AI agent personalities. Each agent is:
@@ -50,7 +56,7 @@ Each agent file contains:
 
 Browse the agents below and copy/adapt the ones you need!
 
-Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness)
+Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness, Trae, MiniMax Code)
 
 Step 1 -- generate integration files for all supported tools
 ./scripts/convert.sh
@@ -73,6 +79,8 @@ Or target a specific tool directly
 ./scripts/install.sh --tool hermes
 ./scripts/install.sh --tool vibe
 ./scripts/install.sh --tool dsh
+./scripts/install.sh --tool trae
+./scripts/install.sh --tool mcode
 
 Install only the teams you need (not everyone wants every division):
 
@@ -121,8 +129,5 @@ Building the future, one commit at a time.
 | 🗄️ Database Optimizer | Schema design, query optimization, indexing strategies | PostgreSQL/MySQL tuning, slow query debugging, migration planning |
 | 🌿 Git Workflow Master | Branching strategies, conventional commits, advanced Git | Git workflow design, history cleanup, CI-friendly branch management |
 | 🏛️ Software Architect | System design, DDD, architectural patterns, trade-off analysis | Architecture decisions, domain modeling, system evolution strategy |
-| 🛡️ SRE | SLOs, error budgets, observability, chaos engineering | Production reliability, toil reduction, capacity planning |
-| 🧬 AI Data Remediation Engineer | Self-healing pipelines, air-gapped SLMs, semantic clustering | Fixing broken data at scale with zero data loss |
-| 🔧 Data Engineer | Data pipelines, lakehouse architecture, ETL/ELT | Building reliable data infrastructure and warehousing |
 
 …（内容已截断）

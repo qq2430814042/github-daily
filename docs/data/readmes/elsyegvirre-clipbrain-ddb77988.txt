@@ -1,0 +1,34 @@
+📋 ClipBrain
+
+Smart clipboard history & instant offline AI text actions.
+Press Ctrl + Shift + V to search everything you've copied, strip formatting, extract emails/JSON, or rewrite text using a built-in local micro-LLM.
+
+📥 Direct Downloads (Windows)
+
+🎥 Demo
+
+(Insert a 5-second GIF: copying messy text, hitting Ctrl + Shift + V, clicking "Clean & Convert to Markdown", and pasting the result)
+
+✨ Why ClipBrain?
+
+Your clipboard holds your most important snippets, yet default OS clipboards forget everything after a reboot. ClipBrain upgrades Ctrl + C / Ctrl + V without sending your private data to the cloud:
+
+- ⚡ Instant History Popup: Search unlimited text, code snippets, links, and images with Ctrl + Shift + V.
+- 🤖 One-Click Local AI Actions: Summarize, fix grammar, translate, or convert messy tables to Markdown/JSON offline.
+- 🧹 Smart Cleaners: Auto-strip tracking parameters (?utm_...) from URLs and remove rich-text styles on paste.
+- 🔐 Sensitive Data Auto-Wipe: Automatically clears copied passwords and crypto keys from history after 60 seconds.
+
+🚀 Quick Start
+
+Windows (PowerShell One-Liner)
+irm https://github.com | iex
+
+Or install via ClipBrain-Setup-x64.msi above.
+
+Default Shortcuts
+- Ctrl + Shift + V — Open ClipBrain history & AI menu
+- Ctrl + Alt + V — Paste as plain text (no formatting)
+
+🤝 Contributing
+
+Love ClipBrain? Star the repo ⭐️ or open a PR to add new custom AI prompt actions!

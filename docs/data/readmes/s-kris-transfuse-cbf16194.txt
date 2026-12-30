@@ -1,0 +1,140 @@
+Transfuse
+
+A 1.7 MB API client for Mac, Windows and Linux. It imports your Postman and Bruno collections and needs no account. Written in Blood.
+
+Transfuse is new. Version 0.1.0 came out in December 2026, and it's built with Blood, a language that is still in early development. Expect some bugs, and keep a backup of requests you can't lose. Your requests are sent by your system's own curl, and WebSockets use other programs of your system. Blood's own networking code isn't used for them.
+
+Watch the 21-second film
+
+Download
+
+Get it from Releases.
+
+- Mac: Apple silicon, macOS 15 or later. Apple hasn't checked this app, so your Mac blocks it the first time. Try to open it once, then go to System Settings, Privacy & Security, and choose Open Anyway.
+- Windows (beta): Windows 10 or 11, x64. The app isn't signed. If Windows stops it, choose More info, then Run anyway.
+- Linux (beta): x64. See what it needs.
+
+Transfuse is free and open source, for personal and commercial use.
+
+What it does
+
+1. Sends a request with a method, an address, headers and a body.
+2. Edits the query and forms as tables, and uploads files.
+3. Makes a request from a pasted curl command, and copies one as curl.
+4. Runs a whole folder of requests.
+5. Shows the reply with its status, time and size. JSON is laid out and coloured.
+6. Keeps every request you send as a .http file in ~/Transfuse. There is no account.
+7. Sorts requests into folders, and searches them.
+8. Switches between environments, such as local and production.
+9. Signs in with a token, a password, Digest, NTLM, an AWS signature or OAuth 2.0.
+10. Imports Postman collections, in the v2.0 and v2.1 formats, and Bruno collections, in the YAML and .bru formats.
+11. Opens WebSockets.
+12. Lets AI tools send your saved requests, through MCP.
+
+On Windows and Linux, press Ctrl instead of Command.
+
+| Keys | Does |
+|---|---|
+| Return in the address, or Command-Return anywhere | Sends |
+| Command-N | Starts a new request |
+| Command-S | Saves now. Changes to a saved request are also saved by themselves. |
+| Escape | Cancels the request. It leaves an open WebSocket alone. |
+
+Folders
+
+1. To put a request in a folder, type the folder in its name: Shop/Users/List. The folder is made for you.
+2. To start a new request in a folder, click + beside the folder.
+3. To find a request, type part of its name, folder or address in Search.
+
+Folders are real folders in ~/Transfuse. To rename, move or delete a whole folder, do it in Finder or your file manager, then open Transfuse again.
+
+Run a folder
+
+1. Click the play button beside a folder. Transfuse shows what it will send.
+2. Click Run. Every request in the folder and its subfolders is sent, one after another, with the environment in use.
+3. Look at the list. A request failed if it got no reply, or a status of 400 or higher. Click one to open it.
+
+Requests are sent in the order of their names, folder by folder. To change the order, put numbers in front, such as 1 Sign in and 2 List. A run really sends everything, so a DELETE in the folder deletes. Values from one reply can't be used in the next request.
+
+To also check what is in the replies, let an AI tool run the folder.
+
+Queries, forms and files
+
+The Query tab shows the part of the address after ? as a table. Type in the empty row to add one. Clear a row's box to switch it off without losing it, or click × to remove it.
+
+The menu in the Body tab chooses the kind of body:
+
+- Text: JSON or any other text.
+- Form: rows of names and values, sent as application/x-www-form-urlencoded.
+- Form with files: rows sent as multipart/form-data. Click File in a row to choose a file.
+- File: the whole body is one file.
+
+Only the path of a file is saved, so the file has to stay where it is. In the .http file, a form with files has one row a line, such as name=Ada or photo=@/Users/ada/cat.png. A body from a file is ` marks one that you sent, and <` one that came.
+4. Click Disconnect when you are done. Opening another request also closes the connection.
+
+Headers, variables and sign-ins with a token, a password or OAuth 2.0 work as they do for other requests. Digest, NTLM and AWS sign-ins don't. If the server wants a protocol, add it under Headers, such as Sec-WebSocket-Protocol: graphql-transport-ws.
+
+The address, the headers and the last message are saved with the request. The messages that came are not, so copy them if you want to keep them. Data that isn't text is shown as its first 32 bytes, and a message can be up to 64 MB.
+
+A folder run leaves WebSockets out, and AI tools can't open them.
+
+wss:// is encrypted, and the server's certificate is checked. Your system's own programs do this: Perl on a Mac, PowerShell on Windows and OpenSSL on Linux.
+
+Environments and variables
+
+1. Click the menu at the top right and choose New environment.
+2. Give it a name and write one value a line, such as host=api.example.com.
+3. Use the value in an address, header or body as {{host}}.
+4. To switch, choose another environment from the same menu.
+
+Values are filled in when you send. The saved request keeps {{host}}. If an address or a header uses a name without a value, the request isn't sent and the app says which name it is.
+
+A folder can have values of its own, and so can all requests together. Choose which ones to edit in the Variables tab. If a name has more than one value, the closest one is used, in this order:
+
+1. A folder inside another folder.
+2. The environment.
+3. The top folder, which is the collection in an import.
+4. All requests.
+
+In a header, Authorization: Basic name:password is encoded for you, so Basic {{name}}:{{password}} works too.
+
+Environments are .env files in ~/Transfuse, and the values of a folder are in its variables.env. A line that starts with # is off.
+
+Sign-ins
+
+1. Open the Auth tab of a request and choose the kind: Bearer token, Basic, Digest, NTLM, AWS signature or OAuth 2.0.
+2. Fill in the fields. Each one can use a value such as {{password}}.
+3. Send the request.
+
+The sign-in is kept as an Authorization line in the headers. You can also write it there yourself.
+
+OAuth 2.0 gets its token in one of three ways: with the app's own ID and secret, with a name and password, or in your browser. For the browser:
+
+1. In your app's settings at the sign-in service, allow the callback http://localhost:8425/callback. To use another port, change Callback in the Auth tab. It has to be an address on this computer.
+2. Send the request. Your browser opens the sign-in page.
+3. Sign in. The request is then sent by itself.
+
+The token is used until it runs out, and is then renewed. To get a new one sooner, click Sign out in the Auth tab. Tokens are kept in ~/Transfuse/.tokens, as plain text that only your user account can read on Mac and Linux.
+
+On Windows, NTLM is sent as Negotiate, because the curl of newer Windows has no NTLM of its own. A server that accepts only NTLM, and not Negotiate, refuses it.
+
+If a service needs more settings, add them to the line in Headers, such as audience=https://api.example.com.
+
+Size and memory
+
+Postman 12.42.3 and Transfuse, on the same machine for each system. The sizes are from Transfuse 0.11.0 and the memory is from 0.1.0, on 29 and 30 December 2026.
+
+| | Transfuse | Postman |
+|---|---|---|
+| Mac, installed | 1.7 MB | 479 MB |
+| Mac, memory when idle | 59 MB | about 400 MB |
+| Windows, installed | 2.1 MB | 583 MB |
+| Windows, memory when idle | 82 MB | 361 MB |
+| Linux, installed | 9.5 MB | 580 MB |
+| Linux, memory when idle | 162 MB | 556 MB |
+
+- Postman was on its first screen, before any request. It also does far more than Transfuse, and that is part of the difference.
+- Most of Transfuse's memory is the window's own pixels, so a larger window uses more.
+- The Mac is a real one with a Retina screen. Windows and Linux ran on GitHub's machines, which have no graphics card and draw in software. Both apps use more memory that way.
+
+…（内容已截断）

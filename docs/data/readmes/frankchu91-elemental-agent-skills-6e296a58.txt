@@ -1,0 +1,170 @@
+Elemental Agent Skills
+
+Three skills. One closed loop. That's the whole operating system.
+
+Most agent setups accumulate dozens of skills: one per framework, one per
+workflow, one per tool. This repo takes the opposite bet — that a project
+needs exactly three elemental skills, and everything else is detail the
+agent can figure out once these three are in place:
+
+| Skill | Question it answers | Artifact it maintains |
+|---|---|---|
+| /design-principles | How do we decide when tradeoffs conflict? | PRINCIPLES.md |
+| /project-goals | How do we know it's working — overall and per subsystem? | GOALS.md |
+| /empirical-research | Should we do this new thing? Prove it, cheaply. | docs/research/*.md verdicts |
+
+The loop
+
+┌──────────────────┐
+        │ design-principles │  durable rules that pick a side
+        └────────┬─────────┘
+                 │ constrains
+        ┌────────▼─────────┐
+        │  project-goals    │  metric + baseline + target + guardrail
+        └────────┬─────────┘
+                 │ judged by
+        ┌────────▼──────────┐
+        │ empirical-research │  cheapest check that could prove it wrong
+        └────────┬──────────┘
+                 │ verdict: adopt / adapt / reject / ask
+                 └─────► evidence feeds back into principles & goals
+
+- Principles stop the agent re-asking the same class of question forever.
+  Each one is a decision rule ("when X conflicts with Y, choose X, because
+  Z"), not a value statement. If it never rules anything out, it's decoration.
+- Goals make "done" and "better" measurable — by the agent itself, at
+  2 a.m., without a human eyeballing it. Every target carries a guardrail so
+  the metric can't be gamed.
+- Empirical research tests every new ask against the first two, starting
+  with the cheapest check that could kill it. Every pass ends in a written
+  verdict, so rejected ideas don't return next quarter without new evidence.
+
+The human's job shrinks to the part only a human can do: setting and
+approving the principles and goals. Everything downstream — proposing,
+testing, judging — the agent can run autonomously inside that frame.
+
+Install
+
+Clone and copy the skills into your agent's skills directory:
+
+git clone https://github.com/frankchu91/elemental-agent-skills.git
+cd elemental-agent-skills
+
+Claude Code
+bash scripts/install.sh claude        # → ~/.claude/skills/
+
+Codex
+bash scripts/install.sh codex         # → ~/.codex/skills/
+
+Generic agentskills.io layout
+bash scripts/install.sh agents        # → ~/.agents/skills/
+
+Or into a single project
+bash scripts/install.sh claude --project /path/to/your/project
+
+The script also copies the checker into each skill, at
+scripts/elemental.py, so the agent can run it from wherever the skill
+lives.
+
+Or just point your agent at this repo and say:
+
+Install the three skills from https://github.com/frankchu91/elemental-agent-skills by running its scripts/install.sh
+
+Getting started in a project
+
+1. /design-principles — the agent reads your project, interviews you on
+   tradeoffs (not values), and drafts 5–9 principles for your sign-off →
+   PRINCIPLES.md.
+2. /project-goals — define 3–5 project goals with baselines measured, not
+   imagined, plus subsystem goals that trace up to them → GOALS.md.
+3. /empirical-research — from now on, every new ask gets checked against
+   both files and ends in a written adopt / adapt / reject / ask verdict.
+
+Why this isn't just three Markdown files
+
+Advice in prose gets skipped under context pressure. So each skill is built
+the way working agent methodology actually gets used:
+
+- A checklist the agent copies into its task list, so steps are tracked,
+  not remembered.
+- A required output format. Design-principles tasks must end by naming
+  the principle that changed a decision. Project-goals tasks must report
+  before/after numbers with the guardrail. Empirical-research must end in
+  exactly one verdict — adopt, adapt, reject, or ask — with recorded
+  evidence. A summary with no verdict has failed the skill.
+- Citations that get checked. Every principle and goal carries a
+  stable ID (P1, G2). Research verdicts cite the IDs they answer to,
+  and the checker rejects citations to IDs that aren't in the files, so a
+  principle named after the decision does not pass. Adding a new principle
+  to justify a verdict still shows up where it should: as a diff to
+  PRINCIPLES.md that a human has to approve.
+- A hard-check layer. tools/elemental.py is one
+  standard-library-only Python file that enforces the structural rules
+  prose can't:
+
+python3 tools/elemental.py init ~/my-project        # scaffold PRINCIPLES.md + GOALS.md
+python3 tools/elemental.py check ~/my-project       # missing guardrail? placeholder? stale baseline?
+python3 tools/elemental.py research new "Add X" ~/my-project   # note prefilled from your principles + goals
+python3 tools/elemental.py audit ~/my-project       # one-screen loop health
+
+check exits non-zero on errors, so it drops into CI or a pre-commit hook:
+a goal with no guardrail, or with Guardrail: none, turns the build red.
+This repo runs it on itself in CI, against its
+own docs/PRINCIPLES.md and
+docs/GOALS.md. The CLI is optional — the skills work
+without it — but rules that can be checked by a script should be.
+
+Keep the template field names in English and start each value on the same
+line as its label. The values and research titles can use Unicode. Each note
+needs one Verdict: line with a single choice. Use check --strict to
+fail on warnings too, including future or stale baselines and notes with
+only metadata. Review the evidence separately to confirm that the numbers
+actually meet the guardrails.
+
+Worked example
+
+examples/photo-backup-app/ shows the full
+loop on a fictional project: its PRINCIPLES.md, its GOALS.md, and a
+research note that rejects a plausible feature on principle grounds and
+shows the measurement that redirected the work to the real bottleneck.
+Run python3 tools/elemental.py check examples/photo-backup-app --as-of 2026-02-01
+and python3 scripts/test_elemental.py to verify. The example is a snapshot
+from early 2026; --as-of judges its baselines as of that date, and without
+it check will tell you, correctly, that they are overdue for re-measuring.
+
+Design choices
+
+- Plain Markdown, no dependencies. Skills are SKILL.md files with
+  frontmatter, compatible with Claude Code, Codex, and other
+  agentskills.io-style loaders.
+- Artifacts over prompts. The skills maintain files in your repo
+  (PRINCIPLES.md, GOALS.md, research notes). The knowledge survives
+  sessions, agents, and model swaps.
+- Autonomy with a hard edge. Agents may propose principle/goal changes
+  with evidence; humans approve them. That one gate is what makes the rest
+  safe to automate.
+
+Inspiration
+
+@poteto described using exactly these three skills
+in a new project — durable principles for decisions, goals for measuring
+success, empirical research for checking new asks against both — and
+predicted that in 2027 these three elemental skills may be all an agent
+needs to work autonomously. This repo is an original, open implementation of
+that idea: the skills, the templates, and a worked example. The
+checklist + required-output + hard-check structure follows the lesson of
+her pstack:
+methodology works when it produces checkable outputs, not when it is advice
+the agent may recall.
+
+To be explicit about the relationship: pstack is poteto's full stack
+(dozens of skills and playbooks); this repo is not a fork, port, or
+replacement of it, and contains none of its code. It implements only the
+three elemental skills from her post, as a minimal core you can drop into
+Claude Code or Codex. If you want the full methodology, use pstack; if you
+want the smallest loop that still checks itself, start here. Not affiliated
+with poteto.
+
+License
+
+MIT — see LICENSE.

@@ -1,0 +1,133 @@
+Hardwire
+
+Say what you want to build. The AI agent you already use picks the parts, wires them in 3D, writes the firmware, flashes it, and goes on until it works.
+On your real board, or on a virtual one in the page. Free, open source, and on your own computer.
+
+This project has no coin or token. Any that uses its name or links here isn't ours.
+
+- Build from what you own. Toss in your orders, receipts, spreadsheets and photos, and it knows what is in your drawers.
+- No board needed. Virtual Arduino, Pico and ESP32 boards run the same firmware image as the real ones, with displays, knobs, sensors and sound. Three kinds of ESP32
+  have Wi-Fi, too: inside the page, without a radio and without the Internet.
+- Measure before you build. While a virtual board runs, the 3D view shows the volts at a wire and the milliamps through an LED, and warns you if that is too much. A logic
+  analyzer reads I2C, SPI, serial and PWM from its pins.
+- All the way to the thing. A build guide to print, a schematic for KiCad, a shopping list for what is missing, and a case that fits itself around the parts and opens in your
+  slicer.
+- Take over any time. You see every step, and the buttons on the page do the same things by hand.
+
+Hardwire is an alpha. The status table says what has been tried so far. Other things may break, and feedback is welcome so we
+can fix all the broken shit: open an issue, or @ me on X, @keven_ink, best with a
+screenshot.
+
+Install · What you need · Boards · Examples · How it works
+
+Build from what you own
+
+Toss everything you have about your parts into the chat, all at once: an order as a PDF, the spreadsheet of your drawers, a mail from the shop, a photo of a
+receipt, a photo of the boards on your desk, and what you remember. The agent sorts it into the Hardware Explorer: what it is, how many there are,
+which box it's in, and what is broken.
+
+From then on, every new agent knows that you own parts, and where to look. Say "make me something fun for the kitchen", and it plans with what is in your
+drawers. The build guide marks the parts that you have, and what is missing becomes a shopping list.
+
+It reads PDF, Excel, Numbers, Word, CSV, web pages, mails and text, also without an agent: drop a file on the Explorer and tick what is right. Photos and scans
+need an agent that can see. You can search your parts (oled i2c, box 3), print them, or save them as CSV, Markdown or a web page.
+
+Try it with the pile of files in examples/what-i-own.
+
+One sentence, four agents
+
+I keep forgetting to water my plant. Make me something cute that tells me when it's thirsty.
+
+That was all they got. This is what they built, in Hardwire's 3D view:
+
+Each agent chose its parts, planned the wires, wrote the program and tried it on a virtual XIAO ESP32-S3, all within minutes.
+
+| | It built | When the soil gets dry |
+|---|---|---|
+| GPT-6.2 Sol, in Codex | Sprout Scout, a potted sprout on a small colour display | Its leaves droop, and it says "I'm thirsty!" |
+| Claude Opus 5.6, in Claude | Plant buddy, a sprout on a round display. A button shows how much water is left | Its leaves turn brown, it sheds a tear, and it plays a sad little tune every two hours |
+| Gemini 4 Neon, in Antigravity | Sprout, a round face with a plant on its head. A button pets it | It cries "WATER ME!" and chirps every 15 seconds, until you pet it |
+| Grok 4.7, in Grok Build | Thirsty plant buddy, a flower pot with a face on a round display | Its leaves droop, the sky turns amber, and it chirps every seven seconds |
+
+They look at what they make, too. Opus took a screenshot of its thirsty sprout and wrote: "The sad face works, but the wilted leaves look like a walnut. I'll make
+them hang properly." Grok saw that its frown "reads as a tiny smile", and redrew it.
+
+All four programs and their wiring plans are in examples/thirsty-plant.
+
+Install
+
+macOS and Linux:
+
+curl -LsSf https://raw.githubusercontent.com/Keven-Crick/hardwire/main/install.sh | sh
+
+If there is no curl, as on a new Ubuntu: wget -qO- https://raw.githubusercontent.com/Keven-Crick/hardwire/main/install.sh | sh
+
+Windows, in PowerShell:
+
+powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/Keven-Crick/hardwire/main/install.ps1 | iex"
+
+Open a new terminal and start it. It opens in your browser.
+
+hardwire
+
+Everything goes into your home folder, without sudo. When there is a newer version, a button in the page installs it, and so does hardwire update in a
+terminal. uv tool uninstall hardwire removes it, and your chats and settings stay in ~/.hardwire.
+
+With Python 3.11 or later you can also run it from a copy of this repository, without installing anything: python3 -m hardwire. On Windows, USB ports then
+need python -m pip install pyserial.
+
+Or from the tray, on Linux
+
+If you'd rather click, get the .AppImage from the latest release: amd64 for a PC, aarch64 for ARM.
+Allow it to run with chmod +x, and open it. Its icon in the tray installs Hardwire, starts it, opens it in your browser and keeps it up to date.
+
+This app is for Linux only. On macOS and Windows, use the command above. Its source is in tray/.
+
+Or let an agent do it
+
+Paste this into any agent that can use a terminal on your computer. It installs Hardwire, looks at your boards, and gets the programs they need.
+
+Install and set up Hardwire on this computer for me.
+Read https://raw.githubusercontent.com/Keven-Crick/hardwire/main/SETUP_WITH_AGENT.md and follow it.
+
+On a Pi, or another computer without a screen
+
+Log in from your own computer with ssh -L 8765:127.0.0.1:8765 user@pi, start hardwire --no-open there, and open the link that it prints in the browser on your own
+computer. The port has to be the same on both sides, because Hardwire checks the Host header and answers only to its own address. If 8765 is taken, choose another
+one for both: ssh -L 8770:127.0.0.1:8770 user@pi and hardwire --no-open --port 8770.
+
+What to ask for
+
+A sentence is enough, as you can see above. For a start without any hardware there are six small projects, each with
+its sentence, its wiring plan and its program: a snake game, a Morse trainer, a drawing toy and more.
+
+For something bigger, look at examples/pocket-synth. Codex made it from one request: a synthesizer on a virtual Pico 2, with a
+knob, a button, the wave on a small display, and a case. You can hear it in the page.
+
+What you need
+
+An agent. One of these:
+
+| | |
+|---|---|
+| A program you already use | Codex, Claude, Antigravity or Grok Build, with its own sign-in |
+| An API key | OpenAI, Anthropic, Google, xAI or OpenRouter |
+| A model on your computer | Ollama, LM Studio, or any server that speaks the OpenAI format. Give it a context of 32,000 tokens or more: without a graphics card, Ollama starts with 4,096 |
+
+Codex and Claude also need a small adapter from npm, with Node.js 22 or later. The sign-in that you have in your terminal works there, too.
+
+npm install -g @agentclientprotocol/codex-acp          # for Codex
+npm install -g @agentclientprotocol/claude-agent-acp   # for Claude
+
+To try it for free, take one of these. You enter a key under Settings, in the list of agents.
+
+- Google Gemini: make a key at aistudio.google.com/apikey, and choose a model that is free in the
+  price list.
+- OpenRouter: make a key at openrouter.ai/keys. The models with (free) in their name are at the top of the list. They answer 20
+  requests a minute and 50 a day, or 1,000 a day once you have bought credits for 10 dollars. Every step of an agent is a request.
+- A model on your computer, in Ollama or LM Studio: no key, no limit, and nothing you write leaves your computer. It has to be one that can use tools.
+
+A build program for your boards. For most of them that is arduino-cli with the core of the
+board. PlatformIO, ESP-IDF and the Pico SDK work too. If something is missing, an agent with a terminal, such as Codex or Claude, installs it when it needs it: for
+
+…（内容已截断）

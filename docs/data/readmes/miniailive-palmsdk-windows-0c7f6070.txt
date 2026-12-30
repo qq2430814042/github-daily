@@ -1,0 +1,214 @@
+MiniAiLive Palm — Windows Server Guide
+
+Thank you for choosing MiniAiLive Palm. This guide explains how to run the
+server, activate your license, and use the HTTP API. It is written for
+integrators using the product — no build steps are required.
+
+The server is on-premise and fully offline. Images, templates, and your
+license never leave your machine.
+
+1. Starting the server
+
+1. Open a terminal in the server folder.
+2. (First time only) install the Python requirements:
+   pip install -r requirements.txt
+3. Start the server:
+   python app.py
+
+On startup the server prints its version, your machine code, and the address
+it is listening on:
+
+MiniAiLive Palm server 3.0.0
+listening on http://0.0.0.0:9732/  (open the UI in a browser)
+
+- Default port (Windows): 9732. You can change it with the PORT
+  environment variable, e.g. set PORT=8800 before launching.
+- Open the demo UI in a browser at http://127.0.0.1:9732/.
+
+2. Licensing
+
+Each license is tied to the machine it runs on, and survives an operating
+system reinstall. A Windows license and a Linux license on the same device are
+different.
+
+Step 1 — Get your machine code
+
+Your machine code looks like MAIMC.eyJ… and can be obtained three ways:
+
+- Console — it is printed when you start the server.
+- Demo UI — shown in the License card; click Copy.
+- API — GET /api/machine_code:
+  curl http://127.0.0.1:9732/api/machine_code
+  { "status": "ok", "code": 0, "message": "OK",
+    "data": { "machine_code": "MAIMC.eyJ..." } }
+
+Step 2 — Request your license
+
+Send the full machine code to MiniAiLive. You will receive a license key in
+the form MAI1.…. Please send the machine code exactly as shown — it is
+case-sensitive.
+
+&emsp;
+&emsp;
+
+Step 3 — Activate the license
+
+You can activate in any of these ways:
+
+- Demo UI (recommended): paste the MAI1.… key into the Activate box on
+  the License card and click Activate license.
+- License file: save the key as license.txt in the server folder and
+  restart the server. It is picked up automatically.
+- API: POST /api/activate with the key:
+  curl -X POST http://127.0.0.1:9732/api/activate -F "license=MAI1...."
+  { "status": "ok", "code": 0, "message": "Activated",
+    "data": { "activated": true, "machine_code": "MAIMC....",
+              "license": { "licensed": true, "label": "Licensed" } } }
+
+Once activated, the key is remembered — you do not need to activate again on each
+start.
+
+Step 4 — Check license status
+
+GET /api/license_status:
+curl http://127.0.0.1:9732/api/license_status
+{ "status": "ok", "code": 0, "message": "OK",
+  "data": {
+    "licensed": true,
+    "label": "Licensed",
+    "features": 7,
+    "detectorSide": 192,
+    "liveness": true,
+    "version": "3.0.0"
+  } }
+
+| Field          | Meaning                                                        |
+|----------------|---------------------------------------------------------------|
+| licensed     | true when a valid license is active on this machine.        |
+| label        | "Licensed" or "Not licensed" — a friendly summary.        |
+| features     | Bit flags for enabled features (detect / verify / liveness).  |
+| detectorSide | Internal detector input size.                                 |
+| liveness     | Whether the liveness feature is included in your license.     |
+| version      | Engine version.                                               |
+
+While the license is not active, the recognition endpoints return
+"license": false and HTTP 503 (see below).
+
+3. API reference
+
+The server listens on http://:9732. **Every /api response uses the same
+envelope:**
+
+{ "status": "ok" | "error", "code": , "message": "", "data": { ... } }
+
+- status — "ok" on success, "error" otherwise.
+- code — 0 on success; a non-zero code identifies the problem (see §4).
+- message — a short human-readable description.
+- data — the result payload (always present, may be empty).
+
+Cross-origin requests are allowed (Access-Control-Allow-Origin: *).
+
+GET /api/health
+Simple liveness check.
+{ "status": "ok", "code": 0, "message": "OK",
+  "data": { "ok": true, "version": "3.0.0" } }
+
+GET /api/machine_code
+Returns this machine's code for license requests. See §2.
+
+GET /api/license_status
+Returns the current license state. See §2, Step 4.
+
+POST /api/activate
+Activates a MAI1.… license key. Accepts the key as a form field license
+(multipart or URL-encoded) or as the raw request body. See §2, Step 3.
+
+POST /api/enroll
+Registers a palm and returns a template (a compact, encrypted representation
+you store on your side). Requires an active license.
+
+Request — multipart/form-data:
+
+| Field   | Required | Description                                   |
+|---------|----------|-----------------------------------------------|
+| image | yes      | A palm photo (JPG or PNG).                    |
+| hand  | no       | "left", "right", or empty for auto-detect.|
+
+curl -X POST http://127.0.0.1:9732/api/enroll -F "image=@palm.jpg" -F "hand=right"
+{ "status": "ok", "code": 0, "message": "OK",
+  "data": {
+    "ok": true,
+    "template": "",
+    "hand": "right",
+    "conf": 0.98
+  } }
+
+- template — keep this; you pass it back to /api/match to verify.
+- conf — detector confidence for the enrolled image (0–1).
+
+If no palm is found, you receive HTTP 422 with
+"message": "no palm detected".
+
+POST /api/match
+Verifies a palm photo against a previously enrolled template. Requires an
+active license.
+
+Request — multipart/form-data:
+
+| Field      | Required | Description                                          |
+|------------|----------|------------------------------------------------------|
+| image    | yes      | A palm photo (JPG or PNG).                           |
+| template | yes      | The template returned by /api/enroll.            |
+| high_sec | no       | 1 for a stricter threshold, 0 (default) for normal.|
+
+curl -X POST http://127.0.0.1:9732/api/match \
+     -F "image=@palm2.jpg" -F "template=" -F "high_sec=0"
+{ "status": "ok", "code": 0, "message": "OK",
+  "data": {
+    "ok": true,
+    "match": true,
+    "fused": 0.8123,
+    "threshold": 0.6000,
+    "deep": 0.790,
+    "code": 0.835,
+    "conf": 0.97
+  } }
+
+| Field       | Meaning                                                           |
+|-------------|-------------------------------------------------------------------|
+| match     | true if fused ≥ threshold — the final decision.               |
+| fused     | Combined similarity score (higher = more similar).               |
+| threshold | The score the match must reach; raised when high_sec=1.         |
+| deep      | Deep-embedding similarity component.                             |
+| code      | Palm-line similarity component.                                  |
+| conf      | Detector confidence for the probe image.                        |
+
+If no palm is found, you receive HTTP 422 with
+"message": "no palm detected".
+
+GET /
+Serves the demo web UI (License / Enroll / Verify, with upload or live camera).
+
+4. Status & error codes
+
+HTTP statuses
+
+| HTTP | When                                                        |
+|------|-------------------------------------------------------------|
+| 200  | Success, or a handled result (e.g. activation rejected).    |
+| 400  | Missing input (no license, no image, etc.).                 |
+| 422  | The image was received but no palm could be detected.       |
+| 503  | A recognition call was made while the license is not active.|
+
+License code values (returned by /api/activate)
+
+| Code | Meaning                                                    |
+|------|------------------------------------------------------------|
+| 0    | Success.                                                   |
+| 1    | Malformed license key.                                     |
+| 2    | Not a genuine license (wrong key for this product).        |
+| 3    | License is for a different machine or operating system.    |
+| 4    | License has expired.                                       |
+| 5    | Certificate mismatch.                                      |
+
+…（内容已截断）

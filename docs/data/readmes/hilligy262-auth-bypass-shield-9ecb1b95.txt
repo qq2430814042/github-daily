@@ -1,0 +1,28 @@
+🛡️ auth-bypass-shield
+
+High-speed C reverse-proxy filter & middleware engineered to neutralize authentication bypass vectors before they hit your backend.
+
+⚡ Overview
+
+Modern web applications often fail at reverse-proxy boundaries due to URI normalization discrepancies, header spoofing, and path-confusion tricks (..;, double-encoded slashes, trailing dots). auth-bypass-shield sits in front of your upstream services and enforces strict RFC-compliant request hygiene at native C speed.
+
+✨ Key Features
+
+| Feature | Description |
+| :--- | :--- |
+| 🔍 Strict URI Normalization | Blocks path-traversal sequences, double-encoding, and semicolon path-parameter tricks. |
+| 🛑 Header Spoofing Defense | Strips or blocks untrusted X-Original-URL, X-Rewrite-URL, and forged X-Forwarded-* headers. |
+| ⚙️ Zero-Dependency Engine | Written in pure C with minimal memory overhead and sub-millisecond latency. |
+| 📊 SIEM-Ready Telemetry | Emits structured JSON security events for instant alerting and log ingestion. |
+
+📁 Project Structure
+
+`text
+auth-bypass-shield/
+├── src/
+│   ├── main.c          # CLI entrypoint and socket loop
+│   ├── parser.c        # HTTP request & header parser
+│   └── normalizer.c    # Strict URI normalization & rule engine
+├── tests/              # Unit tests for bypass vectors
+├── Makefile
+└── README.md

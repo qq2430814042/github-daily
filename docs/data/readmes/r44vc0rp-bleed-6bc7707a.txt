@@ -1,0 +1,174 @@
+Bleed
+
+A design tool in your browser.
+
+Layout, photo editing, live shaders, and code share one canvas.
+
+People and agents can work on the same file.
+
+Open the editor &nbsp;·&nbsp; Website &nbsp;·&nbsp; Agent docs &nbsp;·&nbsp; Report an issue
+
+Bleed is free and needs no account. Your files stay on your computer, in browser storage, a folder, or a .bleed file. It is written in Blood (88% of the repo, 285k lines; compiled to WebAssembly for the web and native binaries for desktop).
+
+Desktop (alpha). Native builds for macOS (Apple silicon), Windows (x64), and Linux (x64), with the bleed command included. See Releases for signing and install notes.
+
+One canvas, four ways to work
+
+      Design
+
+      Auto layout and CSS Grid, components, variable modes, pen, bend, and knife tools, live booleans, and prototypes with Morph.
+
+      Photo
+
+      Selections, masks, brushes, healing, liquify, 52 non-destructive adjustments and filters, 3D LUTs, and background removal that runs on your GPU.
+
+      Shaders
+
+      14 built-in GPU fills for any shape, plus your own WGSL with its parameters as sliders.
+
+      Code
+
+      Copy CSS, HTML, Tailwind, React, SwiftUI, Blood, or W3C DTCG tokens. Turn HTML, CSS, and Tailwind into editable layers.
+
+| | |
+|---|---|
+| Opens | .bleed, .fig, .psd, .svg, HTML, and images |
+| Exports | .bleed, layered PSD, SVG, PDF, PNG, JPG, and WebP |
+| Fonts | 4,437 families you can search by feeling, plus installed fonts and any .woff2 |
+| Renderer | WebGPU, with a WebGL2 fallback |
+| Size | 3.4 MiB for the whole editor, compressed with Brotli |
+
+Work with an agent
+
+Add Bleed to any MCP client once:
+
+{
+  "mcpServers": {
+    "bleed": {
+      "type": "http",
+      "url": "https://bleed.build/mcp"
+    }
+  }
+}
+
+Then, in the editor, choose Agents → Connect agent and give your agent the bdp_... code. It calls project_connect to join the file you have open. With no file yet, project_create returns a link to a new one.
+
+- You set the access. Read, comment, or edit, for 15 minutes to 24 hours. The default is 4 hours.
+- It sees what it made. Renders can number every layer, with an ID and a box for each.
+- You can take it back. Undo a whole agent turn in one click.
+- It has the full tool. 83 document tools, 7 project tools, and 319 RPC commands. 157 design rules check an agent's work and never apply to people.
+
+To work without a browser open, use bleed mcp from the command line. The agent skill is in skills/bleed-design/SKILL.md.
+
+Your files stay with you
+
+There are no accounts, no central database, no cookies, and no client-side telemetry. The hosted server keeps aggregate daily page-view and download counts on the server (opt-in via BLEED_STATS_FILE, with no IP addresses in the stats file). No design files are stored on our server.
+
+| Way to share | How it works |
+|---|---|
+| Snapshot link #s= | A whole small file, in the part of the URL that browsers don't send to a server. |
+| One-time drop #drop= | An encrypted copy, held in memory only. It is deleted on first open, or after 30 minutes. |
+| Live room #room= | End-to-end encrypted, for up to 64 people. Small rooms connect peer to peer with WebRTC. Otherwise a relay passes encrypted data through memory. |
+| Direct | Two people connect with no relay and compare a 6-digit code. Works on the same network. |
+| File or folder | Send a .bleed, or save a folder of plain text you can diff and commit. |
+
+The key to a drop or a room is in the link, so anyone with the link can open it. The relay never gets the key. It keeps room data for an hour at most, and wipes it 60 seconds after the room empties.
+
+Agent sessions. With bleed mcp, the key in a bdp_... code stays on your machine and requests are end-to-end encrypted. If you give the code to https://bleed.build/mcp instead, the server does the encryption for you in memory, so it can read those requests as they pass through.
+
+Offline. After your first visit, a service worker keeps the editor, its bundled fonts, and core assets on your device, so bleed.build/app reloads without a connection. The optional 43 MB cutout model and catalog fonts are kept once you've used them. Live rooms, drops, and fonts you haven't loaded yet need a connection.
+
+Feedback. The in-app form is optional. It sends what you type only when you submit it, and nothing can be read back through the server.
+
+Command line
+
+The bleed command creates, edits, renders, and shares files with no browser window. Build it from source first.
+
+bleed new poster.bleed --sample showcase        # start from a sample
+bleed --file poster.bleed render -o look.png    # render it to a PNG
+bleed --file poster.bleed exec doc.info         # run any RPC command
+bleed --file poster.bleed unpack --out poster   # unpack to a folder you can commit
+bleed pack --dir poster -o poster-copy.bleed    # and pack it again
+bleed share poster.bleed                        # get a link
+bleed mcp                                       # local MCP server for an agent
+
+Renders use WebGPU and real fonts when Chrome is installed, and a CPU renderer when it isn't. bleed --help lists everything else.
+
+Run your own
+
+With Docker:
+
+git clone https://github.com/R44VC0RP/bleed.git
+cd bleed
+docker build -t bleed .
+docker run --rm -p 127.0.0.1:48995:48995 bleed
+
+Open . The build downloads the Blood toolchain and the cutout model, and checks both against pinned hashes.
+
+For a public server, docker-compose.yml has a read-only, unprivileged setup. Put an HTTPS proxy in front of it, and set BLEED_ALLOWED_ORIGINS to your own domain. In-app feedback stays off until you set BLEED_FEEDBACK_FILE.
+
+Build from source
+
+The build scripts are set up for a Mac with Apple silicon and Homebrew. On Linux, use Docker.
+
+From a clone of this repo:
+
+brew install llvm@22 lld@22 binaryen
+
+Blood v0.0.25
+mkdir -p .toolchain/blood-0.0.25
+curl -fsSL https://github.com/anomalyco/blood/releases/download/v0.0.25/blood-0.0.25-macos-arm64.tar.gz \
+  | tar -xz -C .toolchain/blood-0.0.25
+
+./scripts/b pkg fetch
+./scripts/build.sh
+./target/blood-design serve
+
+Open . The command-line tool is the same binary, so an alias gives you bleed:
+
+alias bleed="$PWD/target/blood-design"
+export BLEED_DIST="$PWD/dist"
+
+./scripts/build.sh --dev is quicker to build and slower to run. To build the native desktop app on macOS or Linux, run ./scripts/build-desktop.sh (writes target/desktop/bleed-desktop; use ./scripts/package-desktop.sh macos --adhoc or linux to package). On Windows, use scripts\build-desktop.ps1 and scripts\package-desktop.ps1.
+
+A source build leaves out the 43 MB cutout model. Background removal still works with the smaller one.
+
+What's in the repo
+
+apps/
+  editor/       the editor, compiled to WebAssembly
+  server/       web server, relay, MCP, and command line
+  site_build/   landing page and static site
+  desktop/      Native desktop app (macOS, Windows, Linux)
+pkg/
+  doc  scene  layout  vector  geom         the document and its geometry
+  render  raster  shaders  photo  fonts    pixels and type
+  codec  crdt                              file formats and live sync
+  agent  lint                              agent commands and design rules
+  flow  uikit  samples  web  web_build     prototypes, interface, and web runtime
+web/
+  host/         the JavaScript between Blood and the browser
+  public/       styles, icons, fonts, and samples
+skills/         instructions for agents
+scripts/        builds and asset tools
+
+Issues and ideas
+
+Found a bug, or want something Bleed doesn't do?
+
+- In the app: choose Feedback in the editor, at the bottom of the left rail or on the Home bar. It's also in the ? menu and under ⌘ K.
+- On GitHub: open an issue.
+
+External pull requests are turned off. CONTRIBUTING.md has the details.
+
+License
+
+MIT. Bleed also includes work by other people, under their own licenses:
+
+| | License |
+|---|---|
+| Blood web runtime | MIT |
+| Lucide, Tabler, and Iconoir icons | ISC and MIT |
+| Inter, © The Inter Project Authors | SIL OFL 1.1 |
+
+…（内容已截断）

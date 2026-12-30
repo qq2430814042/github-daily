@@ -1,0 +1,85 @@
+一寸远方 · Inch Away
+
+驾驶小黄车，从林间树屋一路穿过山脊、雪林和奇幻森林，抵达珠光海岸。五段路共用一辆车，支持选段和四座传送门双向通行。
+
+Web、iPhone 和 Android 共用一套用 TypeScript 编写的 Three.js 游戏。Vite 构建网页，Capacitor 将网页与资源放进本地应用包，启动游戏无需连接开发服务器。原有的单文件离线版继续由 esbuild 构建。标签 baseline-5 保存重构前的五段版本。
+
+本地试玩
+
+使用 Node.js 24 和 npm，在仓库根目录执行以下命令。
+
+npm ci --include=dev
+npm run dev
+
+打开终端显示的地址。按 W / S 前进和倒车，A / D 转向，L 打开选段菜单，R 恢复跟车视角。手机上使用底部方向键和踏板。网址末尾添加 #segment-05 直达海岸，添加 #portal-04 从千灯古树门前试驾。
+
+直接离线试玩时，用支持 WebGL 2 的浏览器打开 game/index.html。根目录的 HTML 是 Vite 模块入口，需通过开发服务运行。
+
+模型库
+
+在连续版左上角点 模型库 或按 B，也可在网址后加 ?models。可按片段和类别筛选，检索名称与源码，旋转、缩放、拆看部件，切换材质、白模和线框。尺寸及材质调整只保存在当前浏览器中，支持导出参数，不会改动驾驶场景。
+
+后续新增模型统一放入 公共模型库，在 登记表 注册并复用同一份生成逻辑。片段负责摆放与交互，历史模型保留原始来源。
+
+构建和调试
+
+| 命令 | 用途 |
+| --- | --- |
+| npm run typecheck | 检查游戏、平台、构建配置和 TypeScript 测试 |
+| npm run test:performance | 检查行驶帧率变化、停车时分辨率恢复和跨段地形分批加载 |
+| npm run check:models | 检查新模型的存放路径和登记信息，网页和离线构建均会执行 |
+| npm run test:models | 构建网页和离线版，检查所有造型的渲染、调整保存及触屏操作 |
+| npm run build | 检查 TypeScript，生成可部署的网页目录 dist/ |
+| npm run preview | 用本机 HTTP 服务预览构建结果 |
+| npm run sync | 重新构建并同步网页资源和插件到两个原生工程 |
+| npm run android:debug | 同步 Android 并生成 android/app/build/outputs/apk/debug/app-debug.apk |
+| npm run ios:sim | 同步 iOS 并生成 .tmp/ios-sim/Build/Products/Debug-iphonesimulator/App.app |
+| npm run android:open / npm run ios:open | 同步后用 Android Studio 或 Xcode 打开工程 |
+| npm run package:local | 在装有两套工具链的 Mac 上构建三端，核对版本、应用标识与实际打包的网页资源，导出至 artifacts/ |
+
+- Android 使用 JDK 21、Android SDK Platform 37 和仓库中的 Gradle Wrapper。设置 JAVA_HOME 和 ANDROID_HOME，或使用本机已有的 SDK 配置。构建脚本也能识别项目内的 .tmp/jdk21/Contents/Home 和常用的 macOS SDK 目录。
+- iOS 使用 macOS、Xcode、iOS 模拟器和 Swift Package Manager。工程最低部署目标为 iOS 16。首次构建时需要联网下载依赖。
+- 本地导出包括网页 ZIP、Android 调试 APK 和 iOS 模拟器 ZIP。网页解压后通过 HTTP 服务访问。启动一个 iPhone 模拟器，把解压后的 App.app 拖入即可安装。iPhone 真机需要在 Xcode 配置开发团队和签名。发布 Android 版本前要另行配置发布签名。
+- 生成资源、编译目录、安装包、个人签名配置都留在本机。切换分支或修改游戏后，先重新同步再操作原生工程。
+
+修改应用标识
+
+当前开发标识为 com.ekkolearnai.inchaway，桌面显示名为「一寸远方」。建议首次上传商店构建之前确定正式标识，尤其是首次上传 TestFlight 前。参考 Apple 的 Bundle ID 说明和 Android 应用 ID 说明。
+
+1. 更新 capacitor.config.ts 的 appId。已生成的原生工程需要同步修改以下配置。
+2. 在 Xcode 的 App target 中同时修改 Debug 和 Release 的 Bundle Identifier，核对签名团队与描述文件。
+3. 在 android/app/build.gradle 修改 applicationId，更新 res/values/strings.xml 中的包名和 URL scheme。如果要保持 namespace 一致，用 Android Studio 重构 Java 主包和测试包。
+4. 执行 npm run package:local 重新生成和检查三个包。安装新标识后，系统会把它当作另一个应用，旧标识下的本地数据需单独迁移。
+
+回归验证
+
+以下浏览器测试使用本机 Chrome。建议依次运行，避免与移动模拟器同时争用 GPU。
+
+npm run test:web
+npm run setup:offline
+npm test
+
+- test:web 使用 Vite 生产构建，检查键盘、触摸、切后台时松开油门、音频暂停和恢复、选段缩略图与资源请求。
+- setup:offline 安装分集锁文件指定的依赖，首次使用或锁文件变更时运行。单独重建连续版用 npm run build:offline。默认测试重建离线连续版，检查五段驾驶、传送门双向通行、选段和镜头。
+- 移动端手测时，断开开发服务器，确认能进入树屋起点、选到海岸、按住油门行驶并切后台。恢复后车辆应停稳，按键应复位。Android 返回键先收起选段或天气面板。发布前需在真机上复测冷启动、低内存、雪地、浅滩、穿门、横竖屏和音频中断。
+
+行驶性能
+
+行驶时以 60 FPS 为目标。林间小憩、雪地和奇幻森林根据最近约 0.65 秒的实际帧率调整内部分辨率，低于 54 FPS 时分两档降低，持续稳定后逐档回升。停车、切换路段和录制取景恢复原有尺寸。奇幻森林行驶吃紧时可复用上一帧的阴影，转向或日照变化时立即刷新。选段后先显示已有地形，优先补齐车旁细节。
+
+要测量真实帧率，请先安装离线依赖，再运行 npm run profile:journey --prefix game/segment-02 -- --quick。使用同一设备、窗口尺寸和天气比较结果。浏览器模拟触控只能验证交互。
+
+代码入口
+
+游戏模块统一使用 .ts，相对导入带扩展名，方便 Node.js 24 在离线构建和测试时直接读取。网页和离线构建都会先执行类型检查。平台层使用严格设置，游戏层暂时允许隐式 any 并关闭严格空值检查。模型登记表保留在 registry.js，由 TypeScript 一并检查。构建和浏览器测试脚本可继续使用 .mjs。
+
+- src/main.ts 初始化贴图、缩略图和鸟鸣，src/platform.ts 管理前后台状态和 Android 返回键。默认的离线构建排除平台逻辑。
+- 游戏源码在 game 下。journey 负责连续驾驶，shared 存放通用模块。五个分集目录从 segment-01 到 segment-05，与网址中的选段编号一致。
+- 路线和画面约定见分段与接续规则、系列风格规范和原版说明。
+- 初始快照来自 douyin-games 的一寸远方目录。未纳入旧循环音轨和其他作品。兴趣卡工程继续独立维护。
+
+开源许可
+
+本仓库中的全部原创内容，包括代码、模型、图片、音频和文档，均采用 MIT 许可证。使用或分发这些内容时，请保留版权声明和许可声明。
+
+第三方内容沿用各自的许可。Three.js 的 MIT 许可声明已随离线页面分发。来自 Poly Haven 的环境光和贴图采用 CC0，详见素材清单。Gradle Wrapper 采用 Apache 2.0。
