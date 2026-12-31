@@ -17,33 +17,34 @@ Moltskin is a local-first, MIT open-source anti-detect fingerprint browser built
 
 Features
 
-- C++ Kernel Fingerprint Isolation: Built on Chromium 159.0.8154.113 with 10 orthogonal C++ patches (41/41 native capability probes) — per-window OS/GPU/screen/font/Canvas/WebAudio profiles, coherent random hardware sampling without replacement, and WebRTC leak protection (while keeping the optional Personal Browser 100% native).
+- C++ Kernel Fingerprint Isolation: Built on Chromium 159.0.8154.113 with 10 orthogonal C++ patches (43/43 native capability probes) — per-window OS/GPU/screen/font/Canvas/WebAudio profiles, coherent random hardware sampling without replacement, and WebRTC leak protection (while keeping the optional Personal Browser 100% native).
 - Smart Proxy Pool, Pre-Proxy Chaining & Geo-Alignment: Paste SOCKS5 / HTTP(S) links, vendor curl commands, Clash/Mihomo listeners: YAML, or port ranges (127.0.0.1:42001-42020) directly; supports custom pre-proxy chaining (e.g. local Clash → residential IP without TUN/system proxy), dynamic IP rotation URLs, exit-IP duplicate warnings, and automatic timezone/language alignment.
 - Zero-Extension Native Chrome Translate: Built-in address-bar and right-click full-page translation (Replace or Bilingual view) with local SQLite caching, routed strictly through each window's bound proxy without altering navigator.language or Accept-Language.
 - Batch Operations & 1-Click Migration: Batch proxy/tag/startup/cache tools, extension auto-mount, local encrypted credential Vault with 2FA TOTP autofill, multi-window Synchronizer, Excel/CSV/AdsPower/BitBrowser import, and AdsPower / BitBrowser Local API compatibility bridges.
 - Built-In & External AI Control: Multi-provider API switcher (Import API-Key) and Side Agent with human-approval gates for sensitive actions, plus moltskin-browser CLI, moltskin-mcp, and 3-line Playwright / browser-use / Stagehand CDP integration.
 - 100% Local-First & Permanently Free: FastAPI local daemon on 127.0.0.1 (23 Modular APIRouters) backed by SQLite WAL and OS Keychain / Windows DPAPI secret encryption — no cloud account, no telemetry, and no paid tiers or in-app purchases.
 
-Downloads (v1.0.20)
+Downloads (v1.0.21)
 
 | Platform | Package | Direct Download | Notes |
 | :--- | :--- | :--- | :--- |
-| macOS (arm64) | Apple Silicon .dmg (v1.0.20) | Moltskin-1.0.20-macOS-arm64.dmg | Developer ID signed & Apple-notarized (bundled Chromium 159.0.8154.113 v120) · .sha256 |
-| Windows (x64) | Installer .exe (v1.0.20) | Moltskin-1.0.20-Setup-x64.exe | Windows 10/11 Inno Setup (bundled Chromium 159.0.8154.113 v120 39/39) · SHA256SUMS.txt |
-| Windows (x64) | Portable .zip (v1.0.20) | Moltskin-1.0.20-Windows-x64.zip | Extract to an ASCII path and run Moltskin.exe (Chromium 159.0.8154.113 v120 39/39) · SHA256SUMS.txt |
-| Linux (x86_64) | Ubuntu / Debian .deb (v1.0.20) | Moltskin-1.0.20-Linux-x64.deb | Self-contained Python 3.12 + Chromium 159.0.8154.113 (v120, 38/38) · SHA256SUMS-linux.txt |
-| Linux (x86_64) | Portable .tar.gz (v1.0.20) | Moltskin-1.0.20-Linux-x64.tar.gz | Extract and run ./moltskin (Chromium 159.0.8154.113 v120) · SHA256SUMS-linux.txt |
+| macOS (arm64) | Apple Silicon .dmg (v1.0.21) | Moltskin-1.0.21-macOS-arm64.dmg | Developer ID signed & Apple-notarized (bundled Chromium 159.0.8154.113 40/40) · .sha256 |
+| macOS (x86_64) | Intel Mac .dmg (v1.0.21) | Moltskin-1.0.21-macOS-x86_64.dmg | macOS 13+ Intel · Developer ID signed & Apple-notarized (bundled Chromium 159.0.8154.113 40/40) · .sha256 |
+| Windows (x64) | Installer .exe (v1.0.21) | Moltskin-1.0.21-Setup-x64.exe | Windows 10/11 Inno Setup (bundled Chromium 159.0.8154.113 40/40 with frameless WCO titlebar) · SHA256SUMS.txt |
+| Windows (x64) | Portable .zip (v1.0.21) | Moltskin-1.0.21-Windows-x64.zip | Extract to an ASCII path and run Moltskin.exe (Chromium 159.0.8154.113 40/40) · SHA256SUMS.txt |
+| Linux (x86_64) | Ubuntu / Debian .deb (v1.0.21) | Moltskin-1.0.21-Linux-x64.deb | Self-contained Python 3.12 + Chromium 159.0.8154.113 (38/38) · SHA256SUMS-linux.txt |
+| Linux (x86_64) | Portable .tar.gz (v1.0.21) | Moltskin-1.0.21-Linux-x64.tar.gz | Extract and run ./moltskin (Chromium 159.0.8154.113 38/38) · SHA256SUMS-linux.txt |
 
-Only want the underlying anti-detect Chromium kernel (no panel, no daemon)? Download prebuilt standalone binaries for macOS arm64 / Windows x64 / Linux x64 and pass --moltskin- flags (or generate coherent flags with moltskin kernel-args --os windows --seed 1000) directly into Playwright, Puppeteer, DrissionPage, Go, or Rust — see *Standalone Kernel Guide & CLI Flag Reference**.
+Only want the underlying anti-detect Chromium kernel (no panel, no daemon)? Download prebuilt standalone binaries for macOS arm64 / macOS x64 / Windows x64 / Linux x64 and pass --moltskin- flags (or generate coherent flags with moltskin kernel-args --os windows --seed 1000) directly into Playwright, Puppeteer, DrissionPage, Go, or Rust — see *Standalone Kernel Guide & CLI Flag Reference**.
 
 Standalone Chromium Kernels (159 / 158 / 156) &amp; Run from Source
 
-| Chromium Kernel | Channel | macOS (arm64) | Windows (x64) | Linux (x86_64) |
-| :--- | :--- | :--- | :--- | :--- |
-| 159.0.8154.113 | Current Stable | macos-arm64-v120.tar.gz (187 MB) | windows-x64-v120.zip (202 MB) | linux-x64-v120.tar.gz (203 MB) |
-| 159.0.8154.59 | Previous Patch | macos-arm64-v116.tar.gz (186 MB) | windows-x64-v116.zip (202 MB) | linux-x64.tar.gz (203 MB) |
-| 158.0.8127.88 | Previous Stable (N-1) | macos-arm64.tar.gz (184 MB) | windows-x64.zip (199 MB) | — |
-| 156.0.8078.129 | Extended Stable (ES) | macos-arm64.tar.gz (178 MB) | windows-x64.zip (193 MB) | — |
+| Chromium Kernel | Channel | macOS (arm64) | macOS (x64) | Windows (x64) | Linux (x86_64) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 159.0.8154.113 | Current Stable | macos-arm64-v120.tar.gz (187 MB) | macos-x64-v120.tar.gz (207 MB) | windows-x64-v120.zip (202 MB) | linux-x64-v120.tar.gz (203 MB) |
+| 159.0.8154.59 | Previous Patch | macos-arm64-v116.tar.gz (186 MB) | — | windows-x64-v116.zip (202 MB) | linux-x64.tar.gz (203 MB) |
+| 158.0.8127.88 | Previous Stable (N-1) | macos-arm64.tar.gz (184 MB) | — | windows-x64.zip (199 MB) | — |
+| 156.0.8078.129 | Extended Stable (ES) | macos-arm64.tar.gz (178 MB) | — | windows-x64.zip (193 MB) | — |
 
 git clone https://github.com/yushui2022/Moltskin-Browser.git && cd Moltskin-Browser
 uv venv .venv --python 3.12
@@ -55,7 +56,7 @@ uv pip install --python .venv/bin/python -e . --no-deps
 
 AI Agents, MCP & Playwright
 
-Connect Antigravity, Claude Code, Codex, Cursor, Playwright, browser-use, or Stagehand to isolated Moltskin profiles:
+Connect Antigravity, Claude Code, Codex, DeepSeek Harness (dsh), Pi, Oh My Pi (omp), OpenCode, Gemini CLI, Amp, Copilot CLI, Cursor, Windsurf, Cline, Roo/Kilo/Kiro/Droid/Kimi/Goose, Playwright, browser-use, or Stagehand to isolated Moltskin profiles:
 
 - Zero-GUI AI Playbook: Giving this repo directly to an AI agent to bootstrap, create profiles/proxies, and draft/publish posts? Point it to docs/AI_QUICKSTART.md.
 - Skill & CLI (moltskin-browser): Install from Settings → Import API-Key or run moltskin-browser install-skills --with-mcp (see SKILL.md & CLI Reference).
@@ -66,7 +67,9 @@ Connect Antigravity, Claude Code, Codex, Cursor, Playwright, browser-use, or Sta
   with launch_browser(profile="store-us-1", proxy="socks5://user:pass@host:port") as browser:
       print(browser.cdp_url)   # Connect via Playwright, browser-use, Stagehand, or CDP
 
-Codex / Cursor Config &amp; Built-In MCP Tools (72)
+To reuse your own SKILL.md files in the built-in Side Agent, open Local skills beside the message box. Choose a repository or paste its path, scan it, select trusted skills and save. Start a message with $weekly-report to use that skill explicitly. Local skill format, model visibility and limits
+
+Codex / Cursor Config &amp; Built-In MCP Tools (74)
 
 OpenAI Codex (~/.codex/config.toml)
 mcp_servers.moltskin]
@@ -79,13 +82,5 @@ command = "/path/to/Moltskin-Browser/.venv/bin/moltskin-mcp"
 | :--- | :--- |
 | Profiles & Fingerprints (14) | list_profiles, get_profile, create_profile, update_profile, trash_profile, batch_profiles, launch_profile, stop_profile, profile_status, verify_profile, run_self_test, reset_fingerprint, engine_info, get_cdp_endpoint |
 | Proxy & GeoIP (8) | parse_proxy_text, test_proxy, get_direct_ip, assign_profile_proxy, align_profile_proxy, list_proxies, create_proxy, check_proxy |
-| Page Control via CDP (24) | list_pages, new_page, open_or_reuse_tab, activate_page, close_page, navigate_page, navigate_history, wait_for_page, snapshot_page, run_browser_steps, move_mouse, click_page, hover_page, drag_page, scroll_page, fill_page, press_key, handle_dialog, upload_file_to_page, download_click, capture_network_json, evaluate_page, screenshot_page, default_browser_status |
-| Credentials, Social, Sync & Bookmarks (13) | get_profile_totp, autofill_profile_login, paste_as_human, arrange_windows, broadcast_windows, warmup_profile, manage_bookmarks, stage_social_media, schedule_social_post, fanout_social_post, batch_schedule_social_posts, list_social_calendar, run_social_calendar_task |
-| State, Extensions & Schedules (13) | get_cookies, set_cookies, copy_cookies, sync_profile_state, list_extensions, set_profile_extensions, list_schedules, create_schedule, run_schedule, list_groups, create_group, list_tags, stats |
-
-Documentation
-
-| Topic | Summary | Links |
-| :--- | :--- | :--- |
 
 …（内容已截断）

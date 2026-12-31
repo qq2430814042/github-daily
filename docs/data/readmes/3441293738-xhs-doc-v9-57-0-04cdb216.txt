@@ -1,0 +1,185 @@
+XHS Android 9.57.0 全栈纯 Python 协议算法实现与可视化控制台
+
+目标版本：com.xingin.xhs Android 9.57.0（国内官方 Build 9570805 / Google Play Build 9570903）
+技术口径：100% 纯 Python 数学还原（仅标准库 + cryptography + 可选 curl_cffi），零 Android 真机、零 Frida、零 Unicorn / Unidbg、零 .so 模拟执行。
+开源范围：全套签名与加密算法源码、32 款机型虚拟设备冷启动激活、密码登录与静默续期、主流业务接口调用、IM 长链编解码器、CLI 工具及本地可视化 Web 控制台（含代理池管理、会话库、3,353 接口目录与可视化图文调试器）。短信验证码登录与账号注册不在开源范围内，本仓库仅支持密码登录。
+
+为什么这个项目具有高稀缺价值？
+
+小红书客户端（尤其是 9.x 时代引入 libtiny.so + libxyass.so 双 Native 签名栈后）是目前国内移动安全领域逆向门槛最高的协议体系之一：
+
+- 白盒与自定义密码学叠加：shield 并非标准 HMAC/AES，而是自定义轮常量密钥扩展 + 魔改 64 步 MD5 压缩 + 静态 RC4 密钥流；x-mini-s1 (mode=0) 包含请求绑定的 10 轮白盒 AES-SPN 与 glibc Fisher-Yates 洗牌；x-mini-s2 包含 15 键 CBOR + 动态轮数（16–31 轮）ARX DMAC；x-mini-sig 引入 128-bit GF(2) 仿射矩阵变换。
+- 市面上几乎无完整纯算开源：公开社区里常见方案大多停留在 Web 端旧版 x-s / x-t，或 App 端依赖真机 Hook（Frida/Xposed）与重型模拟执行（Unidbg/Unicorn），能够将 libxyass.so + libtiny.so + libxhslonglink.so + 设备冷启动激活链全部纯算法还原的方案在市面上极为稀缺，通常以闭源源码 / 商业接口形式按数千元（几 K）级价格流通。
+- 不止是几段算法片段，而是可跑、可测、可视化的完整工程：本项目不仅完整开源 32 个核心算法与协议模块源码，还附带 5 篇逐字节对齐的配套技术文档、5 套零网络离线回归验证套件，以及开箱即用的本地 Web 可视化控制台。
+
+技术路线对比
+
+| 维度 | 传统真机 / Frida / RPC 方案 | Unidbg / Unicorn 模拟执行方案 | 本项目（纯 Python 全栈还原） |
+|---|---|---|---|
+| 底层依赖 | 需真机群控 / Root / Frida Server | 需加载官方 .so + JVM/CPU 仿真器 | 纯 Python（标准库 + cryptography） |
+| 签名耗时与吞吐 | 受 USB/RPC 限制，易断连卡死 | 内存占用高、冷启动慢、并发扩展贵 | 毫秒级本地纯算，单机高并发零设备成本 |
+| 核心算法覆盖 | 黑盒转发，无法研究内部原理 | 半黑盒补环境，难以定位风控字段 | 全白盒数学源码（shield + x-mini-* + d + SSK + IM） |
+| 多设备指纹隔离 | 受物理设备数量限制 | 补环境易遗漏常量，易出现群控特征 | 32 机型 × Android 11–15 全维度独立随机指纹 |
+| 跨地域双簇支持 | 切换国内/海外包繁琐 | 需维护多套 .so 与环境配置 | CN (9570805) / GP (9570903) 双簇 12 域自动路由 |
+| 可维护与可验收性 | 高度依赖真机环境 | 环境漂移难以 CI 回归 | 5 套零网络离线验证套件，一键回归验证 |
+
+实录演示与界面预览
+
+以下动图、高清视频与截图均采自本地 Web 控制台实机全链路录屏（从零创建 Galaxy S25 Ultra · Android 15 纯虚拟设备 → 代理池自动识别 SOCKS5H → 406 → K64 冷启动激活 → 密码登录 200 & SSK 解密 → 会话校验 → 笔记搜索图文可视化 → 评论 & 作者资料浏览），图中手机号、SID、id_token、SSK 等敏感字段均已打码脱敏。
+
+完整 2 分钟高清实录视频（GitHub 原生在线播放）
+
+https://github.com/user-attachments/assets/3d76c6ae-830c-4599-b796-9ce54b911215
+
+展开查看：快速动图预览（GIF）与本地离线 MP4 链接
+
+- 本地离线高清视频：docs/assets/demo-hd.mp4（2.4 MB · 1152×998 H.264 · 已脱敏）
+
+控制台核心页面截图
+
+| 纯 PC 冷启动虚拟设备激活（32 机型 × Android 11–15） | 手机号密码登录 200 + SSK 解密 + 身份一致性校验 |
+| :---: | :---: |
+|  |  |
+| 本地代理池管理（SOCKS5 自动识别 + 出口 IP / 延迟检测） | 本地会话库（批量校验 / 静默续期 / 代理绑定） |
+|  |  |
+| 接口调试 · 笔记搜索图文联动可视化 + SQLite 缓存 | 接口调试 · 评论列表可视化（IP 属地 + 二级评论） |
+|  |  |
+
+展开查看：作者主页资料可视化截图
+
+主要用途、二次开发与 AI 辅助上手
+
+1. 本项目适合做什么？（面向二次创作与业务定制的协议底座）
+
+本项目不仅是一个开箱即用的可视化控制台，更是一套模块化、零外部设备依赖的纯 Python 底层协议引擎与工程脚手架。你可以直接在此基础上进行二次开发与功能扩展，结合自身业务场景快速搭建专属能力：
+
+| 应用方向 | 基于本项目的二次开发方式 | 可直接复用的核心资产 |
+|---|---|---|
+| 自定义业务接口与数据工作流 | 直接调用 PureTinySigner + build_signed_headers()，无需关心底层加密细节，按需封装你自己的数据查询、热点/舆情监控、评论情感分析、创作者画像分析或定时任务脚本 | xhs_pure_tiny.py、xhs_offline_client.py、xhs_transport.py |
+| 扩展新的官方接口能力 | 仓库内置 APK 9.57.0 的 3,353 个 Retrofit 接口声明 与 8,476 个静态 DTO Schema + 三源 Map 键融合数据，按路径检索字段定义后即可快速对接新端点 | analysis/api_endpoints.jsonl、analysis/api_dto_schemas.jsonl、analysis/api_map_merged_2026-12-28.json |
+| 定制化桌面端 / Web 业务面板 | 基于 app-web/（Flask + 零构建原生前端 + SQLite 本地缓存 + 代理池）增删页面与业务模块，完成后运行 build_exe.py 即可重新打包成专属独立 Windows .exe 分发给团队 | app-web/、build_exe.py、app-web/launcher.py |
+| 移动安全研究与协议教学 | 逐模块对照学习自定义 AES 密钥扩展、魔改 MD5、白盒 SPN、GF(2) 仿射变换、动态轮 ARX-DMAC、X25519/P-256 ECDH 及 Android 多机型指纹对齐工程实践 | 01-algorithms.md ~ 05-examples-and-verification.md + 5 套离线验证套件 |
+
+2. 不太了解逆向或代码结构？直接把仓库链接丢给 AI！
+
+极度 AI 友好（AI-Ready Codebase）：本项目采用 100% 纯 Python 分层架构，配套 5 篇逐字节对齐的 Markdown 文档、结构化接口目录 JSONL 与 5 套零网络离线单测——如果你对底层密码学、协议细节或本仓库组织方式还不够熟悉，最省力的上手方式就是直接把本仓库的 GitHub 链接（或克隆到本地的目录）丢给 AI 编程助手去阅读理解（如 Antigravity / Cursor / Claude Code / Codex / DeepWiki 等）。
+
+你可以直接用类似下面的方式让 AI 帮你完成理解与二次开发：
+
+示例 1：快速读懂项目与调用方式
+请先阅读本仓库的 README.md、03-execution-flows.md 和 05-examples-and-verification.md，
+帮我梳理纯 Python 虚拟设备激活、密码登录与签名请求的完整调用链路。
+
+示例 2：按业务场景二次开发新功能
+请参考 scripts/xhs_offline_cli.py 和 analysis/api_endpoints.jsonl，
+基于本项目封装一个新脚本：复用已有本地会话与代理池，按关键词批量检索笔记并导出结构化 CSV/JSON 报表。
+
+示例 3：扩展 Web 控制台并打包成独立 EXE
+请参考 app-web/server.py 与 app-web/static/app.js，在本地 Web 控制台中新增一个自定义业务面板，
+补齐离线回归验证，并指导我用 build_exe.py 重新打包为 Windows .exe。
+
+AI 读完文档与核心脚本后，即可直接替你定位接口路径、组装签名参数、编写业务脚本并运行 verify_*.py 离线校验，大幅降低二次创作门槛。
+
+核心算法协议全景
+
+本项目将小红书 Android 9.57.0 涉及的 4 大密码学与协议子系统 全部还原为可读、可调试、可独立单元测试的纯 Python 模块（详细推导与字节级结构见 01-algorithms.md 与 02-parameters-and-fingerprint.md）：
+
+| 协议子系统 | 对应原生模块 | 还原的核心算法与数据结构 | 核心实现模块 |
+|---|---|---|---|
+| 1. Shield 签名体系 | libxyass.so | ① 规范化 source（8 个 xy-* 头严格字典升序拼接）
+② deviceId → seed16 → Kdev256 自定义轮常量 AES-128 密钥扩展
+③ xy-ter-str / main_hmac（96B CBC 解密 → K64，兼容 CN 4,4,0,80] & Intl [4,4,0,0] 双领地头）
+④ 自定义 64 步 MD5 变体压缩函数（K64 → FCA/D33 → source16）
+⑤ 72B 静态 RC4 密钥流 + 50B 设备块装配（main 218 字符 / guest & guest_territory 122 字符） | shield_source.py
+xhs_f553cc.py
+xhs_f56cd4.py
+xhs_k64_chain.py
+xhs_compress.py
+xhs_kdf.py
+xhs_offline_sign.py |
+| 2. x-mini-* 五头 + d 密文 | libtiny.so | ① 会话 X25519 ECDH：每设备会话动态派生 (k32, key16, iv16)
+② x-mini-gid：56-hex 服务端设备标识（与 mua.x146 / cp.gid 同源）
+③ x-mini-mua：Base64URL 元数据头 + zlib(level=6) + PKCS#7 + AES-128-CBC 96 键尾段
+④ x-mini-sig：双次 SHA-256 + 128-bit GF(2) 线性仿射变换（64-hex）
+⑤ x-mini-s1：mode=0 请求绑定 10 轮白盒 AES-SPN + glibc Fisher-Yates p8/p4 洗牌 + 双 CRC32（及 mode=1 兼容帧）
+⑥ x-mini-s2：15 键定长 CBOR Map（297B）+ 三阶段动态轮数（N=16..31）ARX DMAC
+⑦ d 密文容器：zlib(memLevel=9) + AES-128-CBC（register/profile）与双块容器（prb） | xhs_tiny_ecdh.py
+xhs_mini_format.py
+xhs_xminimua_tail.py
+xhs_xminisig.py
+xhs_xminis1.py
+xhs_s2sig_general.py
+xhs_xminis2.py
+xhs_d_crypto.py
+xhs_pure_tiny.py |
+| 3. 密码登录与会话安全 | AccountSskClient / fqc.i0 | ① 口令表单摘要 MD5(password).lower()
+② 临时 X25519 密钥协商 + AES-256-GCM 本地解密 32B 会话密钥 SSK
+③ xy-tt（TinyToken）服务端下发解析与有效期窗口管理
+④ Host 分桶 Cookie 存储（AES-256-GCM 密文持久化 + 响应头/日志脱敏） | xhs_login.py
+xhs_tiny_token.py
+xhs_session_jar.py |
+| 4. IM 长连接协议 | libxhslonglink.so | ① 10 字节二进制帧头（方向位、帧类型、12-bit ext_len、20-bit body_len、task_id）
+② NIST P-256 (secp256r1) ECDH（33B 压缩公钥 66-hex，零 KDF 32B 会话密钥）
+③ AES-256-CBC + GZIP(RFC1952) 双向加解密 + 25 个 Protobuf 消息完整编解码
+④ defaultserver_key.pub 3 行公钥缓存解析 | xhs_im_longlink.py
+analysis/im_longlink_schema.json |
+| 5. 线缆参数与随机设备指纹 | OkHttp / libtiny 画像采集 | ① 35 键严格有序 xy-common-params（保留 fid/active_ctry/id_token 空键）
+② 20 头 CN 标准序（REAL_HEADER_ORDER）& 16 头 GP 9570903 序（L415_HEADER_ORDER）
+③ 12 域 CN (xiaohongshu.com) ↔ Intl (rnote.com) 集群路由与国家三元组一致性校验
+④ 32 款主流机型 × Android 11–15（API 30–35）、全维度独立随机指纹（199 键 profile / 21 键 register / 96 键 mua / 9 键 prb）、稳定/易变键分层、合法 4 级 DER X.509 证书链与 67/67 x126 ART 类加载列表精确对齐 | xhs_virtual_device.py
+xhs_offline_client.py
+xhs_transport.py |
+
+核心执行链路梳理
+
+详细时序与请求/响应字段见 [03-execution-flows.md 与 04-api-reference.md。
+
+整体系统架构
+
+%%{init: {"flowchart": {"curve": "basis", "nodeSpacing": 34, "rankSpacing": 46, "padding": 14}}}%%
+flowchart TB
+    subgraph L1"1 · 双入口应用层（可视化控制台 & 命令行）"]
+        WEB("Web 可视化控制台 · 127.0.0.1:8787
+快速开始 · 会话库 · 代理管理 · 接口调试 · 日志")
+        CLI("命令行客户端 · xhs_offline_cli.py
+activate · login · relogin · tt · homefeed · search · soak")
+    end
+
+    subgraph L2["2 · 端到端协议编排层"]
+        FLOW("冷启动激活 & 认证保活编排
+xhs_pure_virtual_activate.py · xhs_login.py · xhs_tiny_token.py
+406 领地握手 · register/profile · SSK 解密 · device_password · xy-tt")
+        CLIENT("全业务调用 & IM 协议编排
+xhs_offline_client.py · xhs_im_longlink.py
+12 域业务读 · 3,353 Retrofit 接口 · 8,476 DTO Schema · IM 解码")
+    end
+
+    subgraph L3["3 · 纯 Python 核心算法与虚拟设备层（零真机 · 零 Frida · 零 .so）"]
+        VD("虚拟设备与指纹引擎
+xhs_virtual_device.py
+32 机型 × Android 11–15 · 5 大 SoC
+199+21+96+9 键随机 · 4 级 X.509")
+        SHIELD("Shield 引擎 · libxyass.so
+f553cc + f56cd4 → K64 (CN/Intl)
+两段自定义 MD5 · RC4 密钥流
+main / guest / guest_territory")
+        TINY("Tiny 引擎 · libtiny.so
+X25519 ECDH · x-mini-mua / sig(GF2)
+s1(mode0 白盒 SPN) · s2(DMAC)
+register / profile / prb d 密文")
+        IM("IM 长链引擎 · libxhslonglink.so
+10B 二进制帧 · P-256 ECDH (零 KDF)
+AES-256-CBC + GZIP
+25 Protobuf 双向编解码")
+    end
+
+    subgraph L4["4 · 线缆对齐、安全传输与本地资产层"]
+        WIRE("线缆组装与传输层 · xhs_transport.py
+35 键 xy-common-params · 20/16 严格头序
+curl_cffi HTTP/2 TLS / requests · 代理池出站路由")
+        JAR[("会话与本地资产存储 · xhs_session_jar.py
+Host 分桶 AES-GCM Cookie · dynamic/ 会话
+proxies.json 代理池 · SQLite 响应缓存")]
+    end
+
+…（内容已截断）

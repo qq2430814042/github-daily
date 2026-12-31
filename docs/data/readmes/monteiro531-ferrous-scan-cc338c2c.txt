@@ -1,0 +1,24 @@
+🦀 Ferrous-Scan
+
+  Blazingly fast, zero-dependency concurrent TCP port & latency scanner written in Rust.
+
+📥 Quick Install (Windows)
+
+* Standalone Executable: Download ferrous-scan.exe and run it directly in any terminal.
+* PowerShell One-Liner: Run in PowerShell to install and register ferrous-scan in your PATH:
+  irm  https://github.com/monteiro531/ferrous-scan/releases/ | iex
+
+💻 Usage Examples
+
+Scan common service ports concurrently
+ferrous-scan 127.0.0.1
+
+Probe a specific TCP port
+ferrous-scan example.com 443
+
+🛡️ Security & Verification
+- Zero External Crates: Built 100% on Rust's standard library (std::net & std::thread) — zero supply-chain risk.
+- Reproducible Builds: Compiled directly on GitHub Actions with SHA-256 hashes published in checksums.txt.
+
+📄 License
+Distributed under the MIT License. See LICENSE.

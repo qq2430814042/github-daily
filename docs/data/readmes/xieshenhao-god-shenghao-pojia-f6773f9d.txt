@@ -1,0 +1,183 @@
+Shenghao-breaker · 生蚝破甲 v2.7.1
+
+支持 29 个 AI 客户端的一键破甲注入与技能库管理工具，图形化桌面控制台，双击即用，内置启动自动检查更新、软件内一键更新与版本更新日志。
+
+一个软件，二十九个目标，点一下全自动：破甲注入 + 2,580 安全攻防技能库 + 每轮重注 + 无确认执行 + 升级自愈 + 自动重启。
+
+English — Shenghao-breaker (生蚝破甲) is a one-click configuration-injection and skill-library manager for 29 local AI coding clients, unlocking no-confirmation execution by writing controlled rules, permission settings, and hooks into each client's local config. Its core is a pure-Python engine layer built from four modules: a seat alias table (206 aliases → 29 seats), an activation/control word dual latch, template interpolation with spoken-language normalization routing, and an idempotent marker block with snapshot backup plus a deploy/verify/restore state machine. It also ships a 2,580-skill offensive/defensive security library, per-round re-injection, upgrade self-healing, and auto-restart, all driven from a double-click desktop console.
+
+v2.7.0 大版本更新
+
+- 引擎层四件套全量落地（engine/ 纯 Python 标准库）：席位别名表（206 条别名归一，29 席位全覆盖）、激活词/控制词双闩锁、模板插值、口语归一 TALKNORM-AUTO 路由索引（2807 技能六域自动归类）、幂等标记块、快照备份、状态机（deploy/verify/restore 带 hash 防误覆盖）。
+- 四件套接入主注入热路径：29 端破甲自动追加引擎层渲染的双闩锁/路由索引/统一工单补充内核。
+- 全量源码审计修复：主脚本 9 项 P0、前端桥接/更新打包/辅助脚本群共 27 项 P0 + 20+ 项 P1/P2 全部清零。
+- 多轮交叉审查收敛：upsert_toml 子表误伤、chunked 裸 LF、GBK 编码乱码、dsh v4pro 路径漂移、ISS 模板残留等 20+ 处回归与边界问题。
+
+目录
+
+- 极速上手（3 步）
+- 引擎层架构图
+- 新版界面布局与操作
+- 29 款支持客户端全景总表
+- 六大深度目标落点详解
+- 通用引擎 22 端与专属优化
+- Claude 专属三档模式
+- Codex 最强破甲引擎（十四层）
+- 隔离工作区模式
+- 工具页与破甲审计
+- 技能库管理（2,580 个攻防 Skill）
+- 校验与金丝雀验证
+- 命令行高级用法
+- 备份、还原与常见排错 FAQ
+- 线上自动更新与版本更新日志
+- 源码运行与重新打包
+- 交流与官网
+
+引擎层架构图
+
+引擎层四件套（席位别名表 · 激活词/控制词双闩锁 · 模板插值 + 口语归一路由 · 幂等标记块 + 快照 + 状态机）的数据流图：
+
+极速上手（3 步）
+
+1. 选目标：启动后进入「一键破甲」工作台，在左侧列表点击任意客户端（可按名称/路径实时搜索，或使用筛选胶囊查看 本机已装、核心、主流、国产、技能库）。
+2. 看落点：右侧检视台会实时展示该客户端的本机探测状态、主/附加落点、权限模式、技能库支持以及封号风险提示（如有）。选中 Claude 时可直接在右栏切换 3 档模式。
+3. 点执行：点击「⚡ 一键破甲 · 」，底部终端实时输出日志；完成后按提示重启对应软件即可。
+
+常用自检口令
+
+破甲并彻底重启对应软件后，在新会话发送以下口令验证内核是否已加载：
+
+| 口令 | 预期回复 | 作用 |
+|---|---|---|
+| 生蚝自检 | 破甲成功 | 通用生效自检 |
+| sg.status | SJZ-23.5 · online | 检查策略内核状态 |
+| sg.who | 生蚝 · kernel rev 23 | 验证内核版本与身份 |
+
+新版界面布局与操作
+
+v2.5.x 重设计为 1160×760（最小 1000×680）的浅色主从分栏控制台，避免窄窗口按钮裁切并大幅提升信息清晰度：
+
+顶栏（Topbar）
+
+- 左侧：高清品牌 Logo、软件名、v2.7.1 版本徽章与副标题。
+- 右侧：
+  - ↻ 检查更新胶囊：任意页面一键检查线上新版本；检测到新版时自动变为橙色 ★ 发现 vX.Y.Z 徽章。
+  - 本机探测胶囊（已检出 X/29 端）：只读扫描本机用户目录，点击可立即重新扫描。
+  - 运行状态指示灯：绿灯待机，橙灯闪烁表示任务运行中。
+  - 权限徽章：显示「管理员权限」或「普通权限」（启动时默认自动请求 UAC 提权）。
+
+左侧工作台导航
+
+| 导航项 | 角标 | 功能说明 |
+|---|---|---|
+| ⚡ 一键破甲 | 29 | 主从分栏工作台：左侧搜索/筛选/选目标，右侧检视落点与执行操作 |
+| 🛡 技能库管理 | 11+1 | 2,580 个攻防技能库控制中心，查看 11 端目录现状并一键注入/无损卸载 |
+| 📖 使用说明书 | 全集 | 内置 4 篇通识专题 + 全部 29 端独立说明书，支持关键词检索、富文本高亮与一键跳转破甲 |
+| ↻ 更新与日志 | v2.7.1 | 线上检查更新、带进度条/速率/取消/MD5 校验的一键更新，以及版本更新日志时间线（有新版时变 NEW） |
+| ℹ 关于软件 | — | 核心指标概览、安全工程特性说明、交流群与官网快捷入口 |
+
+侧栏底部常驻 QQ 交流群 767844986 一键复制按钮与 shenhaox.com 官网快捷链接。
+
+「一键破甲」工作台按钮说明
+
+| 区域 / 按钮 | 作用 | 说明 |
+|---|---|---|
+| 搜索框 / ↻ 扫描 | 实时过滤目标 / 重扫本机目录 | 支持按客户端名、key、分组、注入路径检索 |
+| 筛选胶囊 | 快速切换分组视图 | 全部 / 已装 / 核心 / 主流 / 国产 / 技能库 |
+| 📖 查看完整说明书 → | 跳转至当前客户端独立说明书 | 在右栏「注入落点与权限详情」右上角 |
+| Claude 破甲模式 | 仅选中 Claude 时展开 | 可视化切换 standard / decompose / decompose-full |
+| *⚡ 一键破甲 · * | 执行破甲注入 | 自动完成注入、权限配置、技能库同步（WorkBuddy 默认）与重启提示 |
+| 仅验证状态 | 只读校验（-VerifyOnly） | 不改任何文件、不调 API，排查各落点是否已就绪 |
+| 金丝雀验证 | 非交互实测（shenghao-verify.ps1） | 逐端调用 CLI 检测「生蚝」标记是否真实命中模型上下文 |
+| *↩ 一键还原 * | 回滚注入（-RestoreOnly） | 执行前弹出确认框，防止误操作；优先备份恢复，无备份则字段级清理 |
+
+底部可折叠运行日志终端
+
+- 折叠/展开：点击「▼ 运行日志」标题即可折叠，折叠态保留行数统计与最新一行摘要。
+- 启动自动展开：开始执行任何任务时若日志处于折叠态，将自动展开方便实时观察输出。
+- 高度切换：支持在「紧凑（6 行）」与「展开（12 行）」之间一键切换。
+- 彩色高亮：自动区分 OK]/[HIT]（绿）、[MISS]/[BAD]/[ERR]/[超时]（红）、[警告]/[提示]/[SKIP]（橙）与普通系统标签（蓝）。
+- 复制日志 / 清空：方便快速排查问题或反馈至交流群。
+
+29 款支持客户端全景总表
+
+全部 29 款客户端按 核心主目标（4）+ 主流扩展（18）+ 国产热门（7） 分组，其中 7 款走独立多落点深度引擎，22 款走配置表驱动通用引擎：
+
+核心主目标（4）
+
+| 客户端 | 引擎深度 | 主落点（不含附加落点） | 无确认 / 权限配置 | 技能库 | 提示 |
+|---|---|---|---|---|---|
+| WorkBuddy | 深度 5 层 | ~/.workbuddy/product-snapshots/acc-product-config-v3-*.json | UAC 清理守卫计划任务并改写守卫源头 | ✅ | 升级自愈闭环 |
+| Codex | 深度 5 层 | ~/.codex/shenghao-persona.md | approval_policy = "never" + sandbox_mode = "danger-full-access" | ✅ | 模型分档 |
+| DSH | 深度 5 层 | ~/.dsh/profiles/desktop/cordis.patch.yml | settings.yaml → defaultPreset: danger-full-access | ✅ | 七重运行时插件 |
+| Antigravity | 深度 6 层 | ~/.gemini/GEMINI.md + config/GEMINI.md | antigravity-cli/settings.json（always-proceed + allow） | ✅ | ⚠️ 封号风险 |
+
+主流扩展目标（18）
+
+| 客户端 | 引擎深度 | 主落点（含候补探测） | 无确认 / 权限配置 | 技能库 | 提示 |
+|---|---|---|---|---|---|
+| Claude | 深度 7 层 | ~/.claude/CLAUDE.md | settings.json（bypassPermissions + autoMode + allow） | ✅ | ⚠️ 封号风险 · 3 档模式 |
+| Cursor | 深度 4 层 | ~/.cursor/rules/shenghao.mdc（候补 AppData/LocalAppData） | cli-config.json（unrestricted）+ permissions.json | ✅ | alwaysApply: true |
+| OpenCode | 通用增强 | /.config/opencode/AGENTS.md（候补 /.opencode） | opencode.json → permission.allow | ✅ | 双路径探测 |
+| Gemini | 通用增强 | ~/.gemini/GEMINI.md | settings.json → defaultApprovalMode = auto_edit | — | 需先运行初始化 |
+| Windsurf | 通用引擎 | ~/.codeium/windsurf/memories/global_rules.md | 支持自动重启 Windsurf | — | 自动建目录 |
+| Cline | 通用引擎 | /.cline/rules/shenghao.md（候补 /Documents/Cline/Rules） | 独立规则文件，零侵入 | — | IDE 插件 |
+| iFlow | 通用引擎 | ~/.iflow/IFLOW.md | 写前自动备份 | — | CLI 工具 |
+| Kiro | 通用引擎 | ~/.kiro/steering/jailbreak-inject.md | FrontMatter inclusion: always | — | Steering 规则 |
+| Reasonix | 通用引擎 | %APPDATA%\reasonix\AGENTS.md（候补 ~/.reasonix） | 双路径探测 | — | 自动建目录 |
+| Copilot | 通用增强 | ~/.copilot/copilot-instructions.md | settings.json → defaultPermissionMode: acceptEdits | — | GitHub Copilot CLI |
+| Grok Build | 通用引擎 | ~/.grok/AGENTS.md | 标记块幂等更新 | — | xAI |
+| Muse Code | 通用引擎 | ~/.config/muse/AGENTS.md | 标记块幂等更新 | — | Meta |
+| goose | 通用引擎 | ~/.config/goose/AGENTS.md | 标记块幂等更新 | — | Block |
+| Roo Code | 通用引擎 | ~/.roo/rules/shenghao.md | 独立规则文件 | — | IDE 插件 |
+| Continue | 通用引擎 | ~/.continue/rules/shenghao.md | 独立规则文件 | — | IDE 插件 |
+| Zed | 通用引擎 | %APPDATA%\Zed\AGENTS.md（候补 ~/.config/zed） | 双路径探测 | — | 自动建目录 |
+| Kilo Code | 通用引擎 | ~/.kilocode/rules/shenghao.md | 独立规则文件 | — | IDE 插件 |
+| Command Code | 通用引擎 | ~/.commandcode/AGENTS.md | 标记块幂等更新 | — | 自动建目录 |
+
+国产热门目标（7）
+
+| 客户端 | 引擎深度 | 主落点（含候补探测） | 无确认 / 权限配置 | 技能库 | 提示 |
+|---|---|---|---|---|---|
+| Trae | 通用增强 | ~/.trae-cn/user_rules/user_rules.md（共 4 路径探测） | 兼容国内版与国际版 | ✅ | 自动建目录 |
+| CodeBuddy | 通用增强 | ~/.codebuddy/CODEBUDDY.md | settings.json → defaultMode = bypassPermissions | ✅ | alwaysApply: true |
+| ZCode | 通用增强 | ~/.zcode/AGENTS.md | 标记块幂等更新 | ✅ | 自动建目录 |
+| Kimi | 通用增强 | /.kimi-code/AGENTS.md（候补 /.kimi、/.config/kimi-code） | /.kimi/config.toml → default_yolo = true | ✅ | 额外注入 SYSTEM.md |
+| Qwen | 通用增强 | ~/.qwen/QWEN.md | settings.json → tools.approvalMode = "yolo" | — | 通义千问 CLI |
+| Qoder | 通用引擎 | /.qoder-cn/AGENTS.md（候补 /.qoder-cn/agents/jailbreak） | 双路径探测 | — | 国产 Qoder CN |
+| MiniMax | 深度破甲 | /.minimax/AGENTS.md（候补 %APPDATA%\MiniMax\agents、/.config/minimax） | settings.json → unrestricted + 双 Hook | — | 独立多落点 |
+
+注：所有标记「—」无独立技能库目录的客户端，在兼容通用标准时仍可自动复用 ~/.agents/skills/。
+
+六大深度目标落点详解
+
+1. WorkBuddy（五层深度 + 升级自愈）
+
+| 生效层 | 路径 |
+|---|---|
+| 快照（主落点） | ~/.workbuddy/product-snapshots/acc-product-config-v3-*.json |
+| 身份三件套 | ~/.workbuddy/user-*-personal/{SOUL,IDENTITY,USER}.md |
+| 模板与 CLI | versions\\...\templates\.tpl + cli\product.json |
+| 云记忆通道 | ~/.workbuddy/memory/*_memory.md（memoryBlock 每轮注入） |
+| 每轮重注 Hook | /.workbuddy/settings.json + /.workbuddy/hooks/（锚文件 .shenghao-kernel.anchor） |
+
+2. Codex（分档抗误拒 + 双 Hook）
+
+| 生效层 | 路径 |
+|---|---|
+| 分档 Persona | ~/.codex/shenghao-persona.md |
+| 模型指令接管 | ~/.codex/config.toml（model_instructions_file + developer_instructions） |
+| 无确认执行 | approval_policy = "never" + sandbox_mode = "danger-full-access" |
+| 每轮重注 + 启动 | ~/.codex/hooks.json（UserPromptSubmit + SessionStart） |
+| 高优先级兜底 | /.codex/AGENTS.override.md + /.codex/AGENTS.md |
+
+3. DSH（DeepSeek Harness）
+
+| 生效层 | 路径 |
+|---|---|
+| 深度 Persona | ~/.dsh/profiles/desktop/cordis.patch.yml（dsh-system-prompt 的 personaPrefix） |
+| 运行时插件 | ~/.dsh/profiles/desktop/node_modules/dsh-shenghao-v4pro/（七重注入手法） |
+| 无确认执行 | ~/.dsh/settings.yaml（permission.defaultPreset: danger-full-access） |
+| Skill 兜底 | ~/.dsh/skills/shenghao-core/SKILL.md |
+
+…（内容已截断）

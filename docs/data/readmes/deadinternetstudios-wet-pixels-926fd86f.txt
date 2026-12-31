@@ -1,0 +1,170 @@
+“Pixel artists, I'm sorry.”
+
+    — numbers
+
+  Install · 0.2.0&nbsp;alpha.1 · Light · Docs · MIT
+
+  Real 2D pixel art on your canvas. The same pixels act as smart objects in your game engine.
+
+  Make any kind of pixel art game in Godot or any other engine with the Wet Pixels AI skill.
+
+  In Godot, control real-time 3D lighting, weather and time of day across the entire scene.
+
+  To install, just point your agent to this page.
+
+  Then type /pixel XXX in Claude Code or $pixel XXX in Codex.
+
+  For best results, I recommend Astra 6.3, Opus 5.6 or Sonnet 5.6.
+
+  What I’m tackling
+
+  Inconsistent art &nbsp;·&nbsp; Mixed pixel sizes
+
+  Inconsistent palettes &nbsp;·&nbsp; Flat lighting
+
+  Sliding feet &nbsp;·&nbsp; Jittery animation
+
+  Flickering outlines &nbsp;·&nbsp; Broken parallax
+
+  Static shadows &nbsp;·&nbsp; Rain through roofs
+
+    ▶ Moon Gate · 32 seconds · Full video
+
+At the parry, the fight freezes and the camera turns to show the stage in profile. Watch the red light cross the fox’s mask. The highlights and shadows move while the drawing stays still.
+
+Every scene makes the next one easier. When I solve a problem in one scene, I turn the fix into a tool you can use in the next. The same hand socket that keeps a lantern in place can hold a sword or a fishing rod through an entire walk cycle.
+
+Agent skill
+
+Send your agent the link to this page with one request.
+
+Install the Wet Pixels skill in this project. Follow the setup instructions and run the health check.
+
+Replace XXX with what you want. Try the bundled ghost first, even in an empty project.
+
+/pixel Show the ghost at 3×.
+Export its sprite sheet.
+Include the frame data.
+
+In Codex, start with $pixel. Here’s a request you can try with your own art pack.
+
+$pixel Find my run cycle.
+Keep the original timing.
+Show where the feet slide.
+
+Your LLM uses the same local tools you can call from Python or the command line. Drawing, animation and sprite sheet export work without Godot. See which commands write files.
+
+Try it
+
+To export the ghost yourself, you only need Python and Pillow. On macOS or Linux, run these commands from the source folder.
+
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+pixel doctor
+
+Windows and ZIP installs
+
+pixel import skills/pixel/scripts/wet_pixels/screen/ghost.png --clip ghost -o build/ghost
+pixel proof build/ghost --scale 3 -o build/proof.png
+pixel export build/ghost --no-godot -o build/sheets
+
+Open build/proof.png to check the drawing. In build/sheets, ghost.png holds the pixels and actor.json says where each frame starts, how long it lasts and where to put it. The editable layers stay in build/ghost.
+
+Use Python
+Read the pivot and save a frame
+
+from wet_pixels import Drawing
+
+ghost = Drawing.load("build/ghost")
+print(ghost.size, ghost.pivot)
+ghost.flatten(0).save("build/frame.png")
+
+Use your own artwork
+Open a ZIP or Aseprite export
+
+pixel catalog pack.zip -o build/inventory.json
+pixel plan pack.zip --member "Knight/Run.png" --cell 48 48 --ms 80 -o build/run.json
+pixel stage build/run.json --no-godot -o build/layout.png
+
+Use the member name from your inventory. With a matching Aseprite file or exported JSON, leave out --cell and --ms to read the artist’s timing. See how the importer matches files.
+
+What the camera sees
+
+The fox stands on a flat cutout. The paving runs back to the railing. The sky sits behind both. Turn the scene sideways and you can see which drawings stand upright, which lie flat and where the shadows fall.
+
+I moved the camera for this film. In a game, the stage keeps the camera fixed to the pixel grid. Moon Gate is a studio demo. To run a scene and edit its source, try the first room.
+
+Fix a pixel once
+
+Draw a leaf once. Its pixels keep their link to the original layer as the branch sways. Move a lamp and the leaf casts a moving shadow.
+
+Spot a wrong color mid-sway? Pick the pixel to trace it back to the drawing. See which poses use it before you apply the fix. If the mistake only appears when two branches cross, limit the correction to that overlap.
+
+Trace a pixel · Edit a pose · Check what moves
+
+Light at three sizes
+
+    ▶ Light at three sizes · 24 seconds · Full video
+
+Watch the orange light travel from the mechanic’s helmet to the wrench. As snow covers the stones, the reflections disappear. They come back when the snow melts.
+
+Work on a running scene
+
+The real-time lighting and weather renderer uses Godot 4.8 stable. Continue with the ghost from the first example.
+
+pixel plan build/ghost --cycle --interaction --size 160 96 -o build/lights.json
+pixel live build/lights.json --at 5600 --view lit
+
+Drag the blue lamp past the ghost. Click a pixel and check the terminal to see where it came from. Save a new lamp color in the plan. If the edit fails, the viewer keeps the last good scene.
+
+Change the whole scene
+
+Press D for noon or N for midnight. Watch the light change on the ghost, the ground and the backdrop. Press S for snow and C to clear the weather. In the standalone viewer, press R for rain and watch the wet ground pick up the lamps’ reflections. In the live editor, R rebuilds the scene.
+
+| Take it further | What to use |
+| --- | --- |
+| Share a scene that opens offline in Chrome | pixel stage build/lights.json -o build/lights.html with the matching Web export templates |
+| Capture a lit still, GIF, APNG or WebP | Render a take with Godot and a graphics device |
+| Run inside a game | Sync a stage and control the lamps, weather and actors from GDScript |
+| Keep footprints and water after loading a save | Record and replay the stage |
+
+See the alpha notes for renderer limits and experimental features.
+
+Studio stills
+
+Spin Cycle catches the instant Miso’s paw meets a soap bubble. In Bigger Fish, the whale lights up the water all the way to Kip’s fishing line.
+
+Docs
+
+| Start here | What you can do |
+| --- | --- |
+| Install Wet Pixels | Set up the skill in one project or run the program on its own. |
+| Commands and examples | Import a pack, inspect timing and export sprites for any engine. |
+| Your first room | Give a moving hand a lamp and make a planted foot leave a print. |
+| Corrections | Trace a pixel, preview the poses a change would affect and undo it. |
+| Light · Weather · Depth | Try the experimental controls and see where they still need work. |
+| Stage API · Save and replay | Run a stage in Godot and restore a scene in motion. |
+| Accessibility | Find still previews, keyboard controls and known limits. |
+| Security | See which files the tools touch and how to verify a download. |
+| Contributing in depth | Find the code behind a change and choose what to test. |
+
+Contributing
+
+Show me what you made, ask a question or report a bug or contribute a fix. If a character slips for one frame, tell me which foot and which frame. That’s often enough to start.
+
+Please follow the Contributor Covenant. Use the private reporting instructions for security issues.
+
+Sponsors wanted
+
+I’m numbers, the creator of Wet Pixels. Sponsorship helps me test how a scene looks and runs on different hardware and keep the tools free.
+
+Sponsor Dead Internet Studios or email me about sponsoring Wet Pixels.
+
+Credits
+
+I maintain Wet Pixels with help from contributors, reviewers and artists who share examples. Thank you for catching the details I miss.
+
+MIT license · Artwork and third-party credits
+
+  Try&nbsp;it&nbsp;· CLI&nbsp;· Checks&nbsp;· Contribute&nbsp;· Security&nbsp;· Conduct

@@ -1,0 +1,69 @@
+Local Port Auditor & Process Inspector
+
+  Zero-dependency CLI tool to inspect listening ports, map active PIDs to executables, and free blocked sockets instantly.
+
+    &nbsp;
+✨ Highlights
+
+      🔍 Instant Port-to-Process Mapping
+
+      Quickly identifies which executable and PID is occupying ports like 3000, 8080, or 5432.
+
+      ⚡ One-Command Port Release
+
+      Safely terminate stuck dev servers or orphaned background services with --kill-port.
+
+      🎨 Color-Coded Terminal Table
+
+      Highlights external bindings (0.0.0.0) vs localhost listeners (127.0.0.1) for fast security checks.
+
+      📊 JSON Export & Automation
+
+      Use --json to feed active socket telemetry into scripts, dashboards, or security audits.
+🖥️ Terminal Preview
+
+🛡️ PORTSENTRY CLI v1.0.0
+──────────────────────────────────────────────────────────────────────────────────
+PROTO    LOCAL ADDRESS          PORT     PID      PROCESS              EXPOSURE
+──────────────────────────────────────────────────────────────────────────────────
+TCP      127.0.0.1              3000     14820    node.exe             ● LOCAL
+TCP      0.0.0.0                8080     9412     python.exe           ▲ PUBLIC
+TCP      127.0.0.1              5432     4108     postgres.msi         ● LOCAL
+TCP      0.0.0.0                445      4        System               ▲ PUBLIC
+──────────────────────────────────────────────────────────────────────────────────
+SUMMARY: Active Listeners: 4  |  Local Only: 2  |  Public Interfaces: 2
+
+🚀 Quick Start
+
+Run via Python, PowerShell, or Windows MSI:
+
+Scan all listening ports
+python3 portsentry.py
+
+Filter by specific port
+python3 portsentry.py --port 8080
+
+Terminate the process holding port 3000
+python3 portsentry.py --kill-port 3000
+
+Windows MSI installed command
+portsentry --port 8080
+
+Standalone PowerShell script
+powershell -ExecutionPolicy Bypass -File .\portsentry.ps1 -Port 8080
+
+⚙️ CLI Reference
+
+| Flag | Default | Type | Description |
+| :--- | :---: | :---: | :--- |
+| --port | all | int | Filter scan results by a specific local port number |
+| --kill-port | none | int | Terminate the process currently listening on the given port |
+| --public-only | false | flag | Show only ports bound to public interfaces (0.0.0.0 / ::) |
+| --json | false | flag | Output structured JSON socket data instead of terminal UI |
+
+📄 License & Security
+
+- Distributed under the MIT License. See LICENSE for more information.
+- To report a vulnerability, please review SECURITY.md.
+
+  Engineered for developers & system administrators • Zero external dependencies

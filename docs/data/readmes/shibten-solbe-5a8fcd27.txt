@@ -1,0 +1,106 @@
+SOLBE
+
+日本語
+
+Simulated Optics, Lens Bokeh & Emulsion
+
+An iOS app that adds large-aperture lens bokeh to smartphone photos and computes the color and grain of shooting them on film and printing on paper.
+
+The film engine is a Swift and Metal port of spektrafilm with custom grain and scanner models. Film simulation works with just the IPA. Bokeh needs four additional files.
+
+Additional files
+
+Load a photo first, open the lens screen, and import each archive from Files. Exporting with bokeh needs all four:
+
+- lenspacks_hc3.aar (on Releases): Hasselblad HC 50 II, 80 and 150 lens data
+- lama_w1.aar (on Releases): LaMa background inpainting model used during export
+- depthpro2-s_w1.aar (not distributed, non-commercial research only): Depth Pro 2 S for 512 px preview
+- depthpro2-h_t2_w8.aar (not distributed, non-commercial research only): Depth Pro 2 H+ for 2048 or 2560 px export
+
+Conversion and packaging steps for Depth Pro 2 are in ARCHIVES.md.
+
+Input
+
+DNGs from Adobe Project Indigo work best:
+
+- Merged from multiple frames and saved as pre-demosaic Bayer RAW.
+- Indigo stacks underexposed frames, so highlights clip less than in single-shot DNGs. Negative film highlights are hard to reproduce from a clipped input.
+
+ProRAW, standard DNG, HEIC, JPEG, PNG, and TIFF also open.
+
+Pipeline
+
+RAW
+
+RAW files are decoded into linear RGB with Apple's CIRAWFilter. Both sharpnessAmount and detailAmount are set to 0 so film grain does not sit on top of digital sharpening.
+
+Bokeh
+
+Bokeh runs in linear light before the film stage, so grain lands on top of the blur.
+
+Depth Pro 2 estimates the depth map, and the tap point and f-number set the per-pixel circle of confusion. PSFs are precomputed by ray tracing the patent prescriptions for the target lenses across 7 wavelengths (440–670 nm) and 8 field heights. Values missing from the patents, such as focal-length scaling, element clear apertures, and stop position, are estimated from published specs and relative illumination data.
+
+1. The depth map is aligned to the photo's edges to compute each pixel's circle of confusion (CoC). Blur already introduced by the input lens is subtracted using the difference of squared radii.
+2. Background hidden behind the foreground is filled in with LaMa. A band just outside the foreground edge is excluded from the inpainting input because it contains mixed foreground color.
+3. Foreground and background colors blended along the edge pixels are separated.
+4. Pixels are grouped into layers by CoC size and spread into the shape of the PSF. In layers behind the focus plane, highlight bokeh is redrawn.
+5. The background is composited back to front, the foreground front to back, and the foreground is laid over the background.
+6. Vignetting, glass tint, and veiling glare from internal lens reflections are added.
+
+Film
+
+1. RGB is upsampled to a spectrum with Hanatos 2025 or Mallett 2019, then weighted by each emulsion layer's spectral sensitivity to get exposure.
+2. In-emulsion scatter and multi-bounce halation off the film base are added.
+3. Characteristic curves map exposure to dye density. DIR coupler inhibition is computed within each layer, between layers, and as it diffuses into nearby areas.
+4. Dye clouds are placed one by one on the film plane and integrated over each pixel to form grain. Previews use a Gaussian approximation instead. Granularity is matched to datasheet 48 µm RMS figures. For Kodak still negatives without a published RMS value, it is estimated from Print Grain Index (PGI) or push-processing shifts.
+
+Print and scan
+
+Negatives are printed on paper by default and can be switched to direct scanning. Reversal stocks are always scanned directly.
+
+For prints, enlarger light passes through the negative (orange mask included), and exposure and development run again using the paper's spectral sensitivity and curves.
+
+For direct scans, choose a Noritsu HS-1800, Fujifilm SP-3000, Hasselblad Flextight X5, or drum scanner profile. These are estimated from published specs and sample scans.
+
+Install
+
+SOLBE requires an iPhone running iOS 26 or newer. Bokeh is meant for models with GPU Neural Accelerators and at least 12 GB of memory, such as iPhone 17 Pro and iPhone Air. Tested on iPhone 17 Pro only. If exports crash, turn on Memory Safety Limit on the export screen.
+
+The IPA and distributable archives are on the Releases page. The IPA is ad hoc signed, so sign it with your own Apple ID or certificate before installing.
+
+Sideloading notes:
+
+- With SideStore 0.7.0 and a free Apple ID, the Increased Memory Limit entitlement can get dropped, capping memory at around 3.3 GB and causing export crashes. Installing the same IPA with iloader fixed this in testing (SideStore #1616).
+- In LiveContainer, enable "Fix File Picker" in SOLBE's app-specific settings before importing files. The memory limit follows how LiveContainer itself is signed, not SOLBE's entitlement.
+
+Build
+
+Requires a Mac with Xcode 27+ (iOS 27 SDK), Metal Toolchain, Python 3.10+, and an iPhone running iOS 26+. The Swift packages and film tables are included in this repo, so building the app does not require the Python film engine or any model downloads.
+
+- The app starts in ios/SOLBEApp/SOLBEApp.swift.
+- ios/Packages/SpektrafilmCore is a Swift port of spektrafilm for film development.
+- OpticalBokehKit renders lens bokeh.
+- depth_generator/optical_sim contains lens data and conversion scripts.
+
+1. From the repo root, run xcodebuild -downloadComponent MetalToolchain if Metal Toolchain is not installed yet.
+2. Set a unique PRODUCT_BUNDLE_IDENTIFIER in ios/Scripts/generate_xcodeproj.py, run python3 ios/Scripts/generate_xcodeproj.py, and open ios/SOLBE.xcodeproj.
+3. Under Signing & Capabilities for the SOLBE target, pick your development team, use a provisioning profile that includes Increased Memory Limit, and run on your iPhone.
+4. To build an arm64 Release IPA, run bash ios/Scripts/build_ipa.sh. This regenerates the project, overwrites ios/build, and outputs an ad hoc signed ios/build/SOLBE.ipa. Re-sign it with your own certificate and profile before installing.
+
+Release IPAs are built from the release tag and attached automatically by the release workflow.
+
+Known issues
+
+- Bokeh accuracy depends on Depth Pro 2's accuracy. Multi-camera input or LiDAR is worth exploring.
+- Depth maps are 2048 or 2560 px on the long side and struggle with thin edges like hair and branches.
+- Depth estimation cannot fully separate intermediate edge depths into foreground and background, which can leave the original edge behind. A neural-network separation prototype was tried but not adopted.
+- Measuring the original lens's blur (PSF) and solving for a residual kernel to convert it into the target lens's blur was prototyped, but is not currently adopted. The shape of the input lens's blur remains.
+- Highlight bokeh redrawing only covers areas behind the focus plane, not the foreground.
+- Spectra are estimated from RGB, so saturated colors are more prone to error. A prototype that computes each film layer's exposure directly from sensor values is in progress (unfinished).
+- DIR coupler strength is an estimate shared across all negative stocks.
+
+Licenses
+
+SOLBE is an unofficial GPLv3 app based on spektrafilm by Andrea Volpato. The film and paper profiles and derived LUTs are licensed under CC BY-SA 4.0. See CHANGELOG.txt and THIRD_PARTY_NOTICES.md for details. All trademarks belong to their respective owners; SOLBE is not affiliated with them.
+
+LaMa and its Core ML conversion by john-rocky (Daisuke Majima) are under Apache 2.0. SOLBE converts the model to FP16 with 63 tensors kept in FP32, compiles it, and packages it as an Apple Archive (source ZIP and checksum).

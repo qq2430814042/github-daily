@@ -1,0 +1,83 @@
+nv-uefi-unlocker 之 老黄刀法回退器  · 常见问题 FAQ
+
+UPDATE:2026/12/31 UTC+8 GTX 1650（TU106 版 1f0a）解锁成满血 TU106：14→36 SM（CUDA 核心 +157%）、7→18 TPC、3/3 GPC；Tensor / RT 阵列随 SM 全部恢复，Tensor 路径从死到活（HMMA 0.79→45.41/61.43 TFLOPS；Cyberpunk DLSS/RT ×1.39–3.54）——GTX 变 RTX！（#449）
+UPDATE:2026/12/29 UTC+8 开核大赛，今天起正式开赛！（16/20/40全系支持，赶快抽奖吧）
+
+UPDATE:2026/11/12 UTC+8 不是哥们，怎么给老黄职位也回退了？？！！
+UPDATE:2026/11/24 UTC+8 原来给老黄写0x88888888就离职了，写0x00000000就复职了
+
+中文 | English
+
+你的 GeForce 正以半速跑 AI——这个工具在驱动加载前把它修复。
+
+“震惊！老黄刀法还能被回退？？？”
+
+GTX 16 + RTX 20 + RTX 30 + RTX 40 系列通用的 UEFI 预驱动 NVIDIA GPU 解锁工具
+
+解开 NVIDIA 显卡的 Tensor 计算性能限制。从 U 盘启动，解锁后自动进入 Windows 或 Linux 或任意操作系统，无需刷写 VBIOS；断电后恢复原状。
+
+先看 → 常见问题（USB 文件放置 / 回锁与睡眠 / 雷电与 eGPU / Secure Boot / 安全约束——绝大多数操作问题已有答案；背景概念见 什么是 UEFI / DXE / 链式引导）
+
+观看项目宣传片 ↗
+官方视频：工具概览 ↗ · 完整实操走录 ↗
+
+实测 FP16 / BF16 / TF32 张量吞吐最高约 2.6× · FP8 最高约 1.9× · 图像 / 视频生成 +14–75% · DirectML 推理算子最高 +94% · LLM 推理 prefill 最高 +19%（decode +5%）· 无 VBIOS 刷写，断电即复原（逐卡数据见兼容性矩阵；增益受功耗墙与精度路径制约——LLM 行为双卡 MoE 实测，非微基准外推）
+
+理论解锁上限天梯图（FP16 · 桌面卡）——打开可交互版：FP32/TF32/FP16/BF16/FP8 五个精度页签、含 GTX 9 – RTX 50 桌面/笔记本/专业卡/移动工作站/矿卡/数据中心全量、可切换显示出厂现值；?k=fp8 直达指定精度。理论标尺与上方实测数字口径不同，见理论提升分析。
+
+兼容性速览
+
+开核兼容性表：各代能开什么、边界在哪（四系均支持笔记本与台式）。逐卡实测与已知限制以完整兼容性矩阵为准。
+
+| 系列 · 家族 | 算力速率（SM / Tensor） | 开核（SM / TPC / GPC） | Quadro 硬件图形 | ReBAR / 大 BAR1 |
+| --- | --- | --- | --- | --- |
+| GTX 16 · Turing TU116/TU117（含 CMP 30HX）；TU106 版 GTX 1650 1f0a 例外 | ✅ 易失 fuse-shadow 清 OPT_SM_SPEED_SELECT_（读回已证；实测吞吐增益待基准量化） | ✅ tpc_unlock 回收健康 OFF] TPC（GTX 1650 14→16 SM；1650 SUPER 20→24 SM）；整 GPC 两段式 gpc_unlock 为候选；TU106 版 GTX 1650 1f0a 已成功：rc7 整 GPC0 + 全部 TPC 复活 14→36 SM（CUDA 核心 +157%），Tensor/RT 阵列随满血 TU106 恢复（GTX 变 RTX 能力），[#449]* | ❌ 不支持（标准流程跳过） | ✅ loader XVE pair（Turing ReBAR，rebar = auto） |
+| RTX 20 · Turing TU102/TU104/TU106（含 CMP 40HX/50HX） | ✅ FEAT SS0/SS1：FP16·FP32acc 张量半速解除（最高约 2×） | ✅ tpc_unlock（2080 Ti 34→36 TPC / 68→72 SM；2060 移动 30→34 SM）；✅ gpc_unlock 整 GPC 两段式 FLR（RTX 2060 30→44 SM 首证；其余 TU102/TU106 逐卡候选，无 FLR 卡不适用） | ✅ 默认开启（RTX 2070 OpenGL 路径 26–36×） | ✅ loader XVE pair，BAR1 可扩至 64 GiB |
+| RTX 30 · Ampere GA10x（含 CMP 90HX） | ✅ FEAT SS0/SS1：FP16/BF16/TF32 半速解除（最高约 2×） | ❌ 当前无法回收（DSOV 封死 Row-0/1 re-sense；GA102 实验臂无实机成功，现场读回为 ResenseBlocked） | ✅ 默认开启（3080 Ti FE 27.95× 等） | ✅ 原生 ReBAR；loader 可放置/扩窗 |
+| RTX 40 · Ada AD10x | ✅ FEAT SS0/SS1：FP16/BF16/TF32/FP8 半速解除（最高约 2×） | ⚠️ 仅 plain [REC] 切口：系统内 ssdiag --ovr-race 三阶段 OVR 复活（4050 20→24 SM、4080 76→80 SM、4090 128→130 SM 等）；tpc_unlock/整 GPC 不适用 | ✅ 默认开启（同 30 系寄存器路径；Ada 实测待补） | ✅ 原生 ReBAR；解锁事务后反序 XVE pair（4090 48G 可试 64 GiB 档，受平台窗口约束） |
+| Pascal 及更早 / GA100 / Hopper / RTX 50 | ❌ | ❌ | ❌ | — |
+
+表注
+
+- GTX 1650 TU106 版 1f0a 的特别说明：它挂 GTX 16 品牌但使用 RTX 20 系的 TU106 die；rc7 gpc_unlock=all-off + tpc_unlock=all-off 把 GPC0 整组与 5 个额外 TPC 全部复活（14→36 SM，CUDA 核心 +157%，3/3 GPC、0 cuts），Turing 每 SM 内的 Tensor 阵列和 1 个 RT core 随之恢复，消费级 GTX 卡首次具备完整 Tensor/RT 硬件能力（stock Tensor 路径实际为死：HMMA 0.79 TFLOPS、FP16 比 FP32 慢 3.3×；解锁后 HMMA 45–61 TFLOPS，Cyberpunk DLSS Transformer2 20.19→71.39 fps，RT Medium 11.87→32.41 fps）。卡仍识别为 4 GB/90 W 的 10de:1f0a GTX 1650；只有 TU106 版 1650 含该隐藏硬件，TU116/TU117 确实没有 RT/Tensor（[#449）。
+
+- 所有解锁状态均易失，每次引导由 loader 重放，完全断电即复原。tpc_unlock/gpc_unlock 与 ReBAR 等拓扑改动不兼容 S3（S3 恢复不经过 loader），请用 S4 或冷启。
+- 算力速率：20/30/40 系解除的是出厂半速的 FP32 累加张量路径；FP16（FP16acc）/INT8/INT16/INT32/FP32/FP64 本为全速，不在解锁范围。CMP 矿卡另有 ÷32 全路钳制（理论上限 32×）。
+- 开核只回收健康 OFF] TPC，保留工厂 [DEF]/DISABLE_CP；强开 [DEF] 会导致驱动崩溃或非法地址错误（见 [Turing TPC 解锁矩阵）。40 系 OVR 由系统内 ssdiag --ovr-race（Linux diag-unlock.py --ovr-race）在驱动启用窗口执行，只能取消 plain REC] 切口，[OPT]/[DEF]/整 GPC 禁用不可回收。
+- 16 系标准流程 = 四门 64 KB 金标 + 易失 fuse-shadow Row-0/1 re-sense + clean post-Gen3 FLR（四门保持 OPEN；Windows 接受由下游 cmp30hx-unlocker 实测打通）；同时清三条 Gen3 禁用影子并应用 XVE/XP Gen3 策略/TLS。CMP 40HX 独立 Gen3 阶段默认关闭、仅离线实现（+2 SM/TPC 扩展延后），CMP 50HX Gen2 为研究档。
+- Quadro 默认开启（20/30/40 系；16 系跳过），只影响 GL_LINE_SMOOTH、GL_LIGHT_MODEL_TWO_SIDE、CAD 线框等特定硬件路径（约 26–39×），不是通用算力提升；quadro = false 或 \tx-no-quadro.txt 可关闭。
+- 不支持族：Pascal 及更早 / GA100 / Hopper / RTX 50。Blackwell（RTX 50）引导链无 SEC2 段，载具不存在。
+
+社区成功反馈与复现
+
+以下 硬件型号 / 形态分组 用于大家直观查找自己的卡名字有没有成功先例（因为你第一时间可能不知道里面的pci id或者芯片代号!!!）
+来源自[视频评论区，部分选自社区验证汇总；评论区部分是观众报告，因为他们可能受相关限制无法访问github，我们帮助收集了他们的结果分享。同一型号多条报告时取信息量最大的一条。现行支持与已知限制仍以全量兼容性矩阵为准。
+
+表中分别注明前后实测、只有解锁后截图和文字自述。基准算力增幅不等于实际应用增幅；同时超频或改变功耗条件的报告单独标注。
+
+| 硬件型号 / 形态 | 社区报告的结果与条件 | 来源 |
+| --- | --- | --- |
+| RTX 2050 Laptop 4GB | EFI 全链通过且 Windows ssdiag 判 UNLOCKED（PLM 全开、SS 覆盖值在效）；初步 PyTorch 峰值 FP16 25.13 / BF16 25.33 TFLOPS，尚无严格锁定态 A/B | #142 |
+| RTX 3050 Laptop 6GB（MUXless） | GA107 家族第二个 in-OS 机型：v2.1.10 全链 + Windows ssdiag UNLOCKED；同机 A/B FP16 16.03 → 29.14（+82%）、BF16 +75%、TF32 +72%、FP32 双对照平；驱动 init 存活但 S3/S5 清除——混合本按"每引导重跑"使用 | #188 |
+| RTX 3050 Laptop 4GB（独显直连） | 25a2 首个完整闭环（75 W 墙）：全链绿 + 同引导 ssdiag UNLOCKED/canary intact/双 D0；同机 A/B TF32 1.76×（每 GHz 2.03×）、BF16 1.77×、FP16 1.44–1.51×，FP32 对照 1.00×；新偏差形态 console rebind NOT_FOUND 不影响解锁 | #236 |
+| GTX 1650 / 1660 SUPER / CMP 30HX（TU117/TU116） | 16 系与 CMP 30HX 现走标准 TU11x 路径：四门 64 KB 金标 + 易失 fuse-shadow Row-0/1 re-sense + clean post-Gen3 FLR（四门保持 OPEN；ReBAR 与 20 系标准 tpc_unlock 可用）；Windows 接受已由下游 cmp30hx-unlocker 实测打通。本仓库主线的 1f82 placement 首证与 21c4 EFI/系统内记录见 #151/#280，逐卡实机记录继续累积 | #151 · #280 |
+| RTX 2060 12GB | 修复后通过；六轮单变量与 PROM 离线分析把 staging 钉在 4 GiB 边界（未给性能数值） | #89 |
+| RTX 2060 Super 8GB | 全链通过（#12）；同 die 1f06 第二台（Z390，617.42/GSP 615.78.05）进系统 12 min + ComfyUI 重载扩散（1024²/30 步）后 UNLOCKED、0 TDR：55 s → 33 s/图 ≈ 1.67×（#99） | #12 · #99 |
+| RTX 2070 Laptop 8GB | v2.1.3 通过；首个 Turing 笔记本成功记录，跨芯片同签名推动 >4G 分配修复（未给性能数值） | #16 |
+| RTX 2070 8GB（开发者自测） | 全链通过（FWSEC → BOOT_DIRECT booter → PLM 全开 → SS0/SS1 读回）；FP32 累加 GEMM 36 → 60–63 TFLOPS（+67~75%），当时需 GSP 模式前置（small-WPR 后不再强制） | 最终结果 |
+| RTX 2070 Super Max-Q（笔记本） | 首个 1ed1 in-OS：同盘两轮 A/B——默认 HIGH staging 必 0x89，\tx-low-staging.txt 后全绿；PyTorch FP16 26.63 → 35.15 TFLOPS（+32%），FP32 对照持平；Linux 专有驱动下 UNLOCKED | #191 |
+| RTX 2070 SUPER 8GB（台式） | 1e84：ssdiag UNLOCKED (override values live) + Forge Neo Qwen-Image 1024² 端到端跑通（215 W 169.4 s / 219 W 134.8 s，informal）；二次记录 PCIe x16 FP16 56.06 TFLOPS（早前 x8 尝试带宽受限）；无锁定态 A/B | D#174 · D#197 |
+| RTX 2080 8GB | v2.1.8 修复后通过；报告者以 8 轮单变量和与成功机逐位 diff 定位 0x91（未给性能数值） | #62 |
+| RTX 2080 Super 8GB | 0x91 修复后复测通过：46 → 68 TFLOPS（+47.8%）；该修复链的首个成功验证 | #14 |
+| RTX 2080 Ti | 同卡精确 A/B：FP16（FP32 累加）持续 58.70 → 94.97 TFLOPS（+62%），每时钟 ×1.80，60 s 浸泡 30,287 次 GEMM、0 停顿、无 TDR/WHEA；FP32/INT8/带宽不变（300 W 墙、GSP 开启） | #125 |
+| RTX 2080 Ti 22GB 官改（PEX88000 switch） | v2.1.12-rc3、GSP 模式、零 marker；switch 下游（Gen3 x8）EFI 全链绿且 STAGING-FALLBACK 未触发，同引导 ssdiag UNLOCKED（PLM 开、canary intact、双 D0）；跨引导 A/B FP16 56.11 → 86.27（1.54×，每时钟 2.07×），对照组全平、每瓦 0.344 TF/W；rc3 在 Turing 的首个实机验证。260 W 墙、S3/S4 未测 | #240 |
+| RTX 3060 12GB | v2.1.11、无核显 H610M；30 s 零写负控后全链绿（PLM ~14.6 ms、POST-FLR 存活、canary intact、POST-GOP 门保持）；双独立 stock 基线范围式 A/B：FP16 1.63–1.76×、BF16 1.80–1.94×、TF32 2.05–2.10×，双 FP32 对照平。读回未验（等提权 ssdiag）；113 条描述符远低于 winload 1024 池 | #238 |
+| RTX 3060 Ti（联想 OEM 整机） | 首个逐精度锁定态 A/B：FP16 30.25 → 56.41（1.86×，按钟 1.96×）、BF16 1.84×、TF32 1.85×，FP32 SIMT 对照 0.95–1.01× 平；锁定态恰为理论峰值的 46.7%——"钳制=恰一半"的正向实证。另有 v2.1.0 全链通过（PLM 翻转读回、跨厂刷映众冰龙 VBIOS） | #199 · #11 |
+| RTX 3070 8GB（台式机） | 2488 首个实机、官方 v2.1.11、无超频；EFI 全链绿（claim guard 判竞态成功、POST-FLR 存活、canary intact、shadow ROM 重建 verification），完整 loader.log 在档；CLPeak FP16 43.3 → 88.1 / BF16 43.3 → 90.5 TFLOPS；无系统内读回 | D#234 |
+| RTX 3070 16GB（戴尔 OEM 魔改卡） | EFI 全链绿且读回全在日志（PLM 翻转、SS0/SS1、FLR 后选择器存活、native-GOP 重建）；同机四精度 A/B：FP16 +79.9%、BF16 +78.8%、TF32 +81.2%，FP32 对照 +3.9% 平；解锁后 SM 时钟反而更低＝发射率指纹。卡侧前提：电源模式须"性能优先"，否则黑屏；无系统内读回 | #232 |
+| RTX 3070 Ti（台式机） | v2.1.10 全链 + 进 Windows 保留（ssdiag 读回 PLM 开、SS 在效）；同脚本 A/B：FP16 33.69 → 71.99（2.14×）、BF16 2.09×、TF32 2.20×，FP32/带宽对照平——GA10x TF32 出厂同钳的桌面实测点 | #194 |
+| RTX 3070 Laptop 8GB | FP16 42.05 → 82.06 TFLOPS；150W VBIOS + 超频环境 | S12 · 截图 |
+| RTX 3070 Ti Laptop | WMMA FP16 45.51 → 88.84 TFLOPS；cuBLAS FP16 基本不变 | S36 |
+| RTX 3080 10GB | 2206 首个 Linux 裸机：全链绿 + 系统内 diag UNLOCKED 并保持 ≥1.5 h；同会话零写负控 + 同引导 A/B 60.42 → 106.89 TFLOPS（1.77×，每 SM 时钟 2.05×，280 W 档 99.67），340 W；无 ssdiag 读回、睡眠未测 | #230 |
+
+…（内容已截断）

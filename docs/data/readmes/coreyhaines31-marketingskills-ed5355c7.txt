@@ -16,13 +16,21 @@ Partners
 
 The library is free and MIT-licensed. Verified Partners fund the work — vetted, disclosed tool integrations, listed alongside the neutral options and never influencing what the core skills recommend. The full rules and boundaries are in tools/PARTNERS.md. Become a partner →
 
+◆ AdPlug — Paid ads management. Safely connect Google Ads, LinkedIn Ads, Meta Ads and more to Claude or ChatGPT, then ask it to track performance, research competitors and launch campaigns with your approval. → Integration guide
+
 ◆ Converly — Conversion tracking / attribution. Server-side conversion tracking that fires when someone submits a form, books a meeting, or starts a chat — passing click IDs and identifiers for Enhanced Conversions (Google) and stronger match quality (Meta), across about 100 tools. CLI + MCP so your agent sets it up in minutes. → Integration guide
 
 ◆ Ploy — AI website & growth platform. AI marketing platform built around a hosted website builder — an in-app agent that builds and publishes pages, PloyDB for pages at scale, routing to add pages to an existing site, built-in analytics and visitor identification, and a CLI for coding agents. → Integration guide
 
-◆ AIsa — SEO, search & social data. One AIsa key, pay as you go, instead of a subscription to every data platform. Agents get SEO, search, social, and market data from Similarweb, Semrush, Ahrefs, DataForSEO, Tavily, Reddit, X, and more through REST or MCP, and pay only for the calls they make. → Integration guide
+◆ AISA — SEO, search & social data. One AISA key, pay as you go, instead of a subscription to every data platform. Agents get SEO, search, social, and market data from Similarweb, Semrush, Ahrefs, DataForSEO, Tavily, Reddit, X, and more through REST or MCP, and pay only for the calls they make. → Integration guide
 
 ◆ Omnia — AI search visibility (AEO). Omnia tracks how AI engines answer your customers' questions every day: visibility, citations, Share of Voice and sentiment for your brand and competitors. Connect the Omnia MCP to Claude and these skills run on real AI answers data instead of guesses. Or let your Omnia Agent turn it into prioritized work that you review and approve. → Integration guide
+
+◆ Livestorm — Webinars & virtual events. Browser-based platform for webinars, virtual events, and online meetings, with registration pages, live engagement, recordings, and analytics. A REST API, webhooks, and an official MCP server let agents create events, manage registrants, and pull attendance data. → Integration guide
+
+◆ Manifold MCP — SEO tools. One MCP server sign-in gives Claude, ChatGPT, or Cursor live data from Google search, AI answers, Search Console, Analytics, Google Maps, Reddit, TikTok, Instagram, YouTube, Facebook, LinkedIn, ad libraries, app stores, Amazon, Google Shopping, and company/people enrichment — without an account at each platform. Free plan includes 250 credits/month. → Integration guide
+
+◆ AXL — AI-native sales & marketing OS. Comes with a hosted MCP server. Agents can build and operate connected websites, CRM, booking, payments, email campaigns, AI chatbots, messaging, courses, live and automated webinars, video hosting and automations from one customer history. → Integration guide
 
 What are Skills?
 
@@ -32,34 +40,78 @@ How Skills Work Together
 
 Skills reference each other and build on shared context. The product-marketing skill is the foundation — every other skill checks it first to understand your product, audience, and positioning before doing anything.
 
-┌──────────────────────────────────────┐
-                            │          product-marketing           │
-                            │    (read by all other skills first)  │
-                            └──────────────────┬───────────────────┘
-                                               │
-    ┌──────────────┬─────────────┬─────────────┼─────────────┬──────────────┬──────────────┐
-    ▼              ▼             ▼             ▼             ▼              ▼              ▼
-┌──────────┐ ┌──────────┐ ┌──────────┐ ┌────────────┐ ┌──────────┐ ┌─────────────┐ ┌───────────┐
-│  SEO &   │ │   CRO    │ │Content & │ │  Paid &    │ │ Growth & │ │  Sales &    │ │ Strategy  │
-│ Content  │ │          │ │   Copy   │ │Measurement │ │Retention │ │    GTM      │ │           │
-├──────────┤ ├──────────┤ ├──────────┤ ├────────────┤ ├──────────┤ ├─────────────┤ ├───────────┤
-│seo-audit │ │cro       │ │copywritin│ │ads         │ │referrals │ │revops       │ │mktg-ideas │
-│ai-seo    │ │signup    │ │copy-edit │ │ad-creative │ │free-tools│ │sales-enable │ │mktg-psych │
-│site-arch │ │onboarding│ │cold-email│ │ab-testing  │ │churn-    │ │launch       │ │customer-  │
-│programm  │ │popups    │ │emails    │ │analytics   │ │ prevent  │ │pricing      │ │ research  │
-│schema    │ │paywalls  │ │social    │ │            │ │community │ │competitors  │ │           │
-│content   │ │          │ │video     │ │            │ │lead-magnt│ │comp-profile │ │           │
-│aso       │ │          │ │image     │ │            │ │co-mktg   │ │directory    │ │           │
-│link-build│ │          │ │sms       │ │            │ │          │ │prospecting  │ │           │
-└────┬─────┘ └────┬─────┘ └────┬─────┘ └─────┬──────┘ └────┬─────┘ └──────┬──────┘ └─────┬─────┘
-     │            │            │              │             │              │              │
-     └────────────┴─────┬──────┴──────────────┴─────────────┴──────────────┴──────────────┘
-                        │
-         Skills cross-reference each other:
-           copywriting ↔ cro ↔ ab-testing
-           revops ↔ sales-enablement ↔ cold-email
-           seo-audit ↔ schema ↔ ai-seo
-           customer-research → copywriting, cro, competitors
+flowchart TD
+    PM"product-marketing
+(read by all other skills first)"]
+
+    PM --> SEO & CRO & CC & PAID & GR & GTM & STRAT
+
+    SEO["SEO &amp; Content
+
+seo-audit
+ai-seo
+site-arch
+programm
+schema
+content
+aso
+link-build"]
+    CRO["CRO
+
+cro
+signup
+onboarding
+popups
+paywalls"]
+    CC["Content &amp; Copy
+
+copywriting
+copy-edit
+cold-email
+emails
+social
+video
+image
+sms"]
+    PAID["Paid &amp; Measurement
+
+ads
+ad-creative
+ab-testing
+analytics"]
+    GR["Growth &amp; Retention
+
+referrals
+free-tools
+churn-prevent
+community
+lead-magnet
+co-mktg"]
+    GTM["Sales &amp; GTM
+
+revops
+sales-enable
+launch
+pricing
+competitors
+comp-profile
+directory
+prospecting"]
+    STRAT["Strategy
+
+mktg-ideas
+mktg-psych
+customer-research
+reverse-eng-mktg"]
+
+    SEO & CRO & CC & PAID & GR & GTM & STRAT --> XREF
+
+    XREF["Skills cross-reference each other
+
+copywriting ↔ cro ↔ ab-testing
+revops ↔ sales-enablement ↔ cold-email
+seo-audit ↔ schema ↔ ai-seo
+customer-research → copywriting, cro, competitors"]
 
 See each skill's Related Skills section for the full dependency map.
 
@@ -67,21 +119,21 @@ Available Skills
 
 | Skill | Description |
 |-------|-------------|
-| ab-testing | When the user wants to plan, design, or implement an A/B test or experiment, or build a growth experimentation program.... |
-| ad-creative | When the user wants to generate, iterate, or scale ad creative — headlines, descriptions, primary text, or full ad... |
-| ads | When the user wants help with paid advertising campaigns on Google Ads, Meta (Facebook/Instagram), LinkedIn, Twitter/X,... |
-| ai-seo | When the user wants to optimize content for AI search engines, get cited by LLMs, or appear in AI-generated answers.... |
-| analytics | When the user wants to set up, improve, or audit analytics tracking and measurement. Also use when the user mentions... |
-| aso | When the user wants to audit or optimize an App Store or Google Play listing. Also use when the user mentions 'ASO... |
-| attribution | When the user wants to figure out which marketing actually drives conversions and revenue, choose or interpret an... |
-| churn-prevention | When the user wants to reduce churn, build cancellation flows, set up save offers, recover failed payments, or... |
-| co-marketing | When the user wants to find co-marketing partners, plan joint campaigns, or brainstorm partnership opportunities. Use... |
-| cold-email | Write and run B2B cold outbound that gets replies, from cold emails and follow-ups to sending setup, LinkedIn,... |
-| community-marketing | Build and leverage online communities to drive product growth and brand loyalty. Use when the user wants to create a... |
-| competitor-profiling | When the user wants to research, profile, or analyze competitors from their URLs. Also use when the user mentions... |
-| competitors | When the user wants to create competitor comparison or alternative pages for SEO and buyer-facing use. Also use when... |
-| content-strategy | When the user wants to plan a content strategy, decide what content to create, or figure out what topics to cover. Also... |
-| conversion-tracking | Set up, audit, verify, or fix website conversion tracking. Use when the conversion is a form submission, booked... |
-| copy-editing | When the user wants to edit, review, or improve existing marketing copy, or refresh outdated content. Also use when the... |
+| [ab-testing | When the user wants to plan, run, or read A/B tests, or asks a judgement call on one: is the result real, can we stop,... |
+| ad-creative | When the user wants to write or judge ad creative, or asks which ad, hook, or angle to run or kill: headlines, primary... |
+| ads | When the user wants to plan, run, or fix paid ads on Google, Meta, and LinkedIn, or asks a judgement call on them: are... |
+| ai-seo | When the user wants to get cited and recommended in AI answers (ChatGPT, Perplexity, AI Overviews), or asks why AI... |
+| analytics | When the user wants to set up or audit analytics, or asks whether a metric or number is calculated right, what to... |
+| aso | When the user wants to audit or optimize an App Store or Google Play listing, or asks which title, keywords, or... |
+| attribution | When the user wants to work out which marketing drives revenue, or asks whether a channel is really working, which... |
+| churn-prevention | When the user wants to reduce churn, or asks why customers cancel, whether to offer a discount or pause: cancellation... |
+| co-marketing | When the user wants co-marketing partners or joint campaigns, or asks whether a partner fits, a size mismatch matters,... |
+| cold-email | When the user wants to write or run B2B cold outbound, or asks whether an opener, reason to reach out, or email works... |
+| community-marketing | When the user wants to build or grow an online community, or asks whether a community is worth it, where to host it, or... |
+| competitor-profiling | When the user wants to research competitors into dated profiles, or asks what a rival charges, claims, or is doing, or... |
+| competitors | When the user wants to create or audit comparison and alternative pages ('X vs Y', 'X alternative', 'best X... |
+| content-strategy | When the user wants to plan content, or asks which topic or piece to prioritize, what to write about, or why posts... |
+| conversion-tracking | When the user wants to set up, audit, or fix conversion tracking to Google Ads, Meta, GA4, LinkedIn, and TikTok, or... |
+| copy-editing | When the user wants to edit, tighten, proofread, or refresh existing copy, or asks whether to keep, cut, or change a... |
 
 …（内容已截断）

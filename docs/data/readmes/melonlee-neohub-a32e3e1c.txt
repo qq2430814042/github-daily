@@ -1,0 +1,95 @@
+NeoHub
+
+Host an interest group where people and an AI assistant work together.
+
+English · 简体中文 · 36-second silent tour · Quick start · Setup
+
+Web　macOS · Apple Silicon　Admin console　Self-hosted　0.1.4
+
+NeoHub gives your group a chat and a shared shelf of references. Each member gets a personal workspace to draw, create files with an agent and reuse those files in another conversation.
+
+How a group puts on an online exhibition
+
+The Starlight Gallery team wants each star on its website to open a work of art. Mia asks the group, “@Nova What happens when someone clicks a star?” Nova answers with a citation to the guidelines on the group shelf.
+
+What if Mia wants to ask about using a pen name in private?
+
+Mia can ask Nova privately. Only she sees the exchange at first.
+
+She can choose to share the answer with the group. A manager can then save the exchange to the shelf for future contributors.
+
+Draw the last train to orbit
+
+Open Draw in the composer, choose a format and describe the mountains, night sky and train. Download the illustration or use it as a reference for another edit.
+
+Build an interactive exhibit in Chat
+
+Ask Chat for an HTML page that reveals the artwork, artist credit and a one-line story when a visitor clicks a star. Open the file alongside the conversation to preview the exhibit, inspect its source or download it.
+
+See the file card before opening the preview
+
+Reuse the exhibit in the next open call
+
+In a new chat, select starlight-gallery.html from the Library and ask for a Markdown invitation based on the last show.
+
+Once the draft is ready, find it alongside the page and illustration by date. Your Library and the group shelf are separate. Joining a group keeps your files private.
+
+Talk through edits in Build
+
+Switch to Build to discuss a change by voice or start a file task. This is the standby screen before a call.
+
+Manage the community
+
+Review group applications, see who runs each group and check its assistant settings. The admin console also handles invitation codes, user roles and usage reports.
+
+Screenshots and video show the running app with fictional accounts, scripted model responses and prepared artwork. No live voice call was recorded. The sample gallery is not installed by default. See distribution for license and runtime restrictions.
+
+Quick start
+
+Tested on an Apple Silicon Mac with Node.js 24, npm 11, Git and Xcode Command Line Tools. Use a fresh data directory. Keep an existing local environment file if you have one.
+
+npm ci
+cp -n .env.example .env.local
+
+1. Set FANTASY_ADMIN_EMAILS in .env.local to your own email. Keep FANTASY_HOST=127.0.0.1. To load example groups, set FANTASY_LAB_GROUP_SEEDS=1 before first launch.
+2. Run npm run dev. Open sign up and register with the listed email, leaving the invite code blank. Email ownership is not verified. Complete setup locally and protect registration before exposing the server.
+3. Open Admin from the sidebar. The initial admin gets Pro access. Free and Pro are usage tiers assigned by the administrator. Build voice, HD images and group creation require Pro.
+
+You can explore accounts, navigation, groups and the empty Library without a provider. For web-only development, use ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci if Electron fails to download. The desktop app needs its binary installed.
+
+Connect your services
+
+Set secrets only in the server environment. Restart after changes. Keep keys out of browser variables and desktop builds.
+
+Set LLM_BASE_URL to the compatible API endpoint, LLM_MODEL to the model ID and LLMKEY to the server key. To use lowercase llmkey, replace the uppercase variable name in the example.
+
+| Feature | Variables | Requirements |
+| --- | --- | --- |
+| Chat, Build tasks and group assistant | LLM_BASE_URL, LLMKEY, LLM_MODEL, FANTASY_MODELS | OpenAI-compatible model listing and tool calls. Replace the wildcard with allowed model IDs before granting access. |
+| Draw and edit | IMAGE_API_URL, IMAGE_API_KEY, IMAGE_MODEL, IMAGE_EDIT_MODEL | Images generation and edits with Base64 responses. The edit model defaults to the generation model. |
+| Build voice | SEEDUPLEX_API_KEY | Seeduplex and microphone permission |
+
+Chat and Build file tasks need the agent runtime, Bun 1.3+ and the system sandbox. After reviewing distribution, run npm run agent:setup, then npm run agent:smoke to test the runtime with a mock provider. Repeat setup after moving the checkout.
+
+Web and Mac
+
+Run npm run build and npm start for the web app and API. In a second terminal, run npm run desktop. Rebuild after UI changes. To use a remote server, supply an HTTPS origin in FANTASY_CLOUD_URL when launching Electron.
+
+| | Web | macOS |
+| --- | --- | --- |
+| Conversations, files and task execution | On the host, with data in .neohub/ | On this Mac, with access to selected local files and folders |
+| Accounts, groups, allowances and administration | Self-hosted server | Same server |
+
+The configured providers receive relevant requests. The Mac client uses the /NeoHub workspace and /Library/Application Support/NeoHub data paths. Full access permits local file and network operations. Desktop usage reporting is opt-in via FANTASY_USAGE_REPORTS=1. Web activity is recorded on the host. Do not point this snapshot at an earlier product database.
+
+Checks
+
+npm run build
+npm test
+Optional, after agent setup
+FANTASY_TEST_CCB_REAL=1 npm test
+npm run agent:smoke
+
+Distribution
+
+No project-wide license has been granted in this snapshot. The pinned CCB runtime describes educational and research use in its upstream README. The source archive excludes the runtime and includes integration scripts and patches. Desktop packaging embeds the runtime. Resolve redistribution rights before release. See scope and release checks in Chinese.

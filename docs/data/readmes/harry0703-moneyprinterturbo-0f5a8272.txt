@@ -148,6 +148,10 @@ MoneyPrinterTurbo 用户专属优惠：新用户通过专属链接注册，首�
 
       🛡️ 保真渠道，假一赔十。严查模型掺水、假冒模型和 Token 用量虚报，低价也有品质保障。
 
+      感谢 HotAPI 赞助本项目！面向出海创作者的低风控限制 / Uncensored（Spicy）多模态 AI API：一个 API Key 统一调用 Seedance 2.6、Wan 3.0 / 2.7、HappyWan、MiniMax H3（低至 &#36;0.02/秒）、Seedream 5.5（低至 &#36;0.035/张） 及 OpenAI 兼容文本模型，创意视频与短剧素材更少误杀黑屏。免国内实名，支持全球 USDT 与银行卡按量直充（&#36;10 起无月租），失败任务 100% 自动退款。
+
+      🎁 通过 MoneyPrinterTurbo 专属链接 注册，首充满 &#36;20 自动加赠 +&#36;3 额度 👉 查看模型与价格
+
       录咖 AI
 
       感谢 录咖（AI 智能多媒体服务平台） 基于本项目提供免费的 AI 视频生成器，无需部署，在线即可使用，对新手更加友好。
@@ -176,7 +180,7 @@ MoneyPrinterTurbo 用户专属优惠：新用户通过专属链接注册，首�
 
 - [x] 支持 AI 自动生成或改写 多语言视频脚本，也可以直接使用自定义脚本
 - [x] 支持 [Kimi / Moonshot AI、OpenAI、Anthropic Claude、Google Gemini、DeepSeek、阿里云通义千问、Microsoft Azure OpenAI、火山引擎方舟、xAI Grok、MiniMax、Muse Spark 和 小米 MiMo 等主流模型服务
-- x] 兼容 [APIXO AI、APINEBULA、Jalapeno Cloud、88API、HiAPI、Modelflare、ModelGo、无限星河 AI（Infistar）、Fluxion AI、Cheaper Inference、Requesty、FutureInfra、Opper、onomeo、EmpirioLabs AI、Runcrate、CloudGPU、cheapaimodel、胜算云、APIMart、Cloudflare AI Gateway、魔搭 ModelScope、AIHubMix、AIML API、EvoLink、OpenRouter、API Route、Kimi Code、OpenAI - Codex、ChatGPT Native OAuth、Ollama、Claude Code 订阅、OneAPI、LiteLLM、Groq 和 Pollinations AI 等统一网关、聚合平台和本地运行环境
+- x] 兼容 [APIXO AI、APINEBULA、Jalapeno Cloud、88API、HiAPI、HotAPI、Modelflare、ModelGo、无限星河 AI（Infistar）、Fluxion AI、Cheaper Inference、Requesty、FutureInfra、Opper、onomeo、EmpirioLabs AI、Runcrate、CloudGPU、cheapaimodel、胜算云、APIMart、Cloudflare AI Gateway、魔搭 ModelScope、AIHubMix、AIML API、EvoLink、OpenRouter、API Route、Kimi Code、OpenAI - Codex、ChatGPT Native OAuth、Ollama、Claude Code 订阅、OneAPI、LiteLLM、Groq、星渡（Xindu） 和 Pollinations AI 等统一网关、聚合平台和本地运行环境
 
 视频与图片素材
 
@@ -190,19 +194,11 @@ MoneyPrinterTurbo 用户专属优惠：新用户通过专属链接注册，首�
 - x] 支持通过 [OFox 调用 Seedance、Wan 等文生视频模型，一个 API Key 即可使用。
 - x] 支持通过 [Modelflare 的 Seedance、Wan、Kling、MiniMax H3 或 HappyHorse 模型生成视频素材。
 - x] 支持通过 [HiAPI AI 视频 根据提示词生成每段 4 秒的素材。默认模型为 Seedance 2.0 Mini，其他模型包括 Seedance 2.0 Fast、Seedance 2.0、Seedance 2.5 和 LTX 2.5 Fast。
+- x] 支持通过 [HotAPI AI 视频 根据提示词生成视频素材。默认使用 MiniMax H3 生成 5 秒片段，也可选择 Seedance 2.0 Mini、Seedance 2.6 Flash、Seedance 2.6、Wan 3.0、HappyWan 或 Berry 1.0 生成 4 秒片段。
 - x] 支持通过 [MuAPI 的异步文生视频接口生成 3～12 秒的素材，可配置 Endpoint、画幅、分辨率和轮询参数。
 - x] 支持通过 [useapi.net 连接自己的账号生成视频和图片。使用 Google AI 订阅，通过 Google Flow 或 Google Vids 生成 Veo 3.1 和 Gemini Omni Flash 视频，并在 Google Flow 生成 Nano Banana 图片。Google AI 付费套餐可将 10 秒以内的片段免费放大到 1080p。也可用自己的 Kling 账号生成 Kling 视频和图片，或用 Dreamina 账号生成 Seedance 视频。
 - x] 支持通过 [Yir 用一个 API Key 调用 Seedance、Wan、Kling、MiniMax H3 等文生视频模型。Yir 按实际执行渠道的公开价计费，某个渠道失败时可在其他渠道重试同一任务。
 - x] 支持通过 [ImagineArt 用一个 API Key 调用 Seedance、Kling、MiniMax H3 Turbo、Happy Wan 等文生视频模型。
-- x] 支持通过 [OpenAI 兼容文生图 接入云端服务、自定义图片网关或配套的 本地 SDXL 图片服务。本地及生成图片均可保持静止或添加缓慢缩放效果。
-- x] 支持通过 [OpenAI - Codex 生图 生成图片，可复用 ChatGPT 登录并单独选择生图模型。账号及所选模型需具备生图权限。
-- x] 支持调整片段时长、播放速度和转场，选择裁剪填满或留边适配，以及随机或顺序匹配素材。
-- [x] 支持通过 [TwelveLabs 按视频主题重排素材搜索词。
-
-配音、字幕与配乐
-
-- x] 支持自动配音、上传配音和无配音三种方式，并提供音色试听与完整配音预览
-- [x] 集成 Edge TTS（免费、无需 API Key）、Azure Speech、SiliconFlow、Google Gemini、小米 MiMo、MiniMax、ElevenLabs、Chatterbox、Kokoro、Fish Audio 和 ModelBest VoxCPM 等配音服务
-- [x] 支持 ModelBest VoxCPM 参考音频声音克隆；Edge TTS 支持用 [pause: 2s] 等标签控制口播停顿
+- x] 支持通过 [MartLLM 用一个 API Key 调用 PixVerse、HappyWan 等文生视频模型。每段生成前先询价，扣费不超过你设置的单段上限。
 
 …（内容已截断）

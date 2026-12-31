@@ -1,0 +1,133 @@
+LastKV
+
+Blog ·
+Hugging Face Models
+
+LastKV is a unified PyTorch + Triton library for 1-layer shared KV cache inference and training across three generative modalities:
+
+1. 3D Novel-View Synthesis (lastkv.models.nvs_3d) — LastKV-NVS (24L → 1L, 184.8M params, 24.0× KV compression, zero-copy CUDA-Graph inference + causal interleaved view-stream forward_autoregressive_train & forward_train)
+2. Autoregressive Video Generation (lastkv.models.video_h3) — LastKV-H3 (50L → 1L, 33.12B params, TP=1..8, zero-allocation Triton + Hopper cuDNN inference, sample_kv autoregressive sampler, V-scale calibration calibrate_h3_v_scale, and full Hybrid Forcing LastKVH3HybridForcingTrainer with local_prev, local_sink, and chunk-wise Ulysses CP)
+3. Language & Multimodal Models (lastkv.models.llm_base, lastkv.models.hf_retrofit, lastkv.models.qwen4, lastkv.integrations.vllm) —
+   - From-Scratch Pretraining & Inference: RecurrentLastKV + FastRecurrentLastKV (Split-DAG / Layer-Major, packed varlen, O(1) ring-buffer decode, FSDP2 + Ulysses CP)
+   - Post-Training N → 1L Retrofit: Universal HuggingFace CausalLM retrofit_hf_causal_lm + full LastKV-Qwen4-Preview (10L → 1L L27]) Hopper SFT / Deep-Chunk KL / Same-Weight OPD-RL / White-Box Merge stack + opt-in vLLM V1 serving plugin (lastkv-patch-vllm).
+
+Released Checkpoints (Hugging Face)
+
+| Modality | Hugging Face Repository | Architecture & Compression |
+| :--- | :--- | :--- |
+| LLM / VLM | [ZefanCai/LastKV-Qwen4-Preview | Post-training 10L → 1L Global KV Retrofit (L27], sliding_1c, 20 → 2 KiB/tok BF16, -90.0%) |
+| Video DiT | [ZefanCai/LastKV-H3 | Autoregressive Causal Video DiT (50L → 1L, 33.12B, up to 41.0× KV compression) |
+| 3D NVS (Scene) | ZefanCai/LastKV-NVS-DL3DV | 24L → 1L (512 × 512, 184.8M, 24.0× KV compression, model.pt) |
+| 3D NVS (Object) | ZefanCai/LastKV-NVS-Objaverse | 24L → 1L (1024 × 1024, 184.8M, 24.0× KV compression, model.pt) |
+
+Coverage Matrix (Inference × Training)
+
+| Modality / Track | Inference | Training / Post-Training | Runnable Example |
+| :--- | :--- | :--- | :--- |
+| 3D NVS (24L → 1L) | LastKVNVSModel + NVSTurboModel (TP=1..4 Triton + CUDA Graphs) + load_manifest | lastkv/models/nvs_3d/trainer/ (LastKV-NVS 6-stage DDP + VGG19 perceptual + shared KV storage) & forward_autoregressive_train | examples/render_3d_nvs.py · examples/train_3d_nvs.py · trainer/ |
+| Video LastKV-H3 (50L → 1L) | sample_kv + LastKVH3Model.forward_cached(..., mode="akv_turbo" \| "akv_fast"), TP=1..8 + CUDA Graphs | LastKVH3HybridForcingTrainer + calibrate_h3_v_scale + Ulysses CP + local_sink | examples/train_video_h3.py |
+| From-Scratch LLM | RecurrentLastKVForCausalLM (shared_kv_proj=False \| True) + FastRecurrentLastKV | FastRecurrentLastKV (Split-DAG, varlen, FSDP2+Ulysses CP, 124m / 760m presets) | examples/pretrain_llm_from_scratch.py |
+| Post-Train LLM / VLM (N → 1L) | LastKVRetrofittedCausalLM.prefill_and_generate + lastkv-patch-vllm (3-mode vLLM V1) | retrofit_hf_causal_lm + lastkv.models.qwen4 + DeepChunkKLDistillLoss + OPD-RL | examples/posttrain_llm_retrofit.py |
+
+Core Abstracted Operators (lastkv.ops)
+
+Across 3D, Video, and LLMs/VLMs, LastKV shares a single zero-approximation operator layer (zero vLLM dependency):
+
+- Exact Online-Softmax LSE Merge (lastkv.ops.lse_merge, lastkv.ops.sliding_1c_kernels):
+  - merge_lse_2way / merge_lse_3way (Triton + PyTorch fallback, v_scale, -inf empty-row guards, in-place out=)
+  - merge_lse_2way_tiled_diff (recompile-free multi-row tiled Triton 2-way LSE merge with analytical backward)
+- Multi-Zone Attention Forward & Analytical Backward (lastkv.ops.multi_zone_attn, lastkv.ops.sliding_1c_kernels):
+  - sliding_2zone_attn / sliding_3zone_attn / sliding_2zone_attn_v2 (saves only a single merged (O_tot, L_tot) for FlashAttention / FlexAttention backward)
+  - sliding_1c_fullseq_attn (1-shot full-sequence Split-DAG / Layer-Major attention for trailing consumer layers)
+  - sliding_1c_varlen_attn + PackedSeqMetadata (zero-leakage packed multi-document cu_seqlens SFT/RL attention)
+  - akv_video_attention (O(1) tile-buffered zero-allocation video attention) and dual_subspace_multi_zone_attn
+- Zero-KV-Overhead Adapters (lastkv.nn):
+  - DualSubspaceAdapter: Batched torch.bmm dual projection ($Q_{\text{past}} = Q M_k^\top$, $O_{\text{donor}} \leftarrow O_{\text{donor}} M_v$) supporting per-head, cross-head (xhdual), and gated SwiGLU low-rank dynamic residuals (0 extra KV bytes, 100% APC-safe)
+  - KeyRegainAdapter & regain_k_rope_bhsd: Single coalesced Triton pass applying key-norm gain + 3-axis RoPE
+  - ChunkBlendGate & elementwise fused Triton ops (fused_centered_rmsnorm, fused_silu_mul, fused_sigmoid_mul, quant_fp8_per_tensor_triton)
+- 3-Mode Hopper Paged QSA Kernels (lastkv.ops.paged):
+  - Unified constexpr PREV_CHUNK_MODE (blend / sliding_1c / sliding_1c_blend_1c), DONOR_AFTER_CONSUMER causality guard, compute_apc_safe_sliding_window, and 16-head packed allheads split-K kernels.
+
+Installation
+
+Core PyTorch + Triton library (3D NVS, Video LastKV-H3, Native LLM, HF Retrofit — zero vLLM dependency)
+pip install -e .
+
+With HuggingFace Transformers helpers
+pip install -e ".hf]"
+
+With FlashAttention training support
+pip install -e ".[train]"
+
+With optional vLLM V1 serving plugin (into a Qwen4-enabled vLLM V1 environment)
+lastkv-patch-vllm --apply
+lastkv-patch-vllm --status
+
+Quickstarts Across All 4 Tracks
+
+1. 3D Novel-View Synthesis (LastKV-NVS, 24L → 1L)
+import torch
+from lastkv.models.nvs_3d import LastKVNVSModel
+
+model = LastKVNVSModel.from_pretrained("ZefanCai/LastKV-NVS-DL3DV", device="cuda", dtype=torch.bfloat16)
+
+Causal interleaved multi-view training (or context->target via model.forward_train)
+out = model.forward_autoregressive_train(seq_intr, seq_c2w, seq_imgs)
+out["loss"].backward()
+
+Zero-copy 1-KV inference (24.0x KV compression)
+model.eval()
+cache = model.allocate_cache(batch_size=1, max_views=33, device="cuda", dtype=torch.bfloat16)
+model.encode_context_views(ctx_intr, ctx_c2w, ctx_imgs, cache=cache, fast=True)
+novel_views = model.render_target_views(tgt_intr, tgt_c2w, cache=cache, fast=True)
+
+2. Autoregressive Video Generation (LastKV-H3, 50L → 1L)
+import torch
+from lastkv.models.video_h3 import (
+    H3HybridForcingConfig,
+    LastKVH3HybridForcingTrainer,
+    LastKVH3Model,
+    sample_kv,
+)
+
+model = LastKVH3Model.from_pretrained("ZefanCai/LastKV-H3", is_akv=True, device="cuda")
+
+Hybrid Forcing training (clean context chunks at clean_t=0.999 + noisy target chunks)
+trainer = LastKVH3HybridForcingTrainer(model, H3HybridForcingConfig(num_clean_chunks=2, timestep_shift=8.0))
+train_out = trainer.compute_loss(clean_latents, prompt_embeds)
+train_out["loss"].backward()
+
+Autoregressive KV-cached Flow-Matching sampling (akv_fast, TP=1..8)
+model.eval()
+latents = sample_kv(model, prompt_embeds[0], num_frames=35, steps=50, shift=5.0)
+
+3. From-Scratch LLM Pretraining & Fast Decode (RecurrentLastKV + FastRecurrentLastKV)
+import torch
+from lastkv.models.llm_base import FastRecurrentLastKV, RecurrentLastKVConfig, RecurrentLastKVForCausalLM
+
+cfg = RecurrentLastKVConfig(
+    hidden_size=2048, num_hidden_layers=24, num_heads=32, num_kv_heads=8,
+    chunk_size=1024, v_layer_abs=17, prev_chunk_mode="sliding_1c",
+)
+model = RecurrentLastKVForCausalLM(cfg).cuda()
+fast = FastRecurrentLastKV(model)
+
+Split-DAG / Layer-Major pretraining (exact same state_dict)
+out = fast(tokens, labels=tokens)
+out["loss"].backward()
+
+O(1) ring-buffer incremental generation
+gen, _ = fast.fast_generate(prompt_ids, max_new_tokens=64)
+
+4. Post-Training N → 1L Retrofit & LastKV-Qwen4-Preview Serving
+from transformers import AutoModelForCausalLM
+from lastkv.models.hf_retrofit import retrofit_hf_causal_lm
+from lastkv.train import DeepChunkKLDistillLoss
+
+base = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-7B").cuda()
+model = retrofit_hf_causal_lm(base, donor_layers=(21,), chunk_size=2048, prev_chunk_mode="sliding_1c")
+
+Same-weight Full-KV Teacher -> 1-KV Student Deep-Chunk KL distillation
+with torch.no_grad():
+
+…（内容已截断）

@@ -1,0 +1,48 @@
+VI.QSSR
+
+Adds QSSR (Quick Spectral Super Resolution) to Grand Theft Auto VI.
+
+v0.2.7 adds support for GTA VI 01.002.001 alongside 01.003.001. The same ELF detects the game version automatically on both PPSA01547 and PPSA38500.
+
+VI.QSSR requires a jailbroken base PS5 and a dumped copy of the game. Unmodified PSN and retail copies are unsupported.
+
+Compatibility
+
+I tested VI.QSSR on my own PS5 running firmware 14.23. I suspect 12.00 is the minimum firmware for the QSSR module, but I haven’t confirmed it.
+
+- 01.002.001 — Run VI.QSSR without Leonida to use the Upscaling menu.
+- 01.003.001 — Run VI.QSSR on its own or alongside Leonida Enhanced Edition. The latest version I’ve tested is 3.3.0.
+
+Setup
+
+1. Place libScePsmlMfsr2b.prx (not included) in /data/VI-QSSR/ or /data/QSSR/.
+2. Load VI.QSSR.elf before starting GTA VI.
+3. Enable QSSR under Settings → Display → Upscaling.
+
+VI.QSSR saves settings and logs in /data/VI-QSSR/. You can check the selected PRX path and SHA-256 in payload.log.
+
+Image quality
+
+GTA VI renders the scene at the selected input resolution. QSSR then upscales it to the output resolution. Lower input resolutions can make fine details and ray-traced effects look softer.
+
+| Native 1440p (TAA) | QSSR (1080p → 1440p) |
+| :---: | :---: |
+|  |  |
+
+Module compatibility
+
+VI.QSSR was tested with version 1.1 of libScePsmlMfsr2b.prx.
+
+SHA-256 3e038374368d196c9bc42cc0167e80a63f29d4413d7110e4233b3bfb3ae25a18
+
+VI.QSSR can load other builds if all eight required exports pass validation. If you use an untested build, you’ll see a warning once per game launch.
+
+Credits
+
+- exploitizm — GTA VI 01.002.001 support (#8).
+- Leonida Enhanced Edition 3.3.0 and VI-Patch 1.9.5 — startup and settings menu code. See the original contributor credits.
+- Swordpdf — named settings using the option lists documented in ps5-mvfg.
+- Thomas Pornin — BearSSL SHA-256 implementation (MIT license).
+- PS5 Payload SDK — build tools at revision dfcd88c.
+
+GPL-3.0

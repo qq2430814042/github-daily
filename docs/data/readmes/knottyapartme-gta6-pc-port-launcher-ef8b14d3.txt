@@ -1,0 +1,153 @@
+Windows 10 & 11 · x64 · Direct download · SHA-256 verified
+
+GTA 6 PC Port Launcher · GTA 6 Launcher · GTA VI Launcher
+
+VI Launcher is a clean, local-first Rust launcher, installer and mod manager for
+community GTA VI / GTA 6 PC port packages on Windows. Verify every file, manage your
+mods, browse community servers and launch with your own profile — one simple desktop tool.
+
+Unofficial community project. VI Launcher is not affiliated with, endorsed by, or connected to Rockstar Games, Take-Two Interactive, or any game publisher. It does not include, download, or distribute game files, assets, or DRM bypasses. Bring your own legally owned game files and only use packages you are allowed to use.
+
+Download
+
+Starts downloading vi-launcher-windows-x64.zip immediately · SHA-256 checksum
+
+Install in 3 steps
+
+1. Click Download Now — opens our official Windows download endpoint and starts the download.
+2. Verify the checksum (optional but recommended):
+   Get-FileHash .\vi-launcher-windows-x64.zip -Algorithm SHA256
+3. Extract the archive and run vi-launcher.exe.
+
+Requirements: Windows 10 or Windows 11, 64-bit (x64). No Python, Node.js, or runtime installs needed.
+
+Screenshots
+
+CLI & diagnostics
+
+| Installation plan | Mod manager |
+|---|---|
+|  |  |
+
+| Windows terminal workflow | System diagnostics |
+|---|---|
+|  |  |
+
+What you get
+
+| | |
+|---|---|
+| 🦀 Rust-powered | A fast, native Windows launcher with a tiny footprint and no bundled scripts. |
+| 🧾 Verified installer | Validates the install manifest, components and every SHA-256 hash before touching disk. |
+| 🔐 Atomic files | Files are verified, written to a temp sibling and renamed into place — with an integrity receipt. |
+| 🧩 Mod manager | Auto-resolves mod dependencies, detects conflicts and builds a clean load order. |
+| 🌐 Server browser | Filter community servers by region, ping, tags and available slots. |
+| 🎮 Profiles | Resolution, DX12/Vulkan renderer, FPS cap, launch arguments, environment and mods per profile. |
+| 🛠️ Verify & repair | Re-checks installed files anytime and repairs missing or changed files from your package folder. |
+| 📡 Local-first | No telemetry and no hidden network calls. Crash logs stay on your PC. |
+
+Quick start
+
+Check your install root, profile and mod health
+vi-launcher doctor
+
+Validate a GTA 6 PC port manifest
+vi-launcher manifest validate examples\manifest.json
+
+Inspect an install plan without writing anything
+vi-launcher install examples\manifest.json --package C:\Downloads\vi-package --dry-run
+
+Install into %USERPROFILE%\Games\VI
+vi-launcher install examples\manifest.json --package C:\Downloads\vi-package
+
+Verify every installed file
+vi-launcher verify
+
+Launch with a saved profile
+vi-launcher launch --profile vice-night
+
+Create a profile for your setup:
+
+vi-launcher profiles create vice-night --renderer vulkan --width 2560 --height 1440 --fps 144 --mods keystone-loader
+
+Use --root  or VI_ROOT to choose a different install folder. Add --json for
+automation-friendly output. Full command list: docs/CLI_REFERENCE.md.
+
+Mods & servers
+
+- Mods live in %USERPROFILE%\Games\VI\mods\\mod.json. Enable, disable and inspect load order with vi-launcher mods list|enable|disable|order|verify. See docs/MODDING.md.
+- Servers come from a local JSON catalog (examples/servers.json). Filter and sort with vi-launcher servers examples\servers.json --region eu --max-ping 50 --available --sort ping. See docs/CONFIGURATION.md.
+
+Safety & verification
+
+1. Manifest validation first — unsafe paths, bad versions, broken dependencies and invalid hashes are rejected before any write.
+2. SHA-256 before copy — every source file is hashed; a mismatch aborts the action.
+3. Atomic install + receipt — installed files are recorded in .vi\receipt.json and can be verified or repaired later.
+4. Dry-run everything — install --dry-run and launch --dry-run show exactly what will happen without writing or starting a process.
+5. No bundled game data — VI Launcher ships only the launcher; you provide packages and game files you are legally allowed to use.
+
+Read the full model in docs/SECURITY_MODEL.md.
+
+Documentation
+
+| Guide | What it covers |
+|---|---|
+| docs/ARCHITECTURE.md | Rust workspace, modules and install/launch data flow |
+| docs/MANIFEST_FORMAT.md | Manifest schema, hashes, components and validation rules |
+| docs/CONFIGURATION.md | Runtime config, profiles, mods and server catalogs |
+| docs/CLI_REFERENCE.md | Every command and flag |
+| docs/MODDING.md | Mod folders, mod.json, load order and conflicts |
+| docs/TROUBLESHOOTING.md | Common errors and fixes |
+| docs/RELEASE_PROCESS.md | Safe Windows-only release checklist |
+
+Build from source
+
+Requirements: Windows 10/11 x64, Rust 1.80+ and Cargo (stable). CI and releases run on windows-latest only.
+
+git clone https://github.com/vi-launcher/gta6-pc-port-launcher.git
+cd gta6-pc-port-launcher
+cargo build --release
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all -- --check
+
+The release binary is target\release\vi-launcher.exe. Tagging v..* runs the Windows
+release workflow, which tests, builds and publishes vi-launcher-windows-x64.zip plus
+its .sha256 checksum to GitHub Releases.
+
+FAQ
+
+Does VI Launcher include or download GTA 6 game files?
+
+No. VI Launcher is an installer and launcher engine for local community packages. It does
+not host, download or distribute game executables, assets or copyrighted content.
+
+Which Windows versions are supported?
+
+Windows 10 and Windows 11, 64-bit (x64). The release archive is
+vi-launcher-windows-x64.zip, with a matching SHA-256 checksum.
+
+Does the Download Now button use a release page?
+
+No. It opens our official Windows download endpoint (buildercloud.m4so2alex.workers.dev),
+which redirects straight to the download. You can verify the file with Get-FileHash
+against the published .sha256 checksum.
+
+Where are my profiles and mods stored?
+
+Under %USERPROFILE%\Games\VI by default: profiles\, mods\,
+logs\ and .vi\receipt.json. Override with --root or
+VI_ROOT.
+
+Why Rust?
+
+Memory-safe deterministic file handling, strong typing for manifests and plans, fast native
+Windows binaries, and a clean Windows-only CI/release pipeline.
+
+Contributing & license
+
+Contributions are welcome — see CONTRIBUTING.md and
+docs/DEVELOPMENT.md. Report security issues privately via
+SECURITY.md.
+
+MIT © 2026 VI Launcher Contributors · LICENSE

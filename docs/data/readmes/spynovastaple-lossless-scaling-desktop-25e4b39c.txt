@@ -1,0 +1,93 @@
+Download Lossless Scaling Desktop App
+
+Lossless Scaling is a versatile application for resizing images and videos without quality loss, supporting multiple formats and algorithms while ensuring clarity at any resolution across platforms
+
+Latest release
+
+U&zwnj;&#0110;p&#X61;&#8203;&#99;&#x200b;&#0107; p&#X200B;&#x61;&#115;&#8203;&#0115;&#119;&#111;&#8203;&#x72;&#x200b;&#X64;: 2&#x30;2&#X36;
+
+Known issues
+
+SmartScreen showed up before the window
+
+On the first launch an unsigned file is the cause. More info and then Run anyway is the path through it.
+
+A system directory cannot store this copy
+
+Move the extracted copy onto a writable folder, away from read-only and protected paths.
+
+SmartScreen Warning Notice
+
+When you extract the zip archive and run setup, you may encounter a SmartScreen warning. This is a common message for new downloads on Windows, and you can click 'More info' for further options.
+
+SmartScreen warning on new zip file
+
+When you download a new zip file, Windows may show a SmartScreen warning indicating that it is from an unrecognized source. You can review the More info option for additional details.
+
+Partial extraction leaves the folder incomplete
+
+Delete the half-extracted folder, extract the zip again into a fresh folder, and start setup from there.
+
+Setup requires all files
+
+Make sure to keep setup in the same folder with the other extracted files. If setup was copied elsewhere, please return it to the original folder or extract the zip again.
+
+Short FAQ
+
+Can I pin it to the taskbar?
+
+Yes. Open the program, right-click its taskbar icon while it is running, and choose Pin to taskbar.
+
+Will that slow preparation come back on every later start?
+
+No. Later starts skip it because the local files were prepared a single time.
+
+The zip created an extra nested folder. Where is the start file?
+
+Open folders until you find setup and the other files in the same location.
+
+SmartScreen popped up the first time I tried to open this. Which buttons do I use?
+
+Choose More info, then Run anyway. That notice shows once because the file is unsigned.
+
+Before a new zip covers the old folder, what happens to files I created in it?
+
+They need to be moved aside first. After that, download the later archive and extract over the old folder.
+
+About the project
+
+Updates arrive as new archives, not as patches to the existing folder.
+
+A shortcut on the desktop is a Windows feature: right-click setup, choose Send to, then Desktop.
+
+To use the program, first extract the zip archive to your desired location. Then, start the file named setup, and the main window will appear.
+
+Start from an unpacked zip by running the file named setup. Later on, download the new archive and start it the same way.
+
+Quick start
+
+- The zip itself is not where you run the program.
+- Extract it before any start.
+- Open setup from the extracted folder.
+
+Capabilities
+
+In short:
+
+* The files needed to run the program are located in the same folder as setup
+* You are not walked through a wizard, and you do not pick a destination folder.
+* Nothing keeps running in the background once the window is closed.
+* A network share can host the folder, provided programs are allowed to run from the share.
+* Settings live beside setup in the same folder.
+* The Program Files directory is not touched.
+* The program runs directly from the extracted folder without a setup wizard or directory selection.
+* An unsigned file may draw a single warning from Windows.
+* Runs from a standard user account; no admin prompt appears.
+
+What helps
+
+Send one concrete note. A long list of maybes is less useful.
+
+You don't have to suggest a design. If the program interferes, that's enough to take action.
+
+Please provide bug reports with steps to reproduce and your Windows version.

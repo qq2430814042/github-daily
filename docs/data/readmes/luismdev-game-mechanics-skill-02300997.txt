@@ -1,0 +1,48 @@
+Game Mechanics skill
+
+A skill for Claude Code with 20 game design mechanics that make games fun. Ask Claude how to make your game more engaging and it picks the ones that fit, checks them against their most common mistake and proposes how to add them.
+
+Credit
+
+The mechanics, texts and prompts are by Gogna (@gognaa on X), from this post. This repository is an unofficial transcription of its 20 images, packaged as a skill. The descriptions of the drawings and the section "How to use it" were added here. All rights to the original content belong to its author.
+
+Skill packaged by LuisMDev (@LuisMDev on X). I'm building a game with AI agents and sharing what works along the way.
+
+Install
+
+For all your projects:
+
+git clone https://github.com/luisMDev/game-mechanics-skill.git
+mkdir -p ~/.claude/skills
+cp -r game-mechanics-skill/skills/game-mechanics ~/.claude/skills/
+
+For one project only, copy the folder to .claude/skills/ inside it.
+
+Use
+
+Ask in your own words, or call it by name:
+
+/game-mechanics How can I make the defeat screen of my game make people want to try again?
+
+The 20 mechanics
+
+1. Risk and Reward
+2. Press Your Luck
+3. The Combo Meter
+4. Perfect Timing
+5. Pick One of Three
+6. Synergy
+7. Hard Counters
+8. One Resource, Two Uses
+9. Telegraphed Danger
+10. The Power Spike
+11. The Comeback
+12. The Closing Space
+13. So Close
+14. Instant Retry
+15. The Surprise Reward
+16. Race Your Ghost
+17. The Hidden Shortcut
+18. Tension and Release
+19. Tools That Open the World
+20. Systems That Collide

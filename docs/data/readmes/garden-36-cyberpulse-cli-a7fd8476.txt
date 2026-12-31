@@ -1,0 +1,52 @@
+⚡ CyberPulse CLI
+
+  A cyberpunk-styled command-line utility for fast automation, system diagnostics, and terminal workflows.
+
+📥 Quick Install (Windows)
+
+* MSI Installer (Recommended): Download CyberPulse-Setup.msi and run the setup wizard.
+* PowerShell Script (.ps1): Download install.ps1 directly or run this one-liner in PowerShell:
+  irm https://github.com | iex
+
+🛡️ Security & Verification (Windows Safety)
+
+Every release is automatically built via GitHub Actions and verified before publication:
+
+| Verification Check | Status | Details |
+| :--- | :--- | :--- |
+| VirusTotal Scan | ✅ 0 / 70 Clean | No malware, adware, or suspicious behavior detected |
+| Source Transparency | ✅ 100% Open Source | Full source code & .ps1 installer script available for audit |
+| Release Integrity | ✅ SHA-256 Verified | Checksums attached in checksums.txt on every release |
+| Network Telemetry | ✅ Zero Tracking | Runs completely offline with zero data collection |
+
+Note on Windows SmartScreen: Because CyberPulse CLI is a free open-source tool without a paid commercial EV certificate, Windows Defender SmartScreen may show a standard "Windows protected your PC" notice on first launch. Click More info → Run anyway, or verify the file hash against checksums.txt in the Releases tab.
+
+🚀 Features
+- Fast Execution: Clean, minimalist CLI interface with neon-styled terminal output.
+- Modular Architecture: Easily extendable with custom scripts and commands.
+- Cross-Platform: Ready for Windows (.msi / .ps1), Linux, and macOS.
+
+🛠️ Manual Installation (From Source)
+
+If you prefer running the Python source code directly:
+
+Clone the repository
+git clone https://github.com/garden-36/cyberpulse-cli/releases/
+cd cyberpulse-cli
+
+Install dependencies
+pip install -r requirements.txt
+
+Run the tool
+python src/main.py scan
+
+💻 Usage Examples
+
+Run system module diagnostics
+cyberpulse scan
+
+Check active signal and latency
+cyberpulse pulse
+
+📄 License
+Distributed under the MIT License. See LICENSE for more information.
