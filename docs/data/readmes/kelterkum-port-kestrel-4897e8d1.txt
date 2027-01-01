@@ -1,0 +1,31 @@
+🦅 port-kestrel
+
+Stop fighting EADDRINUSE. Inspect and free local ports in one command.
+port-kestrel is a zero-dependency cross-platform CLI written in Go that shows what's hogging a port and lets you terminate it cleanly without memorizing netstat or lsof flags.
+
+⬇️ Download for Windows
+
+🚀 Quick Start
+
+Check who is using port 3000
+port-kestrel 3000
+🦅 Port 3000 is in use:
+   PID:     18420
+   Process: node.exe
+
+Kill the process on port 3000
+port-kestrel kill 3000
+✔ Killed node.exe (PID 18420) — Port 3000 is now free! ✨
+
+🛠️ Roadmap & Contributing
+
+Check out good first issue to contribute:
+
+- x] Inspect single port (port-kestrel )
+- [x] Kill process by port (port-kestrel kill )
+- [ ] List all active dev ports (port-kestrel list)
+- [ ] Interactive TUI port selector
+
+📄 License
+
+MIT © [code-kestrel

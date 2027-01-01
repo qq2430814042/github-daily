@@ -41,37 +41,38 @@ These are each tool's own render command on an M5 Pro. A script made for one cam
 
 A film is code
 
-Words, footage, 3D and sound go in one scene, written in Solid and Three.js, which agents already know. A game is the same thing with no length.
+Pip gives you a wink. Now watch the wingtips. As the plane rolls, the camera pulls back to keep them in frame. Both moves follow the same number, progress, which goes from 0 to 1 between frames 14 and 82.
 
-All of its code
+const progress = roll === "off" ? 0 : ramp(frame, 14, 82);
+const wide = sin(PI * progress) ** 2;
+camera.position.set(0, 2.3, 12.8 + 10 * wide);
+plane.rotateX(-2 * PI * easeInOut(progress));
 
-import { film, spring, useFrame } from "raea";
+Try it yourself. Save flight.tsx. That one file draws everything from Pip’s goggles to the clouds. Run these commands in the same folder to make the film above, then a second take that keeps the wink and skips the roll.
 
-function Oranges() {
-  const frame = useFrame();
-  const up = () => spring(frame() / 30);
-  return (
+raea render flight.tsx flight.mp4 --in rays=on
+raea render flight.tsx cruise.mp4 --in rays=on,roll=off
 
-        Fresh on Monday
+A scene can mix text, footage, sound and 3D using Solid and Three.js. Run raea page flight.tsx to see your changes as you save. Try changing the red paint to #6236ff.
 
-  );
-}
+Web pages, games and video export
 
-export default film({ width: 1080, height: 1080, fps: 30, frames: 90, view: Oranges });
+- raea page flight.tsx site builds a website that plays the scene directly in the browser.
+- Save the sample game as game.tsx and run raea play game.tsx to play it in a window.
+- raea render scene.tsx ad.mp4 --all renders every version and size in a project.
 
-raea render scene.tsx ad.mp4          # a video
-raea render scene.tsx ad.mp4 --all    # every version of it
-raea page scene.tsx                   # in your browser, following each change as you save
-raea page scene.tsx site              # a small website that plays it, with nothing rendered
-raea play game.tsx                    # a game, in a window
-
-It draws with your graphics chip and needs no browser. On a Mac, and on Linux with Intel graphics, video stays on the chip from the footage to the finished file. Elsewhere it goes by way of FFmpeg, which is slower.
+Video export runs on your GPU without a browser. On Macs and on Linux with Intel graphics, video stays on the GPU from the source footage to the finished file. Other systems use FFmpeg, which takes longer.
 
 Real light, when you want it
 
-It's the same scene twice. On the right it has rays: true, so raea follows the light: reflections, glass, soft shadows, and colour that spills from one thing to the next.
+Park the plane and look under the wheels. On the left, the floor is plain blue. On the right, the wheels cast soft shadows and the propeller reflects in the floor.
 
-It's written once, in Slang, and raea asks your computer what it has. A Mac traces on its own ray tracing hardware. Anything else that can draw does it with WebGPU, and the picture is the same. It's slower than normal drawing: at 1080p, a scene that takes 0.01 seconds a frame takes about 0.2 on an M5 Pro, 0.5 there with WebGPU, and several on a server's Intel chip.
+The camera, lights and materials stay put. The second command sets rays: true in the same scene, so raea traces the light as it bounces between surfaces.
+
+raea render flight.tsx standard.png --at 0:00 --in parked=yes
+raea render flight.tsx traced.png   --at 0:00 --in parked=yes,rays=on
+
+Ray tracing takes longer, so try a single frame before rendering a whole film. The ray tracer is written in Slang. The same source runs on the chip's own ray tracing where it has it, through Metal on a Mac and Vulkan on Windows and Linux, and on WebGPU everywhere else. Then a network from Intel's Open Image Denoise, which comes with raea and runs on any of them, cleans each frame.
 
 Use it with an agent, or in your product
 
@@ -86,7 +87,7 @@ Teams who want to make, compare and approve together in the cloud can ask for ac
 
 Coming from 0.2
 
-0.3 is written again from the start, and it's smaller and faster: the Mac download is 55 MB instead of 328, and the same 10-second ad takes 2.1 seconds instead of 5.3.
+0.3 is written again from the start, and it's smaller and faster: the Mac download is 70 MB instead of 328, and the same 10-second ad takes 2.1 seconds instead of 5.3.
 
 It can't run projects made with 0.2 or earlier, which are written in React. The installer puts 0.3 in the old one's place and leaves your projects alone. To go back:
 

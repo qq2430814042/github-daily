@@ -1,0 +1,51 @@
+Honey · Greenhouse
+
+An isometric browser game built with Three.js and NixieFX. Guide Honey through six hunts, unlock eight skills and defeat the greenhouse guardians. The game runs entirely in the browser and saves progress locally.
+
+How we built Honey
+
+Read the 19 prompts on GitHub or get the interactive guide. The guide shows how we measured the character from drawings, refined the model, checked motion and turned a film effect into four playable skills.
+
+For the interactive version, choose Download raw file on GitHub and open Honey.html in your browser. The images, comparison sliders and frame data all work offline.
+
+Run locally
+
+Use Node.js 24, npm and a WebGL 2 browser with hardware acceleration enabled.
+
+git clone https://github.com/azakhary/honey-greenhouse.git
+cd honey-greenhouse
+npm ci
+npm run dev
+
+Open the local URL printed by Vite. The first load downloads the animation and effect data and warms up the renderer. Audio starts on interaction.
+
+Run npm run build to create a static site in dist/ and npm run preview to try it locally. Serve the complete directory over HTTP or HTTPS. Relative asset paths also work under a subdirectory.
+
+Controls
+
+| Input | Action |
+| --- | --- |
+| Click or tap the ground | Move to the gold marker |
+| Hold and drag | Steer around attack warnings |
+| Click or tap an enemy | Hit it and cast a random ready skill |
+| 1–8 or a skill icon | Cast Sweep, Strike, Burst, Claw, Bell, Bloom, Sunwheel or Storm |
+| G | Show or hide the grass |
+| C | Advance the meadow color after level one or in practice |
+| M / F | Toggle sound / full screen |
+
+The first hunt stays silver. From level two, color waves travel across the meadow every five seconds. Defeating enemies restores some health and grants XP. Each new level fully heals Honey and unlocks another skill.
+
+Add ?practice=1 to the URL to try every skill. Jump straight to a guardian with ?boss=carillon, ?boss=camellia or ?boss=vesper. These modes leave your main save untouched.
+
+Source map
+
+- Game loop connects the camera, input, rendering, sound and encounters.
+- Combat owns progression, enemy attacks, damage, recovery and saves. Creatures and beetle build and animate enemies.
+- Hero loads the packed meshes and clips in motion. Character shaders draw Honey, and hero motion blends movement, attacks and recovery.
+- Skills and Rivet skills drive the effects in public/vfx and public/rivet. Grass handles wind, color waves and contact with the ground.
+
+The runtime assets are included. You can build and play without a separate editor, asset export or backend.
+
+License
+
+The original game source code and documentation are available under the MIT License. Bundled models, animations, artwork, effect assets and audio retain their original terms and are outside this MIT grant. See third-party notices for Three.js, NixieFX, One Square Metre, Acorn and QuickJS.

@@ -1,11 +1,12 @@
 Agent Sprite Forge
 
-Languages: English | 繁體中文 | 简体中文 | 日本語 | 한국어 | Français | Tiếng Việt
+Languages: English | 繁體中文 | 简体中文 | 日本語 | 한국어 | Français | Tiếng Việt | Türkçe
 
-  Agent skills that turn a request into 2D game art: characters, moves, maps, and whole games you can play in the browser.
+  Agent skills that turn a request into 2D game art in the style you want: characters, moves, maps, and whole games you can play in the browser.
 
   For Claude Code, Codex, Grok and Antigravity. One AI subscription is enough, and you need no API key.
 
+  Eight styles ·
   See it move ·
   Which AI? ·
   Quickstart ·
@@ -29,9 +30,39 @@ https://github.com/user-attachments/assets/bb634632-095b-49b0-a449-2b556d8c60c4
 
   Using ASF in your product? We can adapt and maintain it for you. Talk to us on X or write to hello@suixu.ai.
 
+One fight, eight styles
+
+Say which style your game should have, or show a picture of it. Here the same hunter meets the same beast in eight of them, and each style has its own figures, place, moves and effects.
+
+  Every blow opens the next style
+
+  Claude directs and mends single pixels, Codex paints. No video model.
+
+  8-bit and 16-bit
+
+  The 8-bit hunter is 29 pixels tall and has 8 colours. The 16-bit one is 48 pixels tall and has 44.
+
+  Cute handheld, and hi-bit
+
+  A big head and fresh colours, easy to read on a small screen. Then big, quiet pixels in firelight that moves.
+
+  HD-2D, and a mobile RPG
+
+  Pixel figures on a stage with real depth. Then small pixels, where every strap and tuft of fur is drawn.
+
+  Black and white, and ink
+
+  Two colours and nothing between them. Then brush strokes made of pixels, with a single red.
+
+These are eight we tried, not a list to choose from: ASF has no look of its own. Your agent first paints one small place from your game in three or four styles; you pick one, and everything after that follows it. How the eight were made. The camera and the moving light of the hi-bit one come from a small script of ours, not from ASF.
+
+https://github.com/user-attachments/assets/2452fae0-4704-4f11-8a1f-2895732bad3b
+
+  The whole fight as a film (1:01, with sound).
+
 The film, piece by piece
 
-Everything the film shows, one piece at a time. The pictures move by themselves, so there is nothing to press. The art is from HUNDRED BONES, our game in the making; a script sets it up for the camera.
+Everything the film at the top of the page shows, one piece at a time. The pictures move by themselves, so there is nothing to press. The art is from HUNDRED BONES, our game in the making; a script sets it up for the camera.
 
   One fight, eleven layers
 
@@ -104,13 +135,21 @@ every drawing clean on the sprite's own dots. Show me the frames you chose befor
 
 Quickstart
 
-1. Install. In Claude Code, as a plugin:
+1. Install. Pick one.
+
+Claude Code (plugin)
 
 claude plugin marketplace add 0x0funky/agent-sprite-forge --sparse .claude-plugin skills
 claude plugin install agent-sprite-forge@agent-sprite-forge
 python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
 
-In Codex, Grok or Antigravity:
+Codex (plugin)
+
+codex plugin marketplace add 0x0funky/agent-sprite-forge --sparse .agents/plugins --sparse skills
+codex plugin add agent-sprite-forge@agent-sprite-forge
+python -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"
+
+Manual install (Codex, Grok or Antigravity)
 
 git clone https://github.com/0x0funky/agent-sprite-forge.git
 cd agent-sprite-forge
@@ -150,34 +189,5 @@ What it makes
 Also: maps with collision for Tiled, Godot 4 and LDtk, and icons, props and effects.
 
 What to say
-
-Fill in the brackets with your own world; the agent asks for what is missing.
-
-Use $generate2dsprite to make a master still of who] for a 2D [kind of game], side view, facing
-right. Show me three takes. Then use $video2dsprite to turn the one I approve into idle, run,
-attack and hurt, and export it for Godot.
-
-Use $generate2dsprite on my finished sprite hero.png and let the image model design an attack
-from key drawings, no video clip: [what happens, from the wind-up to the way back to standing,
-and what each hand does]. Show me the six key drawings before you go on.
-
-Use $generate2dsprite to make [two or three things] that turn, take light and break, in the
-manner of style.png, as my game sees them from above at a slant.
-
-Use $generate2dmap to make a living map from above that I can walk through in the browser: [a
-place], [when], made of [two or three materials]. Only there one finds [three things].
-
-Use $generate2dmap to make an HD-2D boss battle I can play in the browser: [who] against [what],
-in [where and when]. [Which parts of it] can break off, and then it fights in another way. First
-show me four manners to choose from.
-
-[More prompts →
-
-How it works
-
-1. You say what you want. The agent asks for what is missing and plans size, view and motion.
-2. An AI draws it, the one you already have. You approve the first picture before anything is built on it.
-3. Tools measure and mend: background, pixel grid, size, colours, timing, feet that must not slide. Only the bad drawing is painted again.
-4. You get files for your engine: PNG frames and sheets with timing, Aseprite, Godot 4, WebM and MP4 for the web, Tiled and LDtk for maps, one HTML file for a playable page.
 
 …（内容已截断）

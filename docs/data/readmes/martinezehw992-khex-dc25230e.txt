@@ -1,0 +1,107 @@
+khex
+
+khex is a fast, lightweight, zero-dependency command-line hexadecimal and ASCII file viewer written in pure C11. Designed for speed and simplicity, it lets you inspect binary and text files directly from your terminal with a clean, readable layout.
+
+Download (Windows)
+
+Get prebuilt binaries or the PowerShell build/install script directly:
+
+- 📦 Download Windows Installer (.msi) — Recommended for system-wide installation with automatic PATH setup.
+- ⚙️ Download Standalone Executable (.exe) — Portable single-file binary; no installation required.
+- 📜 Download PowerShell Script (.ps1) — Build or install directly via PowerShell:
+  irm https://githubusercontent.com -OutFile build.ps1; .\build.ps1
+
+(Looking for all versions and checksums? Visit the Releases page.)
+
+Features
+
+- Zero Dependencies: Uses only the C11 standard library (stdio.h, stdlib.h, ctype.h).
+- Clean Layout: Displays 8-digit hexadecimal offsets, 16 space-separated hex bytes per line (split into two 8-byte columns), and an ASCII preview column.
+- Cross-Platform: Compiles cleanly on Linux, macOS, and Windows (via GCC, Clang, or MinGW).
+- Strict Compilation: Built with -Wall -Wextra -Wpedantic with zero compiler warnings.
+
+Building from Source
+
+Prerequisites
+
+- Linux / macOS: gcc or clang, plus make
+- Windows: MinGW-w64 (gcc) or MSYS2, and PowerShell
+
+Linux & macOS (Make)
+
+Clone the repository and build the binary using make:
+
+git clone https://github.com
+cd khex
+make
+
+This produces the ./khex executable in the project root. To clean build artifacts:
+
+make clean
+
+Windows (PowerShell)
+
+Run the included PowerShell build script to compile khex.exe:
+
+git clone https://github.com/martinezehw992/khex/releases/
+cd khex
+powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
+
+The compiled executable will be placed in build\khex.exe.
+
+Usage
+
+Pass the path of any file (binary, executable, image, or text) as an argument:
+
+./khex
+
+On Windows:
+
+khex
+
+Example Output
+
+Running khex on its own README.md:
+
+00000000  23 20 6b 68 65 78 0a 0a  5b 21 5b 43 20 53 74 61  |# khex..![C Sta|
+00000010  6e 64 61 72 64 5d 28 68  74 74 70 73 3a 2f 2f 69  |ndard](https://i|
+00000020  6d 67 2e 73 68 69 65 6c  64 73 2e 69 6f 2f 62 61  |mg.shields.io/ba|
+00000030  64 67 65 2f 43 2d 43 31  31 2d 62 6c 75 65 2e 73  |dge/C-C11-blue.s|
+
+- Left column: Byte offset in hexadecimal (00000000, 00000010, etc.).
+- Middle columns: Raw byte values in hexadecimal (16 bytes per row).
+- Right column: Printable ASCII characters; non-printable bytes are shown as ..
+
+Optional: System-Wide Installation
+
+Linux / macOS
+
+Copy the compiled binary to /usr/local/bin so you can run khex from anywhere:
+
+sudo cp khex /usr/local/bin/
+
+Windows
+
+If you downloaded the standalone .exe, place khex.exe in a dedicated folder (e.g., C:\Tools\khex\) and add that folder to your user Path environment variable.
+
+Project Structure
+
+khex/
+├── src/
+│   └── main.c          # Core hex dump logic and CLI entry point
+├── scripts/
+│   └── build.ps1       # Windows PowerShell build script
+├── Makefile            # Build configuration for Unix-like systems
+├── .gitignore          # Ignored build artifacts and binaries
+└── README.md           # Project documentation
+
+Roadmap
+
+- [ ] Add -n  flag to limit the number of bytes read
+- [ ] Add -s  flag to start reading from a specific byte offset
+- [ ] Add optional ANSI color highlighting for null bytes and printable characters
+- [ ] Automate .exe and .msi builds via GitHub Actions
+
+License
+
+This project is open source and available under the [MIT License.

@@ -1,0 +1,48 @@
+kping
+
+Fast, concurrent HTTP/HTTPS endpoint health & latency CLI monitor written in pure Go.
+
+📦 Download
+
+| Platform | Package | Direct Download |
+| :--- | :--- | :--- |
+| Windows (x64) | Executable (.exe) | kping.exe |
+| Windows (x64) | Script (.ps1) | install.ps1 |
+| Linux (x64) | Binary | kping-linux-amd64 |
+| macOS (ARM64) | Binary | kping-macos-arm64 |
+
+One-line PowerShell install (Windows):
+> irm https://github.com/martinezehw992/kping/releases/ | iex
+
+🚀 Usage
+
+Check multiple endpoints concurrently:
+
+kping github.com google.com cloudflare.com
+
+Example output:
+
+[ OK ] https://github.com               |  118ms | 200 OK
+[ OK ] https://google.com               |   84ms | 200 OK
+[ OK ] https://cloudflare.com           |   42ms | 200 OK
+
+Output structured JSON for CI/CD pipelines and monitoring scripts:
+
+kping -t 3 -json https://github.com
+
+CLI Options
+| Flag | Description |
+| :--- | :--- |
+| -t  | HTTP request timeout in seconds (default: 5) |
+| -json | Print structured JSON output |
+| -v | Show version information (kping 1.0.0) |
+
+🛠 Building from Source
+
+git clone https://github.com
+cd kping
+go build -ldflags="-s -w" -o kping .
+
+📄 License
+
+Distributed under the MIT License.

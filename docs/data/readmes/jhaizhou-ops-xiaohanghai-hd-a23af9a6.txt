@@ -1,0 +1,216 @@
+小航海时代 2+4 HD
+
+《大航海时代 IV》的高清重制。规则照原版：原程序的机器码在后台当规则内核跑，存档格式一个字节都没动。海面、船、港城、街道、单挑、群战、页面全是重新做的，原版的贴图不再上屏。
+
+代码以 MIT 许可公开，见 LICENSE 和 NOTICE。原版的程序、图文、音乐不在这里，也不在许可范围内；所以只拿这份代码，编不出能玩的游戏，见“缺哪几样”。缺的东西都放在网盘，仅供爱好者开发测试使用。
+
+这是爱好者做的，和光荣特库摩没有关系，也没有得到它的授权。喜欢这个游戏，请买正版。
+
+这是 2026-12-31 封板的一版，不再出安装包，比最后放出的安装包 0.1.5662 新。5662 以后改的，Mac 上走得最全，安卓只在模拟器上走过，都没有上过真手机。愿意接着做的，请拿去用。
+
+目录
+
+| 在哪 | 是什么 |
+|---|---|
+| main/ | 游戏本身。.mm、.inc、*.metal 是海面和海战；towns/ 城镇；melee/ 单挑和群战；play/ 赌场、酒馆、大本营这些玩法；ui/logbook/ 页面，以及和原版规则对接的地方（bridge.c、hooks.h） |
+| main/coasts/sailing/ | 世界航行：海岸、港城、航线。Mac 版的程序也在这里编 |
+| main/kernel/ | 宿主层：让原版程序在别的系统上直接跑。host/ 系统接口、线程、存档；gfx/ 图形接口 |
+| main/app/ | 各平台共用的外壳逻辑；ios/ 是 iPhone 版的打包 |
+| main/pack/ | 把素材压成随包的样子，manifest.py 是手机包的素材单子 |
+| main/model/ | 船模脚本和船型数据 |
+| main/qa/ | 只留了编译会调用的几个脚本，和 34 条船的登记 |
+| port/android/ | 安卓版：编译、打包、外壳 |
+| port/gpu/ | 让照苹果接口写的画面，在 Vulkan 上原样能编能跑；安卓和 Windows 共用 |
+| port/win/、port/xlate/、port/rt/ | Windows 电脑版：把原版的 ARM 机器码翻成 C |
+| port/mac/ | Intel 芯片的 Mac 版（试验版） |
+
+注释里提到的 交接/…、界面/…、qa/… 多是制作过程的记录，没有放进来，不影响编译。
+
+缺哪几样，怎么放好
+
+代码仓里没有图、声音、模型，也没有原版的东西。另外两包：
+
+| 包 | 里头是什么 |
+|---|---|
+| 小航海时代-美术资源包（约 3.4 GB，分成两卷） | 我们做的全部美术：立绘、剧情图、界面、街景、船模、港口、人物动作、着色器、字体，还有编译用的第三方库。用之前先看包里的 来源和授权.md：有几部分的授权不含某些国家和地区。两卷的 SHA-256：.001 是 e988d9d444754ff83beaae54cfcee9268526317b9dd06bddb62bc779dcb7a6a6，.002 是 64290ce3477156776276cbcbec657c4a3915bce057d3622a01ad76a3c2aa0393 |
+| 小航海时代-游戏资源包（约 1.1 GB） | 原版的程序和数据，掺着原版的文件，剪过的录音。 |
+
+美术资源包下载
+
+先看授权：这一包里，MiniMax H3 出的人物动作、行人等，授权不含欧盟、英国、韩国、美国；腾讯混元 3D 2.1 出的雕件，授权不含欧盟、英国、韩国。在这些地方请不要下载、使用、转发这两部分。照原版重画的图，人物和构图的权利归光荣特库摩，不在 MIT 许可里。很多图是 AI 生成的。全文在网盘里的 来源和授权.md。
+
+- 百度网盘：https://pan.baidu.com/s/1KhTVZYTvWiPObh5RCWNYSg?pwd=a9vg （提取码 a9vg）
+- 夸克网盘：https://pan.quark.cn/s/8c727156e9fc
+
+两卷都要下，放在同一个夹子里，不用自己合。下完照上面的 SHA-256 核一下。
+
+游戏资源包里有这些代码要读的文件，都是从原版取出来的，所以仓里看不到：
+
+| 文件 | 里头是什么 |
+|---|---|
+| main/talk119.inc、main/roster105.h、main/ui/logbook/dues.inc、main/play/tavern/ending.inc | 原版的台词、剧本，人物资质 |
+| main/model/stocktab.h、sails34.h、stockrig.h、hd41.json、complements.h、complements.json、compartments.json、sockets34.json | 各型船的桅、帆、舱、船员数、耐久 |
+| main/coasts/sailing/source/seaflow.inc、tradewind.inc、shore_sites.json；main/coasts/sailing/assets/ports.tsv、edges.tsv；main/coasts/reference/atlas/sites.csv、game.csv、ports.js；main/coasts/atlas/ports.js | 海流、风，港口和补给站的坐标，航线 |
+| main/towns/ports/atlas/ports.csv、products.json、survey.json；main/ui/logbook/retold.h | 货物、各港特产，宝物埋在哪 |
+
+两包齐了（放在同一个夹子里，不用解开、不用合卷），跑：
+
+python3 port/铺资源.py 放包的夹子
+
+它合成一整套、逐个核 SHA-256、铺到原位，再在仓库根目录还原出玩家导入用的 小航海时代-资源包-1.hailu。缺哪个、在哪一包里都会说，没合全之前仓库里什么都不动。要空出十来个 GB，用完它自己清掉。铺进来的文件不会被 git 收进去。
+
+自己有这款游戏（1.0.2 版）、又把数据解好了的，port/出原版.py 能在自己电脑上写出游戏资源包里直接由原版转来的那 200 来个文件；改写原版程序的那个工具、剪过的录音、开局存档和掺着我们的图的那些，还没有办法。
+
+换过分支、重新检出过代码，在 Mac 上要再铺一遍：编译脚本看谁新，代码比素材新，它就会去重新生成素材。
+
+编 Mac 版
+
+要 Apple 芯片的 Mac、Xcode 27（Metal 工具链要另下：xcodebuild -downloadComponent MetalToolchain）、Python 3.15。头一次先备好 Python：
+
+python3 -m venv .venv
+
+.venv/bin/pip install numpy scipy pillow fonttools capstone
+
+编，从零约三四分钟，最后几行都是 PASS 就对了：
+
+./main/main-build all
+
+开：
+
+./main/启航.command
+
+不带参数，没有存档就先到标题；带港名直接到那座港外，如 ./main/启航.command 里斯本。存档在 main/save/。
+
+编 Intel 芯片的 Mac 版（试验版）
+
+只在 Apple 芯片的 Mac 上用 Rosetta 转译着验过，没有真的 Intel Mac。 真 Intel、AMD 显卡画得对不对、跑多快、会不会掉线，都不知道，所以叫试验版。
+
+也在 Apple 芯片的 Mac 上编。先编过一遍 Mac 版，再备一样第三方库：ARM 的 astc-encoder 5.1.0 源码，解开放在 port/dl/astc/astc-encoder-5.1.0/（不在零件里）。然后：
+
+.venv/bin/python -B port/mac/build.py
+
+.venv/bin/python -B port/mac/app.py 试
+
+第二条先把全部着色器过一遍苹果工具链里的 Intel 显卡编译器，再出 app，在 port/gen/mac/app/，资源包用同一个。要在 Apple 芯片的 Mac 上开它，得先装 Rosetta。能装 macOS 14 的 Intel Mac 才跑得了（2017 年底以后的）。
+
+它和 Apple 芯片版是同一份源码，不同的画法都在 PLAIN_GPU 开关里，说明和坑见 交接/交付/Intel Mac.md（制作记录，公开的代码里没有）。
+
+编 iPhone 版
+
+先编过一遍 Mac 版（素材和表由那边备齐），再：
+
+.venv/bin/python -B main/app/ios/build.py phone
+
+出在 main/app/bin/phone/海路.app。模拟器版把 phone 换成 sim。
+
+装到手机要自己的签名证书和一份含这台手机的描述文件，描述文件放在 Xcode 的老地方。包名是 com.hailu.game，要改就改 build.py 和 install.py 里的那一处。
+
+SIGN_CERT=证书的SHA-1 .venv/bin/python -B main/app/ios/install.py 手机的UDID
+
+编安卓版
+
+脚本照 Windows、Mac、Linux 写的，不用 Gradle。2026-12-31 在 Mac 上照公开的代码从头走过，铺好以后编一回约 40 秒；Windows、Linux 上这次没有重走。先照上面把两包铺好，再备：
+
+- Python 3.12 以上，装好 pillow
+- JDK 21，设好 JAVA_HOME
+- 安卓 SDK：platforms/android-36、build-tools/36.1.0、platform-tools、NDK 29.0.14206865。不在默认位置就设 ANDROID_HOME
+
+python3 -B port/android/apk.py 包
+
+出在 port/gen/android/小航海时代.apk，约 360 MB，用这台电脑自己的测试签名。装上：
+
+adb install -r port/gen/android/小航海时代.apk
+
+头一次打开会请你选资源包：先把 .hailu 传到手机的“下载”里，在那一页上选它。导入以后手机上只占一份，往后更新只换 apk。开发时嫌麻烦，可以直接送进去：
+
+python3 -B port/android/apk.py 资源 小航海时代-资源包-几.hailu
+
+这条命令中途要多占一份，手机先空出约 6 GB。电脑上连着不止一台，或者不是默认那台模拟器，前头加 EMU=设备号（adb devices 里那一串）。
+
+手机上要是装着别人编的那份（包括作者放出去的安装包），签名不一样，装不上去，要先卸载。卸载会删掉应用里的存档，卸之前先在标题页点“导出存档”；手机“下载 › 小航海时代 › 存档备份”里自动留的那几份不会跟着删。
+
+手机要 ARM64、安卓 13 以上。显卡驱动 Vulkan 1.3 最好，低到 1.1、扩展齐的也能开。骁龙 888 这一代玩不了。
+
+放出去的最后一版是 0.1.5662，内测里骁龙 8 系、天玑的真手机都玩过。这份代码比它新，新的部分只在模拟器上走过。 已知没治好的：部分天玑、新款 Mali 显卡会中途停住，重开以后自己降一档画质；华为手机海上翻日志、看剧情看不见，代码里改了，没有真机验过。模拟器照不出手机显卡的毛病，改了画面要拿真手机看。
+
+着色器是在 Mac 上转好、放在零件里的。改了 .metal 或它引用的文件，要回 Mac 上转，脚本会提醒。
+
+鸿蒙版
+
+这份代码里没有。想先看看一台鸿蒙手机的显卡够不够用，可以跑 port/显卡检查。
+
+编 Windows 电脑版
+
+在 Apple 芯片的 Mac 上交叉编，编好的夹子拷到 Windows 上开。在 Windows 上直接编没试过：着色器要用苹果的编译器转。下面的步骤 2026-12-31 照公开的代码从头走过一遍，port/dl/ 里的库是早先下好的，没有重下；从零约八分钟，不算下载。编出来的程序配上作者现在的素材，在 RTX 5090 和英特尔核显上都读得了老存档、出得了海、打得了仗；用零件摆出来的那个夹子只和正式包比过文件清单，没有真开过。
+
+玩的那台电脑要：Windows 10 1903 以上（只在 Windows 11 上真跑过）、显卡支持 Vulkan 1.3 和半精度（GTX 10、RX 500 这几代不行）、处理器带 AVX2（2013 年以后的）。
+
+一、要备的
+
+工具：编 Mac 版那一套（Xcode 27 带 Metal 工具链、.venv 和那五个 Python 库），再加：
+
+brew install llvm@15 glslang spirv-tools cmake ninja
+
+llvm@15 不能换新版：转着色器靠它理顺苹果编译器出的中间码，路径写死在 port/gpu/air.py 开头。
+
+零件和资源包：见上面那一节，先 python3 port/铺资源.py。零件要和代码是同一版出的，见坑 1。
+
+零件里没有、另外还要的两个文件：原版程序包里的 main 和 sdk，放到 build/extract/v131072/ExeFS/。翻译机器码时要拿没改过的那份对照。它们是原版的程序，这里不提供。
+
+第三方库，都放 port/dl/，不进版本库。前两样有脚本，其余自己下，夹子名要一字不差：
+
+| 放在哪 | 是什么 | 从哪来 |
+|---|---|---|
+| cg/ | Skia、HarfBuzz 15.2.0、libavif 1.4.2、dav1d 1.5.5：画板、文字、图片 | port/gpu/cg.py 取 |
+| av/ff/ | FFmpeg 8.1.4：声音、视频 | port/gpu/av.py 取，下源码当场编 |
+| mingw/llvm-mingw-20261215-ucrt-macos-universal/ | 编 Windows 程序的编译器 | github.com/mstorsjo/llvm-mingw，20261215 版 |
+| lzfse/lzfse-lzfse-1.0/ | 解压 | github.com/lzfse/lzfse，1.0 版源码 |
+| astc/astc-encoder-5.1.0/ | 解手机贴图 | github.com/ARM-software/astc-encoder，5.1.0 版源码 |
+| objc/libobjc2-2.3/ | Objective-C 运行库，要自己编，见下 | github.com/gnustep/libobjc2，2.3 版源码 |
+| objc/x/clang64/ | 头文件：Vulkan 1.4.317、robin-map、libobjc2 | MSYS2 的 clang64 包 vulkan-headers、robin-map、libobjc2，解在一起 |
+
+cg.py 取、av.py 取 要先有 mingw/。零件里带着的那几份头文件只够编安卓，port/dl/ 以这张表为准。
+
+libobjc2 编成静态库，在仓库根目录：
+
+D="$PWD/port/dl/objc"; M="$PWD/port/dl/mingw/llvm-mingw-20261215-ucrt-macos-universal/bin"
+mkdir -p "$D/tsl" && cp -R "$D/x/clang64/include/tsl" "$D/tsl/"
+cmake -S "$D/libobjc2-2.3" -B "$D/b" -G Ninja -DCMAKE_SYSTEM_NAME=Windows \
+  -DCMAKE_C_COMPILER="$M/x86_64-w64-mingw32-clang" -DCMAKE_CXX_COMPILER="$M/x86_64-w64-mingw32-clang++" \
+  -DCMAKE_BUILD_TYPE=Release -DBUILD_STATIC_LIBOBJC=ON -DEMBEDDED_BLOCKS_RUNTIME=ON -DOLDABI_COMPAT=OFF -DTESTS=OFF \
+  -Dtsl-robin-map_DIR="$D/x/clang64/share/cmake/tsl-robin-map"
+CPLUS_INCLUDE_PATH="$D/tsl" .venv/bin/python -B port/gpu/objc.py
+
+最后那句不能省，也不能换成光跑 ninja：它改两处源码（不改，单挑每秒漏几十兆），还把 arc.mm.o 补进库里，cmake 自己会漏掉它。
+
+二、编
+
+一步一步来，都在仓库根目录：
+
+.venv/bin/python -B port/gpu/win.py 编
+
+只为了要它编的贴图解码器：port/gen/gpu/w/ 里有 astcenc_.o 就行。它接着会编一个早先的小样，报一串 mtl_win.inc 的错，不用管*。
+
+zsh port/gpu/all.sh
+
+.venv/bin/python -B port/gpu/air.py port/gpu/kit.metal port/gen/gpu/all/kit
+
+着色器从 .metal 转成 Vulkan 的，约一分多钟。每一行都该是“几个入口，转好几个”，两个数一样。
+
+.venv/bin/python -B port/gpu/game.py 链
+
+把原版的机器码翻成 C、编译整个游戏、链成 port/gen/gpu/game/小航海时代.exe（约 55 MB）。要看到“内核 41 个，没过 0 个”“85 个里编过 85 个”。中间说“不知道 WINHOST 是哪台机器”“重名 objc_…”都不用管。
+
+三、摆成能开的夹子
+
+.venv/bin/python -B port/gpu/lay.py 出到哪个空夹
+
+头一次约四分钟，要替几款老显卡另出一批着色器。好了会说该配第几版资源包。
+
+把 小航海时代-资源包-几.hailu 放在这个夹子旁边，一起拷到 Windows，双击 小航海时代.exe。头一次开要核资源包、给显卡备着色器，要等一会儿。
+
+坑
+
+1. 零件和代码要是同一版。 改过 main/ui/logbook/hooks.h，或拿旧零件配新代码，原版机器码里挂的钩子就对不上，编得过、链得成，一打开就停。零件比代码旧，后来新加的素材也会缺。lay.py 会拦下来，说“没照现在的挂钩重烤”。重烤是 cd main && ./main-build town，要那份 苹果/ 夹子。
+
+…（内容已截断）

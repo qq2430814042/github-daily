@@ -192,6 +192,7 @@ Libraries for building programs that leverage AI.
 
 - AegisFlow - AI gateway for routing, securing, and monitoring LLM traffic across 10+ providers. OpenAI-compatible API, WASM policy plugins, canary rollouts, real-time dashboard.
 - Aetheris - AI Agent execution runtime with event sourcing, checkpoint recovery, and At-Most-Once execution guarantee. Written in Go.
+- agent-manager - Terminal app that runs AI coding agent CLIs side by side in persistent tmux sessions, with live status and diff review.
 - agent-sdk-go - Framework for building stateful AI agents in Go.
 - agy-mcp - Model Context Protocol (MCP) server wrapping the Antigravity CLI to run prompts and peer reviews.
 - ai - A Go toolkit for building AI agents and applications across multiple providers with unified LLM, embeddings, tool calling, and MCP integration.
@@ -214,6 +215,5 @@ Libraries for building programs that leverage AI.
 - graymatter - Local persistent memory layer and MCP server for AI agents with hybrid search, knowledge graph, and TUI.
 - hotplex - AI Agent runtime engine with long-lived sessions for Claude Code, OpenCode, pi-mono and other CLI AI tools. Provides full-duplex streaming, multi-platform integrations, and secure sandbox.
 - jargo - Framework for building real-time voice AI agents over WebRTC, wiring speech-to-text, LLMs, and text-to-speech into a streaming pipeline.
-- KafClaw - Agent runtime that connects AI agents through Kafka topics, with groups, an orchestrator, shared memory and skill routing.
 
 …（内容已截断）

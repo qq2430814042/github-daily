@@ -1,0 +1,165 @@
+Cantonese-TTS-Skill
+
+  100% 本機／自架香港廣東話旁白與字幕 Agent Skill
+
+  一句 Prompt 交給 AI Agent：自動拆句、生成自然香港廣東話旁白（.wav）與書面語字幕（.srt），聽完 25 秒單句快修。
+
+  English ·
+  一鍵安裝 ·
+  核心特色 ·
+  社群詞庫共建 ·
+  自己把聲 ·
+  效能與模型 ·
+  手動 CLI ·
+  系統架構
+
+https://github.com/user-attachments/assets/fc9ad7b3-872c-4b1a-b79f-b9df51ae9ae1
+
+  50 秒香港廣東話旁白與字幕實測示範 · 下載 720p MP4（2.4 MB）
+
+⚡ 一句 Prompt 自動安裝並試聽
+
+打開 Codex、Claude Code、Antigravity 或 Gemini CLI，不用開 Terminal——直接複製以下 Prompt 貼給 Agent，它會自己讀這個倉庫、裝好 Skill 與模型，並用內置的免錄音開源聲線出一段示範給你聽：
+
+請閱讀 https://github.com/AFewWordsFromLeo/Cantonese-TTS-Skill （連同 SKILL.md），幫我喺呢部電腦由零裝好 cantonese-tts skill：先 clone 落本機並連結到你嘅 skills 目錄，建立 Python 3.12 獨立 venv 同預載所需模型，用內置開箱聲線（examples/voices.local.example.json）跑 doctor.py --strict 確認全部就緒，然後直接用 examples/sample.csv 生成一段簡單廣東話旁白同字幕畀我試聽。
+
+日常配音 3 步循環
+
+      ① 貼草稿，先確認生字
+
+      把稿件交給 Agent 拆成單句 CSV、轉寫純香港書面語字幕，並先跑 lint_script.py 列出英文品牌與單位，等你確認讀法才動工。
+
+      ② 離線合成＋自動質檢
+
+      Agent 執行 autonarrate.py，自動完成香港廣東話 ASR 與停頓檢查、補救漏字，最後只交給你一條 audition.wav + .srt 試聽。
+
+      ③ 聽完一句說話 25 秒快修＋永久記詞
+
+      直接講「C02 改讀『整出嚟』，以後 ACME 都讀『艾克米』」，Agent 用 patch_cue.py 只重繪指定 1–2 句並把新詞寫入外部 glossary.json，下次自動生效。
+
+▸ 更多起手 Prompt（Linux／Windows 原生本機、自架伺服器、克隆自己把聲、手動連結與私人設定）
+
+- Linux / Windows 原生本機離線執行（PyTorch CUDA / ROCm / CPU，免另架伺服器）
+  請閱讀 https://github.com/AFewWordsFromLeo/Cantonese-TTS-Skill 及 SKILL.md，幫我喺呢部 Linux／Windows 電腦由零裝好 cantonese-tts skill：建立 Python 3.12 venv、安裝 PyTorch（有 NVIDIA GPU 用 CUDA，否則 CPU）與 qwen-asr / qwen-tts（原生 torch-local 後端），預載 Pica TTS、HK-ASR 與 ForcedAligner BF16 模型，用 examples/voices.local.example.json 跑 doctor.py --strict 驗證就緒後，用 examples/sample.csv 生成一段廣東話旁白同字幕畀我試聽。
+
+- Linux / Windows（選用：接駁自架 OpenAI 相容 TTS／ASR 伺服器）
+  請閱讀 https://github.com/AFewWordsFromLeo/Cantonese-TTS-Skill 及 SKILL.md，幫我安裝 cantonese-tts skill，並參考 examples/voices.remote.example.json 建立 ~/my-voices/voices.json，連接我的 TTS 伺服器 （模型 、內建聲線 ）與 ASR 伺服器 （模型 ）；如 TTS 非 Pica 模型請設 phoneme_tags: false。跑 doctor.py --strict 驗證後用 examples/sample.csv 生成示範給我試聽。
+
+- 直接用自己把聲（從現有影片抽 8–10 秒）
+  請用 cantonese-tts skill 從 /Movies/my-video.mp4 的 01:12 到 01:22 抽出 24 kHz 單聲道 WAV，用 create_profile.py inspect --strict-audio 檢查音質，整理口語逐字稿給我核對後註冊成 /my-voices/voices.json 內的 studio 聲線。
+
+- 手動建立 Skill 連結（選用）
+  git clone https://github.com/AFewWordsFromLeo/Cantonese-TTS-Skill.git ~/.local/share/cantonese-tts/skill
+  cd ~/.local/share/cantonese-tts/skill
+
+  mkdir -p /.codex/skills && ln -sfn "$(pwd)" /.codex/skills/cantonese-tts                  # Codex
+  mkdir -p /.gemini/config/skills && ln -sfn "$(pwd)" /.gemini/config/skills/cantonese-tts  # Antigravity / Gemini
+  mkdir -p /.claude/skills && ln -sfn "$(pwd)" /.claude/skills/cantonese-tts                # Claude Code
+  (Windows 用家可將資料夾複製或建立 junction 至對應 skills/cantonese-tts 目錄。)
+
+- 私人聲紋橋接（AGENTS.local.md）：若在本機另有外部私人聲紋包，可在倉庫根目錄建立不進 Git 的 AGENTS.local.md（已列於 .gitignore）記錄 voices.json 路徑與常用聲線，Agent 會自動優先讀取且絕不外洩到公開倉庫。
+
+💡 為甚麼做這個 Skill
+
+「用 AI 整廣東話旁白，最頭痛嘅地方，唔係把聲唔似真人，而係明明句字冇錯，讀出嚟就係有啲怪。有時讀錯音，有時中英文轉得唔自然，仲會突然停一停。」
+
+繼 100% 本機廣東話字幕工作站 Subpapaya（「字」）之後，這個專案是對應的本機廣東話旁白工具（「聲」）：
+
+- 專攻香港廣東話讀音痛點：這是一套封裝在開源模型（預設 Pica-Qwen3-TTS-1.7B）之上的 AI Skill，以精選白讀規則、自適應採樣與多重本機質檢，解決鄉音變調（廣東話 vs 說話、行兩步 vs 銀行）、技術單位（800V、320kW）、中英夾雜與句內怪停頓。
+- 口語與書面語徹底分離：旁白講地道香港口語，字幕出乾淨香港繁體書面語——任何口語改寫或粵拼提示都不會污染 .srt。
+- 100% 本機離線、零訂閱：稿件與聲紋永不離開你的電腦，支援 Apple Silicon 原生 MLX 及任何自架 OpenAI 相容服務。
+
+誠實預期：這不是即時串流工具，也非 100% 免聽即出——約 1 分鐘旁白在本機生成加質檢需 3–4 分鐘，偶爾仍有 1–2 個字需要微調。正因內建 25 秒無損單句快修（patch_cue.py），聽完告訴 Agent 改邊 1–2 句，通常 1–2 輪就能達到上片水準。
+
+✨ 核心特色
+
+      🗣️ 地道香港讀音・口書徹底分離
+
+      內建 33 條高頻香港口語白讀與變調底表，嚴格採「只標爭議單字」原則保持自然語氣；CSV 獨立維護口語旁白與香港繁體書面語字幕。
+
+      🔍 香港廣東話 ASR 自動質檢與救援
+
+      預設微調版 Qwen3-ASR-1.7B-Cantonese-HK＋強制對齊，自動抓出漏讀、數字單位錯讀、句內怪停頓與局部音量驟降，並以備用 seed 與標點分段自動救援。
+
+      ⚡ 25 秒無損單句快修（Patch Mode）
+
+      聽完只不滿意 1–2 句？patch_cue.py 只重繪指定句子並重新質檢，其餘已滿意的 WAV 逐位元原封保留，無需全段重抽。
+
+      🧩 三平台原生本機・零依賴預檢・私隱隔離
+
+      支援 Apple Silicon 原生 MLX（mlx-local）、Linux／Windows 原生 PyTorch CUDA／CPU（torch-local）及 OpenAI 相容伺服器（oMLX／vLLM）；內嵌純 Python OpenCC 與零依賴 lint_script／doctor；個人聲紋、詞庫與 LoRA 全數存放於倉庫外部。
+
+▸ 展開完整技術細節（L/S 自適應採樣、無損靜音修剪、oMLX 與多後端對照）
+
+- 自適應 L / S 雙模式採樣：純粵語句子優先採用分離 Talker / Subtalker 溫度的 S 模式保留生動語氣，中英夾雜／數字／標記句優先採用穩定的低溫 L 模式；環境不相容時自動安全降級至 L。
+- 無損靜音與起首修剪：可選 --quiet-repair 與 --onset-repair 僅修剪驗證過的異常靜默或起首雜訊，保留所有有效語音樣本不重編碼，並強制二次 QA 驗收。
+- 零依賴標準庫工具組：draft_to_csv.py、lint_script.py（支援 --llm-url 接本機 oMLX / Ollama 建議口語讀法）及 doctor.py 100% 純 Python 標準庫，跨 macOS / Linux / Windows 免裝 ML 套件即可執行；內嵌 BYVoid/OpenCC 純 Python 繁簡轉換，免 Xcode / Swift / C++。
+- 可插拔多後端對照（詳見 ARCHITECTURE.md）：
+
+| 後端 | 適用平台 | 支援能力 |
+| --- | --- | --- |
+| --backend mlx-local（Apple Silicon 預設） | Apple Silicon Mac | 完整支援 direct / hybrid、L/S 分離採樣、per-voice "model" 與記憶體融合 "adapter"、HK-ASR 與 ForcedAligner |
+| --backend torch-local（Linux／Windows 預設） | Linux · Windows · macOS（CUDA / ROCm / CPU） | 原生本機 qwen-tts + qwen-asr；完整支援 direct / hybrid、原生 L/S 分離採樣（subtalker_*）、Pica `、BF16 HK-ASR、ForcedAligner 與 --quiet-repair／--onset-repair`；分段清顯存（8 GB+ GPU 或 CPU 可跑） |
+| --backend openai-compat / omlx | macOS · Linux · Windows | 純標準庫 HTTP 呼叫 /v1/audio/speech 與 /v1/audio/transcriptions；支援 direct 與伺服器內建 remote 聲線、標點分段救援；非 Pica 模型自動過濾 `` 標籤，無本機 Aligner 時自動降級為 HTTP ASR＋物理靜音 QA |
+
+🤝 共建香港廣東話社群詞庫：一人修正、自動同步、全體受惠
+
+我們誠意邀請每一位用家，邊用邊幫手提交讀音修正！
+香港廣東話的變調、白讀與地道詞彙千變萬化，單靠一個人永遠收集不完。本 Skill 已內建社群詞庫（UGC）收集＋自動同步機制：每當你在日常配音時修好一個通用讀錯音（或發現內置規則誤傷想建議移除），只要順手確認提交，審核通過後所有用家都會在下次開工時自動同步受惠——越多人一起微調，全體香港廣東話 AI 旁白就越準越自然！
+
+      ① 邊用邊交，1 鍵零門檻
+
+      聽完滿意並新增過通用粵語讀音（或停用過誤傷規則）後，Agent 會禮貌列出清單只問一次並先展示去識別化預覽；無需 GitHub 帳號、可完全匿名，亦可選自訂暱稱或 @GitHub 署名，絕不收集聲音、本機路徑或私人稿件。
+
+      ② 自動分類，維護者實測把關
+
+      提交內容會自動歸類（白讀變調／香港口語／品牌縮寫／單位數字／移除建議）並進入 GitHub Issues，由維護者在中立開箱聲線上覆測確認無副作用才合併入庫，並於 CONTRIBUTORS.md 公開鳴謝。
+
+      ③ 自動同步最新詞庫，人人受惠
+
+      往後任何用家開新旁白前，sync_updates.py 會自動把最新核准的社群詞庫安全快取到倉庫外（不弄髒 Git、離線自動回退、修單句零飄移），讓你不用手動更新就能即時享用到整個社群累積的香港廣東話詞庫！
+
+  歡迎直接在 Agent 詢問時點頭提交，或隨時透過 香港廣東話讀音修正／移除表單 分享（規則格式與 5 大審核原則見 CONTRIBUTING.md）。
+
+🎙️ 開箱聲線與克隆自己把聲
+
+大部分用家不需要錄音就能開箱；當你想換成自己的聲音時，整個流程亦 100% 在本機離線完成：
+
+| 層級 | 準備時間 | 你需要準備 | 適合場景 |
+| --- | --- | --- | --- |
+| 開箱即用（免錄音） | 0 分鐘 | 無需準備（已內置 Apache-2.0 合成聲 examples/starter-voice/ 與 voices.local.example.json；伺服器用家見 voices.remote.example.json） | 首次試跑、快速測試、無需個人聲線的教學片 |
+| Tier 1：direct 零樣本 | ~5 分鐘 | 1 段 6–12 秒乾淨單聲道錄音（或從影片抽聲）＋逐字稿 | 室內／Podcast／桌面咪，最推薦新手由這步開始 |
+| Tier 2：hybrid 雙參考 | ~10 分鐘 | 1 段最乾淨音色（speaker.wav）＋ 1 段最自然口語韻律（icl.wav） | 戶外／Vlog 聲線，或音色與語氣分屬不同影片 |
+| Tier 3：個人純 MLX LoRA | 15 分鐘訓練 | 15–25 分鐘單一場景乾淨切片（Apple Silicon 峰值僅 6 GB，建議 --scale 0.5 融合，推論零額外耗時） | 長期高頻出片，追求最高相似度與穩定尾音收口 |
+
+完整錄音示範稿、ffmpeg 抽聲、音質門檻與 LoRA 實戰心法請看 references/voice-capture.md；voices.json 跨機相對路徑與 "model"／"adapter" 規格見 references/voice-profiles.md。亦可選用 Mozilla Common Voice 粵語（CC0） 公有領域片段。請只克隆本人或獲明確書面授權的聲音，並將個人聲紋放於本倉庫之外。
+
+▸ 展開自己把聲打包與註冊指令（create_profile.py / register_voice.py）
+
+1. 1 秒檢查錄音質素（長度 5-15s、SNR >= 18 dB、底噪
+
+⏱️ 效能與模型一覽
+
+實測耗時參考
+
+測試環境：Apple M4 Pro（16 GB 統一記憶體 VM，mlx 0.33.0 / mlx-audio 0.6.13，Pica-Qwen3-TTS-1.7B BF16；融合版個人 LoRA 與原版參數量相同，推論零額外損耗）。估算參考：5 分鐘影片旁白（~60–70 句）含全自動 QA 約 15–22 分鐘，裸機 M4 Pro/Max 會更快。
+
+| 場景 | 音訊長度 | 實測耗時 | 備註 |
+| --- | --- | --- | --- |
+| 純 TTS 推理（43 句均值） | 6.1 秒／句 | 8.8 秒／句（RTF ≈ 1.45×） | 不含單次 ~5–8 秒模型冷載入 |
+| 1 句全流程（含冷載入＋QA） | 6 秒 | 30 秒 | Pica + HK-ASR + ForcedAligner 完整質檢 |
+| ~1 分鐘旁白（一般稿全自動） | 50–70 秒（11–15 句） | 約 3–4 分鐘 | 完整合成＋自動 QA＋字幕組裝 |
+| 1 分鐘高難度中英數字稿 | 70 秒（15 句） | 約 5–7.5 分鐘 | 多句 L↔S 備用、seed rescue 與靜音修剪上限 |
+| 聽完後單句快修（patch_cue.py） | 1 句 / 2 句 | 22–25 秒 / 35 秒 | 其餘句子逐位元保留原 WAV |
+
+系統需求與模型
+
+- 環境：Apple Silicon Mac（建議 16 GB+ 記憶體）使用本機 mlx-local；Linux / Windows 原生本機 torch-local（建議 8 GB+ NVIDIA/ROCm GPU，亦支援純 CPU 慢速推論）；或三平台透過 --backend openai-compat 接駁遠端伺服器。Python 3.10+（--strict-runtime 需 3.11+，建議 3.12+；免 Xcode / swiftc）。
+
+| 角色 | Apple Silicon MLX（預設） | 非 Mac／CUDA／BF16 上游原版 |
+| --- | --- | --- |
+| TTS 主模型 | koelony/Pica-Qwen3-TTS-1.7B-Cantonese-HK-Preview | 同左（BF16），或任何 OpenAI 相容 TTS 模型 |
+| QA ASR（香港廣東話微調） | AFewWordsFromLeo/Qwen3-ASR-1.7B-Cantonese-HK-MLX-8bit（~2.3 GB，潔淨 8-bit） | koelony/Qwen3-ASR-1.7B-Cantonese-HK（Apache-2.0 BF16） |
+| 強制對齊（Aligner） | mlx-community/Qwen3-ForcedAligner-0.6B-8bit | Qwen/Qwen3-ForcedAligner-0.6B（非 Mac 無 MLX 時自動改用物理靜音 QA） |
+
+…（内容已截断）

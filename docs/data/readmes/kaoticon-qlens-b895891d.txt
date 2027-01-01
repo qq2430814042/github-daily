@@ -1,0 +1,143 @@
+QLens Community
+
+QLens › Build and usage
+
+QLens Community scans Python, Go, JavaScript and TypeScript source for weak cryptography and algorithms vulnerable to quantum attacks. It identifies direct cryptographic API calls, records source locations and observed arguments, and checks the policy in the loaded knowledge base (KB). Scans leave the source unchanged.
+
+Cryptographic vulnerability assessment and management
+
+A backup can use AES-256 for the data and still depend on RSA to protect the encryption key. An attacker who collects the encrypted backup and wrapped key today could recover the data later with a sufficiently powerful quantum computer. This is the “harvest now, decrypt later” risk. The backup and restore examples show why a review needs to cover both operations.
+
+For CISOs and application security teams, QLens Community helps answer three questions:
+
+1. What needs fixing now? Review policy violations with the service owner. Confirm that the code runs in production, identify the data or trust decision it protects and set a remediation deadline. For example, the community policy flags security uses of MD5 and SHA-1. Both are unsuitable where collision resistance matters. See RFC 6151 and NIST's hash guidance.
+2. Which systems should migrate first? Review quantum-vulnerable key transport, key agreement and signatures. Prioritize data that must remain confidential for years and devices that will trust a signing key throughout a long service life. Record the systems and partners that must upgrade together. NIST's migration guidance explains how to prioritize a cryptographic inventory.
+3. How do we verify progress? Track owners, deadlines and approved exceptions in your vulnerability management system. Rescan after changes, compare the evidence and report coverage gaps alongside outstanding findings.
+
+Compare QLens Community and QLens Pro
+
+Editions
+
+Language support
+
+| Language | Community | Pro |
+|---|:---:|:---:|
+| Python | ✓ | ✓ |
+| Go | ✓ | ✓ |
+| JavaScript | ✓ | ✓ |
+| TypeScript | ✓ | ✓ |
+| C / C++ |  | ✓ |
+| C# |  | ✓ |
+| Java |  | ✓ |
+| Kotlin |  | ✓ |
+| Rust |  | ✓ |
+| JVM / .NET bytecode |  | ✓ |
+
+Analysis capabilities
+
+| Capability | Community | Pro |
+|---|:---:|:---:|
+| Direct API detection | ✓ | ✓ |
+| Local argument analysis | ✓ | ✓ |
+| Local object state tracking | ✓ | ✓ |
+| Workspace-wide call graph |  | ✓ |
+| Cross-function dataflow |  | ✓ |
+| Cross-file analysis |  | ✓ |
+| Advanced type inference |  | ✓ |
+| Dependency summaries |  | ✓ |
+| Cross-language analysis |  | ✓ |
+| Binary and container analysis |  | ✓ |
+
+Details
+
+QLens Community covers local, single-file analysis for Python, Go, JavaScript and TypeScript. QLens Pro expands coverage to C/C++, C#, Java, Kotlin, Rust, JVM bytecode, .NET assemblies, container images and cross-file workspace analysis. Lintel compares repository scans across branches and connects AI coding agents through MCP, while Atrium monitors deployed IT infrastructure and tracks cryptographic migration campaigns.
+
+| Area | QLens Community (qlens) | QLens Pro |
+| --- | --- | --- |
+| Source languages | Python, Go, JavaScript, TypeScript | Adds C, C++, C#, Java, Kotlin, Rust |
+| Scan inputs | Source files and directories | Adds binaries, JVM bytecode, .NET CIL, container images, certificates, config files |
+| Analysis scope | Direct API detection, local arguments, local object state | Adds workspace call graph, cross-function/cross-file/cross-language dataflow, compiler indexes, dependency summaries |
+| Quantum exposure | Classifies identified algorithms and records uncertainty | Adds migration timelines, risk priorities, agility scores |
+| Policy checks | Cryptographic hygiene rules (including MD5 and SHA-1) | Adds TLS, SSH, password storage, key exposure, post-quantum migration policies |
+| Reports and exports | QLG JSON/NDJSON, inventory, explain, SARIF 2.1.0, CycloneDX CBOM | Adds combined scans and HTML, Markdown, CSV reports |
+| CI gates | Compare scans and block by policy verdict | Adds custom rules and risk-priority deltas |
+| Remediation | Manual guidance for supported findings | Adds previewable, verifiable source patches and MCP integration |
+
+For example, Community identifies the RSA operation that protects a backup key; when callers are available, Pro also traces how the key moves between functions.
+
+Build
+
+Plain Cargo (host toolchain)
+
+With the pinned toolchain from rust-toolchain.toml, a C toolchain and optional cargo-nextest, build and test directly from the checkout root:
+
+cargo build --locked --release -p qlens-cli --bin qlens -p qlens-kb-tool --bin xtask
+cargo nextest run --locked --workspace
+cargo test --locked --workspace --doc
+./target/release/qlens --help
+
+Docker builder (isolated volumes)
+
+Alternatively, use Docker with Compose, Git and Python 3.15.2 from this checkout. The worktree helper keeps dependencies and outputs in separate Docker volumes for each checkout.
+
+python3 -IB scripts/worktree.py run --rm builder cargo build --locked --release -p qlens-cli --bin qlens -p qlens-kb-tool --bin xtask
+python3 -IB scripts/worktree.py run --rm builder cargo nextest run --locked --workspace
+python3 -IB scripts/worktree.py run --rm builder cargo test --locked --workspace --doc
+python3 -IB scripts/worktree.py run --rm builder /build/release/qlens --help
+
+Get the Community knowledge base
+
+QLens loads its cryptographic definitions and policies separately from the scanner. Choose one of the two paths below. Both use the scanner from the build above. Run the commands in the same Bash session from the qlens repository root.
+
+Build from source
+
+Get kaoticon/qlens-kb. Skip the clone if you already have a checkout. Review the revision you intend to trust and adjust the path to the directory containing manifest.yaml.
+
+git clone https://github.com/kaoticon/qlens-kb.git ../qlens-kb
+
+For local scans, QLens can read the definitions directly. To also build and check a reproducible schema 1 archive, use the packaging tool built in the Build step.
+
+Host toolchain:
+
+KB_SOURCE="$(cd ../qlens-kb && pwd)"
+KB_INPUT="$KB_SOURCE"
+KB_ARGS=(--kb-source "$KB_INPUT")
+KB_BUILD="$(mktemp -d)"
+./target/release/xtask kb-bundle --kb-dir "$KB_SOURCE" --out "$KB_BUILD/base.tar"
+./target/release/xtask kb-verify --allow-unsigned "$KB_BUILD/base.tar"
+
+Docker builder:
+
+KB_SOURCE="$(cd ../qlens-kb && pwd)"
+KB_INPUT="$KB_SOURCE"
+KB_ARGS=(--kb-source /kb)
+KB_BUILD="$(mktemp -d)"
+python3 -IB scripts/worktree.py run --rm -T --user "$(id -u):$(id -g)" \
+  -v "${KB_SOURCE:?}:/kb:ro" -v "${KB_BUILD:?}:/out" builder sh -ec '
+    /build/release/xtask kb-bundle --kb-dir /kb --out /out/base.tar
+    /build/release/xtask kb-verify --allow-unsigned /out/base.tar
+  '
+
+The first scan uses --kb-source with this reviewed directory. The archive at $KB_BUILD/base.tar is unsigned. Before deploying it, compare independent builds and approve its complete file hash. See the KB verification guide and local build instructions.
+
+Download or install a pinned KB
+
+When available, choose a schema 1 base asset from kaoticon/qlens-kb Releases. Use its HTTPS asset URL in KB_URL. GitHub source archives contain source files. Obtain the approved SHA-256 of the complete base archive through a separate trusted channel. Set QLENS_KB_SHA256 to sha256: followed by the 64 lowercase hexadecimal digits.
+
+KB_DOWNLOAD="$(mktemp -d)"
+KB_INPUT="${KB_DOWNLOAD:?}/base.tar"
+curl --fail --location --proto '=https' --proto-redir '=https' --output "$KB_INPUT" "${KB_URL:?}"
+
+For a local build, skip the download and set KB_INPUT="$KB_BUILD/base.tar". Verify the approved file before scanning.
+
+Host toolchain:
+
+KB_ARGS=(--kb "$KB_INPUT" --kb-trust pinned --kb-sha256 "${QLENS_KB_SHA256:?}")
+./target/release/qlens kb verify "$KB_INPUT" --kb-trust pinned --kb-sha256 "$QLENS_KB_SHA256"
+
+Docker builder:
+
+KB_ARGS=(--kb /kb --kb-trust pinned --kb-sha256 "${QLENS_KB_SHA256:?}")
+python3 -IB scripts/worktree.py run --rm -T --user "$(id -u):$(id -g)" -v "$KB_INPUT:/kb:ro" builder \
+
+…（内容已截断）

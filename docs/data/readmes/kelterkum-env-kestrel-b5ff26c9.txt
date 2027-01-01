@@ -1,0 +1,39 @@
+🦅 env-kestrel
+
+Catch missing environment variables before production does.
+env-kestrel is a fast, zero-dependency CLI tool written in Go that validates your .env against .env.example in CI/CD pipelines and local environments.
+
+⬇️ Download for Windows
+
+🚀 Quick Start
+
+Option 1: One-line PowerShell Install (Windows)
+irm https://github.com/kelterkum/env-kestrel/releases/download/v1.0.0/install.ps1 | iex
+
+Option 2: Install via Go
+go install github.com
+
+Run Check
+env-kestrel check
+
+Example Output
+🦅 env-kestrel v1.0.0 — Scanning environment...
+
+✔ DATABASE_URL       (present)
+✔ STRIPE_PUBLIC_KEY  (present)
+✖ AWS_SECRET_KEY     (missing in .env, defined in .env.example)
+
+Result: 1 missing variable(s) found. Build aborted.
+
+🛠️ Roadmap & Contributing
+
+We love first-time contributors! Check out issues labeled good first issue to get started.
+
+- x] Basic .env vs .env.example diffing
+- [ ] Type validation (number, boolean, url) via inline comments
+- [ ] Pre-commit Git hook generator (env-kestrel init-hook)
+- [ ] GitHub Action wrapper
+
+📄 License
+
+MIT © [code-kestrel

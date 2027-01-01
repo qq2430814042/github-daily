@@ -1,0 +1,95 @@
+segfuck
+
+segfuck takes a normal linux program (an elf file) and performs satanic rituals on it. the program still runs, but some
+reverse engineering tools fall over just from opening it :3
+
+i made this in june 2025 to annoy ghidra and ida. it's the end of 2026 now, and ghidra STILL crashes 😭
+
+note: this is a prank, not protection. a small script can undo all of it in under a tenth of a second,
+here's how.
+
+what it does
+
+1. jumps. so many jumps. every program has an entry point, the spot where it starts. segfuck adds a long chain of
+jmp instructions and starts the program there instead. each one only jumps to the next one, and the last one jumps to
+the real start.
+
+before:   start → your program
+after:    start → jmp → jmp → jmp → ... → jmp → your program
+
+your cpu is through 50,000 of them before you notice. ghidra looks at the first one, wants to know where it goes, so it
+looks at the next one, wants to know where THAT one goes... and at some point it runs out of stack and dies (×_×)
+
+2. a broken section table. that's the table of contents of the file: where the code is, where the text is, and so on.
+linux doesn't need it to run a program, but a lot of tools want it. segfuck deletes the pointer to it, and says it has
+65,535 entries with a size of one byte each. good luck finding them ¯\\\(ツ)\/¯
+
+3. 4 gb of nothing. the program asks for 4 gb of extra memory that it never touches. that costs no disk space and no
+real ram, but a tool that wants to look at everything is going to have a long day.
+
+what breaks
+
+tested on 30 december 2026:
+
+| tool | what happens |
+| --- | --- |
+| ghidra 12.1.2 and 12.2 | 1,000 jumps are enough, the import dies within seconds, mostly with a StackOverflowError |
+| objdump, nm, gdb | "file format not recognized", they don't even try |
+| lldb, llvm-objdump, readelf | still open it, but all function names and sections are gone |
+| ida | got INSANELY slow when i tested it in 2025, i haven't tried a newer one |
+
+note: ghidra was tested with its command line import (analyzeHeadless), not in the normal window. the 4 gb alone are
+mean too: a tiny program that takes it 8 seconds wasn't done after 100.
+
+how to use it
+
+you need rust 1.85 or newer.
+
+git clone https://github.com/zfi2/segfuck.git
+cd segfuck
+cargo build --release
+target/release/segfuck --input program --output cursed --jumps 50000
+
+your original file stays as it is, and cursed is the new one.
+
+| option | what it does |
+| --- | --- |
+| -i, --input | the program you want to ruin |
+| -o, --output | where the ruined one goes. it overwrites what's there |
+| -j, --jumps | how many jumps. each one is 5 bytes, so 50,000 make the file 250 kb bigger |
+| -b, --bss | how much fake memory, in mb. normally 4096 (256 for 32-bit programs), 0 turns it off |
+
+when it doesn't work
+
+it was tested on 11 programs (c, rust and go, 32-bit and 64-bit, even bash and python themselves), and all of them still
+ran. but:
+
+- it only knows x86. 32-bit and 64-bit linux programs, nothing for arm.
+- "The original entry point is too far away" either that's a crazy number of jumps, or you're segfucking the same
+  program twice. the 4 gb from the first time are in the way then. once is enough, trust me.
+- it crashes right at the start? then something limits its memory, and 4 gb is too much. use --bss 0.
+- "No PT_NOTE segment found" segfuck overwrites a note in the file that isn't needed to run it. no note, no ritual.
+- "Only one PT_NOTE segment in there" the fake memory needs a second note, and some programs don't have one. you
+  still get the jumps and the broken table.
+
+keep the original. always. if the new one summons demons, that's between you and them.
+
+how to undo it
+
+1. start at the entry point and follow the jumps until you land on something outside the chain. that's the real start.
+2. write that address back into the header.
+3. turn the two segments that segfuck added back off.
+4. the section table is still in the file, but the header lies about it. it's usually at the very end of the original
+   part, right before the jumps (go puts it near the start). put the pointer back, and also the entry size (64 bytes, or
+   40 for 32-bit), the real number of entries, and which entry has the section names (usually the last one).
+
+that's all, ghidra and objdump are happy again. so please don't use this to hide a secret in your program, it won't stay
+one.
+
+please be nice
+
+this is for learning, for messing with your friends, and for finding out what your tools can't handle. don't be dumb with
+it, and don't use it on things that aren't yours.
+
+there's no warranty, and the license is the gpl v3. if you break another tool with it, tell me, i want to
+know ^^

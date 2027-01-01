@@ -1,0 +1,96 @@
+Loon Tailscale 外部反射（替代 reflect 回环 / LocalDevVPN）
+
+这是一个给个人 AI 助理用的 skill。 Loon 已支持 MCP，助理可以直接读写 Loon 配置。把这个仓库链接发给你的 AI 助理，让它读 SKILL.md，它就能按流程帮你把反射主机和 Loon 配置好，你只需要跑 sudo 安装、在 Tailscale 后台批准路由。手动部署的说明在下面，原理和排障也都在。
+
+Loon 3.5.4 起移除了 IP Rewrite，旧的 10.7.0.1 = reflect 本地回环配置导入不报错但已经不生效。依赖这个回环的东西——SideStore 刷新是最常见的——只能切 LocalDevVPN，但 iOS 同一时间只有一个 VPN，切过去就失去 Loon 代理（比如 SideStore 里直接从 GitHub 更新应用），而且 LocalDevVPN 已从 App Store 下架。
+
+这个仓库把回环反射移到 tailnet 里一台常开的 Linux 服务器上：Tailscale + 一台服务器，Loon 保持唯一 VPN，10.7.0.1 的流量经服务器反射回 iPhone 本身。任何依赖 10.7.0.1 回环的场景都适用，不限于 SideStore。
+
+实机验证：Loon 3.5.5 (1037) + Arch Linux 反射主机，SideStore Refresh All 成功。方法源自 NodeSeek 的部署记录（https://www.nodeseek.com/post-1161328-1），这里做了通用化：自动保留反射主机已有的通告路由、参数外置。
+
+原理
+
+两件事要分清：
+
+1. 路由（Tailscale 做）：反射主机通告 10.7.0.1/32 子网路由并在后台批准，iPhone 就知道发往 10.7.0.1 的包交给这台主机。Tailscale 的子网路由只选下一跳，不改包里的地址，后台和 ACL 里也没有 NAT 改写功能，iPhone 自己通告这条路由也形不成回环。
+2. 反射（nftables 做）：包到反射主机后，DNAT 把目的 10.7.0.1 改成 iPhone 的 Tailscale IP，SNAT 把源改成反射主机的 Tailscale IP，包原路返回手机，回程对称。10.7.0.1 在 tailnet 里不对应任何设备，没有这步改写包无处可去——这正是 Loon 旧版 reflect 在本地做的事。
+
+所以必须有一台常开的 tailnet Linux 主机当反射器（家里的 NAS、软路由、云服务器都行）。
+
+前提
+
+- iPhone 装 Loon（3.5.4+），已配置内置 Tailscale 节点并在线，记下它的 Tailscale IP（下文 IOS_IP），节点开启「允许入站连接」。
+- 反射主机：Linux + Tailscale 已入网 + nftables（Debian/Ubuntu apt install nftables，Arch pacman -S nftables）+ systemd。
+- 以 SideStore 为例：设置里 Use Local VPN 关闭，Device IP 为 10.7.0.1。刷新仍需连着能上网的 Wi-Fi，反射只替代回环，不替代 SideStore 的 Wi-Fi 检查。
+
+部署
+
+1. 反射主机
+
+编辑 loon-reflect.service，把 IOS_IP=100.x.x.x 改成 iPhone 的 Tailscale IP，然后：
+
+sudo ./install.sh
+
+脚本会：开启并持久化 IPv4 转发；通告 10.7.0.1/32（自动拼接主机已批准的通告路由，不会顶掉已有的；如果有通告了但还没批准的路由，先批准再跑，否则会被去掉）；建独立 nft 表 ip loon_reflect 只匹配这台 iPhone 的流量；Docker 导致 FORWARD 策略为 DROP 时自动放行 hairpin。
+
+2. Tailscale 后台批准
+
+Machines → 反射主机 → 子网路由，勾选批准 10.7.0.1/32 并保存。在反射主机上确认：
+
+tailscale status --self --json | grep -A8 PrimaryRoutes
+
+3. Loon 配置
+
+[General]
+ipv6-vif = off
+include-tun = 10.7.0.1/32
+
+[Proxy]
+在已有的 tailscale 节点上补参数，auth-key/hostname 等保持原样
+你的节点名 = tailscale,allow-inbound=true,accept-routes=true,accept-dns=false,peer-passthrough-ports="49152-65535"
+
+[Rule]
+靠前放，不要让它走 DIRECT 或其他代理
+IP-CIDR,10.7.0.1/32,你的节点名,no-resolve
+
+注意：
+
+- ipv6-vif = off 是全局关 IPv6 VIF，之后若有 IPv6 场景异常，先怀疑它。
+- 即使 bypass-tun 里有 10.0.0.0/8，include-tun 的 /32 更精确、优先生效，必须写。
+- accept-routes 默认就是 true，Loon 保存时可能把默认值省略，配置里看不到不代表没开。
+- 缺 peer-passthrough-ports 时，后续动态端口握手（如 SideStore 的 RSD）很容易被 RST 断开。
+
+4. 验证
+
+关掉 LocalDevVPN，Loon 断开重连一次让新配置和路由生效，然后触发一次回环连接（如 SideStore Refresh All）。在反射主机看计数：
+
+sudo nft list table ip loon_reflect
+
+计数只统计每条连接的第一个包，后续包走 conntrack，所以一次成功刷新显示类似 packets 2 bytes 104 是正常的。
+
+排障
+
+按计数分界：
+
+- 连接失败，prerouting 计数为 0：流量没到反射主机。查 Loon 的 include-tun 是否写了、规则是否命中 tailscale 节点、Tailscale 后台路由是否真的批准（看 PrimaryRoutes）、iPhone 节点是否在线、改完配置是否重连过 Loon。
+- prerouting 计数涨了但连接失败：回程问题。查 postrouting 计数、FORWARD 是否 DROP、peer-passthrough-ports 和 allow-inbound 是否齐全、应用侧的回环设置（如 SideStore 的 Use Local VPN / Device IP）、手机是否在 Wi-Fi 上。
+- 回环正常但代理下载慢或失败：那是 Loon 代理本身的问题，与反射无关。
+
+已知限制：BariStore 的探测据报过不了远程反射（barismd/BariStore#91），本方案验证的是 SideStore。LocalDevVPN 已从 App Store 下架，已装的不要卸载或开启「卸载未使用的 App」，留作兜底。
+
+回滚
+
+sudo systemctl disable --now loon-reflect.service
+sudo rm /etc/systemd/system/loon-reflect.service /usr/local/sbin/loon-reflect.sh /etc/sysctl.d/99-loon-reflect.conf
+sudo systemctl daemon-reload
+
+再删掉 Loon 的三处改动，并在 Tailscale 后台取消 10.7.0.1/32 的批准。服务的 ExecStop 会自动删 nft 表并恢复原通告路由。
+
+License
+
+MIT
+
+相关链接
+
+- Loon 官方 Telegram 频道：https://t.me/LoonNews（群组：https://t.me/Loon0x00）
+- Loon 官方文档：https://nsloon.app/docs/intro/

@@ -1,0 +1,225 @@
+Maigret
+
+    English · 简体中文 · Français
+
+    📖 Documentation
+
+Maigret collects a dossier on a person by username only, checking for accounts on a huge number of sites and gathering all the available information from web pages. No API keys required. AI profiling (demo).
+
+Sponsors
+
+Go beyond account enumeration. WebVetted turns an email or username into a complete identity investigation with deep OSINT enrichment, breach intel, AI analysis, and an interactive identity graph.
+
+Start an Investigation →
+
+  RapidProxy provides high-performance residential proxies for Twitter scraping, Selenium automation, and web data extraction. 90M+ IPs • Smart rotation • Anti-block • Non-expiring traffic.
+
+Special Offer: Try it free — Plans from $0.65/GB. Use code RAPID10 for 10% off.
+
+  Swiftproxy provides 90M+ clean residential IPs across 220+ locations, with rotating and static proxies for cross-region OSINT research and multi-site username searches. Free testing available, with 10% off using code PROXY90.
+
+  User Scanner: Email & phone carrier lookups, data breach intel, and Google Maps activity. Get Started Free →
+
+Contents
+
+- In one minute
+- Main features
+- Demo
+- Installation
+- Usage
+- Contributing
+- Commercial Use
+- About
+
+In one minute
+
+Ensure you have Python 3.10 or higher.
+
+pip install maigret
+maigret YOUR_USERNAME
+
+No install? Try the community Telegram bot or a Cloud Shell.
+
+Want a web UI? See how to launch it.
+
+See also: Quick start.
+
+Main features
+
+- Supports 30,000+ sites (see full list). A default run checks the 500 highest-ranked sites by traffic; pass -a to scan everything, or --tags to narrow by category/country.
+- Embeddable in Python projects — import maigret and run searches programmatically (see library usage).
+- Extracts all available information about the account owner from profile pages and site APIs, including links to other accounts.
+- Performs recursive search using discovered usernames and other IDs.
+- Allows filtering by tags (site categories, countries).
+- Detects and partially bypasses blocks, censorship, and CAPTCHA.
+- Fetches an auto-updated site database from GitHub each run (once per 24 hours), and falls back to the built-in database if offline.
+- Works with Tor and I2P websites; able to check domains.
+- Ships with a web interface for browsing results as a graph and downloading reports in every format from a single page.
+- Optional AI analysis mode (--ai) that turns raw findings into a short investigation summary using an OpenAI-compatible API.
+
+For the complete feature list, see the features documentation.
+
+Trusted by
+
+Maigret is a command-line tool you can run by hand, and also a building block inside many other open-source and commercial OSINT tools:
+
+- 75,000+ installs a month of the Python library from PyPI, by CLI users and developers
+- 100+ public open-source projects on GitHub depend on Maigret, among them Flowsint, Emploleaks by Infobyte and InfoHound by Fundació i2CAT
+- 15+ OSINT services and tools run on Maigret's site database and checking engine, such as Social Links, Noimosiny, WhatsMyName.io, FreeUsername and others:
+  - online APIs on Apify and other platforms
+  - Telegram and Discord bots
+  - mobile applications
+
+Maigret is MIT-licensed. We don't maintain or vouch for third-party tools built on it.
+
+Demo
+
+Video
+
+Reports
+
+PDF report, HTML report
+
+Full console output
+
+Installation
+
+Already ran the In one minute steps? You're set. Below are alternative methods.
+
+Don't want to install anything? Use the community Telegram bot.
+
+Windows
+
+Download maigret_standalone.exe from Releases. You can launch it two ways:
+
+- Double-click it — Maigret will ask for a username, run a default search, and wait at the end so the report links stay visible.
+- Run it from a terminal — open Command Prompt (press Win+R, type cmd, hit Enter) or PowerShell to pass extra options:
+
+cd %USERPROFILE%\Downloads
+maigret_standalone.exe USERNAME
+maigret_standalone.exe USERNAME --html       :: also save an HTML report
+maigret_standalone.exe --help                :: list all options
+
+Video guide: https://youtu.be/qIgwTZOmMmM.
+
+Cloud Shells
+
+Run Maigret in the browser via cloud shells or Jupyter notebooks:
+
+Snap (Linux)
+
+sudo snap install maigret
+
+usage
+maigret username
+
+Available for amd64 and arm64, no Python required. The snap is strictly confined and can write inside your home directory, so run it from there. For USB drives, connect the interface once with sudo snap connect maigret:removable-media.
+
+Local installation (pip)
+
+install from pypi
+pip3 install maigret
+
+usage
+maigret username
+
+From source
+
+or clone and install manually
+git clone https://github.com/soxoj/maigret && cd maigret
+
+build and install
+pip3 install .
+
+usage
+maigret username
+
+Docker
+
+Two image variants are published:
+
+- soxoj/maigret:latest — CLI mode (default)
+- soxoj/maigret:web — auto-launches the web interface
+
+official image (CLI)
+docker pull soxoj/maigret
+
+CLI usage
+docker run -v /mydir:/app/reports soxoj/maigret:latest username --html
+
+Web UI (open http://localhost:5000)
+docker run -p 127.0.0.1:5000:5000 soxoj/maigret:web
+
+Web UI on a custom port
+docker run -e PORT=8080 -p 127.0.0.1:8080:8080 soxoj/maigret:web
+
+manual build
+docker build -t maigret .                  # CLI image (default target)
+docker build --target web -t maigret-web . # Web UI image
+
+Troubleshooting
+
+Build errors? See the troubleshooting guide.
+
+PDF reports (--pdf) are an optional extra — install with pip install 'maigretpdf]'. They need system-level graphics libraries on Linux/macOS; see the [PDF reports section for per-OS install steps.
+
+Usage
+
+Examples
+
+make HTML, PDF, and XMind reports
+maigret user --html
+maigret user --pdf
+maigret user --xmind # legacy XML with a manifest for XMind 2022+ readers
+
+machine-readable exports
+maigret user --json ndjson   # newline-delimited JSON (also: --json simple)
+maigret user --csv
+maigret user --txt
+maigret user --graph         # interactive D3 graph (HTML)
+maigret user --neo4j         # Neo4j Cypher script (graph database)
+
+search on sites marked with tags photo & dating
+maigret user --tags photo,dating
+
+search on sites marked with tag us
+maigret user --tags us
+
+highlight sites whose page also mentions specific keywords
+maigret user --keywords python rust
+keyword-matched sites are shown with "++]" in bright green
+
+search for three usernames on all available sites
+maigret user1 user2 user3 -a
+
+AI-assisted investigation summary (needs OPENAI_API_KEY)
+maigret user --ai
+
+--neo4j writes a *_neo4j.cypher script of the results graph; import it with `cypher-shell -u neo4j -p
+Web interface
+
+Maigret has a built-in web UI with a results graph and downloadable reports.
+
+Don't want to run it yourself? Deploy the published soxoj/maigret:web Docker image as a hosted app in one click:
+
+Runs on Render's free tier (spins down after 15 min idle, spins back up on the next request). A password is generated for the instance: copy MAIGRET_WEB_PASSWORD from the Environment tab in the Render dashboard. Any username works.
+
+Web Interface Screenshots
+
+maigret --web 5000
+
+Open http://127.0.0.1:5000, enter a username, and view results.
+
+Scripts and AI agents
+
+For a program or an AI agent, ask for a machine-readable report and read the file, not the terminal:
+
+maigret user -J ndjson -fo ./out --no-color --no-progressbar
+
+The username is positional (there is no --username), the default scan covers the top 500 sites, and --print-errors tells a blocked check from a real miss. To test a result for a false positive, search the same site for a name that cannot exist: maigret qzxvw93kfpl2 --site SiteName. Details: [running Maigret from a script or an AI agent.
+
+Python library
+
+Maigret can be embedded in your own Python projects. The CLI is a thin wrapper around an async function you can call directly — build custom pipelines, feed results into your own tooling, or run it inside a larger OSINT workflow.
+
+…（内容已截断）

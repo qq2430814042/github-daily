@@ -1,0 +1,75 @@
+Air Strings
+
+Draw strings of light in the air and play them with your fingers. All you need is a webcam and a browser.
+
+Play it now
+
+Run it on your computer
+
+You need Python 3 (used only as a small local web server) and an internet connection.
+
+git clone https://github.com/AlapanMondal/air-strings.git
+cd air-strings
+python3 -m http.server 8000 --bind 127.0.0.1
+
+Open , click Start camera and allow camera access. The first start is slower because the hand-tracking model has to download.
+
+Opening index.html directly as a file won't work: browsers need a local server for this.
+
+No camera? Click Play with mouse: drag to draw a string, then sweep the pointer across it.
+
+Play
+
+- Draw a string: bring thumb, index and middle finger together on both hands, hold for a moment, then pull your hands apart. Open your fingers to let go. Longer strings sound lower.
+- Pluck: flick a fingertip across a string. Faster is louder and brighter.
+- Retune: pinch one end of a string, hold for a moment, and move it. The pitch slides as the length changes, even while the note is ringing.
+- Change the range: pinch the slider at the top and move it to shift every string by an octave.
+- Play a song: press R for the opening chords and melody of Runaway, then play whichever string pulses.
+
+Coming back across a string after a stroke is silent, so you can return your hand without playing an extra note.
+
+| Key | Action |
+|---|---|
+| Z | Undo the last string |
+| C | Clear all strings |
+| R | Load Runaway |
+| K | Change the key for new strings |
+| P | Switch between piano and plucked string |
+| L | Change the look |
+| V | Show or hide the camera |
+| H | Show or hide the slider |
+| S | Save a picture |
+| D | Show tracking details |
+
+If tracking struggles
+
+Use bright, even light, and keep both hands fully in view. Press D to see how many frames per second are being tracked.
+
+How it works
+
+It's plain JavaScript with no build step and nothing to install.
+
+| File | What it does |
+|---|---|
+| src/tracker-worker.js | Runs MediaPipe hand tracking in a Web Worker, so the visuals stay smooth |
+| src/instrument.js | Turns hand positions into pinches, strings and plucks. The settings are in TUNING |
+| src/synth.js | Plays piano recordings or a generated plucked string (Karplus-Strong) with the Web Audio API |
+| src/render.js | Draws the strings, light and camera picture on a canvas |
+| src/songs.js | Holds the song preset. Edit the lists here to add your own chords |
+| src/main.js | Connects everything, including the camera, mouse and keyboard |
+
+Run the tests with npm test (needs Node.js).
+
+Privacy
+
+Video is processed in your browser and is not uploaded. The page does download the hand-tracking code and model, the piano recordings and a font from public servers.
+
+Credits
+
+- Inspired by a hand-tracked instrument reel by @yurii17k
+- Hand tracking: MediaPipe by Google
+- Piano recordings: Salamander Grand Piano by Alexander Holm, hosted by Tone.js
+
+License
+
+MIT. The piano recordings, hand tracker and font are loaded from their own sources and keep their own licenses.

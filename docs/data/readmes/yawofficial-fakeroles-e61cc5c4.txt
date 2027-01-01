@@ -1,0 +1,64 @@
+FakeRoles
+
+English · Türkçe · Русский · Español · Français
+
+Preview roles, nickname colors and the owner crown in Endcord. Changes are visible only on your computer. Other members keep their real roles and permissions.
+
+An unofficial plugin by yaw for Endcord. This project is independent of Discord and Endcord.
+
+FakeRoles 1.2.2 for Windows x64
+
+Download FakeRoles.exe
+
+One file installs, updates, repairs and removes the plugin. The manager modifies the local %APPDATA%\Endcord\dist\renderer.js file.
+
+The frameless window now appears on the taskbar and in Alt+Tab. Drag the top bar to move it. Click the language code and choose English, Turkish, Russian, Spanish or French. The manager remembers your choice. In Discord, the plugin description, role picker, custom role editor, menus, tooltips and error messages follow Endcord’s language. Role names stay as you entered them.
+
+Installing or updating with the EXE saves a copy in %LOCALAPPDATA%\FakeRoles and creates a Start menu shortcut. Search Windows for FakeRoles. Uninstall removes the shortcut. If you uninstall from the running copy, the EXE stays in that folder.
+
+SHA-256 · 682d28f76610e91c5d63a42012383f0c0718ebc3ff0795ee6535c30a2df3f60e
+
+Close Discord completely, including its tray icon. Run FakeRoles.exe and choose Install FakeRoles or Update to 1.2.2. Start Discord and enable FakeRoles in Endcord. ForceOwnerCrown is required. The executable is unsigned. No Python or Node.js installation is needed for the EXE.
+
+The manager displays the detected Endcord version, the installed plugin and the latest stable release when checked. Legacy builds without version metadata are labelled Legacy.
+
+- Check reads the latest public GitHub release. When a newer version is available, choose Download and save it under a different name or in another folder. Run the new manager to apply the update. Downloads are checked against the GitHub asset SHA-256. Checking on startup is optional.
+- Repair reapplies the bundled plugin. Backups lists saved renderers and lets you restore a compatible copy after a checksum check. Restoring disables scheduled recovery.
+- Close Discord before changing files. To remove the plugin, choose Uninstall. To turn off background recovery, clear its checkbox and apply the settings. Recovery creates a local worker and a Windows task only when enabled.
+- To install manually from source, run python -B install.py --quiet with Python 3.14 in the repository root. Use python -B install.py --remove --quiet to remove it.
+
+Using FakeRoles
+
+- Open a member’s server profile. Click + to find a role or × to remove one locally. Right-click + to set a nickname color or create a custom role.
+- Right-click a member and select Owner crown. Select it again to remove the crown. Each server can have one local crown holder.
+- Role order controls member groups, colors and icons. The highest role with an icon supplies the badge. Invisible users stay offline.
+- Enable RoleColorEverywhere for additional name colors and PermissionsViewer to inspect permissions from visible server roles. Custom decorative roles grant no permissions.
+- With HideEndcord active, the role controls follow the local permission preview and role hierarchy. Use the member or server context menu to reset changes.
+
+Recovery and removal
+
+Optional Restore after Endcord updates creates a per-user Windows scheduled task. It checks every 15 minutes while you are signed in and restores the bundled plugin if it is missing from a compatible build. It does not download updates. Restart Discord after recovery. See %LOCALAPPDATA%\FakeRoles\recovery.log for the latest recovery result or error.
+
+To disable recovery, clear the checkbox and click Apply settings. Manual installation does not create a scheduled task. Repeat the manual command if an update removes the plugin.
+
+Close Discord and select Uninstall in the installer, or run the command below from the source folder. Both methods disable scheduled recovery and preserve settings and backups.
+
+python -B install.py --remove --quiet
+
+Backups are stored under %APPDATA%\Endcord\backups\FakeRoles. For manual rollback, save the current renderer separately and restore a backup from the same build as renderer.js.
+
+Build and test
+
+From the repository root on Windows x64, use Python 3.14 and Node.js 22 or newer.
+
+python -m pip install -r requirements-build.txt
+.\build.ps1
+python -B verify.py
+python -B verify.py --exe
+python -B -m unittest test_manager test_menu
+
+The executable is written to dist. Tests read a compatible local renderer and write to temporary copies. To test a build transition, append the path to another clean renderer after --exe. Scheduler registration is mocked. The recovery handler runs directly.
+
+License
+
+GPL-3.0-or-later. Integrations target Endcord and Vencord. No client binaries or personal settings are bundled.

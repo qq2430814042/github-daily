@@ -1,0 +1,103 @@
+Build AI agents and workflows with Dify
+
+Use Dify’s open-source visual editor to connect models, tools, and data. Publish a web app or API.
+
+  Try Dify Cloud ·
+  Self-host with Docker ·
+  Documentation
+
+    English ·
+    繁體中文 ·
+    简体中文 ·
+    日本語 ·
+    Español ·
+    Français ·
+    한국어 ·
+    العربية ·
+    Türkçe ·
+    Tiếng&nbsp;Việt
+
+    Deutsch ·
+    Italiano ·
+    Português&nbsp;(Brasil) ·
+    Slovenščina ·
+    বাংলা ·
+    हिन्दी ·
+    Bahasa&nbsp;Indonesia ·
+    tlhIngan&nbsp;Hol
+Quick start
+
+Turn a document into social posts with your first workflow on Dify Cloud or your own server.
+
+What you can build
+
+Workflows · Agents · Knowledge & RAG · Chatflows · Models · Publishing
+
+Automate tasks with workflows
+
+Turn a support ticket into a draft reply. Route each request by topic and pause for a teammate to review the draft. Run workflows on a schedule or trigger them with a webhook. Workflow guide
+
+Connect agents to tools
+
+Ask an agent to compare travel options and save a report. Give it skills and connect MCP servers or your own APIs. It can run commands and work with files in its sandbox. Run the agent as a chat app or as a step in a workflow. Dify Agent · Dify Marketplace
+
+Answer questions from your documents (RAG)
+
+Build a support assistant that answers questions using your manuals. Import files or web pages, choose how to split and index them, then test which passages a search returns. Knowledge guide
+
+Keep context across chat messages
+
+Build a chatflow that remembers details across messages. A customer can look up an order, then ask “When will it arrive?” without repeating the order number. Chatflow guide
+
+Compare models and prompts
+
+Test a translation prompt with different models. Use variables for the text and target language, then compare translations from hosted models and models you run yourself. Model providers
+
+Publish and monitor your app
+
+- Publish a web app, embed a chatbot on your site, or call a workflow through the API.
+- Use run logs to spot slow steps and check token usage. Trace requests with Opik, Langfuse, or Arize Phoenix.
+
+Self-host with Docker Compose
+
+You need at least 2 CPU cores and 4 GiB of RAM, a running Docker daemon, Docker Compose v2.35.0 or later, and OpenSSL.
+
+For a new installation, run these commands from the repository root. If you're upgrading, keep your existing .env and follow the upgrade guide.
+
+cd docker
+cp .env.example .env
+openssl rand -hex 32
+
+Set DIFY_AGENT_LOCAL_SANDBOX_AUTH_TOKEN in .env to the generated value. Keep the default COMPOSE_PROFILES for the bundled services. From the same docker directory, start the services and check their status.
+
+docker compose up -d
+docker compose ps --all
+
+Once the services are ready, open http://localhost/install to finish setup. The one-time init_permissions service should exit with code 0.
+
+Docker configuration · Troubleshooting · Advanced setup · Run from source
+
+Run Dify Community Edition on your own infrastructure with Docker Compose. For SSO, role-based access, and dedicated support, see Dify Enterprise.
+
+Community and support
+
+Ask questions and share your apps in GitHub Discussions or on Discord. Report reproducible bugs in GitHub Issues.
+
+Try Dify Cloud without managing a server. Compare plans or contact Cloud support.
+
+Release notes · Dify.ai · Dify Marketplace
+
+  &nbsp;&nbsp;
+  &nbsp;&nbsp;
+  &nbsp;&nbsp;
+Contributing
+
+Read the contribution guide and browse good first issues. To add or update a translation, see the internationalization guide.
+
+Security
+
+Report vulnerabilities privately through GitHub Security Advisories. Follow our security policy and keep the details out of public issues, discussions, and pull requests.
+
+License
+
+Dify is licensed under the Apache License, Version 2.0.

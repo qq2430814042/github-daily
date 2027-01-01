@@ -1,0 +1,133 @@
+Bloodstat
+
+The PostHog alternative that is one program and a 2 MB download. Written in Blood, and 100% open source.
+
+- Switch from PostHog by changing 2 lines.
+- See page views, clicks and your own events as they come in.
+- Watch replays of real visits, and see where people click, in blood on your own pages.
+- Find out where people leave, who comes back, and what breaks.
+- Turn things on for some of the people, try two versions, and ask your visitors what they miss.
+- See what your AI calls cost.
+- Ask anything with SQL, and keep the answer as a chart.
+
+Find out where it bleeds, and stop it. Connect your agent and ask:
+
+- "Which error hits the most people this week? Fix it."
+- "Where do people leave before they pay, and why?"
+- "Put the new checkout behind a flag, and turn it on for 10% of the people."
+
+It's 100% yours.
+
+- One program and one folder, on your own machine. Nothing is sent anywhere else, unless you want a copy in your own Postgres.
+- Change anything you want. Bloodstat is open source.
+
+What it takes
+
+Bloodstat answers the same questions about the same 10 million events over 80x faster than PostHog on the same machine.
+
+| | Bloodstat | PostHog on your own server |
+| --- | --- | --- |
+| Download | 2 MB | 7.1 GB |
+| Runs as | 1 process | 50 containers |
+| Memory when nothing happens | 4 MB | 10.8 GB |
+| Events a second, until you can count them | 570,000 | 1,100 |
+| Ten questions about 10 million events | 0.24 s | 20 s |
+| 10 million events on disk | 0.95 GB | 2.4 GB |
+
+This is PostHog as it installs itself. If you give each property in these questions a column of its own, it needs 2.1 s. PostHog also does much more, and it can grow over many machines. How we measured
+
+Install
+
+curl -fsSL https://raw.githubusercontent.com/ogentoai/bloodstat/main/install.sh | sh
+./bloodstat demo
+
+This opens a made-up shop for vampire hunters, with 300,000 events to look around in. To count your own, run ./bloodstat.
+
+It runs on Macs with Apple silicon and macOS 15, and on Linux with glibc 2.34, such as Ubuntu 22.04 and Debian 12, or newer. For a real website, follow the server guide. There is a Dockerfile too.
+
+Bloodstat is new. Version 0.4.0 came out on 31 December 2026, and Blood itself is still in early development. Nobody from outside has checked its security yet. Let it count next to what you have for a while, and keep secrets out of your events.
+
+Switch from PostHog by changing 2 lines
+
+Keep your PostHog SDK and your tracking calls. Bloodstat prints your token when it starts. Then change 2 lines:
+
+-posthog.init("phc_", {
+-  api_host: "https://us.i.posthog.com",
++posthog.init("phc_", {
++  api_host: "https://stats.yourcompany.com",
+   defaults: "2025-11-30",
+ });
+
+If your app is already live, switch step by step. You can let both count first, and returning visitors won't count as new people.
+
+Compatible with PostHog's SDKs and API
+
+Tested with posthog-js 1.468.0, posthog-node 6.15.0 and posthog-python 8.21.1. After every change, a script does what is in this table with the first two and PostHog's tools for source maps, in a real browser. Other scripts compare who gets a flag, how sure an experiment is, and what AI calls cost with PostHog's own code. For the exports, a script compares Postgres with the original.
+
+| PostHog feature | Bloodstat |
+| --- | --- |
+| Custom events | 🩸&nbsp;Supported |
+| Pageviews | 🩸&nbsp;Supported |
+| Autocapture (clicks, link clicks, input changes, form submits, rage clicks) | 🩸&nbsp;Supported |
+| Identifying people | 🩸&nbsp;Supported |
+| Aliases | 🩸&nbsp;Supported |
+| Person profiles | 🩸&nbsp;Supported |
+| Groups | 🩸&nbsp;Supported |
+| Session replay | 🩸&nbsp;Supported |
+| Console logs in replays | 🩸&nbsp;Supported |
+| Heatmaps (clicks, rage clicks, movement, scrolling) | 🩸&nbsp;Supported |
+| Feature flags (shares, conditions, variants, values, local evaluation) | 🩸&nbsp;Supported |
+| Experiments | 🩸&nbsp;Supported |
+| Surveys | 🩸&nbsp;Supported |
+| Funnels | 🩸&nbsp;Supported |
+| Trends and retention | 🩸&nbsp;Supported |
+| Cohorts | 🩸&nbsp;Supported |
+| Error tracking | 🩸&nbsp;Supported |
+| Exception autocapture | 🩸&nbsp;Supported |
+| Source maps | 🩸&nbsp;Supported |
+| Web vitals | 🩸&nbsp;Supported |
+| AI events, with their costs | 🩸&nbsp;Supported |
+| Dashboards | 🩸&nbsp;Supported |
+| HogQL on events | 🩸&nbsp;Supported |
+| HogQL on sessions | 🩸&nbsp;Supported |
+| Batch exports to Postgres | 🩸&nbsp;Supported |
+| Agent tools (MCP) | 🩸&nbsp;Supported |
+| Query API | 🩸&nbsp;Supported |
+| Events API | 🩸&nbsp;Supported |
+| Persons API | 🩸&nbsp;Supported |
+| Groups API | 🩸&nbsp;Supported |
+| Error tracking API | 🩸&nbsp;Supported |
+| Session recordings API | 🩸&nbsp;Supported |
+| Heatmaps API | 🩸&nbsp;Supported |
+| Feature flags, cohorts, experiments and surveys API | 🩸&nbsp;Supported |
+| Dashboards and insights API | 🩸&nbsp;Supported |
+| Personal API keys | 🩸&nbsp;Supported |
+
+Bloodstat's API uses the same addresses as PostHog's API. Use PostHog's API reference for the features that Bloodstat supports. PostHog also has things that Bloodstat doesn't, such as logs, alerts, workflows, a data warehouse, and more than one project. All differences
+
+Docs
+
+- Look around
+- Heatmaps
+- Funnels, retention and cohorts
+- Flags, experiments and surveys
+- What your AI calls cost
+- Run Bloodstat on a server
+- Copy your events to your own Postgres
+- Switch from PostHog step by step
+- Connect an AI agent
+- See your own code in errors
+- Use SQL and the API
+- See how Bloodstat works
+- Build Bloodstat yourself
+- How we measured it next to PostHog
+
+Thanks to PostHog
+
+The hard work in the browser is done by posthog-js, PostHog's own SDK. Its scripts are inside the program, under the Apache 2.0 license. The prices of AI models and the rules to work with them come from PostHog too. See THIRD-PARTY-NOTICES.md. Bloodstat isn't made by PostHog.
+
+Keeping the SDK and changing 2 lines was the idea of OpenHawk. Transfuse showed how small a program in Blood can be.
+
+License
+
+MIT, by Ogento

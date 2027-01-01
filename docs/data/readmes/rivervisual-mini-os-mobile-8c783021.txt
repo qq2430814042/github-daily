@@ -1,0 +1,61 @@
+Mini OS Mobile
+
+Monorepo untuk Mini OS Mobile — OS mobile native berbasis Rust, runtime container Android pure-Rust (DockDroid), serta definisi porting perangkat dan kernel.
+
+Status: Pengembangan aktif (belum siap produksi untuk penggunaan harian umum).
+
+Struktur Repository
+
+flowchart TD
+    R"Mini OS Mobile (monorepo)"]
+    R --> M["04-mini-os/ — OS native Rust (os-init, os-ui, os-hal, compositor)"]
+    R --> D["02-dockdroid/ — Runtime container Android pure-Rust"]
+    R --> P["01-ports-target/ — Profil perangkat, chipset & skrip porting"]
+    R --> DOC["00-Docs-media/ — Dokumentasi & design preview"]
+
+| Folder | Isi |
+|---|---|
+| 04-mini-os/ | Native Mini OS (os-init, os-ui, os-hal, compositor) |
+| 02-dockdroid/ | Engine container Android pure-Rust (0% Python, 0% LXC) |
+| 01-ports-target/ | Definisi platform SoC (platforms/), profil perangkat (devices/), dan skrip porting (tools/) |
+| 00-Docs-media/ | Dokumentasi dan design preview UI |
+| .agent/ & AGENTS.md | Panduan workflow dan aturan arsitektur proyek |
+
+Yang Tidak Disertakan di Repo
+
+Demi privasi, ukuran repo, dan kepatuhan hak cipta, file berikut tidak di-commit (lihat .gitignore):
+
+- Data pribadi perangkat: IMEI, serial number, PIN, dump partisi (efs/, persist/, modemst, fsg, .qcn, .xqcn, .nvram), dan file konfigurasi lokal (.local.toml, *.local.json, kunci/sertifikat).
+- ROM & blob vendor: .img, .simg, .zip, .apk, android-runtime/, vendor-blobs/.
+- Tool eksternal: Android SDK Platform-Tools (adb, fastboot, dll.) — unduh langsung dari [situs resmi Android Developers.
+- Video/media render besar (00-Docs-media/design-preview/video-cara-kerja/) dan dokumen referensi pihak ketiga.
+
+Build & Uji Cepat (Windows)
+
+Gunakan toolchain +stable-x86_64-pc-windows-gnu dan jalankan build dari masing-masing folder proyek:
+
+Unit test DockDroid
+cargo +stable-x86_64-pc-windows-gnu test --manifest-path "02-dockdroid\Cargo.toml" -p dockdroid-core
+
+Build binary DockDroid ARM64 musl
+Push-Location "02-dockdroid"
+cargo +stable-x86_64-pc-windows-gnu build --release --target aarch64-unknown-linux-musl -p dockdroid-cli
+Pop-Location
+
+Check Mini OS (os-init) ARM64 musl
+Push-Location "04-mini-os"
+cargo +stable-x86_64-pc-windows-gnu check --target aarch64-unknown-linux-musl -p os-init
+Pop-Location
+
+Detail porting dan arsitektur perangkat tersedia di 01-ports-target/README.md.
+
+Lisensi
+
+Proyek ini dirilis di bawah PolyForm Noncommercial License 1.0.0.
+
+Required Notice: Copyright (c) 2026 Muhammad Farras (Rivervisual)
+
+Ringkasan singkat (bukan pengganti teks resmi di LICENSE):
+- Diperbolehkan: penggunaan pribadi (termasuk flash ke perangkat pribadi), riset, eksperimen, modifikasi, fork/karya turunan, dan distribusi gratis untuk keperluan non-komersial dengan menyertakan lisensi dan Required Notice.
+- Dilarang: penggunaan komersial atau memperjualbelikan proyek/turunannya tanpa izin tertulis dari pemilik hak cipta.
+- Komponen pihak ketiga (misalnya font atau kontrak ABI waydroid untuk kompatibilitas runtime) tetap tunduk pada lisensi masing-masing.

@@ -1,0 +1,96 @@
+Firecracker for macOS
+
+Adapts Firecracker 1.19.0 to run directly
+on a Mac with Apple Silicon. Each VM is one firecracker process that uses Apple's
+Hypervisor.framework, so you don't need a Linux VM around it.
+
+Use it to develop on a Mac what you run on Firecracker in production. The API, the guest's devices,
+and the snapshot code are Firecracker's own, so your code talks to the same VMM in both places.
+
+We built it for Exo, and it supports the parts of Firecracker
+that Exo uses. Run it for local development only: it has no jailer or seccomp filters. The Firecracker
+team doesn't maintain this project.
+
+How it works
+
+Firecracker normally asks KVM, the hypervisor in the Linux kernel, to run a VM. This project swaps the
+crate that talks to KVM with an alternative that makes the same requests to Hypervisor.framework, the
+hypervisor built into macOS. The rest of Firecracker's code still handles the API, the virtual disks,
+and the snapshots, with a small patch where it depends on Linux.
+
+macOS has no TAP devices or nftables, so the firecracker process also contains a small network stack.
+It applies the firewall rules and passes the guest's traffic to ordinary macOS sockets. See
+Change the code for the list of replaced crates.
+
+Install
+
+You need a Mac with Apple Silicon and macOS 15 or newer.
+
+version=1.19.0-2
+name=firecracker-macos-v$version-aarch64
+url=https://github.com/exoharness/firecracker-macos/releases/download/v$version
+
+curl -fLO "$url/$name.tgz"
+curl -fLO "$url/$name.tgz.sha256"
+shasum -a 256 -c "$name.tgz.sha256"
+tar -xzf "$name.tgz" --strip-components 1 "$name/firecracker"
+./firecracker --version
+
+Download it with curl as shown. macOS blocks the binary if you download it in a browser, because it
+isn't signed with an Apple developer account.
+
+Start a VM
+
+A VM needs a Linux kernel and a disk. The Firecracker project publishes both for its own tests, about
+120 MB together:
+
+files=https://s3.amazonaws.com/spec.ccfc.min/firecracker-ci/20261105-6ea6634994fa-0/aarch64
+curl -f "$files/vmlinux-6.18.56" -o vmlinux
+curl -f "$files/ubuntu-24.04.squashfs" -o ubuntu.squashfs
+
+Describe the VM in vm.json:
+
+cat > vm.json  and a line break | Connects to that port in the guest. After the answer ok`, the socket carries the connection. |
+
+Build it yourself
+
+You need Apple's command line tools (xcode-select --install) and rustup, which
+installs the Rust version that Firecracker uses.sh
+./build.sh
+This downloads Firecracker's source, applies the changes in this repository, and writes
+build/bin/firecracker. It also signs the binary with permission to use the hypervisor, which works
+without an Apple developer account.
+
+Change the code
+
+build.sh applies patches/firecracker.patch to Firecracker's source. The patch is small because most
+of the work happens in crates/. Firecracker reaches Linux through a few Rust crates, and Cargo
+swaps them for these, which have the same API:
+
+| Crate | What it does on macOS |
+| --- | --- |
+| kvm-ioctls | Runs the VM with Hypervisor.framework instead of KVM |
+| vmm-sys-util | Adds eventfd, epoll, and timerfd to the original crate, using pipes and kqueue |
+| network | Replaces TAP devices and nftables |
+| linux-libc, memfd, and userfaultfd | Define Linux names and calls that macOS doesn't have |
+
+Edit the crates in place. To change the patch, edit the source in build/firecracker, then save it:sh
+git -C build/firecracker add --intent-to-add .   # includes new files in the patch
+git -C build/firecracker diff --no-ext-diff -- . ':!Cargo.lock' > patches/firecracker.patch
+cp build/firecracker/Cargo.lock .
+Test
+
+The tests start VMs, so run them on your Mac. GitHub's Macs can't start VMs, and CI only checks the
+build and the network rules.
+
+You need Docker, brew install e2fsprogs, and Exo's guest files. Put vmlinux and
+exo-firecracker-initramfs.cpio in build/guest, then run:sh
+test/rootfs.sh              # makes the disk for the test VMs
+test/run.sh                 # runs every test
+test/run.sh snapshot        # runs the tests whose name contains "snapshot"
+`
+
+Release
+
+Set RELEASE in upstream.env, merge it, and push the tag v. GitHub builds the archive and
+publishes it with its SHA-256.

@@ -1,0 +1,151 @@
+English | 中文 | 日本語 | Français | Русский | Português | 한국어
+
+On February 28th, 2026, DeerFlow claimed the 🏆 #1 spot on GitHub Trending following the launch of version 2. Thanks a million to our incredible community — you made this happen! 💪🔥
+
+DeerFlow (Deep Exploration and Efficient Research Flow) is an open-source super agent harness that orchestrates sub-agents, memory, and sandboxes to do almost anything — powered by extensible skills.
+
+https://github.com/user-attachments/assets/a8bcadc4-e040-4cf2-8fda-dd768b999c18
+
+DeerFlow 2.0 is a ground-up rewrite. It shares no code with v1. If you're looking for the original Deep Research framework, it's maintained on the 1.x branch — contributions there are still welcome. Active development has moved to 2.0.
+
+Official Website
+
+Learn more and see real demos on our official website.
+The landing-page case studies open as allowlisted, read-only showcases without requiring a sign-in.
+
+Sister Projects
+
+- LLM Space - Meet our secret weapon behind DeerFlow — one desktop tool to prototype agent ideas, inspect each harness step, replay failures, and benchmark performance.
+
+BytePlus Agent Plan
+
+- One key for LLMs, Seedream images/slides & Seedance 2.5 video
+- BytePlus Agent Plan
+- 中国大陆地区请点击这里
+
+InfoQuest
+
+DeerFlow has newly integrated the intelligent search and crawling toolset independently developed by BytePlus — InfoQuest (supports free online experience)
+
+One-Line Agent Setup
+
+If you use Claude Code, Codex, Cursor, Windsurf, or another coding agent, you can hand it the setup instructions in one sentence:
+
+Help me clone DeerFlow if needed, then bootstrap it for local development by following https://raw.githubusercontent.com/bytedance/deer-flow/main/Install.md
+
+That prompt is intended for coding agents. It tells the agent to clone the repo if needed, choose Docker when available, and stop with the exact next command plus any missing config the user still needs to provide.
+
+Quick Start
+
+git clone https://github.com/bytedance/deer-flow.git
+cd deer-flow
+make setup          # interactive wizard: writes config.yaml and .env (about 2 minutes)
+
+Then start DeerFlow with Docker (recommended) or run it locally:
+
+Docker
+make docker-init    # pull the sandbox image (once, or when the image updates)
+make docker-start   # start services
+
+Local development
+make check          # verifies Node.js 22+, pnpm, uv, nginx
+make install
+make dev
+
+The local commands use the pnpm version pinned in frontend/package.json. If a
+different global pnpm is on PATH, they use Corepack when available; otherwise
+they report the version mismatch before installing frontend dependencies.
+
+Run make doctor after setting model credentials. It reports obvious placeholder
+API keys as incomplete configuration; replace them with real keys before testing
+model calls.
+
+Open http://localhost:2026.
+
+- All configuration options, providers and manual setup: Configuration
+- Docker details, sizing, upgrades, startup modes and production deployment: Running the Application
+- Upgrading a custom Redis checkpoint cache prefix: Redis checkpoint history cache upgrade
+- Running on a server or exposing it beyond localhost: read the Security Notice first
+
+From Deep Research to Super Agent Harness
+
+DeerFlow started as a Deep Research framework — and the community ran with it. Since launch, developers have pushed it far beyond research: building data pipelines, generating slide decks, spinning up dashboards, automating content workflows. Things we never anticipated.
+
+That told us something important: DeerFlow wasn't just a research tool. It was a harness — a runtime that gives agents the infrastructure to actually get work done.
+
+So we rebuilt it from scratch.
+
+DeerFlow 2.0 is no longer a framework you wire together. It's a super agent harness — batteries included, fully extensible. Built on LangGraph and LangChain, it ships with everything an agent needs out of the box: a filesystem, memory, skills, sandbox-aware execution, and the ability to plan and spawn sub-agents for complex, multi-step tasks.
+
+Use it as-is. Or tear it apart and make it yours.
+
+Guides
+
+Each guide is the full reference for its topic. Open the one you need.
+
+| Topic | Guide |
+| --- | --- |
+| Models, providers, config.yaml, environment variables | Configuration |
+| DeepSeek web search, thinking mode and citation excerpts | DeepSeek Web Search |
+| DDG web search source filters | DuckDuckGo source filters |
+| Docker, local development, upgrades, production deployment | Running the Application |
+| Workspace file tools, isolated shell providers, uploads and outputs | Sandbox |
+| boxd machines, bounded output copies and cleanup retries | boxd sandbox provider |
+| BytePlus veFaaS cloud sandboxes, SigV4 control plane and optional TOS mounts | veFaaS sandbox provider |
+| Skills, built-in tools, script workflows, Claude Code integration | Skills & Tools |
+| MCP servers and model-specific image handling | MCP Server, Image results |
+| Sub-agents, task delegation and optional SQLite checkpoint history | Sub-Agents, Inspect one thread's child history, Tool restrictions, Batch recovery and outcome diagnostics |
+| Published extensions and installation | Extension directory |
+| Agent teams, SQLite/PostgreSQL persistence and shutdown behavior | Agent teams extension |
+| Long-term memory | Long-Term Memory |
+| OpenViking memory backend and OpenViking SuperAgent runtime | OpenViking Integration |
+| Session goals, context compaction, todo counters, task notes, evidence-based decisions | Context, Goals and Agent Decisions |
+| Private knowledge retrieval (RAGFlow) | Private Knowledge Retrieval |
+| Agentic browser control | Agentic Browser Control |
+| Projects, instructions, document shelf | Projects |
+| Scheduled tasks | Scheduled Tasks |
+| Feishu, Slack, Telegram, Discord, DingTalk and other IM channels | IM Channels |
+| GitHub webhooks and tool setup | GitHub Event-Driven Agents |
+| File attachments, downloads and Office previews | File Previews |
+| Token usage dashboard, workspace, chat archive | Workspace UI |
+| Terminal workbench | Terminal Workbench (TUI) |
+| Personal access tokens, stream actions, embedded Python client | API Access and Python Client |
+| Trace correlation, LangSmith, Langfuse, Monocle | Tracing and Observability |
+| Deployment risks, admin model, security recommendations | Security Notice |
+
+Recommended Models
+
+DeerFlow is model-agnostic — it works with any LLM that implements the OpenAI-compatible API. That said, it performs best with models that support:
+
+- Long context windows (100k+ tokens) for deep research and multi-step tasks
+- Reasoning capabilities for adaptive planning and complex decomposition
+- Multimodal inputs for image understanding and video comprehension
+- Strong tool-use for reliable function calling and structured outputs
+
+More Documentation
+
+- Install.md - Setup instructions written for coding agents
+- Configuration Reference - Every config.yaml option
+- Backend Architecture - Backend architecture and API reference
+- Conversation Sharing - Expiring snapshots, file links and previews, and workspace copies
+- Architecture Overview - How the services fit together
+- Contributing Guide - Development environment, workflow and tests
+- Changelog - Release notes
+
+⚠️ Security Notice
+
+DeerFlow can execute commands and read and write files. It is designed to run in a local trusted environment, and a Gateway admin account is equivalent to code execution on the host. Before you deploy it on a server or expose it to a network, read the full Security Notice and SECURITY.md.
+
+Runtime tool approval is disabled by default. The Gateway warns at startup when it is disabled. See Skills & Tools for configuration.
+
+Contributing
+
+We welcome contributions! Please see CONTRIBUTING.md for development setup, workflow, and guidelines.
+
+License
+
+This project is open source and available under the MIT License.
+
+Acknowledgments
+
+…（内容已截断）
