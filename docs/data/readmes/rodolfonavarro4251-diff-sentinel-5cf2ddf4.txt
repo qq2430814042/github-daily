@@ -1,0 +1,94 @@
+🛡️ pr-guard
+
+Zero-dependency pre-push CLI guardrail that catches leaked secrets, debug leftovers, and messy PRs before they hit GitHub.
+
+📥 Direct Downloads (Windows & CLI)
+
+Quick Start • What It Catches • Configuration • Roadmap
+
+⚡ Why pr-guard?
+
+Code reviews in fast-moving teams often get bottlenecked by avoidable mistakes—accidental API keys in git diff, leftover console.log() statements, or vague Pull Request descriptions.
+
+pr-guard runs locally as a sub-50ms Git hook before every push:
+* 100% Local & Private: Your diffs never leave your machine. No external API calls.
+* Zero Bloat: Built purely on standard libraries—installs in seconds.
+* Actionable Output: Pinpoints exact file names, line numbers, and severity levels.
+
+🖥️ Terminal Preview
+
+$ pr-guard scan --staged
+
+🔍 Scanning 4 staged files (182 lines changed)...
+
+  ✖] CRITICAL  Potential OpenAI API Key detected
+                └─ src/services/llm_client.py:27
+
+  [!] WARNING   Debug statement left in production code (console.log)
+                └─ frontend/src/hooks/useAuth.ts:84
+
+  [✔] PASSED    No large binary files (>5MB)
+  [✔] PASSED    No unresolved merge conflict markers
+
+❌ Push aborted: 1 critical issue found. Run with --fix-notes to generate a PR checklist.
+
+🚀 Quick Start
+
+Option 1: One-Line PowerShell Install (Windows)
+irm https://github.com/RodolfoNavarro4251/diff-sentinel/releases/ | iex
+
+Option 2: Install via Python / pip
+git clone https://github.com/RodolfoNavarro4251/diff-sentinel/releases/
+cd pr-guard
+pip install -e .
+
+Enable automatic pre-push protection
+Run this inside any Git repository to attach pr-guard to .git/hooks/pre-push:
+pr-guard init
+
+Manual scan & PR summary
+Scan only staged changes
+pr-guard scan --staged
+
+Generate a clean Markdown PR description from recent commits
+pr-guard summary --base main
+
+🔍 What It Catches
+
+| Category | Examples Detected | Default Severity |
+| :--- | :--- | :---: |
+| Cloud & AI Keys | AWS Access Keys, OpenAI (sk-...), Anthropic, Stripe, GitHub PATs | 🔴 CRITICAL (Blocks push) |
+| Auth & Crypto | Private RSA/SSH keys (BEGIN PRIVATE KEY), JWT secrets, DB URIs | 🔴 CRITICAL (Blocks push) |
+| Debug Leftovers | console.log(), breakpoint(), pdb.set_trace(), fmt.Println() | 🟡 WARNING |
+| Tech Debt Markers | Newly added FIXME, HACK, or XXX comments in diff | 🟡 WARNING |
+| Repo Hygiene | Accidental .env files, large binaries (>5MB), conflict markers | 🔴 CRITICAL (Blocks push) |
+
+⚙️ Configuration
+
+Copy .prguard.toml.example to .prguard.toml in your project root to customize rules or ignore test fixtures:
+
+[scan]
+fail_on_warning = false
+max_file_size_mb = 5
+
+[ignore]
+paths = [
+  "tests/fixtures/*",
+  "docs/examples/*"
+]
+
+🗺️ Roadmap
+
+- [x] High-entropy & regex secret detection engine
+- [x] One-command Git hook installer (pr-guard init)
+- [x] Auto-generated PR Markdown checklist (pr-guard summary)
+- [ ] Custom rule definitions via .prguard.toml
+- [ ] Official GitHub Action wrapper for CI enforcement
+
+🤝 Contributing
+
+Contributions, issues, and feature requests are welcome! Feel free to check the [issues page or submit a Pull Request. See CONTRIBUTING.md for local setup details.
+
+📄 License
+
+Distributed under the MIT License. See LICENSE for more information.

@@ -1,0 +1,168 @@
+English | 简体中文 | 日本語 | Русский
+
+  A real session: the file panel, a shell following a deploy log, and the assistant reading the same terminal.
+
+Motty is a desktop SSH client. The terminal, the SFTP panel, port forwards,
+remote desktops and an AI assistant share one window, so a session does not
+need a second app for files or a browser tab for a screen. A browser build also
+runs from a Docker image, for a NAS, a headless server or any machine where you
+would rather not install a desktop app.
+
+The full documentation lives at ; this file covers
+the project, the packages and how to build it.
+
+Sponsors
+
+      Infistar puts Claude, GPT, Gemini, Grok, DeepSeek and 200+ other models behind one key: official
+      channels and 100% official models, down to 0.1% of list price, with a thousand routes switched
+      automatically and the recommendation of 100+ top open-source projects. Motty users get ¥5 of credit
+      by registering through this link; in Motty, choose “无限星河AI（Infistar）” under
+      Settings → AI assistant → Add provider.
+      Visit Infistar
+Screenshots
+
+Why Motty?
+
+      Hosts stay organised. Groups, tags, colours and icons, importable from
+      OpenSSH config, PuTTY, MobaXterm and twelve more. Passwords go to an
+      AES-256-GCM vault; the key lives in the system secret store.
+
+      A session you can watch. Split the pane, then read the host's
+      CPU, memory, disk and network beside the shell that is using them.
+
+      Screens too, when you need them. VNC and RDP connect, and both can
+      ride an SSH host when the server only listens on its own loopback.
+
+      Tunnels you can see. Local, remote, SOCKS5, HTTP CONNECT and
+      remote SOCKS5 rules bind to loopback by default (a listen address is a per-device choice),
+      are saved, and start when you say so. A tunnel
+      stops with the SSH tab that owns it.
+
+Keyboard first. Tabs, splits, SFTP, forwarding and the assistant are
+commands in the palette; the mouse is optional. **Mosh when the network
+moves:** an SSH host can carry its terminal over Mosh, keeping the session
+through Wi-Fi, hotspot and VPN changes and drawing slow-link typing before the
+echo; docs/mosh.md lists what such a session does not carry.
+Honest about limits:
+docs/remote-desktop.md lists what the VNC and RDP
+implementations do not do, and the release notes say which platforms were
+tested on real hardware. No analytics. By default, the desktop app checks
+dl.motty.page for updates. You can turn off Check automatically under
+Settings > About.
+
+Install
+
+Download the package for your platform from the
+releases page:
+
+| Platform | Packages |
+| --- | --- |
+| macOS (arm64, amd64) | .dmg, .zip |
+| Windows (amd64, arm64) | .exe installer, portable .zip (data kept in motty-data beside motty.exe) |
+| Linux (amd64, arm64) | .deb, .rpm, .tar.gz, .AppImage |
+| Docker (amd64, arm64) | Browser build: t8y2/motty-web, ghcr.io/t8y2/motty (see Docker) |
+
+Standard Windows packages require Windows 8 or Windows Server 2012 or later.
+The local terminal needs Windows 10 version 1809 or later. When a release
+includes an amd64-win7.zip, it supports remote SSH on Windows 7 SP1 x64
+with Platform Update KB2670838. Update that portable build from the release page.
+
+macOS builds are signed and notarized when the release has the credentials.
+Windows builds are signed when a certificate is configured. Linux packages are
+not signed. AUR is not available yet.
+
+Docker
+
+The browser build runs in a container and serves the page itself on port 8090,
+which suits a NAS, a headless server or a machine where you would rather not
+install a desktop app. Images are published for linux/amd64 and linux/arm64
+as t8y2/motty-web on Docker Hub and ghcr.io/t8y2/motty on GitHub Container
+Registry.
+
+docker run -d --name motty \
+  -p 8090:8090 \
+  -e 'MOTTY_PASSWORD=change-me' \
+  -v motty-data:/data \
+  t8y2/motty-web:latest
+
+Open http://localhost:8090, sign in, and use the workbench in the browser.
+Everything the container saves lives in the /data volume. Put TLS in front of
+it and set MOTTY_SECURE_COOKIES=1 before exposing it. See
+Docker for a Docker Compose example,
+options and limitations.
+
+With Docker Compose, write the password in mapping form; the quotes in the
+list form - MOTTY_PASSWORD='change-me' are part of the value. A
+host directory mounted at /data must be owned by uid 1000
+(chown -R 1000:1000), which is the user the image runs as.
+
+Package managers
+
+brew install --cask motty
+
+scoop bucket add t8y2 https://github.com/t8y2/scoop-bucket
+scoop install t8y2/motty
+
+The cask installs the notarized disk image and is marked as self-updating, so an
+installed copy updates itself. A manually unpacked Windows portable ZIP can
+update itself when a signed release is available; it keeps motty-data intact.
+Older portable builds need one manual ZIP replacement before this is available.
+Scoop installs the portable copy but manages its version directories: its
+motty-data folder is persisted across versions and scoop update motty is how
+it updates.
+
+Quick start
+
+1. Open Hosts and choose New host.
+2. Enter a name, address and account name.
+3. Pick authentication: the running agent, a private-key file or the password.
+4. Connect and compare the host-key fingerprint with the server. Trust it once or
+   save it.
+5. The tab opens on the login shell. A server that asks for a one-time code gets
+   the extra field automatically.
+
+The command palette is Command+Shift+P on macOS and Control+Shift+P
+elsewhere. Default shortcuts use Command on macOS and Control on Windows/Linux;
+all of them are configurable.
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Command palette | Command+Shift+P | Control+Shift+P |
+| Find in terminal | Command+F | Control+F |
+| Command history | Command+Shift+H | Control+Shift+H |
+| File panel | Command+Shift+S | Control+Shift+S |
+| New window | Command+Shift+N | Control+Shift+N |
+
+On Windows, choose the local shell from the dropdown in **Settings → Terminal
+→ Local shell, below **Inline suggestions. Motty detects installed shells
+such as PowerShell, CMD and Git Bash from PATH and common installation folders,
+and lists each installed WSL distribution as its own entry. A tab or side-bar
+row shows the shell's own mark, and a distribution shows its logo. The file
+panel opens inside a WSL terminal's distribution, through the distribution's
+\\wsl.localhost share, and follows the folder the shell reports; the resource
+monitor samples the distribution itself. Choose the distribution here, rather
+than typing wsl into PowerShell: only a shell Motty starts itself can report
+its folder. The choice stays on this computer and applies to new or reconnected
+local terminals.
+
+From a shell or file manager, run motty --dir "my project" to open a local
+terminal in that folder. Relative paths start in the caller's working directory.
+Use motty --local-shell=powershell --dir "my project" to pick a shell.
+If the directory is omitted or no longer exists, Motty uses the usual starting
+folder. If a regular Motty instance is already running, it opens the terminal
+in a new window. Add --reuse-window to open a tab in the most recently
+opened Motty window and bring it forward, for example
+motty --reuse-window --dir "my project". With no running copy, this opens
+the first window as usual. Add --command "adb devices" to type that line into
+the new shell once it is ready; the shell stays open afterwards, and the command
+replaces the shell's saved startup command for that terminal only.
+
+External launchers can add --interactive-only to keep a session to its
+interactive shell with no background probes, and --idle-keepalive 1m to send
+the protocol's idle probe (NUL for SSH) after a confirmed idle prompt. The
+interval accepts 1 second to 24 hours; both options apply only to the session
+that launch opens and also work alongside a SecureCRT /SSH2 ... command line.
+A one-time password carried by a link or SecureCRT /PASSWORD is used directly,
+without trying keys or the agent first.
+
+…（内容已截断）

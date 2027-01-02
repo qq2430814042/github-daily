@@ -5,14 +5,18 @@ Evaluate and improve AI agent skills and plugins: quality, security, overlap, co
 SkillEvaluator checks AI agent skills and plugins, and measures a skill's effect
 on task results: start with quality checks, then compare runs with and without a skill.
 
-Catch skill issues before merge. Connect your repository to SkillEvaluator with a
-CI template
-for automated quality and security gates, without building or maintaining
-evaluation code.
+The CI template
+automates skill quality and security checks before merge without maintaining evaluation code.
 
 Agent skills are folders of instructions and supporting files defined by the
 Agent Skills specification. SkillEvaluator is part of
 the NVIDIA Verified Skills pipeline.
+
+Skill Validator Demo
+
+Watch on GitHub.
+
+https://github.com/user-attachments/assets/9836b961-b3a1-4ed4-a435-0b94fd8b1153
 
 Get started
 
@@ -49,7 +53,7 @@ Check every skill change. Run in your GitHub repo to open a setup PR:
 
 skillevaluator ci init
 
-Guided setup and CI templates for GitHub and GitLab.
+Start here: Guided setup for GitHub and GitLab.
 
 Add the skill to Claude Code, Codex or another agent:
 
@@ -108,19 +112,22 @@ free prototyping, subject to access terms and rate limits.
 2. Open a model page, select Get API Key, and generate your key.
 3. Complete scanner setup, start Docker, and prepare a reviewed dataset. Install every tier, set the provider and key, then validate:
 
-pip install "skillevaluatorall]"
+python -m pip install "skillevaluatorall]>=1.4.0"
 export SKILL_EVAL_LLM_PROVIDER=nv_build
 export NVIDIA_API_KEY='nvapi-...'
 skillevaluator validate ./my-skill
 
-Without --tiers, validate runs all three. The key covers embeddings and chat
-in Tier 2 and supported agents in Tier 3; add --llm for model checks in Tier 1.
-For uv or GitHub installations, use the matching [all-tier install instead of the pip command above. Tier 3 also
-needs Docker running; add --tiers 1,2 to skip it. More in
+validate runs all three tiers. Add --llm for Tier 1 model checks.
+For uv or GitHub, use the matching
+[all-tier install.
+Tier 3 uses Docker by default. Use --tiers 1,2 to skip it. See
 Run the combined pipeline, the
 Build walkthrough and provider configuration.
 
 Bring skill evaluation to your repository
+
+Start here: Repository integration guide,
+install to first passing check on GitHub or GitLab. Below is the summary.
 
 Minimal setup. No evaluation code to write or maintain. Choose your skill
 folders and thresholds to get automated validation, security scanning and
@@ -143,23 +150,20 @@ skillevaluator ci init
 Choose checks and optional hosted feedback, then review the setup PR.
 CLI setup guide.
 
-Manual setup: copy a filled-in template from CI templates.
-No local CLI needed.
+Manual setup (no CLI): copy a filled-in template from CI templates.
 
 | Your repository | Ready-to-use template | Copy destination |
 | --- | --- | --- |
 | GitHub | Skill checks | .github/workflows/skill-checks.yml |
 | GitLab | Skill checks | .gitlab-ci.yml, or merge into your existing pipeline |
-| GitHub PR comments without hosting | Optional comments | Second workflow; complete comment setup |
+| GitHub PR comments without hosting | Optional comments | Setup for pinned and stable scans |
 | GitHub hosted reports and PR comments | Optional publisher | Second workflow; complete publisher setup |
 
-Choose one optional feedback workflow. These templates run Tier 1 quality and
-security checks without a model key; see all-tier CI setup
-to add deduplication and live agent evaluation.
+Pick one optional feedback workflow. These run Tier 1 checks without a model
+key; all-tier CI setup
+adds deduplication and live agent evaluation.
 
-See GitHub and
-GitLab setup,
-template reference and report examples.
+Also: template reference and report examples.
 
 Three-tier overview
 

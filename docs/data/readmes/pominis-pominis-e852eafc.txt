@@ -1,0 +1,96 @@
+Pominis
+
+The open source AI studio for interactive series.
+
+  pominis.com ·
+  Play a story ·
+  Try the format in your browser ·
+  Documentation ·
+  Discussions ·
+  Discord ·
+  简体中文 ·
+  日本語 ·
+  한국어 ·
+  Español
+
+About
+
+Write one sentence and make a series people can play. An AI writes, draws, voices and films it with you, and your viewers decide what happens next.
+
+- You direct. Start with an idea, a script, your own clips or a finished film. Tell the assistant what to change, rearrange scenes on the board, or cut shot by shot on a timeline.
+- It stays consistent. Characters look and sound the same from shot to shot, and the next episode remembers what the viewer chose in the last one.
+- Nobody gets stuck. A checker tries every state a viewer can be in, up to 200,000, and proves that each path reaches an ending.
+- It belongs to you. A finished story is one file in an open format. It plays offline, on any web page, or on pominis.com, where you can charge for an episode.
+- See how it was made. An open work shows every scene, choice and cut, and for what an AI drew the prompt, the model and the reference images. Look inside one. Many can be remixed.
+
+Products
+
+| | For |
+|---|---|
+| Desktop app | working on your own computer, with your files where they are, also offline. macOS (Apple silicon) and Windows |
+| Online Studio | starting right away, with nothing to install |
+| pominis.com | playing what others have made, and publishing your own, free or at your price |
+| Story kit | a story on your own page, a player or a tool of your own: npx pominis-story |
+
+Installation
+
+As an app for macOS (Apple silicon) and Windows, the easiest way: pominis.com/download
+
+In your browser, with nothing to install: studio.pominis.com
+
+From source, on macOS or Linux, with Node.js 22.18 or newer, pnpm and ffmpeg (on a Mac: brew install node pnpm ffmpeg):
+
+git clone --depth 1 https://github.com/Pominis/pominis.git && cd pominis
+npm link        # installs the command pominis
+pominis demo    # try it: no key, no account, no cost
+pominis start   # the Studio for real use
+
+npm link needs write access to npm's global folder. Without it, use node pominis/cli.mjs demo and node pominis/cli.mjs start. The first run downloads about 450 MB of packages, takes a few minutes and needs 6 GB of free disk space, of which it uses about 2 GB. Windows: use WSL (not tested yet).
+
+In your own coding agent, on any system with Node.js, without the Studio. Works with Claude Code, Codex, Cursor and others:
+
+npx skills add Pominis/pominis
+
+Models and keys
+
+The assistant can be Claude Code, Codex or another agent you are already signed in to, any model through an API key, or a model on your own computer. Pictures, voices, music and video come from services you connect in Settings; one OpenRouter key covers them all. Or sign in to Pominis and use your account's credits. You see the price before you confirm.
+
+When Claude Code, Codex or another agent of yours asks for permission while it works on a project, the Studio approves the request without showing it to you: read SECURITY.md first.
+
+The Studio has no telemetry. It reads the public community for its first page; the downloaded app also looks for newer versions.
+
+Community
+
+pominis.com is where series are played, taken apart and published.
+
+- Learn from finished works. Open a whole project, with every scene, choice and cut, and the prompts behind its shots: ZEPHYR, Flowers, KOK BORU. Remix in Studio makes it a project of your own.
+- Publish yours, free or at your price. You receive 80% of each sale and tip, after the payment fee.
+- Extend the Studio. A plugin adds an editor or a service; a skill teaches the assistant a new way to work.
+- Talk to us in Discussions or on Discord.
+
+Documentation
+
+| | |
+|---|---|
+| Guide | how to make your first series in the Studio |
+| Story kit | write by hand, check, pack, and put a story on your own page |
+| The format | every field and rule, with a JSON Schema |
+| Reference | commands, the player's page, typed functions, every checker message |
+| Plugins | read and edit stories from your own tab in the Studio |
+| How the code is laid out | folders, builds, tests |
+
+Status
+
+Version 0.1. The apps for macOS and Windows are at pominis.com/download; the one for macOS is signed and notarized, the Windows installer is not signed yet. The player has not been tested on many real phones. Read SECURITY.md before you open someone else's project.
+
+Contributing
+
+Issues and pull requests are welcome, in English or Chinese. CONTRIBUTING.md takes you from a clone to a pull request; the good first issues do not require knowing the whole codebase. If you know how to write a story with choices, the pages that teach the assistant are plain text and open to improvement.
+
+Licence
+
+The Studio is under the GNU AGPL, version 3: use, change and sell it, and share the source of any changed version that you give out or let others use over a network. The story kit, the player and the agent skill are under the Apache License 2.0: put them into anything. LICENSING.md has the details. Parts by others keep their own licences; the format specification and the example stories are under CC BY 4.0. What you make with the Studio is yours, including for commercial use; what you generate with the credits of a free Pominis account is for non-commercial use. The Pominis name and logo are not covered by the licence.
+
+Built with OpenFilm, OpenFMV, OpenDirector, React, Mediabunny, FFmpeg and many more: NOTICE.md names all of them, with their licences.
+
+The footage in the picture above is from Charge, © Blender Foundation, CC BY 4.0, adapted.

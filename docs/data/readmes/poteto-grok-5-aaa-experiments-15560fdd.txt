@@ -1,0 +1,80 @@
+Grok AAA Experiments
+
+Ten animated 3D scenes that render live in the browser. Each scene was challenged to make its own custom engine, written in JavaScript and shader code (plus one WebAssembly physics module), with no 3D library.
+
+Built with Grok 5.
+
+This is a one-time release of the source. It is provided as is and is not actively maintained. We didn't spend any time on code quality or maintenance, so the code may be hard to read.
+
+Run it
+
+You need Node.js 22.15 or later and a recent desktop browser with WebGPU, such as Chrome or Edge.
+
+npm start
+
+Then open http://127.0.0.1:8080/. Nothing needs to be installed to run the gallery. To use another port, run npm start -- 9000.
+
+The scenes are demanding. They were developed and tested in Chrome on Apple silicon Macs. There, a scene takes about 15 to 50 seconds to load the first time and the browser uses between 2 and 9 GB of memory, so 16 GB of memory is a comfortable amount. Other browsers and GPUs may be slower or may fail to start a scene. The Watchmaker uses WebGL 2. When a browser cannot run a scene, the gallery plays a recording of it.
+
+Scenes
+
+| Scene | Setting | Graphics API | Length |
+|---|---|---|---|
+| Storm Lighthouse | North Atlantic storm | WebGPU | 18 s |
+| Fox at First Light | Birch forest at dawn | WebGPU | 17 s |
+| Neon Night Market | Cluttered food stall | WebGPU | 15 s |
+| Glass Conservatory | Victorian iron and glass | WebGPU | 25 s |
+| The Watchmaker | Mechanical movement, macro | WebGL 2 | 24 s |
+| Caldera Wyrm | Volcanic caldera | WebGPU | 30 s |
+| Manta Reef | Coral reef | WebGPU | 36 s |
+| Orbital Foundry | Spacewalk on Starship | WebGPU | 40 s |
+| Iron Horse Pass | Alpine timber trestle | WebGPU | 35 s |
+| Väderskär | A Swedish island in summer | WebGPU | 34 s |
+
+Controls
+
+| Action | Input |
+|---|---|
+| Play or pause | Space |
+| Step one frame | Left and right arrows |
+| Free camera | V |
+| Move in free camera | W A S D, drag to orbit, scroll to zoom |
+| Reset the free camera | R |
+| Frame stats | G |
+| Full screen | F |
+| Next or previous view mode | M and Shift+M |
+| Previous or next scene |  and ] |
+
+The view menu beside the frame rate counter switches a live scene to views such as wireframe, lighting only, normals and depth. The modes on offer differ by scene.
+
+Each scene has its own address, such as /scene/storm-lighthouse. Add ?t=5 to start five seconds in. To open it in a view mode, add mode, as in ?t=5&mode=wireframe. The address follows the mode you pick, so you can copy it to come back to the same view.
+
+Layout
+
+| Path | Contents |
+|---|---|
+| server.mjs | Local web server with no dependencies |
+| gallery/ | The gallery web app: home page, viewer and info panel |
+| gallery/app/views/ | View modes, with one adapter per scene |
+| gallery/catalog.json | List of scenes |
+| scenes// | Engine, scene code and precomputed data of one scene |
+| media// | Thumbnails and preview clips, and the fallback recording |
+| warm/ | Recorded shaders that the gallery compiles early to shorten loading |
+
+Every scene starts in scene.js, which exports mount(canvas, options). gallery/app/frame-host.js loads it in an iframe and drives its clock and camera.
+
+Much of the geometry, lighting and simulation data was computed ahead of time and is stored in the scene folders. The tools that produced that data are not included. Several engines check their own source code against stored fingerprints, so editing a file can switch off cached data or change how a scene loads. The modules of The Watchmaker are in scenes/watchmaker/fast/modules/, and the server packs them into the single bundle its loader expects.
+
+Lint and formatting
+
+npm install
+npm run lint
+npm run format
+
+Linting uses [oxlint. The configuration in .oxlintrc.json relaxes a few rules for the scene code, where rewriting working code could break the stored fingerprints.
+
+Formatting uses Prettier. npm run format:check checks it without writing. .prettierignore lists data files and any code whose exact text an engine reads.
+
+License
+
+Released under the MIT License. Third-party code and data are excluded from that license and keep their own terms, listed in THIRD_PARTY_NOTICES.md. In particular, the map data derived from OpenStreetMap in the Väderskär scene is available under the Open Database License 1.0. The license grants no rights to any trademarks or names that appear in this project.

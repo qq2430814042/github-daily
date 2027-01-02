@@ -1,0 +1,117 @@
+Crayon Humans
+
+A 3D character editor that runs in the browser — open-source, local-first, and zero install.
+
+Pick a person, change the body, face, skin, hair and clothes, sculpt by hand, choose from more than 2,000 animations, and export for Blender, Unity, Unreal, Godot, Three.js or as a plain file. There is no account and no server. Your characters stay on your computer.
+
+Built by Crayon — watch the walkthrough on YouTube, try Crayon to turn your characters into full playable 3D games, or join the Crayon Discord to share what you make and drop feedback.
+
+Run it
+
+You need Node.js 20 or newer.
+
+1. Get the files. With Git:
+
+git clone https://github.com/hyp3rclaw/crayon-humans.git
+cd crayon-humans
+
+Without Git: press Code, then Download ZIP, and unpack it. In a terminal, go into the unpacked folder:
+
+cd path/to/crayon-humans-main
+
+2. Start it. There is nothing to install, so no npm install:
+
+npm start
+
+3. Open http://localhost:8080 in your browser. To stop it, press Ctrl + C in the terminal.
+
+For another port: PORT=9000 npm start. Chrome, Safari and Firefox work, see which browsers were tested.
+
+The files take about 280 MB, most of it textures, clothes and animations. With its history, a clone needs about 500 MB of disk.
+
+Start here
+
+The tutorial goes from an empty folder to a character that you walk around with on your own web page, in about 15 minutes.
+
+| Guide | What is in it |
+| --- | --- |
+| Tutorial | The whole way, step by step, with pictures. Also for Blender, Godot, Unity and Unreal |
+| The editor | Every screen, with numbered pictures |
+| The human rig | Every bone and what it does, joint angles, skin weights, the 52 face shapes, names in Unity, Unreal and Mixamo |
+| Animations | Find, edit and bring your own |
+| Export | Detail levels, file types, programs, and using a character in code |
+| Scripting | Control the editor with JavaScript or an AI agent |
+| AGENTS.md | The short page for Codex, Claude Code, Cursor and other AI agents that work in this folder |
+| How it works | The code, for people who want to change it |
+| When something goes wrong | Problems and questions |
+
+The rig
+
+All people share one skeleton with the bone names of the Unreal mannequin, full hands, 52 face shapes and helper bones that keep elbows, knees and wrists in shape. The human rig explains it with pictures.
+
+Export
+
+Press Export at the top.
+
+- Every detail level (LOD 0 to 3) has its own download, with its triangle count and size.
+- So does every asset: body, hair, top, bottom, shoes, animations and pieces you made. They share one skeleton. The body leaves out skin that the clothes cover, so it fits that outfit only.
+- Formats: GLB, FBX, USDZ, VRM, glTF, BVH, OBJ, STL and PLY.
+- Send to a program makes a zip for one program. Its add-on finds the zip, asks you, and brings the character in.
+
+Save file keeps a character so that you can open it again later.
+
+Add-ons
+
+| Program | Version |
+| --- | --- |
+| Blender | 4.2 or newer |
+| Unity | 2021.3 or newer |
+| Unreal | 5.3 or newer |
+| Godot | 4.3 or newer |
+| Three.js and other code projects | Node.js 18 or newer |
+
+Get them on the export screen. The sources are in addons/. The Unity and Unreal add-ons have not been run in those programs yet. Export says what was tested where.
+
+What is where
+
+| Folder | What it is |
+| --- | --- |
+| site/ | The editor, as the browser loads it |
+| site/ui/ | Panels, icons, typefaces and the export screen |
+| site/t, site/fab, site/wear, site/q, site/play | Textures, fabrics, clothes and body shapes |
+| site/moves_, site/more_, site/cmu_* | Animations |
+| site/see/ | MediaPipe, for reading a pose or a face from a picture |
+| docs/ | The guides |
+| examples/threejs/ | A small page to walk around with your character |
+| addons/ | Sources of the add-ons |
+| source/cloth.c | The cloth solver, in C |
+| tools/cloth.mjs | Builds the cloth solver, npm run cloth |
+| tools/addons.mjs | Packs the add-ons into site/addons.json |
+| test/ | Automatic checks, npm test |
+
+The tools that made the bodies, clothes and animations are not included, so the data files cannot be rebuilt from here. The cloth solver can: its source is source/cloth.c.
+
+Try Crayon, Feedback & Community
+
+Crayon Humans is built by Crayon.
+
+- Try Crayon: app.usecrayon.ai — build and play 3D games with your characters.
+- YouTube walkthrough: Watch the demo — see Crayon Humans in action.
+- Discord (feedback & showcase): discord.gg/G2WgtQnN8g — drop feedback, request outfits/animations, or share what you made.
+- X / Twitter: @TusharXo — updates, demos, and releases.
+- Bugs & feature ideas: Open an issue right here on GitHub.
+- Direct contact: . For a security problem, see SECURITY.md.
+
+If Crayon Humans saved you time or made it into your project, drop a star on this repository — it helps more creators and game developers discover it.
+
+Licences
+
+| Part | Licence |
+| --- | --- |
+| Code | Apache 2.0 |
+| Blender add-on | GPL 3.0 or later |
+| Art and the characters you export | CC BY 4.0 |
+
+Credit for art and characters: "Made with Crayon Humans by Crayon".
+
+Work by other people keeps its own licence. CREDITS.md lists every source. The CMU motion data may be used in games and other products, but must not be sold on its own as animations.

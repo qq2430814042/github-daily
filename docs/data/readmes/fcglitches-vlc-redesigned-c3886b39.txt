@@ -1,0 +1,113 @@
+Website &nbsp;·&nbsp; Watch the trailer (70 s) &nbsp;·&nbsp; What's new &nbsp;·&nbsp; What's missing
+
+An unofficial project, not made by VideoLAN. Design by Juxtopposed.
+
+VLC plays almost anything. This gives it an interface you'll want to look at, on your computer, your phone and your TV. Every window below is the real app, recorded while it played.
+
+Paste your provider's M3U link or Xtream login and your channels appear, with the guide if the list names one. Search by channel or by what's on, and keep your favorites. Backspace goes back to the last channel. Links and passwords are stored encrypted. No channels are included.
+
+Subtitles can be found online without an account, then resized and moved while the film plays. Each line is marked on the seek bar, and pointing at a mark shows what is said there. Pick the same language a few times and new videos start with it.
+
+Buttons go wherever you drag them. There are more than thirty, from frame stepping to lyrics, and any you don't want can go.
+
+Choose dark, light, or the same as your computer.
+
+Shift+L marks the start and end of a part to repeat. E steps one frame, and Shift+Space plays in reverse. The panels open beside the picture, so you see each change as you make it.
+
+The visualizers are drawn from the sound. Click a line of the lyrics to jump to it.
+
+The Mac and Linux app is new and built from the same code as the Windows one. What's different
+
+Playback continues when you leave the app or lock the phone. Double-tap to skip, swipe for brightness and volume, lock the controls, or shrink the film to picture in picture.
+
+It's the same APK. OK pauses, left and right jump, and holding them seeks. A game controller works on the TV, and with your phone.
+
+Everything else
+
+- Picture: HDR10 and Dolby Vision profile 5, hardware decoding, colour and sharpness filters, zoom, rotate, crop
+- Sound: equalizer, up to 200% volume, night mode, loudness levelling, headphone surround, audio delay
+- Library: Continue Watching, albums, artists and genres, playlists, podcasts, radio, search
+- Seeking: frame previews, a waveform for music, chapters, bookmarks, type a time to go there
+- Capture: record what plays, take snapshots, record the screen, convert files
+- Around the house: picture in picture, sleep timer, control from your phone's browser, casting (untested)
+
+That list is for Windows. Mac and Linux have most of it. Android has the equalizer, sleep timer, bookmarks, playlists, podcasts and network streams.
+
+Keyboard shortcuts
+
+| | | | |
+|---|---|---|---|
+| Space | Play or pause | V | Next subtitle track |
+| ← → | Jump back or ahead | Ctrl + / − / 0 | Subtitle size |
+| E, Shift+E | Next, previous frame | Shift+↑ ↓ | Move subtitles |
+| Shift+Space | Play in reverse | G H | Subtitle delay |
+| Shift+L | A-B loop | B, J K | Audio track, audio delay |
+| * ]* | Slower, faster | A, C | Aspect ratio, crop |
+| Y | Lyrics | Ctrl+T | Picture in picture |
+| Page Up / Down | Change channel | Ctrl+L | Library |
+
+You can change most of them under ⋯ → Keyboard Shortcuts in the app. On a Mac, ⌘ works as Ctrl, which is what the menus still say.
+
+Mac and Linux
+
+Mac: the app isn't notarised by Apple, so macOS blocks it the first time. Allow it under System Settings → Privacy & Security → Open Anyway. VLC itself doesn't have to be installed.
+
+Linux: install the package with sudo apt install ./vlc-redesigned_1.1.1_amd64.deb, which also brings libVLC. The AppImage needs VLC from your distribution.
+
+Not in these versions: HDR output, recording the screen or the computer's sound, capture devices and the icon next to the clock. Saved TV links are encrypted here too, but the key is a file only your account can read, not one the system guards as on Windows.
+
+They have only run on test machines so far, Ubuntu 24.04 and macOS, with scripted input and no speakers. If you try one, [say how it went.
+
+Privacy
+
+There is no telemetry. What may go online is off until you choose it:
+
+- Subtitles ask OpenSubtitles with a fingerprint of the file, then its title.
+- Lyrics send the artist and title to LRCLIB when you press Search.
+- New versions ask GitHub once a day. Nothing downloads or installs by itself.
+
+Streams, podcasts, radio and TV lists connect to the addresses you add.
+
+Not done yet
+
+- Casting finds devices through libVLC but hasn't been tested on a real Chromecast or DLNA device. Tell us how it goes.
+- English only for now.
+- Mac and Linux are new and little tested. GNOME, KDE and Wayland desktops and other distributions haven't been tried.
+- Android doesn't have live TV, online subtitles, lyrics, the A-B loop or the light theme yet.
+- Android TV has been tested on the Android 16 emulator, not on a real television.
+- Game controllers on Android have been tested with simulated input, not with a real controller.
+- Changing the theme restarts the app.
+- The Windows files aren't code-signed, so Windows may warn about an unknown publisher, and macOS asks as described above. Checksums are with each release.
+
+Build it yourself
+
+Windows: the .NET 9 SDK.
+
+git clone https://github.com/FCGLITCHES/vlc-redesigned
+cd vlc-redesigned
+dotnet run --project src/VlcRedesign -c Release
+
+Mac and Linux: the .NET 10 SDK, and VLC installed.
+
+dotnet run --project src/VlcRedesign.Desktop -c Release
+
+Android: JDK 17 or later and the Android SDK.
+
+cd android
+./gradlew assembleDebug
+
+Want to help? Start with CONTRIBUTING.md. What changed is in the changelog.
+
+Credits
+
+The design is by Juxtopposed, from the video about redesigning VLC. This project turns the VLC Redesign (Community) file, licensed CC BY 4.0, into working apps. It was adapted for Windows and touch, and some icons and screens were added. Juxtopposed doesn't endorse this project.
+
+- VideoLAN for libVLC, which plays everything on Windows, Mac and Linux, and AndroidX Media3, which does on Android.
+- KuchiSofts builds the same design on VLC 4, also for Linux and macOS. Seeing it pushed this one to add live TV, lyrics and more. No code is shared.
+- Films by Blender Studio and music by Kevin MacLeod in the pictures.
+
+Licence
+
+The source is LGPL-2.1-or-later. The Windows download also contains a GPL-3.0 build of FFmpeg, which puts the download as a whole under GPL-3.0. The Mac download contains VLC's own plugins, which are GPL-2.0-or-later. Every part and its licence is in THIRD-PARTY.md.
+
+This is an unofficial project. It isn't made or endorsed by VideoLAN, which owns the VLC and cone trademarks and makes the official player. Please report problems with this one here, not to them.

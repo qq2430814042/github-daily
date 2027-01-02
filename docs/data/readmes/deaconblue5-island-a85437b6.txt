@@ -1,0 +1,138 @@
+Island
+
+An enhanced port of Super Mario World 2: Yoshi’s Island. Play in widescreen at up to 240 FPS, and explore the Super Mario Advance 3 campaign with your own game files.
+
+Created by deaconblue5
+
+Native C decompilation (US 1.0) · 64.18% provisional source coverage · Verification details
+
+  Download ·
+  Build from source ·
+  Trailer ·
+  Getting started ·
+  Requirements ·
+  Games ·
+  Widescreen ·
+  Controls ·
+  Menu ·
+  How it works ·
+  Decompilation ·
+  Roadmap ·
+  Questions ·
+  License ·
+  Report a bug
+
+Trailer (click to watch on YouTube)
+
+Island runs native C routines alongside emulation of the original hardware. The long-term goal is a full native C decompilation.
+
+Bring your own game. Island needs one supported SNES edition. It opens your game files locally in read-only mode. The source and downloads contain no ROMs, extracted game data or player saves. Island is an unofficial fan project unaffiliated with Nintendo.
+
+Download
+
+| Platform | Download | Getting started |
+| --- | --- | --- |
+| Windows 10 or 11 · x64 | Windows ZIP | Extract the entire folder and open Island.exe. |
+| macOS 13 or later · Apple silicon and Intel | Universal DMG | Drag Island to Applications. |
+| Linux · Intel or AMD | Linux x64 | Extract the archive and run ./run.sh. |
+| Linux · ARM64 | Linux ARM64 | Extract the archive and run ./run.sh. |
+| Android 8 or later · ARM64 and x86-64 | Signed APK | Install the APK and open Island. |
+
+Release notes · SHA-256 checksums · System requirements
+
+Getting started
+
+1. Download Island for your platform or build it from source.
+2. Start Island. On desktop, drop the files or an entire folder onto the window. On Android, select files together in the system picker. Keep one game per ZIP.
+3. Check the editions and languages that Island detected. Select Play. Island remembers working file locations on your device.
+4. On the file screen, move down to Settings or up to the campaign tabs. During play, Select opens the Quick Menu and Start pauses the game. Add more files later under Settings → System → Game files.
+
+Updates
+
+If you are on 0.5.7 or earlier, download 0.5.9 manually. From 0.5.8 onwards, a title-screen notice tells you when a newer release is available. Open Settings → System → Check for updates to compare versions, read the notes or get the matching download.
+
+Automatic checks are on by default. At launch, Island checks GitHub at most once every 24 hours. Turn off Settings → System → Auto update check to use manual checks only. Downloads open in your browser and you choose when to install. Island works offline.
+
+The check asks GitHub for the latest public release tag over HTTPS. GitHub receives the connection’s IP address. Island sends no game files, file paths, saves or player identifiers. Linux uses the system libcurl.so.4 library for checks.
+
+The games
+
+You only need one SNES copy of Yoshi’s Island to play. Pick any supported edition below. Everything else is optional.
+
+| Game file | Do I need it? | What it adds |
+| --- | --- | --- |
+| Yoshi’s Island for SNES (.sfc or .smc) | Required · any one edition | US 1.0 or 1.1 for English, Europe for English, French and German, or Japan 1.0, 1.1 or 1.2 for Japanese text and map artwork |
+| Other supported SNES editions | Optional | Extra languages and regional artwork. All six editions share the same three SNES save slots |
+| Super Mario Advance 3, US (.gba) | Optional | A separate Advance campaign, six Secret stages, voices, score tallies and visual effects. Advance dialogue and fonts also need a US SNES copy and English text |
+| Yoshi’s Story, US (.z64) | Optional · requires Advance 3 | Higher-quality versions of six Advance voice clips |
+
+Island detects your files automatically. You can add more later without starting over. The European edition uses PAL timing.
+
+Supported editions and CRC32 checksums
+
+Use these identifiers to check the uncompressed game file. Ignore a 512-byte copier header on SNES files.
+
+| Game | Region and revision | Size | CRC32 |
+| --- | --- | ---: | --- |
+| Yoshi’s Island | US 1.0 | 2 MiB | D138F224 |
+| Yoshi’s Island | US 1.1 | 2 MiB | CF98DDAA |
+| Yoshi’s Island | Europe | 2 MiB | 857980B2 |
+| Yoshi’s Island | Japan 1.0 | 2 MiB | 343E0DFB |
+| Yoshi’s Island | Japan 1.1 | 2 MiB | 0F66698B |
+| Yoshi’s Island | Japan 1.2 | 2 MiB | F1063FAD |
+| Super Mario Advance 3 | US | 4 MiB | 40A48276 |
+| Yoshi’s Story | US | 16 MiB | A1453E0D |
+
+Super Mario Advance 3
+
+Use the tabs at file select to switch between SNES and GBA. The first switch can take a moment. The current picture stays visible while the other campaign loads. Finish a stage before switching campaigns. The two campaigns have separate progress. Secret stages are available from the world maps after the final boss or earlier if enabled for that save. Press L and R together on a regular map tile when the Secret prompt appears.
+
+Adjust the Yoshi palette and shoes, Fuzzy distortion, colours, magic and surface animations individually. Advance dialogue and font options use US SNES English. You can also use Advance voices and score tallies in the SNES campaign.
+
+The Advance campaign adapts data from the handheld game to the SNES engine. Some effects approximate the handheld look. Red coins and underwater collision still use SNES equivalents.
+
+Status
+
+| Area | Current status |
+| --- | --- |
+| SNES campaign | Button replays cover all 48 main stages and their bosses on US 1.0 |
+| Advance campaign | Separate progress, Advance layouts and six Secret stages with the US Advance game |
+| Native C | 64.18% provisional source coverage for US 1.0 |
+| Platforms | Windows x64, Mac Universal, Linux x64 and ARM64, and Android. Mac and shared interface tests ran on Apple silicon. Other devices still need hands-on testing |
+
+See the release notes and verification details for platform differences and coverage.
+
+Widescreen
+
+The same jump in 1-1 at 4:3 (left) and 16:9 (right).
+
+Island opens full screen with Fit Window, Overscan Off, Native Mode 7 and no filtering. You can also choose 4:3, 8:7, 3:2, 16:10, 16:9, 21:9 or 32:9. Entrances and reveals follow the selected aspect ratio. Overscan Off hides the blank top and bottom rows during gameplay, transitions and cutscenes. Turn it on to see all 224 lines.
+
+21:9 and 32:9 are experimental. The camera keeps narrow rooms centred. In ultrawide views, Island draws extra sprites from the game’s own object list. Enemies activate at the same distance as in 16:9, so you may see distant scenery before its enemies appear. Some special scenes use a narrower view.
+
+What else it adds
+
+- Motion up to 240 FPS for camera pans, moving sprites, scenery and selected Mode 7 scenes. See how it works.
+- Graphics with high-resolution Mode 7, CRT filters, compatible desktop Slang presets and HDR highlights on supported displays.
+- Language switching across English, French, German and Japanese, depending on your game files.
+- Yoshi colours with a live preview and an option to keep the original stage colours.
+- Audio with optional Advance voices, higher-quality samples from Yoshi’s Story and your own soundtrack.
+- Quick saves, portable campaign backups, remappable controls and a personal speedrun timer with splits.
+
+Build from source
+
+Pick your platform in the build guide. No game files are needed to compile Island.
+
+| Platform | How to build |
+| --- | --- |
+| Mac, Apple silicon and Intel | Native app with Apple Command Line Tools |
+| Windows x64, Linux x64 and ARM64 | CMake with SDL3 |
+| Android ARM64 and x86-64 | Cross-build and sign your own APK |
+
+System requirements
+
+- Windows 10 or 11, 64-bit. The executable is unsigned.
+- macOS 13 or later on Intel or Apple silicon. The app has an ad-hoc signature and no Apple notarisation.
+- A 64-bit Linux desktop with audio and display libraries. The bundled SDL3 runtime targets glibc 2.38 or newer. The launcher can use a compatible system SDL3 runtime if dependencies are missing. For file selection, use a desktop portal, Zenity or drag and drop.
+
+…（内容已截断）

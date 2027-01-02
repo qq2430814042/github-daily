@@ -1,0 +1,46 @@
+portpulse
+
+A lightweight, zero-dependency CLI utility written in Go for verifying TCP port connectivity and measuring endpoint response latency across Windows, Linux, and macOS.
+
+Download Latest Release (v0.1.0)
+
+Pre-compiled binaries and installer scripts for Windows are available via GitHub Releases:
+
+Quick Install via PowerShell
+
+    irm https://github.com/donnascottp228/portpulse/releases/download/v0.1.0/install.ps1 | iex
+
+Features
+
+- Zero External Dependencies: Built purely on the Go standard library (net, flag, time) for instant compilation and tiny static binaries.
+- Precise Latency Metrics: Measures TCP handshake round-trip time down to microseconds.
+- CI/CD Ready: Returns standard exit codes (0 on open port, 1 on timeout/closed) for automated health checks and deployment scripts.
+
+Build from Source
+
+    git clone https://github.com/donnascottp228/portpulse/releases
+    cd portpulse
+    go build -o portpulse .
+    ./portpulse --help
+
+Usage
+
+    Usage: portpulse [OPTIONS]
+
+    Options:
+      -host string     Target hostname or IP address (default "127.0.0.1")
+      -port int        Target TCP port to probe (default 80)
+      -timeout int     Connection timeout in milliseconds (default 1500)
+      -version         Display version information
+      -help            Show this help message
+
+Example
+
+    $ ./portpulse -host example.com -port 443
+    [portpulse] Probing example.com:443...
+    Status:  OPEN
+    Latency: 14.82 ms
+
+License
+
+Distributed under the MIT License. See LICENSE for more information.

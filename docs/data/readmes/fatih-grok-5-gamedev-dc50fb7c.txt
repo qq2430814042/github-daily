@@ -1,0 +1,97 @@
+Making games with Grok 5
+
+Grok 5 was just released. Here are lessons, workflows and prompt templates for building a game with many Grok 5 agents working in parallel.
+
+These lessons come from Ultora, a dark fantasy deckbuilder made in Godot with Grok 5. It is inspired by Diablo 2 and Slay the Spire: you explore a dark world and fight with cards.
+
+There was no single prompt behind it. More than 30 agents worked at the same time, each on one part of the game, while I steered with short messages and played new builds. This repository collects what worked, what failed, and prompts you can adapt to your own game.
+
+Much of this is an artistic choice, and I know it's highly subjective. Your taste or your own idea might be better than mine. Agents will do their best with what you give them, but they don't know what you like until you tell them. So it's important to keep steering them, and to stop them when they go the wrong way. Taste is a very personal thing, and steering well takes some of your own. I think reading books, listening to classical music, knowing a bit about typography and things like that all help.
+
+Try the demo
+
+I put together a short, free demo of Ultora that showcases some of the game's mechanics and visuals. You follow one road and fight three card battles, which takes a few minutes. The game is still a work in progress.
+
+| Platform | Download | You need |
+|---|---|---|
+| macOS | Download for macOS | A Mac with Apple silicon |
+| Windows | Download for Windows | 64-bit Windows 10 or 11 |
+| Linux | Download for Linux | 64-bit Linux (x86_64) |
+
+The builds aren't signed by a registered developer, so macOS and Windows may warn you the first time. The release page explains how to open the demo and lists the controls.
+
+Start here
+
+| If you want to | Read |
+|---|---|
+| Run many agents on one game | Parallel agents |
+| Improve quality in steady steps | Hill climbing |
+| Get honest reviews of agent work | Critics |
+| Decide whether a change is better | Blind votes |
+| Copy a prompt and go | Prompt templates |
+| See how the project unfolded | How we got here |
+
+The loop in brief
+
+1. Split the game into systems. Give each agent one folder.
+2. Work in rounds of 30 to 90 minutes, with one goal per round.
+3. Put every change behind a switch and capture the same frame with it off and on.
+4. Let a separate critic and a blind vote decide. Keep only clear wins.
+5. Every few rounds, compare against where you started, and play the game yourself.
+
+Tricks
+
+Each trick has a goal, a prompt template, a short explanation, a before and after, and what the judges said.
+
+Lighting
+Gather light on the action, lead the eye along roads, give each fire one pool.
+
+A soft, painted look
+Remove crunchy textures and keep detail where it matters.
+
+World building
+Landmarks and props composed for a fixed camera.
+
+Visual effects
+Strong hits, fire and ice that keep fighters visible.
+
+Combat feel
+Hit stop, knockback, staging and pacing.
+
+Animation
+Poses and motion that read from a distant camera.
+
+Performance
+From 12 fps to a steady 60.
+
+When winning goes wrong
+How a night of approved changes made the game worse, and how we caught it.
+
+A few examples
+
+Calm the ground under the fight. Local contrast fell 41% and judges chose it 14 to 1. More
+
+Light an indoor fight through one window. Across two halls it won 29 of 30 votes. More
+
+Grow and shatter ice around an enemy. Won 44 to 0. More
+
+Build landmarks at the size the camera shows. Two rebuilt landmarks won 33 to 0. More
+
+Five things worth knowing first
+
+- Judges prefer brighter and sharper. Without a reference picture, many rounds of votes drift toward harsh contrast. How to calibrate them
+- A critic's suggestion is a guess. Test it. One fix for a critic's top complaint won 1 vote out of 30.
+- Split bundles. When a change loses overall, some of its parts often won.
+- Passing tests say nothing about speed or fun. The first build passed every test at 12 fps.
+- Parallel agents add features. Tell them to spend their effort on quality.
+
+About this repository
+
+- All prompts are templates. They were rewritten in general form from the tasks our agents ran. Replace the ``.
+- Votes come from blind comparisons by groups of agents, run during development. Treat them as evidence from one game.
+- Pictures are from development builds of Ultora, which is still in progress. Some are cropped.
+- This repository holds no game source code or reusable assets. The demo is a playable build with its own terms.
+
+License
+
+Text and prompt templates are licensed under CC BY 4.0. Screenshots, images and animations are © Fatih Arslan, all rights reserved. See LICENSE.

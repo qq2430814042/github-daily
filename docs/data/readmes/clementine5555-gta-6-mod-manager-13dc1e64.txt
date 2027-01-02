@@ -1,0 +1,105 @@
+GTA 6 Vodka Mod Manager
+
+GTA 6 Vodka Mod Manager is a standalone desktop mod management utility for GTA 6 PC Build Vodka on Windows, allowing players to install, enable, disable, and organize custom modifications, graphics presets, and scripts for Grand Theft Auto VI with one click. It works entirely locally — no account credentials are required, no data is sent to external servers, and all changes are safely backed up automatically.
+
+Features
+
+- One-Click Mod Installation — drag and drop mod archives and automatically deploy them into the correct GTA 6 Vodka directories
+- Conflict Detection & Load Order — automatically detects overlapping files and lets you drag-and-drop load order priorities
+- Full Graphics & Script Support — compatible with ReShade presets, ENB-style configs, vehicle packs, texture overhauls, and Lua/ASI scripts
+- Automatic Backup & Restore — creates instant snapshots of original game files before applying any modification
+- Per-Profile Mod Presets — create separate profiles (e.g., Performance, Ultra Realism, Clean Vanilla) and switch between them in seconds
+- Version Compatibility Checker — verifies that every mod matches your current GTA 6 Vodka build version
+- Zero Telemetry & Offline Mode — runs 100% locally with no login requirement or background network traffic
+
+How Does GTA 6 Vodka Mod Manager Work?
+
+GTA 6 Vodka Mod Manager scans your local GTA 6 Vodka installation folder, maps the game's archive structure, and manages mod deployment through a clean virtual file system and safe archive patching. Before any file is replaced or injected, the tool stores a clean copy in its local backup/ directory so you can revert to the original game state at any time.
+
+No Rockstar account is touched. No online checks are performed. Once installed, the mod manager works completely offline.
+
+Requirements
+
+| Component | Minimum | Recommended |
+|---|---|---|
+| OS | Windows 10 1903 or newer (x64) | Windows 11 23H2 |
+| RAM | 8 GB | 16 GB+ |
+| Disk | 500 MB free (plus space for mods) | SSD with 2 GB free |
+| Game | GTA 6 PC Build Vodka 1.0.0+ | GTA 6 PC Build Vodka 1.0.4 |
+| Framework | .NET 6.0 or newer | .NET 8.0 |
+
+How to Install GTA 6 Vodka Mod Manager?
+
+1. Download GTA6_Vodka_Mod_Manager_Installer.exe from the official download link
+2. Close GTA 6 Vodka and any running Rockstar launcher processes from Task Manager
+3. Run GTA6_Vodka_Mod_Manager_Installer.exe as Administrator
+4. Select your GTA 6 Vodka installation folder when prompted
+5. Click Install
+6. Wait 10–20 seconds for setup to complete
+7. Launch GTA 6 Vodka Mod Manager from the desktop shortcut and start adding mods
+
+✅ Done. Your game folder is now linked and protected with automatic backups.
+
+Screenshots
+
+| Preview | Description |
+|---|---|
+|  | Main Mod Manager window and mod list |
+|  | Active mod profiles and load order settings |
+|  | In-game result with mods deployed in Vice City |
+
+FAQ
+
+Is GTA 6 Vodka Mod Manager safe?
+
+Yes. The tool modifies only your local GTA 6 Vodka installation files and creates automatic backups before applying any changes. Because the installer is unsigned, Windows Defender may show a warning — this is normal for unsigned software, and you can add the file to antivirus exclusions before running.
+
+Do I need a Rockstar account to use the mod manager?
+
+No. GTA 6 Vodka Mod Manager does not require a Rockstar account, Steam login, or any online authentication. It operates purely on your local game files.
+
+Will it work after a GTA 6 Vodka game update?
+
+If you update or reinstall the GTA 6 Vodka build, simply open the mod manager and run Auto-Detect Game Folder again. Any outdated mod scripts should be updated to match the new game version.
+
+Can I play GTA Online with mods enabled?
+
+GTA 6 Vodka is a Story Mode build only and does not include GTA Online. Always disable mods before testing any online-connected mode to avoid account issues.
+
+How do I restore my game to the original state?
+
+Open the mod manager, go to the Backup tab, and click Restore All Original Files. Every modified file is reverted cleanly to its pre-mod state.
+
+Does it support ReShade and graphics presets?
+
+Yes. GTA 6 Vodka Mod Manager supports ReShade, DX12 config tweaks, custom timecycle files, texture packs, and script-based mods out of the box.
+
+Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| "GTA6.exe is running" | Close the game completely from Task Manager and try again |
+| Game folder not detected | Manually select the folder containing the GTA 6 Vodka executable |
+| Mods not loading in-game | Check load order and verify the mod matches your game build version |
+| "Access denied" | Run the mod manager as Administrator |
+| Antivirus blocks the installer | Add the file to antivirus exclusions |
+| Game crashes after adding mods | Restore the last backup snapshot and enable mods one by one |
+
+File Structure
+
+GTA6_Vodka_Mod_Manager/
+├── GTA6_Vodka_Mod_Manager.exe — main utility
+├── mods/ — downloaded and imported mod packages
+├── profiles/ — saved mod loadout presets
+├── backup/ — automatic snapshots of original game files
+└── logs/ — deployment and conflict logs
+
+Download
+
+Download Latest Version
+
+Disclaimer
+
+This software is provided for educational and testing purposes only. Use at your own risk. The author is not responsible for any consequences of use, including account restrictions, data loss, or system damage.
+
+Last updated: 2026-12-17

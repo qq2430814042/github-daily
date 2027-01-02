@@ -56,7 +56,8 @@ Community:
 Unsloth works on Windows, Linux, WSL and macOS. We support Multi GPU setups, NVIDIA, AMD, Intel GPUs, CPUs and the Vulkan backend.
 
 Run & Build with AI
-* Run and train LLMs, MLX, GGUF, NVFP4, FP8, diffusion, decision, embedding, audio models: Qwen4, Qwen3.8, GLM-5.3-Flash, Kimi K3, Qwen-Image-2.1, MiniMax-H3, DeepSeek-V4, Gemma 4.
+* Run and train LLMs, MLX, GGUF, NVFP4, FP8, diffusion, decision, embedding, video and audio models: Qwen4, DeepSeek-V4.1, Muse Glimmer 1.5, Qwen3.8-Flash-Next, Qwen3.8-27B, GLM-5.3-Flash, Gemma 4, Qwen-Image-2.1, MiniMax-H3, FLUX 3.
+* Fast inference: Custom kernels and automatic MoE/engram offloading for ultra fast Qwen4 (400 tok/s on an RTX 5090), DeepSeek-V4.1 inference.
 * Agents & Tools: Use local models with Claude Code, Codex, and MCP, including tool calling and code execution.
 * Browser & Computer use: Have local LLMs edit your desktop, Edit files & sites, fill out forms, read PDFs
 * Sandboxing: Limit file access for commands your model runs.
@@ -115,7 +116,7 @@ Unsloth Desktop (recommended)
     Linux (AppImage)
     Download
 
-For Desktop's local HTTP port, set UNSLOTH_DESKTOP_PORT=9000 in its launch environment and fully restart the app. Unset or empty uses 8888. Choose 1024–65515. If the port is busy, Desktop tries the next 20. It rejects ranges with browser-restricted ports. This covers backend restarts after updates. unsloth studio -p and LAN use separate ports.
+For Desktop's local HTTP port, enter it in Settings > General > Desktop app > Server port and restart the app, or set UNSLOTH_DESKTOP_PORT=9000 in its launch environment, which takes precedence. Empty uses 8888. Choose 1024–65515. If the port is busy, Desktop tries the next 20. It rejects ranges with browser-restricted ports. This covers backend restarts after updates. unsloth studio -p and LAN use separate ports.
 
 Unsloth Studio (web UI)
 
@@ -165,6 +166,10 @@ launchctl setenv UNSLOTH_STUDIO_PROXY_HOSTS studio.example.com  # macOS
 setx UNSLOTH_STUDIO_PROXY_HOSTS studio.example.com              # Windows
 Forward the allowed hostname in Host or X-Forwarded-Host. In cloudflared, leave the HTTP Host Header override unset. Sign in with the password under Settings > Remote access > Remote password.
 
+For proxy sign-in, set UNSLOTH_STUDIO_TRUSTED_USER_HEADER (for example Remote-User) and UNSLOTH_STUDIO_TRUSTED_PROXY_SECRET (a long random value shared only with the proxy). After authenticating the user, the proxy must overwrite both the identity header and X-Unsloth-Proxy-Secret with the verified username and shared secret. Only use a trusted identity provider that controls username assignment, including unsloth and the owner's sign-in alias.
+
+Serve Studio over HTTPS and preserve the browser's Sec-Fetch-Site header. Only same-origin requests can use proxy sign-in. The web login page offers Continue as username for an existing active Studio account that has finished setup. Names match without regard to case. This does not create accounts or disable password sign-in.
+
 For HTTPS with your own certificate, set both variables before unsloth studio (Docker or systemd). Either --ssl-certfile or --ssl-keyfile overrides both.bash
 UNSLOTH_STUDIO_SSL_CERTFILE=/path/to/full-chain.pem \
 UNSLOTH_STUDIO_SSL_KEYFILE=/path/to/private-key.pem \
@@ -173,32 +178,5 @@ Password management & headless starts
 Exposing Unsloth (--secure, --cloudflare, or a non-loopback -H) asks once at the terminal for a new admin password. Ctrl+C there aborts the launch rather than exposing the auto-generated one; set a password non-interactively instead, or use -H 127.0.0.1 to stay off the network.
 
 Headless starts:bash
-UNSLOTH_STUDIO_PASSWORD='your-strong-password' unsloth studio --secure   # via env var
-Reset your password:bash
-unsloth studio reset-password
-Developer, Nightly, Uninstall
-To see developer, nightly and uninstallation etc. instructions, see advanced installation.
-
-Unsloth Core (code-based)
-Linux, WSL:bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-uv venv unsloth_env --python 3.13
-source unsloth_env/bin/activate
-uv pip install unsloth --torch-backend=auto
-Windows:powershell
-winget install -e --id Python.Python.3.13
-winget install --id=astral-sh.uv  -e
-uv venv unsloth_env --python 3.13
-.\unsloth_env\Scripts\activate
-uv pip install torchao
-uv pip install unsloth --torch-backend=auto
-Install torchao first on Windows: --torch-backend looks for it only on the PyTorch index, which has no recent Windows torchao, so a one-step install silently resolves an old Unsloth.
-
-AMD, Intel, DGX Spark, Blackwell:
-See our Blackwell guide and DGX Spark guide.
-
-To install Unsloth on AMD and Intel GPUs, follow our AMD Guide, NPU Guide, and Intel Guide.
-
-📒 Free Notebooks
 
 …（内容已截断）

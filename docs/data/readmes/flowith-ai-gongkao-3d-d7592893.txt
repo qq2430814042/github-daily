@@ -1,0 +1,87 @@
+Gongkao 3D
+
+Chinese · Open it · Watch the 89-second walkthrough (in Chinese) · Make your own on Flowith
+
+A practice paper for the spatial reasoning questions in China's civil service exam, known as the gongkao. Click a question and it stands up from the page, then folds, gets cut or fits together in front of you.
+
+There are ten question types. Every question is generated in the browser and checked by code, so it has exactly one right answer. The explanations are not videos. They play on the paper in real time, and you can turn, fold, cut and take apart the solids yourself.
+
+The exam is in Chinese, so the questions, explanations and interface are in Chinese too.
+
+| Fold a box | Cut a solid | Fit the blocks |
+| --- | --- | --- |
+|  |  |  |
+
+What it does
+
+- Practice: cube nets, cube nets with directions, the missing face of a net, tetrahedron nets, cross-sections, cross-sections of hollow solids, three views, inferring the top view, fitting blocks together, and finding the grey block. A wrong answer tells you what you got wrong.
+- Hands-on: drag a slider to fold the box, or cut a solid anywhere and see the section. All 11 cube nets are there, along with the sections each solid can and cannot give.
+- Exam method: how to solve each type with only a pen, how long to spend on it, and the most common mistake.
+- Report: after a full paper, see which types you got wrong, which were slow and what to work on first. You can print it.
+- Make a paper: choose how many of each type, add your school's name, and print the paper with its answers. Or send a link that opens the same paper for every student.
+- Teach from it: step through an explanation on a projector with the left and right arrow keys.
+- Cheat sheet: everything worth memorising for the ten types, on one printable page.
+
+It works on phones and computers. There is no login and it collects no data. When it opens, it asks floflo.me which country the visitor is in, only to choose the right Flowith link, and it does not save the answer.
+
+Make one with your own name on it
+
+You need Node 18 or later and nothing else:
+
+git clone https://github.com/flowith-ai/gongkao-3d
+cd gongkao-3d/template
+node make.mjs examples/mixed.json out
+
+out/paper.html is the whole paper in one file. Double-click it to open it, even offline. out/answers.md has the answers and explanations. These are the settings, and all of them are optional:
+
+{ "org": "Your school",
+  "title": "Weekly test 1",
+  "mix": "all",
+  "seed": 1 }
+
+mix is all (one of each type), box (nets), cut (sections) or blocks. To choose the number of each type yourself, use counts instead, as in custom.json:
+
+| Key | Question type | Key | Question type |
+| --- | --- | --- | --- |
+| fold | Cube nets | hol | Sections of hollow solids |
+| turn | Cube nets with directions | view | Three views |
+| patch | Missing face of a net | top | Infer the top view |
+| tet | Tetrahedron nets | pack | Fit the blocks |
+| sect | Cross-sections | grey | Find the grey block |
+
+The same settings with the same seed always give the same paper.
+
+If you would rather not use a terminal, open the project on Flowith, type in a name and take the finished file.
+
+Change the code
+
+npm install
+node tools/build.mjs               # bundle into web/
+node tools/check.mjs 400 fold      # generate 400 cube nets and check each one
+node tools/check.mjs bank pack 0-100
+node tools/check.mjs 10 solid      # check the table of possible sections
+
+web/ is a static site, so you can host it anywhere.
+
+| File | What it does |
+| --- | --- |
+| src/gen.js | Generates questions, wrong options and explanations |
+| src/geo.js src/solids.js | Geometry for folding, cutting, projecting and fitting |
+| src/bank.js | Seeds for the two block types, picked ahead of time because they are slow to find |
+| src/draw.js src/paper.js | Flat figures, the printed page and the red pen |
+| src/models.js src/acts.js | 3D models and the moves in each explanation |
+| src/stage.js | Light, shadow, depth of field and the desk |
+| src/content.js src/sheet.js | Exam methods and the cheat sheet |
+| src/main.js | Interface |
+
+If you change any text on the page, subset the fonts again with zsh tools/fonts.sh. The top of that script says which font files it needs. Add ?q=5 to the URL to open question 5, or ?fold=8 to change the seed of question 1. The other types work the same way.
+
+The screenshot and walkthrough scripts need Chrome. Run . tools/env first, and set CH if Chrome is somewhere else.
+
+Notes
+
+The questions are generated and are not past exam questions. The time given for each type is a practice suggestion, not an official rule. This project is not connected to China's National Civil Service Administration or any exam body.
+
+License
+
+The code is under MIT, and commercial use is fine. Fonts and dependencies are listed in CREDITS.md.

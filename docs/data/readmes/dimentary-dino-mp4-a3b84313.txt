@@ -1,0 +1,135 @@
+DINO.mp4
+
+I built a tiny vision model out of H.264 video instructions. Stock FFmpeg runs the neural network when it decodes the file.
+
+The same frozen backbone powers segmentation, relative depth and object tracking. For the wolf, I supplied one outline on the first frame. The decoder learned 32 classifier weights, kept them in reference pictures and tracked the wolf for another 159 frames.
+
+Run inference on a photo
+
+The precompiled model is included. You need Python 3.10+ and FFmpeg on your PATH. The photo runner uses only the Python standard library. I tested it with FFmpeg 8.0.
+
+git clone https://github.com/dimentary/dino-mp4.git
+cd dino-mp4
+python3 run.py --out out/maps --png /path/to/photo.jpg
+
+Replace /path/to/photo.jpg with your image and use a fresh output directory for each run. Open out/maps/outdoor-0001.png for outdoor depth. Brighter pixels are closer. The scene PNG contains class IDs 0–7 and looks almost black without a palette. The raw features and all five predictions are also saved as .npy arrays.
+
+Avoid playing the raw MP4. Its intermediate pictures flash rapidly. To try the six photos already packed into the model, run this command with ffprobe also on your PATH.
+
+python3 extract.py Demo/Photos.mp4 --task all --out out/six
+
+Keep Demo/Photos.mp4, Demo/Input.json and Demo/Photos.json together. The first index tells the runner where to insert your pixels in a temporary copy. The second locates the outputs. Images are center-cropped to 2:1 and resized to 224 × 112. The same instructions work for different source sizes. The original files stay unchanged.
+
+Optional hardware decoding (VA-API / Intel Quick Sync / NVDEC)
+
+The bundled program favors compact spatial-direct/B-skip prediction. Some hardware
+decoders accept the stream but return different bytes. For a compatible photo
+program, rebuild with explicit motion and request a particular VA-API render
+device (check your device, e.g. with ls -l /dev/dri/by-path):
+
+NumPy is only needed for compilation.
+python3 Compiler/build.py --out out/explicit --hardware-safe
+python3 extract.py out/explicit/Photos.mp4 --task all --out out/vaapi \
+  --vaapi-device /dev/dri/renderD128
+python3 run.py --model out/explicit --out out/vaapi-photo --png \
+  --vaapi-device /dev/dri/renderD128 /path/to/photo.jpg
+
+This changes the instructions, not the integer model or tensor layout. The
+explicit format is larger (48.69 MB vs 33.16 MB for the full bundled model).
+The CPU path and default compiled hash are unchanged. The selected hardware
+surfaces are downloaded as NV12 and converted to planar full-range YUV without
+rescaling the tensor bytes; FFmpeg errors rather than silently falling back when
+the requested device is unavailable.
+
+Verified on AMD Ryzen 9 7900X integrated Radeon (Raphael VCN), Mesa 26.0.8 and
+FFmpeg 8.0.1: all six images' 301,056 feature bytes and five 150,528-byte maps
+(1,053,696 output bytes) matched the original CPU hashes exactly. The original
+compact bitstream did not: its first differing decoded picture was frame 4.
+In one local test, decoding the complete explicit photo program took 17.7 s
+on this hardware. The earlier all-explicit variant took 6.5 s on the same host
+with two software decoder threads, so this is a compatibility option, not
+necessarily a speedup.
+
+On Windows, use the explicit Intel Quick Sync H.264 decoder rather than generic
+D3D11VA/DXVA2 (requires an FFmpeg build with h264_qsv and Intel oneVPL support):
+
+python extract.py out/explicit/Photos.mp4 --task all --qsv
+python run.py --model out/explicit --out out/qsv-photo --qsv photo.jpg
+
+Verified on Intel Iris Xe (PCI 8086:46a6, Windows driver 32.0.101.7026,
+FFmpeg 9.1/oneVPL 2.15): all 1,053,696 output bytes matched CPU exactly on
+both the final full model and the earlier fully explicit variant, and a new
+synthetic input's feature array matched. The final model took 15.0 s with
+Quick Sync vs 13.1 s CPU in one run; the feature-only model took 3.08 s vs
+2.43 s. Generic D3D11VA and DXVA2 completed without decode errors but returned
+300,241 incorrect feature bytes out of 301,056, so they are not supported.
+
+On NVIDIA, select the CUDA device for NVDEC (an FFmpeg build with CUDA hardware
+acceleration is required):
+
+python3 extract.py out/explicit/Photos.mp4 --task all --nvdec-device 0
+python3 run.py --model out/explicit --out out/nvdec-photo --nvdec-device 0 photo.jpg
+
+Verified on an RTX 5090 under Ubuntu with FFmpeg 8.0.1: CUDA hardware surfaces
+were negotiated and all 1,053,696 output bytes matched CPU for the optimized
+all-head photo model. On the same inputs, feature-only took 1.07 s NVDEC vs
+1.07 s CPU, and all heads 2.98 s vs 2.77 s. Explicit h264_cuvid also matched
+all output bytes. Hardware mode is therefore an optional compatibility/CPU
+load tradeoff rather than a guaranteed speedup.
+
+Other hardware, drivers and the tracker/temporal video compiler remain
+unverified. Compare hashes against software decoding when trying a new device.
+
+If you need only features or one task, compile only the required heads. This
+reduces the number of decoded pictures, rather than just omitting output files:
+
+python3 Compiler/build.py --out out/explicit-features --hardware-safe --heads
+python3 Compiler/build.py --out out/explicit-scene --hardware-safe --heads scene
+
+On the same VA-API device, the feature-only build (2,755 pictures) took 4.55 s
+and the features + scene build (5,081 pictures) took 7.53 s for the six bundled
+images. Both matched the original output hashes exactly.
+
+Reproduce the examples
+
+The example scripts use NumPy to load the bundled data, check results and draw previews. Tracking and temporally filtered depth use separate programs. Start in the repository root.
+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install numpy
+python examples.py wolf --out out/wolf
+
+Open out/wolf/preview.png. The short example uses the first 12 frames. Look in out/wolf/maps for four weight vectors and 11 binary masks. The script checks both against the recorded run.
+
+python examples.py wolf --full --out out/full-wolf
+python examples.py photos --model Demo --out out/photos
+python examples.py scenes --model Demo --out out/scenes
+python examples.py bird --full --model Demo --out out/bird
+
+Each command produces a preview.png. The full wolf sequence uses 259,441 coded pictures for 160 input frames. The launch film is an edited visualization of those results. Transcoding the computation MP4 changes the program.
+
+How can a video decoder train anything?
+
+H.264 can read two blocks from reference pictures, multiply them by weights, add an offset and clip the result. That gives a small neuron. Motion vectors connect neurons by addressing other blocks, and reference pictures hold the intermediate values.
+
+I distilled DINOv3 into a convolutional backbone offline. It has 645,920 parameter positions, 198,944 of them nonzero. I froze it and compiled the quantized network and task heads into H.264.
+
+For tracking, the program also runs four hinge-loss updates on the first-frame features and mask. I read one pixel per weight after each step. You can check what happens when you swap the foreground and background labels.
+
+python check_learning.py
+
+Of 7,150 encoded pictures in this four-frame experiment, only the picture carrying the annotation changed. FFmpeg decoded the same instructions in both runs. All 32 final weights differed.
+
+The accidental batch dimension
+
+A 2 × 2 region of 4:2:0 video holds four luma samples and two chroma samples. I put a different photo into each position. The red, green and blue values live in separate tiles, so all six inputs retain full color.
+
+The tracker uses a different layout with four frames in parallel. It also reads a higher-resolution image to refine the edge of the mask.
+
+More ways to run the model
+
+python3 run.py --out out/labels --task scene --png --export photo.jpg
+python3 run.py --out out/features --task features --frames 24 clip.mp4
+python3 track.py clip.mp4 mask.png --frames 12 --out out/track
+
+…（内容已截断）

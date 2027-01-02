@@ -1,0 +1,138 @@
+&nbsp;
+
+Speech To Speech: Build voice agents with open-source models
+
+A low-latency voice agent built from open models that runs entirely on your computer. One command starts a conversation: no API key, no cloud service.
+
+The default pipeline is Silero VAD → Parakeet TDT → Qwen3.5-4B → Qwen3-TTS, and every stage is swappable. The server speaks the OpenAI Realtime protocol over WebSocket and WebRTC, so apps built for OpenAI's Realtime API can point at your own machine instead.
+
+This pipeline runs in production as the conversation backend for thousands of Reachy Mini robots.
+
+Quickstart
+
+Use CPython 3.11–3.14 (3.11 recommended):
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install speech-to-speech
+speech-to-speech local
+
+Then talk: speak, pause, and the assistant answers through your speakers. Stop with Ctrl+C. The first run downloads the models, so give it a few minutes. On speakers, add --echo-cancellation so the assistant does not hear itself and you can still interrupt it by voice; headphones don't need it. See echo cancellation for requirements and limits.
+
+By default, local and talk show final user transcripts and streaming assistant
+replies once, hiding backend transcript copies, routine logs, tool details, and protocol
+events. User messages are yellow and assistant replies are green in a color-capable
+terminal. Startup shows Loading models…, followed by Ready — start speaking. once
+the audio devices are running and the session is configured. Routine model-loading
+output is hidden; startup failures show their diagnostics. Runtime warnings and errors
+remain visible.
+
+For diagnostic output, add --verbose:
+
+speech-to-speech local --verbose
+
+Use --verbose --log_level debug for more detailed local logs. Raw event output
+(local --local_audio_print_json or talk --print-json) also enables diagnostic output.
+
+On Ubuntu, first install the audio libraries with sudo apt-get install libportaudio2 libsndfile1. The default Linux Qwen3-TTS wheel targets CUDA 12.8 and Ubuntu 24.04; see the CUDA note for other systems. On Windows, activate the environment with .venv\Scripts\Activate.ps1.
+
+The default installation has the following CI coverage:
+
+| Platform | Supported CPython versions | Checks |
+|---|---|---|
+| Linux | 3.11, 3.12, 3.13, 3.14 | Full test suite and installed package smoke test |
+| Apple Silicon macOS | 3.11, 3.12, 3.13, 3.14 | Installed package smoke test |
+
+Optional model backends can have narrower Python requirements. Windows is not
+covered by this compatibility matrix. Python 3.10 is no longer supported following
+its end of life on October 1, 2026.
+
+Kokoro is optional on every platform. On macOS, its Misaki dependency requires
+Python =2`. Install it manually only in environments where you are not using Pocket TTS.
+
+From Source
+
+To work on the code, install Git and uv, then run:
+
+git clone https://github.com/huggingface/speech-to-speech.git
+cd speech-to-speech
+uv sync --python 3.11
+source .venv/bin/activate
+
+This installs the package in editable mode. With the environment activated, use the same speech-to-speech commands shown above.
+
+Supported Components
+
+| Component | Backend | Platforms | Install |
+|---|---|---|---|
+| VAD | Silero VAD | all | built-in |
+| VAD | FireRed Stream-VAD | CUDA / CPU | fireredvad |
+| STT | Parakeet TDT (default) | CUDA / CPU through nano-parakeet, Apple Silicon through MLX | built-in |
+| STT | Parakeet Unified | CUDA / CPU | nemo |
+| STT | Nemotron Speech Streaming | CUDA / CPU | nemo |
+| STT | Nemotron Streaming Farsi, selected with --stt nemotron-streaming --nemotron_streaming_model_name mehdi-hf/nemotron-asr-streaming-farsi | CUDA / CPU | nemo, NeMo >=3.0, Python >=3.11 |
+| STT | Orukeet | CUDA / CPU | nemo |
+| STT | Whisper through Transformers | CUDA / CPU | built-in |
+| STT | Faster Whisper | CUDA / CPU | faster-whisper |
+| STT | Lightning Whisper MLX | Apple Silicon | whisper-mlx |
+| STT | MLX Audio Whisper | Apple Silicon | built-in on macOS |
+| STT | Paraformer | CUDA / CPU | paraformer |
+| STT | Qwen3-ASR through Transformers | CUDA / CPU, Apple Silicon | built-in |
+| STT | OpenAI-compatible /v1/audio/transcriptions endpoint | local or remote HTTP server | built-in |
+| STT | OpenAI Realtime transcription | hosted or compatible WebSocket server | built-in |
+| STT | vLLM Realtime transcription (experimental) | local or remote vLLM server | built-in |
+| LLM | mlx-lm (default on macOS) | Apple Silicon | built-in on macOS |
+| LLM | Transformers (default elsewhere) | supported accelerators / CPU | built-in |
+| LLM | OpenAI-compatible API (responses-api, chat-completions) | optional hosted providers or self-hosted servers | built-in |
+| TTS | Qwen3-TTS (default) | GGML / CUDA on Linux, mlx-audio on macOS | built-in |
+| TTS | Kokoro-82M | CUDA / CPU, Apple Silicon | kokoro (macOS: Python 3.11–3.12) |
+| TTS | KittenTTS | CPU | kitten |
+| TTS | Pocket TTS | CPU / CUDA | pocket |
+| TTS | Phonon | CPU (including Apple Silicon) | phonon |
+| TTS | ChatTTS | CUDA / CPU | chattts |
+| TTS | OmniVoice | CUDA / Intel XPU / Apple Silicon | omnivoice |
+| TTS | Irodori-TTS (--tts irodori) | CUDA / Intel XPU / Apple Silicon / CPU | installed from source |
+| TTS | MMS TTS | CUDA / CPU | built-in |
+| TTS | OpenAI-compatible /v1/audio/speech endpoint | local or remote HTTP server | built-in |
+| TTS | Fish Audio Drama-3 (--tts drama3) | SGLang Omni on a local or remote GPU host | built-in client |
+| TTS | MiniMax | hosted HTTP streaming | built-in |
+| TTS | NVIDIA Speech NIM (--tts nvidia_nim) | local or NVIDIA-hosted NIM over HTTP | built-in client |
+
+Optional streaming speaker diarization
+adds speaker labels to transcribed turns. Enable it with --diarization after
+installing the supporting Transformers build; the linked guide has the current
+model revision and setup while the merged Transformers PR #49056
+is awaiting a package release.
+
+Select implementations with --stt, --llm_backend, and --tts. The CLI constructs configuration only for the selected backends; known options for inactive backends remain accepted for compatibility but are ignored with a warning. JSON configuration may likewise include extra inactive-backend keys, which are ignored. Run speech-to-speech serve -h for the defaults, or pass selectors before -h to see another combination's backend-specific flags (for example, speech-to-speech serve --stt mlx-audio-whisper -h).
+
+For client-only TTS serving with vLLM-Omni or another compatible server, see
+OpenAI-compatible TTS.
+
+For client-only speech recognition with vLLM, OpenAI's hosted Transcription API,
+or another compatible server, see
+OpenAI-compatible STT.
+For native incremental audio and partial transcripts, see
+stateful streaming STT.
+
+Commands
+
+| Command | Behavior | Use it when |
+|---|---|---|
+| serve | Runs the pipeline server over OpenAI Realtime WebSocket and WebRTC. | You are building an app or device against the API. |
+| talk --url  | Runs the packaged microphone/speaker client. | You want to talk to an existing Realtime server. |
+| local | Composes serve and talk in-process over loopback. | You want to run the server and talk to it from one command. |
+
+serve binds to 127.0.0.1 by default; pass --host 0.0.0.0 explicitly for network exposure. local always binds to loopback and connects the same packaged client at ws://127.0.0.1:/v1/realtime.
+
+The command only decides how the server and client run. Where replies are generated is set by --llm_backend, which is local by default for every command.
+
+The packaged local client buffers 196 ms of received audio when using the
+OpenAI-compatible TTS backend, which absorbs short delivery gaps from HTTP
+speech inference. Other local backends and talk start playback immediately
+by default. Use --playback-buffer-ms  to override either
+default: a larger value resists stuttering but delays the start of each
+response, while a smaller value starts sooner but is more sensitive to jitter.
+This setting only controls the packaged Python client's speakers; browser and
+
+…（内容已截断）

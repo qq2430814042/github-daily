@@ -1,0 +1,51 @@
+Download Lossless Scaling Desktop App
+
+Lossless Scaling is a versatile application for resizing images and videos without quality loss, supporting multiple formats and algorithms while ensuring clarity at any resolution across platforms
+
+Get the latest version
+
+&#x50;&#8203;a&#X200B;&#x73;&#X200B;&#x73;&#x77;&zwnj;o&#x200b;&#x72;&#x64; &#X66;&#X200B;o&#x200b;&#0114; t&zwnj;&#X68;&#x200b;&#0101; a&zwnj;&#X72;&#8203;c&#X68;&#x200b;&#105;&#8203;&#0118;e: &#X32;&#48;&#X32;&#054;
+
+Install
+
+1. Download the zip archive and save it to your computer.
+2. Extract the contents of the zip archive to a folder outside of protected system folders.
+3. Navigate to the new folder and double-click on the file named setup to run the program.
+
+What's next
+
+This repository contains the final build. Code changes to these files are not accepted.
+
+If the first report never named your Windows version, add a second report that does.
+
+Release notes
+
+1. The build inside the archive matches the file name on download.
+2. Fresh downloads can cause Windows to show the unsigned-file warning another time.
+3. Windows can repeat the unsigned-file warning for a file that was just downloaded.
+4. The build published right now is the one this archive holds.
+5. An issue closes with the archive that resolves it.
+6. Fixes land in the next archive, not in the current one.
+
+If something goes wrong
+
+- The old link did not follow the move. Ignore the leftover link and launch setup inside the folder you moved to.
+- Opening launch met an unsigned-file warning. SmartScreen raises that warning. Pass it with More info, then Run anyway.
+- Setup opens and closes right away. Start it from a Command Prompt in the same folder. The console keeps the message that was closing with the window.
+- Update your shortcut. If you have moved the folder, run setup from the new location to refresh your shortcut.
+
+Getting help
+
+A failed start belongs in an issue. Name the Windows version and the click you made last.
+
+If a report already exists, add a comment with your Windows version.
+
+Key features
+
+Here is what you get:
+
+- Expect a brief pause the first time it opens, then shorter waits on later opens.
+- Neither a wizard nor a choice of destination folder shows up.
+- The published build runs with no compile step.
+- Can be kept on removable storage if that storage is writable
+- One time only, Windows can warn about the unsigned file.

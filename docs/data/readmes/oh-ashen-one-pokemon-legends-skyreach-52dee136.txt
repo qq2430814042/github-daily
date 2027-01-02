@@ -1,0 +1,107 @@
+Pokémon Legends: Skyreach
+
+Build officially given up by creator.
+I am no longer developing or maintaining this project. It stays up as is, with no further updates, fixes, or support from me, and I won't be reviewing or merging pull requests.
+If you want to build on it, you're welcome to fork it and carry on in your own repository. You can freely use, change, and share the original code written for this project for non-commercial purposes under the PolyForm Noncommercial License.
+Please be careful with the legal side. That permission covers only my original code. I don't own Pokémon or any of the third-party assets here, and I can't give anyone rights to them. All rights to Pokémon belong to Nintendo, Creatures Inc., GAME FREAK inc., and The Pokémon Company. Keep anything you build free and non-commercial, with no sales, ads, in-game purchases, sponsorships, or donations. Keep the credits and disclaimers, don't present your version as official, and respect any request from the rights holders. You are responsible for what you build and share. See the Disclaimer and Credits.
+
+A free, fan-made Pokémon adventure you play in your web browser. Follow a nine-chapter story and a three-chapter postgame across a big open world, catch and evolve Pokémon, battle trainers in real time, ride and fly on your Pokémon, and take on giant legendary bosses.
+
+This is a free, fan-made game built just for fun. It will never involve money in any way. It will never be sold, and it will never have ads, purchases, or donations. All rights to Pokémon belong to Nintendo, Creatures Inc., GAME FREAK inc., and The Pokémon Company. See the disclaimer.
+
+What's in it
+
+- A nine-chapter story with a rival, a professor, a finale, and free roam afterward
+- The Order of the Falling Star, a cult with six commanders and seven hideouts to raid. Every guardian chapter has its own set piece: a chase, stealth, an escort, a defense, an avalanche escape, a timed rush, and a gauntlet
+- Six choices that change dialogue and allies and lead to one of three endings
+- Online co-op for up to four trainers, who explore together and join each other's battles, raids, invasions, and boss fights
+- 29 starters to choose from
+- Four difficulty levels and an optional Nuzlocke mode
+- A three-chapter postgame built around Lugia, Zamazenta, and Arceus, with double battles alongside Kai
+- Seven gym leaders and badges, a four-round championship league, eight multi-part side quests, and twelve legendary hunts
+- Legendary raids where four Pokémon fight together, random giant Pokémon invasions, and a rival whose team grows with yours
+- 605 Pokémon and 176 moves. Pokémon evolve by level, with stones, or at certain times of day, and learn new moves as they grow. Eevee can become all eight of its evolutions
+- Villagers across fourteen settlements, 53 trainers on the trails, shops, and 10 more side quests
+- Sneaking up on wild Pokémon and throwing Poké Balls to catch them. Wild Pokémon gather in small groups, and up to three can fight you at once
+- Real-time battles with perfect dodges, counterattacks, team-up attacks, and a fighting style for every type
+- Thirteen legendary story bosses with their own mechanics, plus roaming legendaries and shinies
+- 13 Pokémon you can ride on land, on water, or in the air
+- Six biomes around the starting valley, each with its own music: snow, volcano, swamp, canyon, coast, and a haunted graveyard
+- A day and night cycle, weather, four seasons, and a Pokédex to fill. Wild Pokémon rotate with the time of day, the weather, the season, and your story progress
+
+| | |
+|---|---|
+|  |  |
+|  |  |
+|  |  |
+
+Screenshots from earlier versions
+
+| | |
+|---|---|
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+
+Watch it: 3-minute story showcase · 3-minute expansion showcase · 3-minute showcase of the first version
+
+How to play
+
+Run the game on your own computer and open it in Chrome, Firefox, Safari, or Edge. You can play with a keyboard and mouse or a controller. Progress saves automatically in your browser.
+
+Download or clone the repository, unzip it if needed, and start it:
+
+- Mac: double-click Play (Mac).command. If macOS blocks it, right-click it and choose Open.
+- Windows: double-click Play (Windows).bat.
+- Linux or any terminal: run ./start.sh.
+
+git clone https://github.com/oh-ashen-one/pokemon-legends-skyreach.git
+cd pokemon-legends-skyreach
+./start.sh
+
+Then open http://localhost:8765 if it doesn't open on its own, and keep the launcher window open while you play. The game comes prebuilt and the launchers use tools your computer already has, so you don't need to install Python or anything else. Opening index.html directly from disk won't load the game.
+
+If the game hits an error it can't get past, a recovery screen offers to reload, start in safe mode with lighter graphics, or go back to an earlier save.
+
+Difficulty and Nuzlocke
+
+Pick a difficulty when you start. You can change it later in Settings. Saves from earlier versions load on Medium with Nuzlocke off.
+
+| | Easy | Medium | Hard | Extremely Hard |
+|---|---|---|---|---|
+| Enemy damage | −30% | Normal | +20% (bosses +35%) | +25% (bosses +40%) |
+| Enemy toughness | −20% | Normal | +10% | +12% |
+| Trainer levels | −3 | Normal | +1 | +2 |
+| Trainer team size | −1 | Normal | +1 | +2 |
+| Healing items per fight | Unlimited | Unlimited | 6 | 5 |
+| Perfect dodge window | 0.7s | 0.5s | 0.4s | 0.32s |
+
+On Hard and Extremely Hard, trainers switch more cleverly and use potions, and bosses chain attacks faster. A fight you keep losing eases a little after each loss. Extremely Hard also caps your level in each chapter.
+
+Nuzlocke mode works with any difficulty. Fainted Pokémon are gone for good, Revives are removed, and you can catch only the first Pokémon you meet in each of 38 named areas. The Journal keeps a memorial, and losing your whole team ends the run. Optional rules skip duplicates, allow bonus shiny catches, and let you nickname every Pokémon. Story objectives that require catching are replaced.
+
+Wild battles and seasons
+
+- A wild Pokémon keeps the damage you dealt when you run away or lose, so you can come back and finish the fight.
+- In battle, a prompt always shows the throw key and your catch chance, or why the target can't be caught.
+- Nearby wild Pokémon may join a fight. Press F (R3 on a controller) to switch targets. Area and strike moves hit other members of the group. Each extra foe adds 20% experience, and winning pays bonus money and Poké Balls. Nobody joins during your first few battles, at most two attack early on, and three only once your team is around level 28.
+- Spring, summer, autumn, and winter each last half an in-game day, about 12 minutes. Every family favors one season and shows up far more often then. The current season appears in the HUD and the Pokédex, where you can also filter by season.
+
+Co-op
+
+Choose Co-op on the title screen or in the pause menu to quick match, host a room, or join a friend with a six-character code. Up to four trainers share one world.
+
+- You see each other's trainers, names, mounts, and partners, and everyone shares the host's time of day, weather, and season.
+- Walk up to a friend's wild battle, raid, giant invasion, or boss fight and press E to join, or join from anywhere through the co-op menu. Everyone who helps earns their own rewards and their own catch. After a shared wild victory, each helper gets a dazed Pokémon to catch.
+- Each player keeps their own save, team, and story progress. Foes scale toward your own level, and you can visit friends in regions you haven't unlocked yet.
+- Press Y (hold View on a controller) for emotes, pings, and regrouping. You can also travel to a friend from the map.
+- If the host leaves, another player takes over. A dropped connection retries on its own.
+
+Online co-op uses patch.gg's multiplayer rooms. In a local build, co-op works between tabs of the same browser.
+
+Graphics
+
+…（内容已截断）
